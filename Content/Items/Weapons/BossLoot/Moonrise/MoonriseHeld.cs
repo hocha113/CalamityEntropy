@@ -36,17 +36,17 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private const float RecoilDecay = 0.7f;         //后坐每帧保留的比例
         private const float HoldForward = 8f;           //握把顶端离玩家中心的距离,像素
         private const float HoldDropY = 2f;             //握把顶端相对玩家中心的下沉,像素
-        //以下是在 MoonriseHeld.png 单帧(88×36,枪口朝 +X)上量出的像素坐标,除绘制原点外都相对握把顶端
-        private const float GripX = 27f;                //握把顶端,绘制原点,也是手的落点
-        private const float GripY = 28f;
-        private const float MuzzleX = 57f;              //两片月牙护角之间的出口
-        private const float MuzzleY = -7f;
-        private const float PilotX = 54f;               //膛口
-        private const float PilotY = -7f;
-        private const float OrbX = 13f;                 //储月球中心
-        private const float OrbY = -18f;
-        private const float ForegripX = 16f;            //凝胶罐,后手托在这里
-        private const float ForegripY = 0f;
+        //以下是在 MoonriseHeld.png 单帧(102×58,枪口朝 +X)上量出的像素坐标,除绘制原点外都相对握把顶端
+        private const float GripX = 35f;                //握把顶端,绘制原点,也是手的落点
+        private const float GripY = 42f;
+        private const float MuzzleX = 63f;              //狼口出口
+        private const float MuzzleY = -8f;
+        private const float PilotX = 53f;               //膛口
+        private const float PilotY = -8f;
+        private const float OrbX = 39f;                 //储月球中心
+        private const float OrbY = -34f;
+        private const float ForegripX = 23f;            //前托,后手托在这里
+        private const float ForegripY = 2f;
         //以下取自原版 Player.GetBackHandPosition 与 GetFrontHandPosition,同劫掠怒焰的持握弹幕
         private const float BackShoulderX = 6f;         //后肩相对绘制中心,像素,朝向为正
         private const float FrontShoulderX = -4f;       //前肩相对绘制中心,像素

@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ChurchDefender
         public const int UseFrames = 30;            //帧/发,每秒2发
         public const float ShootSpeed = 14f;        //像素/帧
         public const float Knockback = 4f;
-        public const float MuzzleLength = 36f;      //像素,握点到炮口
+        public const float MuzzleLength = 38f;      //像素,握点到炮口
         public const int SunlightCost = 10;         //配方烈阳之光
         public const int SellGold = 25;
 
@@ -70,9 +70,9 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ChurchDefender
     {
         public override string Texture => "CalamityEntropy/Content/Items/Weapons/Aftermath/ChurchDefender/ChurchDefender";
 
-        public static readonly Vector2 GripOrigin = new(22f, 13f);   //像素,贴图握把与炮管轴线
-        public const float MuzzleDistance = 36f;    //像素,握点到炮口
-        public const float RearDistance = 20f;      //像素,握点到尾喷口
+        public static readonly Vector2 GripOrigin = new(26f, 15f);   //像素,贴图握把与炮管轴线
+        public const float MuzzleDistance = 38f;    //像素,握点到炮口
+        public const float RearDistance = 24f;      //像素,握点到尾喷口
         public const float RecoilKick = 9f;         //像素
         public const float RecoilDecay = 0.8f;      //每帧
         public const float LiftKick = 0.2f;         //弧度,炮口上扬

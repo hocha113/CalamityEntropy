@@ -70,11 +70,11 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.GoldbowSilvershot
         private const float StringWidth = 2f;           //弦的粗细,像素,同物品图里的一格
         private const int StringOverlap = 1;            //两段弦在箭扣处多画的长度,像素,补住折角的缺口
         private const float NockInset = 2f;             //弹丸压进弦的深度,像素
-        //以下是在 GoldbowSilvershotHeld.png(34×86,无弦,朝 +X 发射)上量出的像素坐标
-        private const float GripX = 24f;                //握把中心,绘制原点,也是后手落点
-        private const float GripY = 43f;
-        private const float StringAnchorX = -23f;       //弦的上下挂点相对握把,物品图里的弦在 (1,8) 到 (1,78)
-        private const float StringAnchorY = 35f;
+        //以下是在 GoldbowSilvershotHeld.png(52×108,无弦,朝 +X 发射)上量出的像素坐标
+        private const float GripX = 42f;                //握把中心,绘制原点,也是后手落点
+        private const float GripY = 54f;
+        private const float StringAnchorX = -29f;       //弦的上下挂点相对握把,物品图里的弦在 (13,34) 到 (13,74)
+        private const float StringAnchorY = 20f;
         //以下取自原版 Player.GetBackHandPosition 与 GetFrontHandPosition,同 SandstormBowHoldout
         private const float BackShoulderX = 6f;         //后肩相对绘制中心,像素,朝向为正
         private const float FrontShoulderX = -4f;       //前肩相对绘制中心,像素
@@ -91,7 +91,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.GoldbowSilvershot
         private const float GlowOpacity = 0.6f;         //蓄满时光晕不透明度
         private const float GlowPulse = 0.15f;          //蓄满后光晕呼吸的幅度,比例
         private const float GlowPulseSpeed = 0.25f;     //光晕呼吸角频率,弧度每帧
-        private static readonly Color StringColor = new Color(170, 204, 255);   //弦色,同物品图
+        private static readonly Color StringColor = new Color(255, 198, 72);    //弦色,同物品图
         private static readonly Color GoldColor = new Color(255, 206, 92);      //瞄准线、准星与金弹蓄力光
         private static readonly Color SilverColor = new Color(190, 215, 255);   //银弹拉弦时的光
 

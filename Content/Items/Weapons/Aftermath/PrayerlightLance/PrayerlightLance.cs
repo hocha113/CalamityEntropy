@@ -126,16 +126,16 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
         }
     }
 
-    /// <summary>102×102,矛尖朝右上,坐标取 2×2 块中心</summary>
+    /// <summary>104×104,矛尖朝右上,坐标取 2×2 块中心</summary>
     public static class PrayerlightLanceGeometry
     {
         public const string TexturePath = "CalamityEntropy/Content/Items/Weapons/Aftermath/PrayerlightLance/PrayerlightLance";
-        public static readonly Vector2 Butt = new Vector2(3f, 99f);
-        public static readonly Vector2 Tip = new Vector2(99f, 3f);
-        //握点在蓝色缠布中段
-        public static readonly Vector2 Pivot = new Vector2(23f, 79f);
+        public static readonly Vector2 Butt = new Vector2(5f, 99f);
+        public static readonly Vector2 Tip = new Vector2(101f, 3f);
+        //握点在深红缠布中段
+        public static readonly Vector2 Pivot = new Vector2(25f, 79f);
         //日徽中心
-        public static readonly Vector2 Emblem = new Vector2(69f, 33f);
+        public static readonly Vector2 Emblem = new Vector2(69f, 35f);
         public static readonly float AxisAngle = MathF.Atan2(Tip.Y - Butt.Y, Tip.X - Butt.X);
         public static readonly float TipFromPivot = Vector2.Distance(Pivot, Tip);
     }

@@ -22,8 +22,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public const float RecoilKickBack = 10f;    //像素,开火瞬间枪身后退
         public const float RecoilDecay = 0.8f;      //每帧保留比例
         public const float DroopRate = 0.12f;       //每帧向正下方插值的比例
-        public static readonly Vector2 GripOrigin = new(12f, 16f);      //像素,贴图握把点
-        public static readonly Vector2 MuzzleFromGrip = new(52f, -7f);  //像素,朝右时枪口相对握把点
+        public static readonly Vector2 GripOrigin = new(18f, 32f);      //像素,贴图握把点
+        public static readonly Vector2 MuzzleFromGrip = new(58f, -19f); //像素,朝右时枪口相对握把点
         public const int HitboxSize = 16;           //像素,不造成伤害
         public const float RoundSpeed = 14f;        //像素/更新,安息弹自带 4 次额外更新
         public const float PlayerKick = 3f;         //像素/帧,开火把持有者向后推

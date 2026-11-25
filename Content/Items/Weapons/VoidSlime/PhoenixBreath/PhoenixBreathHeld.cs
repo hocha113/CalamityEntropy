@@ -32,15 +32,15 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
         private const float RecoilDecay = 0.75f;        //后坐每帧保留的比例
         private const float HoldForward = 8f;           //握把顶端离玩家中心的距离,像素
         private const float HoldDropY = 2f;             //握把顶端相对玩家中心的下沉,像素
-        //以下是在 PhoenixBreath.png(96×48,喷口朝 +X)上量出的像素坐标,除绘制原点外都相对握把顶端
-        private const float GripX = 26f;                //握把顶端,绘制原点,也是前手落点
-        private const float GripY = 37f;
-        private const float MuzzleX = 68f;              //喙形喷口
+        //以下是在 PhoenixBreath.png(104×34,喷口朝 +X)上量出的像素坐标,除绘制原点外都相对握把顶端
+        private const float GripX = 44f;                //握把顶端,绘制原点,也是前手落点
+        private const float GripY = 24f;
+        private const float MuzzleX = 58f;              //喙形喷口
         private const float MuzzleY = -8f;
-        private const float WindowX = 31f;              //机身上的火窗
+        private const float WindowX = 12f;              //机身上的火窗
         private const float WindowY = -8f;
         private const float ForegripX = 24f;            //机身下沿,后手托在这里
-        private const float ForegripY = -3f;
+        private const float ForegripY = -2f;
         //以下取自原版 Player.GetBackHandPosition 与 GetFrontHandPosition,同月上梢头的持握弹幕
         private const float BackShoulderX = 6f;         //后肩相对绘制中心,像素,朝向为正
         private const float FrontShoulderX = -4f;       //前肩相对绘制中心,像素

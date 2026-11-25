@@ -20,16 +20,16 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         public const int KeepAliveFrames = 3;           //每帧续上的 timeLeft,消失只由拥有者裁决
         public const float HoldForward = 10f;           //握把离玩家中心,像素,同劫掠怒焰
         public const float HoldDropY = 2f;              //握把下沉,像素
-        //以下在 AetherRay.png(76×34,朝 +X)上量得,除绘制原点外都相对握把
-        public const float GripX = 25f;                 //握把,绘制原点
-        public const float GripY = 26f;
-        public const float EmitterX = 48f;              //发射口,上下相距 12 像素
-        public const float UpperEmitterY = -17f;
-        public const float LowerEmitterY = -5f;
-        public const float CoreX = 4f;                  //顶部能量仓
-        public const float CoreY = -22f;
-        public const float ForegripX = 19f;             //前托,后手托在这里
-        public const float ForegripY = -3f;
+        //以下在 AetherRay.png(88×46,朝 +X)上量得,除绘制原点外都相对握把
+        public const float GripX = 32f;                 //握把,绘制原点
+        public const float GripY = 36f;
+        public const float EmitterX = 52f;              //发射口,上下相距 18 像素
+        public const float UpperEmitterY = -21f;
+        public const float LowerEmitterY = -3f;
+        public const float CoreX = 0f;                  //紫色能量仓
+        public const float CoreY = -10f;
+        public const float ForegripX = 20f;             //前托,后手托在这里
+        public const float ForegripY = 0f;
         //肩位取自原版 GetFrontHandPosition 一族,同劫掠怒焰
         public const float BackShoulderX = 6f;
         public const float FrontShoulderX = -4f;

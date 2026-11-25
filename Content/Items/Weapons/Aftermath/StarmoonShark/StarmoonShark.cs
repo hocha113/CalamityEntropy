@@ -20,8 +20,8 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.StarmoonShark
         public const float Knockback = 1.5f;
         public const float MuzzleOffset = 60f;      //像素,子弹出生点沿枪管前移
         public const float RecoilPixels = 3f;       //像素,按本次使用进度的平方衰减
-        public static readonly Vector2 Holdout = new(-12f, -2f);           //像素,旋转点在贴图 (12, 19)
-        public static readonly Vector2 MuzzleFromPivot = new(78f, 4f);    //像素,枪口在贴图 (90, 23)
+        public static readonly Vector2 Holdout = new(-14f, -2f);          //像素,旋转点在贴图 (14, 18)
+        public static readonly Vector2 MuzzleFromPivot = new(72f, 1f);    //像素,枪口在贴图 (86, 19)
         public const int EssenceCost = 10;          //配方聚星之灵
         public const int SellGold = 25;
 

@@ -28,14 +28,14 @@ namespace CalamityEntropy.Content.Tiles
         }
     }
 
-    /// <summary>星河固化机,3x3 落地制作站,配方里等同远古操纵机、秘银砧(并当作砧)与固化机</summary>
+    /// <summary>星河固化机,3x4 落地制作站,配方里等同远古操纵机、秘银砧(并当作砧)与固化机</summary>
     public class GalaxySolidifierTile : ModTile
     {
         public override void SetStaticDefaults() {
             Main.tileFrameImportant[Type] = true;
             Main.tileNoAttach[Type] = true;
             Main.tileLighted[Type] = true;
-            TileObjectData.newTile.CopyFrom(TileObjectData.Style3x3);
+            TileObjectData.newTile.CopyFrom(TileObjectData.Style3x4);
             TileObjectData.addTile(Type);
             TileID.Sets.DisableSmartCursor[Type] = true;
             AdjTiles = new int[] { TileID.Solidifier, TileID.LunarCraftingStation, TileID.MythrilAnvil, TileID.Anvils };

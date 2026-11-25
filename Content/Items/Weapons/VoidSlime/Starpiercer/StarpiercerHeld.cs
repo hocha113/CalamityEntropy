@@ -29,11 +29,11 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
         private const float HandDrop = 2f;              //拉皮筋的手落在皮兜下方的距离,像素
         private const float BandWidth = 2f;             //皮筋粗细,像素,同物品图里的一格
         private const int BandOverlap = 1;              //两段皮筋在皮兜处多画的长度,像素,补住折角的缺口
-        //以下是在 StarpiercerHeld.png(54×40,叉口朝 +X)上量出的像素坐标,除绘制原点外都相对握把中心
-        private const float GripX = 10f;                //握把中心,绘制原点,也是持弓手落点
-        private const float GripY = 20f;
+        //以下是在 StarpiercerHeld.png(64×34,叉口朝 +X)上量出的像素坐标,除绘制原点外都相对握把中心
+        private const float GripX = 22f;                //握把中心,绘制原点,也是持弓手落点
+        private const float GripY = 17f;
         private const float TipX = 39f;                 //上下两根叉尖,皮筋挂点;皮兜静止时就在两尖中间
-        private const float TipY = 15f;
+        private const float TipY = 13f;
         private const float PouchFullX = -6f;           //满弦时皮兜的位置,已拉过握把
         //以下取自原版 Player.GetBackHandPosition 与 GetFrontHandPosition,同金弓银弹的持弓弹幕
         private const float BackShoulderX = 6f;         //后肩相对绘制中心,像素,朝向为正
@@ -66,7 +66,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
         private const float PulsarLaunchPitch = 1.2f;   //脉冲星出膛声音高
         private const float PulsarLaunchVolume = 0.5f;
         private const int LaunchInstances = 2;
-        private static readonly Color BandColor = new Color(170, 204, 255);     //皮筋,同物品图与金弓银弹的弦
+        private static readonly Color BandColor = new Color(180, 72, 224);      //皮筋,同物品图
         private static readonly Color PulsarGlow = new Color(170, 204, 255);
         private static readonly Color GravitonGlow = new Color(255, 194, 11);
 

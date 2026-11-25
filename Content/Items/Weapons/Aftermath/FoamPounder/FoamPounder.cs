@@ -24,8 +24,8 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.FoamPounder
         public const float SpeedMaxMult = 1.1f;
         public const float SizeMin = 0.75f;         //泡泡体积倍率
         public const float SizeMax = 1.25f;
-        public const float MuzzleLength = 44f;      //像素,握点到喇叭口
-        public static readonly Vector2 Holdout = new(-24f, 0f);   //像素,握把对手
+        public const float MuzzleLength = 48f;      //像素,握点到喇叭口
+        public static readonly Vector2 Holdout = new(-26f, -2f);  //像素,握把对手
         public const int EssenceCost = 8;           //配方怨灵精华
         public const int LunarBarCost = 5;
         public const int SellGold = 25;

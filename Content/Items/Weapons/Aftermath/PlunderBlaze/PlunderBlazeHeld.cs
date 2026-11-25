@@ -36,17 +36,17 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PlunderBlaze
         private const float HeatFall = 0.04f;           //歇息时储罐火光每帧下降量
         private const float HoldForward = 10f;          //握把顶端离玩家中心的距离,像素
         private const float HoldDropY = 2f;             //握把顶端相对玩家中心的下沉,像素
-        //以下是在 PlunderBlaze.png(70×32,枪口朝 +X)上量出的像素坐标,除绘制原点外都相对握把顶端
-        private const float GripX = 28f;                //握把顶端,绘制原点,也是手的落点
-        private const float GripY = 21f;
+        //以下是在 PlunderBlaze.png(82×40,枪口朝 +X)上量出的像素坐标,除绘制原点外都相对握把顶端
+        private const float GripX = 40f;                //握把顶端,绘制原点,也是手的落点
+        private const float GripY = 30f;
         private const float MuzzleX = 40f;              //枪口
-        private const float MuzzleY = -4f;
-        private const float TankX = -1f;                //储罐玻璃中心
-        private const float TankY = -13f;
-        private const float VentX = 13f;                //泄压口,开始歇息时从这里冒汽
-        private const float VentY = -11f;
+        private const float MuzzleY = -5f;
+        private const float TankX = -2f;                //储罐玻璃中心
+        private const float TankY = -12f;
+        private const float VentX = 12f;                //泄压口,开始歇息时从这里冒汽
+        private const float VentY = -12f;
         private const float PilotX = 37f;               //长明火
-        private const float PilotY = -14f;
+        private const float PilotY = -15f;
         private const float ForegripX = 16f;            //枪管下沿,后手托在这里
         private const float ForegripY = 0f;
         //以下取自原版 Player.GetBackHandPosition 与 GetFrontHandPosition,同金弓银弹的持弓弹幕

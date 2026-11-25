@@ -20,8 +20,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public const float LifeCostRatio = 0.3f;    //右键代价,占最大生命
         public const int FractureTime = 36000;      //帧,10 分钟
         public const float RecoilPixels = 4f;       //像素,按本次使用进度的平方衰减
-        public static readonly Vector2 Holdout = new(-2f, 0f);          //像素,旋转点在贴图 (2, 18)
-        public static readonly Vector2 MuzzleFromPivot = new(62f, -9f); //像素,枪口在贴图 (64, 9)
+        public static readonly Vector2 Holdout = new(-14f, -6f);         //像素,旋转点在贴图 (14, 31)
+        public static readonly Vector2 MuzzleFromPivot = new(62f, -18f); //像素,枪口在贴图 (76, 13)
         public const int GelCost = 16;
         public const int SellGold = 36;
 

@@ -8748,6 +8748,240 @@ Tiles: {
 	VoidBarTile.MapEntry: 虚渺锭
 	GiantBoulderTile.MapEntry: 超大巨石
 	LavaFountain: 熔岩喷泉
+	// AzafureMinerTile.MapEntry: Azafure Miner Tile
+	// ApsychosMusicBoxTile.MapEntry: Apsychos Music Box Tile
+	// AzafurePhonographTile.MapEntry: Azafure Phonograph Tile
+	// CruiserMusicBoxTile.MapEntry: Cruiser Music Box Tile
+	// LuminarisMusicBoxTile.MapEntry: Luminaris Music Box Tile
+	// NihilityTwinsMusicBoxTile.MapEntry: Nihility Twins Music Box Tile
+	// ProphetMusicBoxTile.MapEntry: Prophet Music Box Tile
+	// ProphetMusicBoxTile2.MapEntry: Prophet Music Box Tile2
+	// SandseaDragonRelicTile.MapEntry: Sandsea Dragon Relic Tile
+	// SandseaDragonTrophyTile.MapEntry: Sandsea Dragon Trophy Tile
+	// AbyssalAltarTile.MapEntry: Abyssal Altar Tile
+	// AcropolisRelicTile.MapEntry: Acropolis Relic Tile
+	// AcropolisTrophyTile.MapEntry: Acropolis Trophy Tile
+	// ApsychosRelicTile.MapEntry: Apsychos Relic Tile
+	// ApsychosTrophyTile.MapEntry: Apsychos Trophy Tile
+	// AToilet.MapEntry: A Toilet
+	// CruiserPlushTile.MapEntry: Cruiser Plush Tile
+	// CruiserRelicTile.MapEntry: Cruiser Relic Tile
+	// CruiserTrophyTile.MapEntry: Cruiser Trophy Tile
+	// AzafureBathtubTile.MapEntry: Azafure Bathtub Tile
+	// AzafureBedTile.MapEntry: Azafure Bed Tile
+	// AzafureBookcaseTile.MapEntry: Azafure Bookcase Tile
+	// AzafureCandelabraTile.MapEntry: Azafure Candelabra Tile
+	// AzafureCandleTile.MapEntry: Azafure Candle Tile
+	// AzafureChairTile.MapEntry: Azafure Chair Tile
+	// AzafureChandelierTile.MapEntry: Azafure Chandelier Tile
+	// AzafureChestTile.MapEntry: Azafure Chest Tile
+	// AzafureClockTile.MapEntry: Azafure Clock Tile
+	// AzafureDoorClosedTile.MapEntry: Azafure Door Closed Tile
+	// AzafureDoorOpenTile.MapEntry: Azafure Door Open Tile
+	// AzafureDresserTile.MapEntry: Azafure Dresser Tile
+	// AzafureLampTile.MapEntry: Azafure Lamp Tile
+	// AzafureLanternTile.MapEntry: Azafure Lantern Tile
+	// AzafurePianoTile.MapEntry: Azafure Piano Tile
+	// AzafurePlatformTile.MapEntry: Azafure Platform Tile
+	// AzafureSinkTile.MapEntry: Azafure Sink Tile
+	// AzafureSofaTile.MapEntry: Azafure Sofa Tile
+	// AzafureTableTile.MapEntry: Azafure Table Tile
+	// AzafureWorkBenchTile.MapEntry: Azafure Work Bench Tile
+	// ChaoticBathtubTile.MapEntry: Chaotic Bathtub Tile
+	// ChaoticBedTile.MapEntry: Chaotic Bed Tile
+	// ChaoticBookcaseTile.MapEntry: Chaotic Bookcase Tile
+	// ChaoticCandelabraTile.MapEntry: Chaotic Candelabra Tile
+	// ChaoticCandleTile.MapEntry: Chaotic Candle Tile
+	// ChaoticChairTile.MapEntry: Chaotic Chair Tile
+	// ChaoticChandelierTile.MapEntry: Chaotic Chandelier Tile
+	// ChaoticChestTile.MapEntry: Chaotic Chest Tile
+	// ChaoticClockTile.MapEntry: Chaotic Clock Tile
+	// ChaoticDoorClosedTile.MapEntry: Chaotic Door Closed Tile
+	// ChaoticDoorOpenTile.MapEntry: Chaotic Door Open Tile
+	// ChaoticDresserTile.MapEntry: Chaotic Dresser Tile
+	// ChaoticLampTile.MapEntry: Chaotic Lamp Tile
+	// ChaoticLanternTile.MapEntry: Chaotic Lantern Tile
+	// ChaoticPianoTile.MapEntry: Chaotic Piano Tile
+	// ChaoticPlatformTile.MapEntry: Chaotic Platform Tile
+	// ChaoticSinkTile.MapEntry: Chaotic Sink Tile
+	// ChaoticSofaTile.MapEntry: Chaotic Sofa Tile
+	// ChaoticTableTile.MapEntry: Chaotic Table Tile
+	// ChaoticWorkBenchTile.MapEntry: Chaotic Work Bench Tile
+	// DimBearingBathtubTile.MapEntry: Dim Bearing Bathtub Tile
+	// DimBearingBedTile.MapEntry: Dim Bearing Bed Tile
+	// DimBearingBookcaseTile.MapEntry: Dim Bearing Bookcase Tile
+	// DimBearingCandelabraTile.MapEntry: Dim Bearing Candelabra Tile
+	// DimBearingCandleTile.MapEntry: Dim Bearing Candle Tile
+	// DimBearingChairTile.MapEntry: Dim Bearing Chair Tile
+	// DimBearingChandelierTile.MapEntry: Dim Bearing Chandelier Tile
+	// DimBearingChestTile.MapEntry: Dim Bearing Chest Tile
+	// DimBearingClockTile.MapEntry: Dim Bearing Clock Tile
+	// DimBearingDoorClosedTile.MapEntry: Dim Bearing Door Closed Tile
+	// DimBearingDoorOpenTile.MapEntry: Dim Bearing Door Open Tile
+	// DimBearingDresserTile.MapEntry: Dim Bearing Dresser Tile
+	// DimBearingLampTile.MapEntry: Dim Bearing Lamp Tile
+	// DimBearingLanternTile.MapEntry: Dim Bearing Lantern Tile
+	// DimBearingPianoTile.MapEntry: Dim Bearing Piano Tile
+	// DimBearingPlatformTile.MapEntry: Dim Bearing Platform Tile
+	// DimBearingSinkTile.MapEntry: Dim Bearing Sink Tile
+	// DimBearingSofaTile.MapEntry: Dim Bearing Sofa Tile
+	// DimBearingTableTile.MapEntry: Dim Bearing Table Tile
+	// DimBearingWorkBenchTile.MapEntry: Dim Bearing Work Bench Tile
+	// NihilityBathtubTile.MapEntry: Nihility Bathtub Tile
+	// NihilityBedTile.MapEntry: Nihility Bed Tile
+	// NihilityBookcaseTile.MapEntry: Nihility Bookcase Tile
+	// NihilityCandelabraTile.MapEntry: Nihility Candelabra Tile
+	// NihilityCandleTile.MapEntry: Nihility Candle Tile
+	// NihilityChairTile.MapEntry: Nihility Chair Tile
+	// NihilityChandelierTile.MapEntry: Nihility Chandelier Tile
+	// NihilityChestTile.MapEntry: Nihility Chest Tile
+	// NihilityClockTile.MapEntry: Nihility Clock Tile
+	// NihilityDoorClosedTile.MapEntry: Nihility Door Closed Tile
+	// NihilityDoorOpenTile.MapEntry: Nihility Door Open Tile
+	// NihilityDresserTile.MapEntry: Nihility Dresser Tile
+	// NihilityLampTile.MapEntry: Nihility Lamp Tile
+	// NihilityLanternTile.MapEntry: Nihility Lantern Tile
+	// NihilityPianoTile.MapEntry: Nihility Piano Tile
+	// NihilityPlatformTile.MapEntry: Nihility Platform Tile
+	// NihilitySinkTile.MapEntry: Nihility Sink Tile
+	// NihilitySofaTile.MapEntry: Nihility Sofa Tile
+	// NihilityTableTile.MapEntry: Nihility Table Tile
+	// NihilityWorkBenchTile.MapEntry: Nihility Work Bench Tile
+	// StarclusterBathtubTile.MapEntry: Starcluster Bathtub Tile
+	// StarclusterBedTile.MapEntry: Starcluster Bed Tile
+	// StarclusterBookcaseTile.MapEntry: Starcluster Bookcase Tile
+	// StarclusterCandelabraTile.MapEntry: Starcluster Candelabra Tile
+	// StarclusterCandleTile.MapEntry: Starcluster Candle Tile
+	// StarclusterChairTile.MapEntry: Starcluster Chair Tile
+	// StarclusterChandelierTile.MapEntry: Starcluster Chandelier Tile
+	// StarclusterChestTile.MapEntry: Starcluster Chest Tile
+	// StarclusterClockTile.MapEntry: Starcluster Clock Tile
+	// StarclusterDoorClosedTile.MapEntry: Starcluster Door Closed Tile
+	// StarclusterDoorOpenTile.MapEntry: Starcluster Door Open Tile
+	// StarclusterDresserTile.MapEntry: Starcluster Dresser Tile
+	// StarclusterLampTile.MapEntry: Starcluster Lamp Tile
+	// StarclusterLanternTile.MapEntry: Starcluster Lantern Tile
+	// StarclusterPianoTile.MapEntry: Starcluster Piano Tile
+	// StarclusterPlatformTile.MapEntry: Starcluster Platform Tile
+	// StarclusterSinkTile.MapEntry: Starcluster Sink Tile
+	// StarclusterSofaTile.MapEntry: Starcluster Sofa Tile
+	// StarclusterTableTile.MapEntry: Starcluster Table Tile
+	// StarclusterWorkBenchTile.MapEntry: Starcluster Work Bench Tile
+	// StarlitBathtubTile.MapEntry: Starlit Bathtub Tile
+	// StarlitBedTile.MapEntry: Starlit Bed Tile
+	// StarlitBookcaseTile.MapEntry: Starlit Bookcase Tile
+	// StarlitCandelabraTile.MapEntry: Starlit Candelabra Tile
+	// StarlitCandleTile.MapEntry: Starlit Candle Tile
+	// StarlitChairTile.MapEntry: Starlit Chair Tile
+	// StarlitChandelierTile.MapEntry: Starlit Chandelier Tile
+	// StarlitChestTile.MapEntry: Starlit Chest Tile
+	// StarlitClockTile.MapEntry: Starlit Clock Tile
+	// StarlitDoorClosedTile.MapEntry: Starlit Door Closed Tile
+	// StarlitDoorOpenTile.MapEntry: Starlit Door Open Tile
+	// StarlitDresserTile.MapEntry: Starlit Dresser Tile
+	// StarlitLampTile.MapEntry: Starlit Lamp Tile
+	// StarlitLanternTile.MapEntry: Starlit Lantern Tile
+	// StarlitPianoTile.MapEntry: Starlit Piano Tile
+	// StarlitPlatformTile.MapEntry: Starlit Platform Tile
+	// StarlitSinkTile.MapEntry: Starlit Sink Tile
+	// StarlitSofaTile.MapEntry: Starlit Sofa Tile
+	// StarlitTableTile.MapEntry: Starlit Table Tile
+	// StarlitWorkBenchTile.MapEntry: Starlit Work Bench Tile
+	// SunblazeBathtubTile.MapEntry: Sunblaze Bathtub Tile
+	// SunblazeBedTile.MapEntry: Sunblaze Bed Tile
+	// SunblazeBookcaseTile.MapEntry: Sunblaze Bookcase Tile
+	// SunblazeCandelabraTile.MapEntry: Sunblaze Candelabra Tile
+	// SunblazeCandleTile.MapEntry: Sunblaze Candle Tile
+	// SunblazeChairTile.MapEntry: Sunblaze Chair Tile
+	// SunblazeChandelierTile.MapEntry: Sunblaze Chandelier Tile
+	// SunblazeChestTile.MapEntry: Sunblaze Chest Tile
+	// SunblazeClockTile.MapEntry: Sunblaze Clock Tile
+	// SunblazeDoorClosedTile.MapEntry: Sunblaze Door Closed Tile
+	// SunblazeDoorOpenTile.MapEntry: Sunblaze Door Open Tile
+	// SunblazeDresserTile.MapEntry: Sunblaze Dresser Tile
+	// SunblazeLampTile.MapEntry: Sunblaze Lamp Tile
+	// SunblazeLanternTile.MapEntry: Sunblaze Lantern Tile
+	// SunblazePianoTile.MapEntry: Sunblaze Piano Tile
+	// SunblazePlatformTile.MapEntry: Sunblaze Platform Tile
+	// SunblazeSinkTile.MapEntry: Sunblaze Sink Tile
+	// SunblazeSofaTile.MapEntry: Sunblaze Sofa Tile
+	// SunblazeTableTile.MapEntry: Sunblaze Table Tile
+	// SunblazeWorkBenchTile.MapEntry: Sunblaze Work Bench Tile
+	// TectonicBathtubTile.MapEntry: Tectonic Bathtub Tile
+	// TectonicBedTile.MapEntry: Tectonic Bed Tile
+	// TectonicBookcaseTile.MapEntry: Tectonic Bookcase Tile
+	// TectonicCandelabraTile.MapEntry: Tectonic Candelabra Tile
+	// TectonicCandleTile.MapEntry: Tectonic Candle Tile
+	// TectonicChairTile.MapEntry: Tectonic Chair Tile
+	// TectonicChandelierTile.MapEntry: Tectonic Chandelier Tile
+	// TectonicChestTile.MapEntry: Tectonic Chest Tile
+	// TectonicClockTile.MapEntry: Tectonic Clock Tile
+	// TectonicDoorClosedTile.MapEntry: Tectonic Door Closed Tile
+	// TectonicDoorOpenTile.MapEntry: Tectonic Door Open Tile
+	// TectonicDresserTile.MapEntry: Tectonic Dresser Tile
+	// TectonicLampTile.MapEntry: Tectonic Lamp Tile
+	// TectonicLanternTile.MapEntry: Tectonic Lantern Tile
+	// TectonicPianoTile.MapEntry: Tectonic Piano Tile
+	// TectonicPlatformTile.MapEntry: Tectonic Platform Tile
+	// TectonicSinkTile.MapEntry: Tectonic Sink Tile
+	// TectonicSofaTile.MapEntry: Tectonic Sofa Tile
+	// TectonicTableTile.MapEntry: Tectonic Table Tile
+	// TectonicWorkBenchTile.MapEntry: Tectonic Work Bench Tile
+	// VoidforgedBathtubTile.MapEntry: Voidforged Bathtub Tile
+	// VoidforgedBedTile.MapEntry: Voidforged Bed Tile
+	// VoidforgedBookcaseTile.MapEntry: Voidforged Bookcase Tile
+	// VoidforgedCandelabraTile.MapEntry: Voidforged Candelabra Tile
+	// VoidforgedCandleTile.MapEntry: Voidforged Candle Tile
+	// VoidforgedChairTile.MapEntry: Voidforged Chair Tile
+	// VoidforgedChandelierTile.MapEntry: Voidforged Chandelier Tile
+	// VoidforgedChestTile.MapEntry: Voidforged Chest Tile
+	// VoidforgedClockTile.MapEntry: Voidforged Clock Tile
+	// VoidforgedDoorClosedTile.MapEntry: Voidforged Door Closed Tile
+	// VoidforgedDoorOpenTile.MapEntry: Voidforged Door Open Tile
+	// VoidforgedDresserTile.MapEntry: Voidforged Dresser Tile
+	// VoidforgedLampTile.MapEntry: Voidforged Lamp Tile
+	// VoidforgedLanternTile.MapEntry: Voidforged Lantern Tile
+	// VoidforgedPianoTile.MapEntry: Voidforged Piano Tile
+	// VoidforgedPlatformTile.MapEntry: Voidforged Platform Tile
+	// VoidforgedSinkTile.MapEntry: Voidforged Sink Tile
+	// VoidforgedSofaTile.MapEntry: Voidforged Sofa Tile
+	// VoidforgedTableTile.MapEntry: Voidforged Table Tile
+	// VoidforgedWorkBenchTile.MapEntry: Voidforged Work Bench Tile
+	// WyrmtoothBathtubTile.MapEntry: Wyrmtooth Bathtub Tile
+	// WyrmtoothBedTile.MapEntry: Wyrmtooth Bed Tile
+	// WyrmtoothBookcaseTile.MapEntry: Wyrmtooth Bookcase Tile
+	// WyrmtoothCandelabraTile.MapEntry: Wyrmtooth Candelabra Tile
+	// WyrmtoothCandleTile.MapEntry: Wyrmtooth Candle Tile
+	// WyrmtoothChairTile.MapEntry: Wyrmtooth Chair Tile
+	// WyrmtoothChandelierTile.MapEntry: Wyrmtooth Chandelier Tile
+	// WyrmtoothChestTile.MapEntry: Wyrmtooth Chest Tile
+	// WyrmtoothClockTile.MapEntry: Wyrmtooth Clock Tile
+	// WyrmtoothDoorClosedTile.MapEntry: Wyrmtooth Door Closed Tile
+	// WyrmtoothDoorOpenTile.MapEntry: Wyrmtooth Door Open Tile
+	// WyrmtoothDresserTile.MapEntry: Wyrmtooth Dresser Tile
+	// WyrmtoothLampTile.MapEntry: Wyrmtooth Lamp Tile
+	// WyrmtoothLanternTile.MapEntry: Wyrmtooth Lantern Tile
+	// WyrmtoothPianoTile.MapEntry: Wyrmtooth Piano Tile
+	// WyrmtoothPlatformTile.MapEntry: Wyrmtooth Platform Tile
+	// WyrmtoothSinkTile.MapEntry: Wyrmtooth Sink Tile
+	// WyrmtoothSofaTile.MapEntry: Wyrmtooth Sofa Tile
+	// WyrmtoothTableTile.MapEntry: Wyrmtooth Table Tile
+	// WyrmtoothWorkBenchTile.MapEntry: Wyrmtooth Work Bench Tile
+	// LuminarisRelicTile.MapEntry: Luminaris Relic Tile
+	// LuminarisTrophyTile.MapEntry: Luminaris Trophy Tile
+	// NihilityTwinRelicTile.MapEntry: Nihility Twin Relic Tile
+	// NihilityTwinTrophyTile.MapEntry: Nihility Twin Trophy Tile
+	// ProphetRelicTile.MapEntry: Prophet Relic Tile
+	// ProphetTrophyTile.MapEntry: Prophet Trophy Tile
+	// TheHeatDeath.MapEntry: The Heat Death
+	// VoidCandleTile.MapEntry: Void Candle Tile
+	// VoidDestroyerRelicTile.MapEntry: Void Destroyer Relic Tile
+	// VoidDestroyerTrophyTile.MapEntry: Void Destroyer Trophy Tile
+	// VoidMonolithTile.MapEntry: Void Monolith Tile
+	// VoidSlimeRelicTile.MapEntry: Void Slime Relic Tile
+	// VoidSlimeTrophyTile.MapEntry: Void Slime Trophy Tile
+	// VoidToiletTile.MapEntry: Void Toilet Tile
+	// VoidWellTile.MapEntry: Void Well Tile
 }
 
 Misc.HotkeyNotBound: "[未绑定]"

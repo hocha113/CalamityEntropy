@@ -166,7 +166,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.FoamPounder
             Vector2 squash = new Vector2(1f + s, 1f - s) * Projectile.scale;
             Color body = Color.Lerp(lightColor, Color.White, 0.5f) * fade;
             Main.EntitySpriteDraw(tex, pos, null, body, 0f, tex.Size() / 2f, squash, SpriteEffects.None);
-            Texture2D bloom = CEExtraAssets.Glow2;
+            Texture2D bloom = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(bloom, pos, null, new Color(90, 160, 255, 0) * (0.35f * fade), 0f, bloom.Size() / 2f, BloomSize * Projectile.scale / bloom.Width, SpriteEffects.None);
             return false;
         }

@@ -2,6 +2,7 @@
 using CalamityEntropy.Common;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
+using CalamityEntropy.Core.Graphics;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -140,12 +141,15 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
             float t = Projectile.localAI[0] / Lifetime;
             float easeOut = 1f - (1f - t) * (1f - t);
             Vector2 center = Projectile.Center - Main.screenPosition;
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float puffFade = (1f - t) * (1f - t);
             Main.EntitySpriteDraw(glow, center, null, IceWhite * (PuffOpacity * puffFade), 0f, glow.Size() / 2f, Radius * PuffSize / GlowRadiusAtOne * (PuffGrowStart + PuffGrowRange * easeOut), SpriteEffects.None);
             Texture2D ring = CEExtraAssets.HollowCircleSoftEdge;
             float ringRadius = Radius * MathHelper.Lerp(RingStart, RingEnd, easeOut);
-            Main.EntitySpriteDraw(ring, center, null, Color.Lerp(IceWhite, DeepBlue, t) * (RingOpacity * (1f - t)), 0f, ring.Size() / 2f, ringRadius / RingRadiusAtOne, SpriteEffects.None);
+            Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied, SamplerState.LinearClamp);
+            Color ringColor = Color.Lerp(IceWhite, DeepBlue, t) with { A = (byte)MathHelper.Clamp(255f * RingOpacity * (1f - t), 0f, 255f) };
+            Main.EntitySpriteDraw(ring, center, null, ringColor, 0f, ring.Size() / 2f, ringRadius / RingRadiusAtOne, SpriteEffects.None);
+            Main.spriteBatch.ExitShaderRegion();
             return false;
         }
     }

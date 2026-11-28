@@ -48,7 +48,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StellarFury
         public const float TileSparkSpread = 1.2f;      //弧度,撞墙往回溅
         public const float SparkMinSpeed = 3f;          //像素每帧
         public const float SparkMaxSpeed = 8f;
-        public const float SparkScale = 0.5f;
+        public const float SparkScale = 0.05f;
         public const int SparkLife = 14;                //帧
         public const float ImpactPitch = 0.85f;
         public const float ImpactVolume = 0.4f;

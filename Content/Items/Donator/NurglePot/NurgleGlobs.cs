@@ -292,7 +292,7 @@ namespace CalamityEntropy.Content.Items.Donator.NurglePot
 
         public override bool PreDraw(ref Color lightColor) {
             //热光垫在本体下面:A=0 的颜色在默认批次里等价加法混合,不用切混合状态
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float pulse = 0.7f + 0.3f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 9f + Projectile.whoAmI);
             Color heat = new Color(255, 140, 40) * (0.45f * pulse);
             heat.A = 0;

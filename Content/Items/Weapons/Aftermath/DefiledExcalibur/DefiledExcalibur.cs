@@ -560,7 +560,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.DefiledExcalibur
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 origin = tex.Size() * 0.5f;
             Vector2 half = Projectile.Size * 0.5f;
             for (int i = Afterimages - 1; i > 0; i--) {

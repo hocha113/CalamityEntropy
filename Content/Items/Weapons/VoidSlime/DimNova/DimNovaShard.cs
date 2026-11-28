@@ -142,7 +142,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
                 }
             }
             float charge = Utils.GetLerpValue(SpreadFrames, SpreadFrames + HoldFrames, Age, true);
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 center = Projectile.Center - Main.screenPosition;
             Main.EntitySpriteDraw(glow, center, null, (GlowBlue with { A = 0 }) * MathHelper.Lerp(GlowOpacity, GlowOpacityCharged, charge), 0f, glow.Size() / 2f, GlowScale * Projectile.scale, SpriteEffects.None);
             Main.EntitySpriteDraw(tex, center, null, body, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None);

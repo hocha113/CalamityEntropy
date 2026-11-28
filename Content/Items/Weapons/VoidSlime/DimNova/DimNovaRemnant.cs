@@ -241,7 +241,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
 
             Vector2 bob = homing ? Vector2.Zero : Vector2.UnitY * (MathF.Sin(phase) * BobHeight);
             Vector2 center = Projectile.Center + bob - Main.screenPosition;
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(glow, center, null, (GlowBlue with { A = 0 }) * ((homing ? GlowOpacityHoming : GlowOpacity) * fade), 0f, glow.Size() / 2f, GlowScale * scale, SpriteEffects.None);
             Main.EntitySpriteDraw(tex, center, null, body, MathF.Sin(phase * SwayRate) * SwayAngle, origin, scale, SpriteEffects.None);
             return false;

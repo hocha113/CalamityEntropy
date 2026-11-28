@@ -246,7 +246,7 @@ namespace CalamityEntropy.Content.Items.Donator
             Main.EntitySpriteDraw(tex, drawPos, null, lightColor, rot, origin, Projectile.scale, effect);
 
             //晶石辉光:A=0 走同批次加法,施放瞬间提亮
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 tip = TipPos + Owner.gfxOffY * Vector2.UnitY - Main.screenPosition;
             Color deep = NightPalette.Deep * (0.7f * tipGlow);
             deep.A = 0;

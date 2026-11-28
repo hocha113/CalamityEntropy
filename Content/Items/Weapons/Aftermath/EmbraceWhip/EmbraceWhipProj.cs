@@ -125,7 +125,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.EmbraceWhip
             Projectile.FillWhipControlPoints(Projectile, points);
             float glow = SwingGlow();
             if (glow > 0f) {
-                Texture2D tex = CEUtils.getExtraTex("Glow2");
+                Texture2D tex = CEUtils.getExtraTex("Glow");
                 //A为0的颜色在常规混合下等同叠加发光,不必重开画布
                 Main.EntitySpriteDraw(tex, points[^1] - Main.screenPosition, null, SunGlow * (SunGlowAlpha * glow), 0f, tex.Size() / 2f, SunGlowScale * (0.7f + 0.3f * glow), SpriteEffects.None);
             }

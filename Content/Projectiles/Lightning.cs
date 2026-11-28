@@ -132,7 +132,7 @@ namespace CalamityEntropy.Content.Projectiles
             if (points.Count < 1) {
                 return false;
             }
-            Texture2D lm = CEExtraAssets.Glow2;
+            Texture2D lm = CEExtraAssets.Glow;
             float lw = 0.7f * ((36f - Projectile.ai[0]) / 36f);
             Color color = Color.White;
             if (Projectile.ai[2] == 1) {

@@ -294,7 +294,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.FishherdUrn
                     Main.EntitySpriteDraw(tex, pos, frame, body * (TrailAlpha * k), Projectile.oldRot[i], origin, Projectile.scale, Flip(Projectile.oldRot[i]));
                 }
             }
-            Texture2D glow = CEUtils.getExtraTex("Glow2");
+            Texture2D glow = CEUtils.getExtraTex("Glow");
             Vector2 center = Projectile.Center - Main.screenPosition;
             Main.EntitySpriteDraw(glow, center, null, GlowColor * GlowAlpha, 0f, glow.Size() / 2f, GlowScale, SpriteEffects.None);
             Main.EntitySpriteDraw(tex, center, frame, body, Projectile.rotation, origin, Projectile.scale, Flip(Projectile.rotation));

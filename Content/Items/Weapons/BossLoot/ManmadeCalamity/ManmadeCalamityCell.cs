@@ -112,7 +112,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 origin = tex.Size() / 2f;
             Vector2 half = Projectile.Size / 2f;
             float opacity = Projectile.Opacity;

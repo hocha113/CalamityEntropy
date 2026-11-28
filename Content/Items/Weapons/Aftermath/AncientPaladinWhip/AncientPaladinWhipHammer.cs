@@ -185,7 +185,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.AncientPaladinWhip
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
-            Texture2D glow = CEUtils.getExtraTex("Glow2");
+            Texture2D glow = CEUtils.getExtraTex("Glow");
             Vector2 origin = tex.Size() / 2f;
             float opacity = Opacity();
             for (int i = Projectile.oldPos.Length - 1; i > 0; i--) {

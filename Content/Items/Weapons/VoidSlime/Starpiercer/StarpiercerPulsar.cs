@@ -117,7 +117,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
                 float scale = MathHelper.Lerp(1f, TrailScaleEnd, progress) * Projectile.scale;
                 Main.EntitySpriteDraw(texture, position, null, color, Projectile.oldRot[i], origin, scale, SpriteEffects.None);
             }
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 center = Projectile.Center - Main.screenPosition;
             Main.EntitySpriteDraw(glow, center, null, GlowColor with { A = 0 } * GlowOpacity, 0f, glow.Size() * 0.5f, GlowSize * Projectile.scale / glow.Width, SpriteEffects.None);
             Main.EntitySpriteDraw(texture, center, null, Color.White, Projectile.rotation, origin, Projectile.scale * pulse, SpriteEffects.None);

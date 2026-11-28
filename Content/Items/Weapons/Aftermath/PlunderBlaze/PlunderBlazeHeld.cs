@@ -275,7 +275,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PlunderBlaze
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, lightColor, Projectile.rotation, origin, Projectile.scale, flip ? SpriteEffects.FlipVertically : SpriteEffects.None);
 
             //火光都用 A=0 的颜色在默认批次里叠加,不切批次
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float flicker = 1f + PilotFlicker * MathF.Sin(Main.GlobalTimeWrappedHourly * PilotFlickerSpeed);
             DrawSoftGlow(glow, PartPosition(TankX, TankY), TankColor, TankGlowSize, TankGlowOpacity * heat);
             DrawSoftGlow(glow, PartPosition(PilotX, PilotY), PilotColor, PilotGlowSize * flicker, PilotGlowOpacity);

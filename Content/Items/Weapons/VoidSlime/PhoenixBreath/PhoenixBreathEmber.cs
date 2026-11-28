@@ -144,7 +144,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
                 float scale = MathHelper.Lerp(1f, TrailScaleEnd, progress) * Projectile.scale;
                 Main.EntitySpriteDraw(texture, position, frame, color, Projectile.oldRot[i], origin, scale, SpriteEffects.None);
             }
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 center = Projectile.Center - Main.screenPosition;
             Main.EntitySpriteDraw(glow, center, null, GlowColor with { A = 0 } * (GlowOpacity * opacity), 0f, glow.Size() * 0.5f, GlowSize * Projectile.scale / glow.Width, SpriteEffects.None);
             Main.EntitySpriteDraw(texture, center, frame, Color.White * opacity, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None);

@@ -211,7 +211,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, lightColor, Projectile.rotation, origin, Projectile.scale, flip ? SpriteEffects.FlipVertically : SpriteEffects.None);
 
             //光晕用 A=0 的颜色在默认批次里叠加,不切批次
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 aim = Projectile.rotation.ToRotationVector2();
             Color beam = BeamTint();
             DrawSoftGlow(glow, PartPoint(Projectile.Center, aim, EmitterX, UpperEmitterY), beam, EmitterGlowSize, EmitterGlowOpacity);

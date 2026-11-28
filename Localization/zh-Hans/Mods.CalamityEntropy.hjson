@@ -2546,8 +2546,17 @@ Items: {
 	}
 
 	Requiem: {
-		// DisplayName: Requiem
-		// Tooltip: ""
+		DisplayName: 安息
+		Tooltip:
+			'''
+			交替发射三发穿甲弹和两发充能弹
+			充能弹在命中时释放弹片爆炸并恢复少量生命值
+			右键点击消耗大量生命值发射一发安息穿甲弹
+			安息弹在命中时造成极高的伤害，同时撕裂敌人的防御
+			发射安息弹会让你[cebuff:CalamityEntropy/RequiemFracture]10分钟
+			[cebuff:CalamityEntropy/RequiemFracture]期间无法使用右键
+			“你的身体已达极限”
+			'''
 	}
 
 	GrudgeCard: {
@@ -6542,23 +6551,38 @@ Items: {
 	}
 
 	AetherRay: {
-		// DisplayName: Aether Ray
-		// Tooltip: ""
+		DisplayName: 以太射线
+		Tooltip:
+			'''
+			召唤一个镭射浮游炮和你一起开火
+			使用时发射蓝色伽玛射线
+			同时按住右键会禁用浮游炮并发射伤害更高的彩虹射线
+			'''
 	}
 
 	StarBlessing: {
-		// DisplayName: Star Blessing
-		// Tooltip: ""
+		DisplayName: 群星之祝
+		Tooltip:
+			'''
+			{$CommonItemTooltip.SummonTagDamage}
+			12%召唤标记暴击率
+			{$CommonItemTooltip.Whips}
+			挥鞭时释放紫色星宿
+			'''
 	}
 
 	StarDance: {
-		// DisplayName: Star Dance
-		// Tooltip: ""
+		DisplayName: 星舞
+		Tooltip:
+			'''
+			发射大量注魔的星体能量球
+			“生生不息”
+			'''
 	}
 
 	StellarFury: {
-		// DisplayName: Stellar Fury
-		// Tooltip: ""
+		DisplayName: 星之怒
+		Tooltip: 投射出一个迷你黑洞
 	}
 }
 
@@ -7639,26 +7663,26 @@ Projectiles: {
 	SatelliteStaffFlare.DisplayName: 耀斑射线
 	SatelliteStaffExplosion.DisplayName: 耀斑爆炸
 	BloodforgedEmberHeld.DisplayName: 炼血烬焰
-	// AetherRayBeam.DisplayName: Aether Ray Beam
-	// AetherRayBolt.DisplayName: Aether Ray Bolt
-	// AetherRayDrone.DisplayName: Aether Ray Drone
-	// AetherRayHeld.DisplayName: Aether Ray Held
-	// RequiemBlackGun.DisplayName: Requiem Black Gun
-	// RequiemCharger.DisplayName: Requiem Charger
-	// RequiemCrossBlast.DisplayName: Requiem Cross Blast
-	// RequiemPiercer.DisplayName: Requiem Piercer
-	// RequiemRound.DisplayName: Requiem Round
-	// RequiemShrapnel.DisplayName: Requiem Shrapnel
-	// StarBlessingCluster.DisplayName: Star Blessing Cluster
-	// StarBlessingConstellation.DisplayName: Star Blessing Constellation
-	// StarBlessingProj.DisplayName: Star Blessing Proj
-	// StarDanceOrbBlue.DisplayName: Star Dance Orb Blue
-	// StarDanceOrbOrange.DisplayName: Star Dance Orb Orange
-	// StarDanceOrbRed.DisplayName: Star Dance Orb Red
-	// StarDanceOrbSilver.DisplayName: Star Dance Orb Silver
-	// StarDanceOrbYellow.DisplayName: Star Dance Orb Yellow
-	// StellarFuryHole.DisplayName: Stellar Fury Hole
-	// StellarFuryMissile.DisplayName: Stellar Fury Missile
+	AetherRayBeam.DisplayName: 伽玛射线
+	AetherRayBolt.DisplayName: 蓝色激光弹
+	AetherRayDrone.DisplayName: 镭射浮游炮
+	AetherRayHeld.DisplayName: 以太射线
+	RequiemBlackGun.DisplayName: 黑色大口径手枪
+	RequiemCharger.DisplayName: 银色充能弹
+	RequiemCrossBlast.DisplayName: 金色十字架
+	RequiemPiercer.DisplayName: 金色穿甲弹
+	RequiemRound.DisplayName: 安息弹
+	RequiemShrapnel.DisplayName: 弹片爆炸
+	StarBlessingCluster.DisplayName: 紫色星簇
+	StarBlessingConstellation.DisplayName: 紫色星座
+	StarBlessingProj.DisplayName: 群星之祝
+	StarDanceOrbBlue.DisplayName: 蓝色能量球
+	StarDanceOrbOrange.DisplayName: 橙色能量球
+	StarDanceOrbRed.DisplayName: 红色能量球
+	StarDanceOrbSilver.DisplayName: 银白色能量球
+	StarDanceOrbYellow.DisplayName: 黄色能量球
+	StellarFuryHole.DisplayName: 迷你黑洞
+	StellarFuryMissile.DisplayName: 黑色魔法导弹
 }
 
 LegendTooltip: - 传奇物品 -
@@ -8401,13 +8425,13 @@ Buffs: {
 	}
 
 	RequiemFracture: {
-		// DisplayName: Requiem Fracture
-		// Description: Mods.CalamityEntropy.Buffs.RequiemFracture.Description
+		DisplayName: 骨折
+		Description: 你的手臂被震断了
 	}
 
 	RequiemShatter: {
-		// DisplayName: Requiem Shatter
-		// Description: Mods.CalamityEntropy.Buffs.RequiemShatter.Description
+		DisplayName: 安息
+		Description: 防御力降低30
 	}
 }
 

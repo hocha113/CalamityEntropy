@@ -306,7 +306,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, lightColor, Projectile.rotation, origin, Projectile.scale, effects);
 
             //火光都用 A=0 的颜色在默认批次里叠加,不切批次
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float time = Main.GlobalTimeWrappedHourly;
             float pulse = 1f + WindowPulse * MathF.Sin(time * WindowPulseSpeed);
             DrawSoftGlow(glow, PartPosition(WindowX, WindowY), WindowColor, WindowGlowSize * pulse, WindowGlowOpacity);

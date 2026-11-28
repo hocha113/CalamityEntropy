@@ -255,7 +255,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             Main.EntitySpriteDraw(GlowTex.Value, position, frame, Color.White, Projectile.rotation, origin, Projectile.scale, effects);
 
             //火光都用 A=0 的颜色在默认批次里叠加,不切批次
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float time = Main.GlobalTimeWrappedHourly;
             float pulse = 1f + OrbPulse * MathF.Sin(time * OrbPulseSpeed);
             float flicker = 1f + PilotFlicker * MathF.Sin(time * PilotFlickerSpeed);

@@ -121,9 +121,9 @@ namespace CalamityEntropy.Core.Integrations.BossLog
             Line(sb, center - new Vector2(0f, size), center + new Vector2(0f, size), thick, c);
         }
 
-        /// <summary>Glow 用 Glow2,绘制时把 A 写成 0 做加色,size 是直径</summary>
+        /// <summary>Glow 用 Glow,绘制时把 A 写成 0 做加色,size 是直径</summary>
         public static void Glow(SpriteBatch sb, Vector2 center, Vector2 size, Color c) {
-            Texture2D g = CEExtraAssets.Glow2;
+            Texture2D g = CEExtraAssets.Glow;
             if (g == null) {
                 return;
             }

@@ -238,7 +238,7 @@ namespace CalamityEntropy.Content.Items.Donator.LightDarkDagger
             float rot = facing > 0 ? angle + MathHelper.PiOver4 : angle + MathHelper.Pi * 0.75f;
             Color glow = LDPalette.Tone(light) * (0.35f * knifeAlpha);
             glow.A = 0;
-            Texture2D glowTex = CEExtraAssets.Glow2;
+            Texture2D glowTex = CEExtraAssets.Glow;
             Vector2 bladeMid = drawPos + angle.ToRotationVector2() * 18f;
             Main.EntitySpriteDraw(glowTex, bladeMid, null, glow, 0f, glowTex.Size() / 2f, 0.18f, SpriteEffects.None);
             Main.EntitySpriteDraw(tex, drawPos, null, lightColor * knifeAlpha, rot, origin, Projectile.scale, effect);

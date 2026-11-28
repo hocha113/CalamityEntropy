@@ -137,7 +137,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
             }
             Texture2D flare = TextureAssets.Extra[ExtrasID.SharpTears].Value;
             Vector2 flareOrigin = flare.Size() / 2f;
-            Texture2D dot = CEExtraAssets.Glow2;
+            Texture2D dot = CEExtraAssets.Glow;
             Vector2 dotOrigin = dot.Size() / 2f;
             for (int i = 0; i < stars.Length; i++) {
                 float appear = i * per;

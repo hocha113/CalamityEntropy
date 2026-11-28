@@ -36,7 +36,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         public const float TileSparkSpread = 1.2f;      //弧度,撞墙往回溅
         public const float SparkMinSpeed = 2f;          //像素每帧
         public const float SparkMaxSpeed = 7f;
-        public const float SparkScale = 0.45f;
+        public const float SparkScale = 0.045f;
         public const int SparkLife = 12;                //帧
         public const float FirePitchMin = 1.15f;
         public const float FirePitchMax = 1.35f;

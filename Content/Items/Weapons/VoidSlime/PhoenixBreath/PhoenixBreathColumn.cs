@@ -216,7 +216,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
                 }
             }
             if (length < reach - ScanStep) {
-                Texture2D glow = CEExtraAssets.Glow2;
+                Texture2D glow = CEExtraAssets.Glow;
                 Main.EntitySpriteDraw(glow, start + aim * length, null, SplashColor with { A = 0 } * SplashOpacity, 0f, glow.Size() * 0.5f, SplashSize * scale / glow.Width, SpriteEffects.None);
             }
             return false;

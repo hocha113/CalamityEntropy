@@ -326,7 +326,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ChurchDefender
                 }
             }
             Main.EntitySpriteDraw(tex, pos, null, lightColor, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None);
-            Texture2D bloom = CEExtraAssets.Glow2;
+            Texture2D bloom = CEExtraAssets.Glow;
             Vector2 head = pos + Projectile.rotation.ToRotationVector2() * HeadOffset;
             Main.EntitySpriteDraw(bloom, head, null, glow * (0.35f + 0.65f * Pulse), 0f, bloom.Size() / 2f, HeadGlowSize / bloom.Width, SpriteEffects.None);
             return false;

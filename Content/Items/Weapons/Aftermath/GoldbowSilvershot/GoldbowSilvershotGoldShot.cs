@@ -152,7 +152,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.GoldbowSilvershot
                 CEUtils.drawLine(previous, point, core * (TrailOpacity * fade), width * fade * CoreWidthRatio);
                 previous = point;
             }
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float glowSize = MathHelper.Lerp(HeadGlowMinSize, HeadGlowMaxSize, tier);
             Main.EntitySpriteDraw(glow, Projectile.Center - Main.screenPosition, null, trail * HeadGlowOpacity, 0f, glow.Size() * 0.5f, glowSize / glow.Width, SpriteEffects.None);
             Texture2D texture = TextureAssets.Projectile[Type].Value;

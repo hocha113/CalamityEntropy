@@ -147,7 +147,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
             List<Vector2> points = new();
             Projectile.FillWhipControlPoints(Projectile, points);
             List<int> anchors = Anchors(points.Count);
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 origin = glow.Size() / 2f;
             //A为0的颜色在常规混合下等同叠加发光
             for (int k = 1; k < anchors.Count; k++) {

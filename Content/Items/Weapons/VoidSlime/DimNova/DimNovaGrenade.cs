@@ -304,7 +304,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
             float pulse = 0.5f + 0.5f * MathF.Sin(pulsePhase);
             float glowScale = (armed ? GlowScaleArmed : GlowScale) * (PulseScaleMin + PulseScaleRange * pulse) * Projectile.scale;
             float glowOpacity = armed ? GlowOpacityArmed : GlowOpacity;
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 glowOrigin = glow.Size() / 2f;
             Main.EntitySpriteDraw(glow, center, null, (GlowBlue with { A = 0 }) * glowOpacity, 0f, glowOrigin, glowScale, SpriteEffects.None);
             Main.EntitySpriteDraw(tex, center, null, body, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None);

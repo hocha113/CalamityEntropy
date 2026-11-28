@@ -372,7 +372,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.GoldbowSilvershot
             if (!silver && Counter >= MaxChargeFrames) {
                 size *= 1f + GlowPulse * MathF.Sin(Counter * GlowPulseSpeed);
             }
-            Texture2D glowTexture = CEExtraAssets.Glow2;
+            Texture2D glowTexture = CEExtraAssets.Glow;
             Color glowColor = (silver ? SilverColor : GoldColor) with { A = 0 };
             Main.EntitySpriteDraw(glowTexture, center - Main.screenPosition, null, glowColor * (GlowOpacity * glow), 0f, glowTexture.Size() * 0.5f, size / glowTexture.Width, SpriteEffects.None);
 

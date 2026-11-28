@@ -292,7 +292,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SorrowMirror
             Vector2 pos = Projectile.Center - Main.screenPosition;
             float flash = flashTimer / (float)FlashFrames;
             Color glow = Additive(ModeColor);
-            Texture2D bloom = CEExtraAssets.Glow2;
+            Texture2D bloom = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(bloom, pos, null, glow * ((0.25f + 0.45f * flash) * opacity), 0f, bloom.Size() / 2f, BackGlowSize / bloom.Width, SpriteEffects.None);
             Color body = Color.Lerp(lightColor, Color.White, 0.6f) * opacity;
             Main.EntitySpriteDraw(tex, pos, null, body, Projectile.rotation, tex.Size() / 2f, Projectile.scale, SpriteEffects.None);
@@ -423,7 +423,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SorrowMirror
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = Projectile.GetTexture();
-            Texture2D bloom = CEExtraAssets.Glow2;
+            Texture2D bloom = CEExtraAssets.Glow;
             int fh = tex.Height / Frames;
             Vector2 pos = Projectile.Center - Main.screenPosition;
             if (!Blasting) {
@@ -602,7 +602,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SorrowMirror
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = Projectile.GetTexture();
-            Texture2D bloom = CEExtraAssets.Glow2;
+            Texture2D bloom = CEExtraAssets.Glow;
             Vector2 origin = tex.Size() / 2f;
             for (int i = 1; i < Projectile.oldPos.Length; i++) {
                 if (Projectile.oldPos[i] == Vector2.Zero)
@@ -739,7 +739,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SorrowMirror
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = Projectile.GetTexture();
             Vector2 pos = Projectile.Center - Main.screenPosition;
-            Texture2D bloom = CEExtraAssets.Glow2;
+            Texture2D bloom = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(bloom, pos, null, new Color(140, 180, 255, 0) * 0.25f, 0f, bloom.Size() / 2f, GlowSize / bloom.Width, SpriteEffects.None);
             Color body = Color.Lerp(lightColor, new Color(210, 230, 255), 0.4f);
             Main.EntitySpriteDraw(tex, pos, null, body, Projectile.rotation, tex.Size() / 2f, Projectile.scale, SpriteEffects.None);

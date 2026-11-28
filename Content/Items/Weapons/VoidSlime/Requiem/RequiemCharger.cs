@@ -98,7 +98,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
             Texture2D tex = TextureAssets.Projectile[Type].Value;
             Vector2 pos = Projectile.Center - Main.screenPosition;
             Main.EntitySpriteDraw(tex, pos, null, Color.White * Projectile.Opacity, Projectile.rotation, tex.Size() / 2f, Projectile.scale, SpriteEffects.None);
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float pulse = 1f + CorePulse * MathF.Sin(Projectile.timeLeft * CorePulseSpeed);
             Color core = RequiemVfx.VoidBlue;
             core.A = 0;

@@ -246,7 +246,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
 
         /// <summary>身心星芒:两张正交拉伸的白星贴图加色叠画,随时间轻微缩放,冲刺时放大(战斗端同式)</summary>
         private void DrawStar(SpriteBatch sb) {
-            Texture2D star = CEExtraAssets.StarTexture_White;
+            Texture2D star = CEExtraAssets.StarTexture;
             if (star == null) {
                 return;
             }

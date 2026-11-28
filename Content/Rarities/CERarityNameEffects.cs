@@ -215,9 +215,9 @@ namespace CalamityEntropy.Content.Rarities
             sb.Draw(tex, center, null, Additive(color), 0f, tex.Size() * 0.5f, size / tex.Width, SpriteEffects.None, 0f);
         }
 
-        /// <summary>四芒星光点(StarTexture_White,恒 A=0 加色),size 为直径像素</summary>
+        /// <summary>四芒星光点(StarTexture,恒 A=0 加色),size 为直径像素</summary>
         public static void DrawStar(SpriteBatch sb, Vector2 center, float size, Color color, float rotation = 0f) {
-            Texture2D tex = CEExtraAssets.StarTexture_White;
+            Texture2D tex = CEExtraAssets.StarTexture;
             if (tex == null) {
                 return;
             }

@@ -70,7 +70,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         public const float WallSparkSpread = 1.1f;      //弧度
         public const float WallSparkMinSpeed = 2f;      //像素每帧
         public const float WallSparkMaxSpeed = 6f;
-        public const float WallSparkScale = 0.45f;
+        public const float WallSparkScale = 0.045f;
         public const int WallSparkLife = 12;            //帧
         public const int MoteChance = 4;                //每帧 1/4
         public const float MoteDrift = 1.2f;            //像素每帧,横向漂开
@@ -83,7 +83,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         public const float HitSparkSpread = 0.6f;       //弧度,顺射线方向散开
         public const float HitSparkMinSpeed = 3f;       //像素每帧
         public const float HitSparkMaxSpeed = 8f;
-        public const float HitSparkScale = 0.5f;
+        public const float HitSparkScale = 0.05f;
         public const int HitSparkLife = 12;             //帧
         public static readonly Vector2 SparkSquash = new(0.3f, 1f);
         public static readonly Color BeamColor = new(85, 138, 255);

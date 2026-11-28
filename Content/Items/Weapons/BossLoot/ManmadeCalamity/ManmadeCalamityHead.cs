@@ -359,7 +359,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 
         private void DrawHead(Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 origin = tex.Size() / 2f;
             Vector2 glowOrigin = glow.Size() / 2f;
             Vector2 half = Projectile.Size / 2f;

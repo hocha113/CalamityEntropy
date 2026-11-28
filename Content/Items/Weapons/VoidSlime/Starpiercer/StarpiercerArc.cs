@@ -124,7 +124,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
                 CEUtils.drawLine(previous, point, CoreColor * fade, CoreWidth * Projectile.scale);
                 previous = point;
             }
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Texture2D texture = TextureAssets.Projectile[Type].Value;
             Vector2 center = Projectile.Center - Main.screenPosition;
             Main.EntitySpriteDraw(glow, center, null, GlowColor with { A = 0 } * HeadGlowOpacity, 0f, glow.Size() * 0.5f, HeadGlowSize * Projectile.scale / glow.Width, SpriteEffects.None);

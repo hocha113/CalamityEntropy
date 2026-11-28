@@ -160,7 +160,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
             }
             Texture2D body = TextureAssets.Projectile[Type].Value;
             Texture2D flare = this.getTextureAlt(FlareSuffix);
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             float age = Projectile.ai[1];
             float spin = Projectile.rotation;
             Vector2 axis = Projectile.Center - Main.screenPosition;

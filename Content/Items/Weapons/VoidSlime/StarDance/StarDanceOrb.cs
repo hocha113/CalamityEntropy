@@ -170,7 +170,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarDance
                 Vector2 pos = Projectile.oldPos[i] + Projectile.Size / 2f - Main.screenPosition;
                 Main.EntitySpriteDraw(tex, pos, null, Color.White * (AfterimageOpacity * fade), 0f, origin, scale * MathHelper.Lerp(AfterimageMinScale, 1f, fade), SpriteEffects.None);
             }
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 center = Projectile.Center - Main.screenPosition;
             //A为0的颜色在常规混合下等同叠加发光
             Main.EntitySpriteDraw(glow, center, null, (Body with { A = 0 }) * GlowOpacity, 0f, glow.Size() / 2f, GlowScale * scale, SpriteEffects.None);

@@ -303,7 +303,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
             if (charge >= 1f) {
                 size *= 1f + GlowPulse * MathF.Sin(Counter * GlowPulseSpeed);
             }
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Color glowColor = (graviton ? GravitonGlow : PulsarGlow) with { A = 0 };
             Main.EntitySpriteDraw(glow, pouch - Main.screenPosition, null, glowColor * (GlowOpacity * charge), 0f, glow.Size() * 0.5f, size * Projectile.scale / glow.Width, SpriteEffects.None);
 

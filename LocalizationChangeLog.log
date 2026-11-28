@@ -1964,3 +1964,37 @@
 [Mods.CalamityEntropy.Items.BloodforgedEmber.DisplayName] - added // 炼血烬焰:血手持镰三段连斩的魔法镰刀
 [Mods.CalamityEntropy.Items.BloodforgedEmber.Tooltip] - added
 [Mods.CalamityEntropy.Projectiles.BloodforgedEmberHeld.DisplayName] - added
+[Mods.CalamityEntropy.Items.Requiem.DisplayName] - added // 日月与史莱姆系列 C3:安息
+[Mods.CalamityEntropy.Items.Requiem.Tooltip] - added
+[Mods.CalamityEntropy.Projectiles.RequiemPiercer.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemCharger.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemShrapnel.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemBlackGun.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemRound.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemCrossBlast.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.RequiemFracture.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.RequiemFracture.Description] - added
+[Mods.CalamityEntropy.Buffs.RequiemShatter.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.RequiemShatter.Description] - added
+[Mods.CalamityEntropy.Items.AetherRay.DisplayName] - added // 日月与史莱姆系列 C5:以太射线与星之怒
+[Mods.CalamityEntropy.Items.AetherRay.Tooltip] - added
+[Mods.CalamityEntropy.Items.StellarFury.DisplayName] - added
+[Mods.CalamityEntropy.Items.StellarFury.Tooltip] - added
+[Mods.CalamityEntropy.Projectiles.AetherRayHeld.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.AetherRayBeam.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.AetherRayDrone.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.AetherRayBolt.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StellarFuryMissile.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StellarFuryHole.DisplayName] - added
+[Mods.CalamityEntropy.Items.StarDance.DisplayName] - added // 日月与史莱姆系列 C6:星舞与群星之祝
+[Mods.CalamityEntropy.Items.StarDance.Tooltip] - added
+[Mods.CalamityEntropy.Items.StarBlessing.DisplayName] - added
+[Mods.CalamityEntropy.Items.StarBlessing.Tooltip] - added
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbRed.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbOrange.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbYellow.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbSilver.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbBlue.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StarBlessingProj.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StarBlessingCluster.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StarBlessingConstellation.DisplayName] - added

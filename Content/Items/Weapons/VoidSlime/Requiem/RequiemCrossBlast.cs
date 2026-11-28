@@ -93,7 +93,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
-            Texture2D bloom = CEExtraAssets.Glow2;
+            Texture2D bloom = CEExtraAssets.Glow;
             Vector2 pos = Projectile.Center - Main.screenPosition;
             float alpha = Projectile.Opacity;
             Color soft = RequiemVfx.Gold * (BloomOpacity * alpha);

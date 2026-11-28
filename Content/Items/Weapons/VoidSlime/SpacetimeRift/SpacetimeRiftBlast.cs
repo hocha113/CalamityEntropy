@@ -2,6 +2,7 @@
 using CalamityEntropy.Common;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
+using CalamityEntropy.Core.Graphics;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -129,12 +130,17 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
             float collapse = t * t;
             Vector2 center = Projectile.Center - Main.screenPosition;
             float ringRadius = Radius * MathHelper.Lerp(1f, RingEnd, collapse);
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(glow, center, null, VoidPurple * (FieldOpacity * (1f - t)), 0f, glow.Size() / 2f, ringRadius / GlowRadiusAtOne, SpriteEffects.None);
             Texture2D ring = CEExtraAssets.HollowCircleSoftEdge;
             float ringScale = ringRadius / RingRadiusAtOne;
-            Main.EntitySpriteDraw(ring, center, null, Color.Lerp(RiftPurple, RiftGold, collapse) * RingOpacity, 0f, ring.Size() / 2f, ringScale, SpriteEffects.None);
-            Main.EntitySpriteDraw(ring, center, null, (RiftGold with { A = 0 }) * (RingGlowOpacity * collapse), 0f, ring.Size() / 2f, ringScale, SpriteEffects.None);
+            Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied, SamplerState.LinearClamp);
+            Color ringColor = Color.Lerp(RiftPurple, RiftGold, collapse) with { A = (byte)MathHelper.Clamp(255f * RingOpacity, 0f, 255f) };
+            Main.EntitySpriteDraw(ring, center, null, ringColor, 0f, ring.Size() / 2f, ringScale, SpriteEffects.None);
+            Main.spriteBatch.UseBlendState(BlendState.Additive, SamplerState.LinearClamp);
+            Color ringGlow = RiftGold with { A = (byte)MathHelper.Clamp(255f * RingGlowOpacity * collapse, 0f, 255f) };
+            Main.EntitySpriteDraw(ring, center, null, ringGlow, 0f, ring.Size() / 2f, ringScale, SpriteEffects.None);
+            Main.spriteBatch.ExitShaderRegion();
             if (HasRift)
                 DrawRift();
             return false;
@@ -157,7 +163,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
                 CEUtils.drawLine(previous, point, RiftGold * fade, RiftCoreWidth * fade);
                 previous = point;
             }
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(glow, start - Main.screenPosition, null, (RiftGold with { A = 0 }) * fade, (end - start).ToRotation(), glow.Size() / 2f, TearScale * (1f + life), SpriteEffects.None);
         }
     }

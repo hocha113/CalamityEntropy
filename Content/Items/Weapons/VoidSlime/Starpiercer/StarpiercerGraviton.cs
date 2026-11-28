@@ -309,7 +309,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
                 Main.EntitySpriteDraw(texture, position, null, Color.White * (TrailOpacity * (1f - progress) * opacity), Projectile.oldRot[i], origin, scale, SpriteEffects.None);
             }
             //先压一圈半透明的暗晕,再叠 A=0 的金色边光
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Vector2 center = Projectile.Center - Main.screenPosition;
             float pulse = 1f + RimPulse * MathF.Sin(Age * RimPulseSpeed);
             Main.EntitySpriteDraw(glow, center, null, ShadeColor * (ShadeOpacity * opacity), 0f, glow.Size() * 0.5f, ShadeSize * Projectile.scale / glow.Width, SpriteEffects.None);

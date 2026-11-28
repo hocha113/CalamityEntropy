@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Particles.CalamityPorts;
+using CalamityEntropy.Core.Graphics;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -271,7 +272,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         }
 
         private static void DrawSparkle(Vector2 pos, float fade) {
-            Texture2D star = CEExtraAssets.StarTexture_White;
+            Texture2D star = CEExtraAssets.StarTexture;
             Vector2 origin = star.Size() * 0.5f;
             Main.EntitySpriteDraw(star, pos, null, SparkleTint * fade, 0f, origin, SparkleGlowScale, SpriteEffects.None);
             Main.EntitySpriteDraw(star, pos, null, ShineColor * fade, 0f, origin, SparkleScale, SpriteEffects.None);
@@ -436,7 +437,10 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
             grow = 1f - (1f - grow) * (1f - grow);
             Vector2 center = Projectile.Center - Main.screenPosition;
             Texture2D ring = CEExtraAssets.HollowCircleSoftEdge;
-            Main.EntitySpriteDraw(ring, center, null, RingColor * (RingAlpha * alpha), 0f, ring.Size() * 0.5f, ElegyOfSouls.DomainRadius * 2f / ring.Width * grow, SpriteEffects.None);
+            Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied, SamplerState.LinearClamp);
+            Color ringColor = RingColor with { A = (byte)MathHelper.Clamp(255f * RingAlpha * alpha, 0f, 255f) };
+            Main.EntitySpriteDraw(ring, center, null, ringColor, 0f, ring.Size() * 0.5f, ElegyOfSouls.DomainRadius * 2f / ring.Width * grow, SpriteEffects.None);
+            Main.spriteBatch.ExitShaderRegion();
 
             Texture2D ghost = TextureAssets.Projectile[Type].Value;
             int frameHeight = ghost.Height / GhostFrames;

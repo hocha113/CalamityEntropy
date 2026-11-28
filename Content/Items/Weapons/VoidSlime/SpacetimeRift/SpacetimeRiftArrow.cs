@@ -219,7 +219,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
                 Main.EntitySpriteDraw(tex, pos, null, TrailTint * (fade * TrailOpacity), Projectile.rotation, origin, Projectile.scale * new Vector2(MathHelper.Lerp(TrailMinWidth, 1f, fade), 1f), SpriteEffects.None);
             }
             Vector2 center = Projectile.Center - Main.screenPosition;
-            Texture2D glow = CEExtraAssets.Glow2;
+            Texture2D glow = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(glow, center, null, (GlowPurple with { A = 0 }) * GlowOpacity, Projectile.rotation, glow.Size() / 2f, GlowScale * Projectile.scale, SpriteEffects.None);
             Main.EntitySpriteDraw(tex, center, null, Color.White, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None);
             return false;

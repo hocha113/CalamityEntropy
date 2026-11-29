@@ -2236,7 +2236,16 @@ Items: {
 
 	Requiem: {
 		// DisplayName: Requiem
-		// Tooltip: ""
+		/* Tooltip:
+			'''
+			Alternately fires three armor-piercing rounds and two charged rounds
+			Charged rounds release a shrapnel explosion on hit and restore a small amount of life
+			Right click to consume a large amount of life and fire a Requiem armor-piercing round
+			Requiem rounds deal extremely high damage on hit while tearing apart enemy defenses
+			Firing a Requiem round leaves you [cebuff:CalamityEntropy/RequiemFracture] for 10 minutes
+			You cannot use right click while [cebuff:CalamityEntropy/RequiemFracture]
+			'Your body has reached its limit'
+			''' */
 	}
 
 	GrudgeCard: {
@@ -6147,22 +6156,37 @@ Items: {
 
 	AetherRay: {
 		// DisplayName: Aether Ray
-		// Tooltip: ""
+		/* Tooltip:
+			'''
+			Summons a laser drone that fires alongside you
+			Fires blue gamma rays when used
+			Holding right click at the same time disables the drone and fires rainbow rays that deal more damage
+			''' */
 	}
 
 	StarBlessing: {
-		// DisplayName: Star Blessing
-		// Tooltip: ""
+		// DisplayName: Blessing of the Stars
+		/* Tooltip:
+			'''
+			{$CommonItemTooltip.SummonTagDamage}
+			12% summon tag critical strike chance
+			{$CommonItemTooltip.Whips}
+			Swinging releases purple constellations
+			''' */
 	}
 
 	StarDance: {
 		// DisplayName: Star Dance
-		// Tooltip: ""
+		/* Tooltip:
+			'''
+			Fires a barrage of enchanted stellar energy orbs
+			'Ever renewing, never ending'
+			''' */
 	}
 
 	StellarFury: {
 		// DisplayName: Stellar Fury
-		// Tooltip: ""
+		// Tooltip: Projects a mini black hole
 	}
 }
 
@@ -7247,26 +7271,26 @@ Projectiles: {
 	// SatelliteStaffFlare.DisplayName: Flare Ray
 	// SatelliteStaffExplosion.DisplayName: Flare Blast
 	// BloodforgedEmberHeld.DisplayName: Bloodforged Ember
-	// AetherRayBeam.DisplayName: Aether Ray Beam
-	// AetherRayBolt.DisplayName: Aether Ray Bolt
-	// AetherRayDrone.DisplayName: Aether Ray Drone
-	// AetherRayHeld.DisplayName: Aether Ray Held
-	// RequiemBlackGun.DisplayName: Requiem Black Gun
-	// RequiemCharger.DisplayName: Requiem Charger
-	// RequiemCrossBlast.DisplayName: Requiem Cross Blast
-	// RequiemPiercer.DisplayName: Requiem Piercer
+	// AetherRayBeam.DisplayName: Gamma Ray
+	// AetherRayBolt.DisplayName: Blue Laser Bolt
+	// AetherRayDrone.DisplayName: Laser Drone
+	// AetherRayHeld.DisplayName: Aether Ray
+	// RequiemBlackGun.DisplayName: Black Large-Caliber Pistol
+	// RequiemCharger.DisplayName: Silver Charged Round
+	// RequiemCrossBlast.DisplayName: Golden Cross
+	// RequiemPiercer.DisplayName: Golden Armor-Piercing Round
 	// RequiemRound.DisplayName: Requiem Round
-	// RequiemShrapnel.DisplayName: Requiem Shrapnel
-	// StarBlessingCluster.DisplayName: Star Blessing Cluster
-	// StarBlessingConstellation.DisplayName: Star Blessing Constellation
-	// StarBlessingProj.DisplayName: Star Blessing Proj
-	// StarDanceOrbBlue.DisplayName: Star Dance Orb Blue
-	// StarDanceOrbOrange.DisplayName: Star Dance Orb Orange
-	// StarDanceOrbRed.DisplayName: Star Dance Orb Red
-	// StarDanceOrbSilver.DisplayName: Star Dance Orb Silver
-	// StarDanceOrbYellow.DisplayName: Star Dance Orb Yellow
-	// StellarFuryHole.DisplayName: Stellar Fury Hole
-	// StellarFuryMissile.DisplayName: Stellar Fury Missile
+	// RequiemShrapnel.DisplayName: Shrapnel Explosion
+	// StarBlessingCluster.DisplayName: Purple Star Cluster
+	// StarBlessingConstellation.DisplayName: Purple Constellation
+	// StarBlessingProj.DisplayName: Blessing of the Stars
+	// StarDanceOrbBlue.DisplayName: Blue Energy Orb
+	// StarDanceOrbOrange.DisplayName: Orange Energy Orb
+	// StarDanceOrbRed.DisplayName: Red Energy Orb
+	// StarDanceOrbSilver.DisplayName: Silver Energy Orb
+	// StarDanceOrbYellow.DisplayName: Yellow Energy Orb
+	// StellarFuryHole.DisplayName: Mini Black Hole
+	// StellarFuryMissile.DisplayName: Black Magic Missile
 }
 
 LegendTooltip: - Легенда -
@@ -8015,13 +8039,13 @@ Buffs: {
 	}
 
 	RequiemFracture: {
-		// DisplayName: Requiem Fracture
-		// Description: Mods.CalamityEntropy.Buffs.RequiemFracture.Description
+		// DisplayName: Fractured
+		// Description: Your arm has been shattered
 	}
 
 	RequiemShatter: {
-		// DisplayName: Requiem Shatter
-		// Description: Mods.CalamityEntropy.Buffs.RequiemShatter.Description
+		// DisplayName: Requiem
+		// Description: Defense reduced by 30
 	}
 }
 

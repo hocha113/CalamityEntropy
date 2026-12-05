@@ -55,6 +55,7 @@ namespace CalamityEntropy.Content.Items.SunMoonGods
             itemLoot.Add(ItemDropRule.CoinsBasedOnNPCValue(ModContent.NPCType<StarmoonSage>()));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<Moonrise>(), WeaponChanceDenominator, chanceNumerator: WeaponChanceNumerator));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<StarryNight>(), WeaponChanceDenominator, chanceNumerator: WeaponChanceNumerator));
+            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<Tools.Aftermath.AstralKleinBottle>()));
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
 using CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess;
 using InnoVault.StateMachines;
 using System;
@@ -8,75 +8,91 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
     /// <summary>
-    /// 日矛·天罗,对应原版二阶段枪墙:成排平行长枪从一侧扫过,每波换一个方向,上一波射出时下一波正好亮出航线
-    /// 每波正中那支穿过玩家生成时的位置,要横移半格才站进空隙
+    /// 空灵长枪二(长枪墙),对应原版专家档 case 7:每 40 帧一排,6 排依次从 左、右、左上、右上、左下、右下 压来
+    /// 每排 23 支、间距 72,排长 1584,离玩家 792 起(原版 19 支、间距 54、排长 975);每支朝玩家速度 20 帧后的预判点偏 75%
+    /// 公平阀:每支定 60 帧再飞,排与排的方向固定轮换,枪间缺口 64 像素
     /// </summary>
     [VaultState((int)SunStateIndex.LanceWall, typeof(SunStateContext))]
     public class SunLanceWallState : SunStateBase
     {
-        /// <summary>各波的飞行方向:右、左、右下、左下、正下</summary>
-        private static readonly float[] Directions =
-        {
-            0f, MathHelper.Pi, MathHelper.PiOver4, MathHelper.Pi - MathHelper.PiOver4, MathHelper.PiOver2,
-        };
-
         public override SunStateIndex StateIndex => SunStateIndex.LanceWall;
+        /// <summary>原版墙招跟随只用 0.4 倍速度</summary>
+        public const float WallFollowMult = 0.4f;
 
-        public override Vector2 AnchorFor(SunStateContext ctx) => ctx.Target.Center + SunDirector.WallAnchor;
+        public override Vector2 AnchorFor(SunStateContext ctx) => ctx.Target.Center + SunDirector.LanceAnchor;
 
         protected override IVaultState<SunStateContext> Run(SunStateContext ctx) {
-            int waves = SunDirector.WallWaves(ctx.Phase);
-            int lastWave = SunDirector.WallWindup + (waves - 1) * SunDirector.WallWaveInterval;
+            NPC npc = ctx.Npc;
+            int active = SunDirector.WallCount * SunDirector.WallInterval;
+            Follow(ctx, SunDirector.LanceAnchor, WallFollowMult);
+            bool casting = Timer < active;
+            ctx.ArmLeft = casting ? 4 : 0;
+            ctx.ArmRight = ctx.ArmLeft;
+            ctx.HaloGlow = Math.Max(ctx.HaloGlow, casting ? 0.75f : 0.4f);
+            ctx.WingPose = casting ? -0.6f : 0f;
 
-            Hover(ctx, AnchorFor(ctx), 12f, 0.08f, 140f);
-            ctx.HaloGlow = Math.Max(ctx.HaloGlow, 0.45f + 0.4f * SunDirector.Progress(Timer, 0, SunDirector.WallWindup));
-
-            int since = Timer - SunDirector.WallWindup;
-            int wave = since < 0 ? -1 : Math.Min(since / SunDirector.WallWaveInterval, waves - 1);
-            if (wave >= 0 && Timer < lastWave + SunDirector.WallWaveInterval) {
-                //指向长枪来的那一侧,正下那波双臂高举
-                float dirX = MathF.Cos(Directions[wave % Directions.Length]);
-                int local = since - wave * SunDirector.WallWaveInterval;
-                int frame = local < 5 ? 2 : 3;
-                float cast = SunDirector.Progress(local, 0, 10);
-                if (MathF.Abs(dirX) < 0.1f) {
-                    ctx.ArmLeft = ctx.ArmRight = local < 5 ? 2 : 4;
-                    ctx.CastLeft = ctx.CastRight = cast;
-                }
-                else if (dirX > 0f) {
-                    ctx.ArmLeft = frame;
-                    ctx.CastLeft = cast;
-                }
-                else {
-                    ctx.ArmRight = frame;
-                    ctx.CastRight = cast;
-                }
-                ctx.WingPose = -0.4f;
+            int wall = Every(0, active, SunDirector.WallInterval);
+            if (wall >= 0) {
+                SpawnWall(ctx, wall, false);
+                SunVfx.Sound(SoundID.Item162, npc.Center);
+                ctx.HaloPulse = Math.Max(ctx.HaloPulse, 0.6f);
             }
-
-            if (At(0)) {
-                SunVfx.Sound(SoundID.Item162 with { Pitch = -0.2f }, ctx.Npc.Center);
-            }
-            for (int k = 0; k < waves; k++) {
-                if (At(SunDirector.WallWindup + k * SunDirector.WallWaveInterval)) {
-                    FireWave(ctx, k);
-                }
-            }
-            return Timer >= lastWave + SunDirector.WallTail ? EndAttack(ctx) : null;
+            return Timer >= active + SunDirector.WallTail(ctx.Phase) ? EndAttack(ctx) : null;
         }
 
-        private static void FireWave(SunStateContext ctx, int wave) {
-            float angle = Directions[wave % Directions.Length];
-            Vector2 dir = angle.ToRotationVector2();
-            Vector2 normal = dir.RotatedBy(MathHelper.PiOver2);
-            Vector2 origin = ctx.Target.Center - dir * SunDirector.WallDistance;
-            float spacing = SunDirector.WallSpacing(ctx.Phase);
-            int half = SunDirector.WallLances / 2;
-            for (int j = -half; j <= half; j++) {
-                Shoot<SunLance>(ctx, origin + normal * (j * spacing), Vector2.Zero, SunDirector.DmgLance, angle, SunDirector.WallWaveInterval);
+        /// <summary>按原版 case 7 的 6 种站位放一排长枪,wall 取模轮换;只有权威端真正生成</summary>
+        public static void SpawnWall(SunStateContext ctx, int wall, bool misted) {
+            Player target = ctx.Target;
+            if (ctx.Npc.Distance(target.Center) > 3200f) {
+                return;
             }
-            ctx.HaloPulse = 0.6f;
-            SunVfx.Sound(SoundID.Item162 with { Volume = 0.9f, MaxInstances = 3 }, ctx.Npc.Center);
+            float length = SunDirector.WallLength;
+            float spacing = SunDirector.WallSpacing;
+            float offset = SunDirector.WallDiagonalOffset;
+            float diagonal = SunDirector.WallDiagonalLength;
+            Vector2 center = target.Center;
+            Vector2 line;
+            Vector2 dir;
+            switch (wall % 6) {
+                case 0:
+                    center += new Vector2(-length / 2f, 0f);
+                    line = new Vector2(0f, length);
+                    dir = Vector2.UnitX;
+                    break;
+                case 1:
+                    center += new Vector2(length / 2f, spacing / 2f);
+                    line = new Vector2(0f, length);
+                    dir = -Vector2.UnitX;
+                    break;
+                case 2:
+                    center += new Vector2(-length, -length) * offset;
+                    line = new Vector2(length * diagonal, 0f);
+                    dir = new Vector2(1f, 1f);
+                    break;
+                case 3:
+                    center += new Vector2(length * offset + spacing / 2f, -length * offset);
+                    line = new Vector2(-length * diagonal, 0f);
+                    dir = new Vector2(-1f, 1f);
+                    break;
+                case 4:
+                    center += new Vector2(-length, length) * offset;
+                    line = new Vector2(length * diagonal, 0f);
+                    dir = center.DirectionTo(target.Center);
+                    break;
+                default:
+                    center += new Vector2(length * offset + spacing / 2f, length * offset);
+                    line = new Vector2(-length * diagonal, 0f);
+                    dir = center.DirectionTo(target.Center);
+                    break;
+            }
+            int segments = SunDirector.WallSegments;
+            for (int i = 0; i <= segments; i++) {
+                float t = i / (float)segments;
+                Vector2 origin = center + line * (t - 0.5f);
+                Vector2 predicted = target.Center + target.velocity * SunDirector.WallAimLead * t;
+                Vector2 aim = Vector2.Lerp(dir, origin.DirectionTo(predicted), SunDirector.WallAimBlend).SafeNormalize(Vector2.UnitY);
+                Shoot<SunGoddessLance>(ctx, origin, Vector2.Zero, SunDirector.DmgProj, aim.ToRotation(), t, misted ? 1f : 0f);
+            }
         }
     }
 }

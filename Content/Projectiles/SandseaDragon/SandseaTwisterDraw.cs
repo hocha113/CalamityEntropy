@@ -1,4 +1,4 @@
-using CalamityEntropy.Content.NPCs.SandseaDragon;
+﻿using CalamityEntropy.Content.NPCs.SandseaDragon;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;

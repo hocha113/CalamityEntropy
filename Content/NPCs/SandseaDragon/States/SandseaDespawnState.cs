@@ -1,4 +1,4 @@
-using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
+﻿using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
 using CalamityEntropy.Content.Projectiles.SandseaDragon;
 using InnoVault.StateMachines;
 using Terraria;

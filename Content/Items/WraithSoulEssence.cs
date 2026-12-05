@@ -39,8 +39,10 @@ namespace CalamityEntropy.Content.Items
 
         public override void AddRecipes() {
             if (CECal.CalChainReady(CEID.Item_AscendantSpiritEssence)) {
+                //不让聚星之灵在微光里按这条配方拆回化神魂精
                 CreateRecipe()
                     .AddIngredient(CEID.Item_AscendantSpiritEssence)
+                    .DisableDecraft()
                     .Register();
                 Recipe.Create(CEID.Item_AscendantSpiritEssence)
                     .AddIngredient(Type)

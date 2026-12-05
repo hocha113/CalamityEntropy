@@ -55,6 +55,7 @@ namespace CalamityEntropy.Content.Items.SunMoonGods
             itemLoot.Add(ItemDropRule.CoinsBasedOnNPCValue(ModContent.NPCType<SunGoddess>()));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<NoontideRapier>(), WeaponChanceDenominator, chanceNumerator: WeaponChanceNumerator));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<Dawnlight>(), WeaponChanceDenominator, chanceNumerator: WeaponChanceNumerator));
+            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<Accessories.Aftermath.DaybreakAegis>()));
         }
     }
 }

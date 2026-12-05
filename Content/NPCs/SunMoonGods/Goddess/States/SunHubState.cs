@@ -7,14 +7,18 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
     /// <summary>
-    /// 连接段:开头权威端按表选招写入 PendingState,飞向新招的锚点,太远就化光闪过去
-    /// 最后一拍日轮亮起、双翼扬起,是全招通用的出手信号;场上弹幕还密就再等一会
+    /// 连接段,对应原版 case 1:开头权威端选招写入 PendingState,前 10 帧冲向新招的锚点,之后减速
+    /// 停顿长度照原版 45 / 20 乘 0.75(ftw 0.5);出手时照原版专家档给一个横向侧闪速度(永恒彩虹、凤凰环、超速长枪除外)
+    /// 锚点太远就化光闪过去;场上弹幕太密就多等一会
     /// </summary>
     [VaultState((int)SunStateIndex.Hub, typeof(SunStateContext))]
     public class SunHubState : SunStateBase
     {
         public override SunStateIndex StateIndex => SunStateIndex.Hub;
         public override int TimeoutFrames => 60 * 8;
+
+        /// <summary>原版出手侧闪速度</summary>
+        private const float SidestepSpeed = 20f;
 
         /// <summary>按 PendingState 缓存的下一招实例,只用来问锚点,不进状态机</summary>
         private SunStateBase probe;
@@ -31,8 +35,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
         }
 
         protected override IVaultState<SunStateContext> Run(SunStateContext ctx) {
-            int total = SunDirector.ConnectorFrames(ctx.Phase);
-            int postureStart = total - SunDirector.ConnectorPostureFrames;
+            NPC npc = ctx.Npc;
+            int total = Math.Max(SunDirector.ConnectorFrames(ctx.Phase), SunDirector.ConnectorDashFrames + 4);
 
             if (At(0) && IsServer) {
                 PickAndPosition(ctx);
@@ -41,17 +45,18 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             SunStateBase next = Probe(ctx.PendingState);
             Vector2 anchor = next != null
                 ? next.AnchorFor(ctx)
-                : ctx.Target.Center + new Vector2(ctx.SideDir * SunDirector.DefaultAnchor.X, SunDirector.DefaultAnchor.Y);
+                : ctx.Target.Center + SunDirector.DefaultAnchor;
 
-            if (Timer < postureStart) {
-                Hover(ctx, anchor, SunDirector.ConnectorFlySpeed, 0.12f, 160f);
+            if (Timer < SunDirector.ConnectorDashFrames) {
+                Hover(ctx, anchor, SunDirector.ConnectorFlySpeed + 8f, 0.22f, 200f);
             }
             else {
-                Hover(ctx, anchor, SunDirector.ConnectorFlySpeed * 0.5f, 0.1f, 160f);
-                float p = SunDirector.Progress(Timer, postureStart, SunDirector.ConnectorPostureFrames);
-                ctx.HaloGlow = Math.Max(ctx.HaloGlow, 0.45f + 0.5f * p);
-                ctx.WingPose = -0.7f * p;
+                Direct(ctx);
+                npc.velocity *= 0.92f;
             }
+            float p = SunDirector.Progress(Timer, 0, total);
+            ctx.HaloGlow = Math.Max(ctx.HaloGlow, 0.4f + 0.5f * p);
+            ctx.WingPose = -0.5f * p;
 
             if (!IsServer || Timer < total || ctx.BlinkTimer > 0) {
                 return null;
@@ -64,8 +69,13 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 PickAndPosition(ctx);
                 return null;
             }
-            SunStateBase state = SunRotation.Create((SunStateIndex)ctx.PendingState);
+            SunStateIndex chosen = (SunStateIndex)ctx.PendingState;
+            SunStateBase state = SunRotation.Create(chosen);
             ctx.PendingState = -1;
+            if (chosen is not (SunStateIndex.Rainbow or SunStateIndex.PhoenixRing or SunStateIndex.Overdrive or SunStateIndex.Dash)) {
+                Vector2 away = (npc.Center - ctx.Target.Center).SafeNormalize(-Vector2.UnitY);
+                npc.velocity = away.RotatedBy(MathHelper.PiOver2 * (ctx.Target.Center.X > npc.Center.X ? 1 : -1)) * SidestepSpeed;
+            }
             MarkNetUpdate(ctx);
             return state;
         }

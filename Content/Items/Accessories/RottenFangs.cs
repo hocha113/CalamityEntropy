@@ -22,6 +22,8 @@ namespace CalamityEntropy.Content.Items.Accessories
     }
     public class RFangGProj : GlobalProjectile
     {
+        /// <summary>血弹基础伤害,吃召唤加成</summary>
+        public const int BloodBulletBaseDamage = 2;
         public override bool InstancePerEntity => true;
         public float Delay = 60;
         public override void AI(Projectile projectile) {
@@ -33,7 +35,7 @@ namespace CalamityEntropy.Content.Items.Accessories
                         if (Main.rand.NextBool(3)) {
                             NPC target = projectile.FindMinionTarget(1400);
                             if (target != null) {
-                                int dmg = ((int)(projectile.GetOwner().GetTotalDamage(DamageClass.Summon).ApplyTo(10))).ApplyAccArmorDamageBonus(projectile.GetOwner());
+                                int dmg = ((int)(projectile.GetOwner().GetTotalDamage(DamageClass.Summon).ApplyTo(BloodBulletBaseDamage))).ApplyAccArmorDamageBonus(projectile.GetOwner());
                                 for (int i = 0; i < 3; i++) {
                                     Projectile.NewProjectile(projectile.GetSource_FromAI(), projectile.Center, (target.Center - projectile.Center).normalize().RotatedByRandom(0.2f) * Main.rand.NextFloat(5, 8), ModContent.ProjectileType<RottenFangsBloodBullet>(), dmg, 5, projectile.owner);
                                 }

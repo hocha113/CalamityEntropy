@@ -1,12 +1,12 @@
-using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
+﻿using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
 using InnoVault.StateMachines;
 using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
 {
     /// <summary>
-    /// 连接段:开头权威端按表选招写入 PendingState,潜在沙里朝新招的起手点巡航
-    /// 这段没有冒头的动作,是整场的喘息;在空中进入时先落回沙里
+    /// 连接段:开头权威端按表选招写入 PendingState,朝新招的起手点移动
+    /// 一阶段潜在沙里巡航,在空中进入时先落回沙里,没入沙不起招;二阶段起常态在空中游弋,不再钻地
     /// </summary>
     [VaultState((int)SandseaStateIndex.Hub, typeof(SandseaStateContext))]
     public class SandseaHubState : SandseaStateBase
@@ -36,11 +36,16 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
 
             SandseaStateBase next = Probe(ctx.PendingState);
             Vector2 anchor = next != null ? next.AnchorFor(ctx) : base.AnchorFor(ctx);
-            //Swim 在空中时会先落回沙里,到位后停在起手点上
-            Swim(ctx, anchor, SandseaDirector.SwimSpeed);
+            bool airborne = ctx.Phase >= 2;
+            if (airborne) {
+                //到点后按最小速度绕着锚点兜圈,头不会停死
+                Steer(ctx, anchor, SandseaDirector.HubFlySpeed, 0.6f, SandseaDirector.HubFlyArrive);
+            }
+            else {
+                Swim(ctx, anchor, SandseaDirector.SwimSpeed);
+            }
 
-            //没入沙就不起招,每招的第一拍都假定本体在沙里
-            if (!IsServer || Timer < total || !InSand(ctx)) {
+            if (!IsServer || Timer < total || (!airborne && !InSand(ctx))) {
                 return null;
             }
             if (ctx.PendingState < 0) {

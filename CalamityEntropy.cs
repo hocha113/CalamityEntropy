@@ -236,7 +236,6 @@ namespace CalamityEntropy
             RegistryMusicBoxes();
             for (int i = 0; i < NPCLoader.NPCCount; i++) {
                 NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<Content.Buffs.HeatDeath>()] = false;
-                NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<LifeOppress>()] = false;
             }
             CECalContentRegistry.RegisterDebuffImmunityOverrides();
             CECalContentRegistry.RegisterBossBarExclusions();

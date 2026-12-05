@@ -130,9 +130,6 @@ namespace CalamityEntropy.Content.Projectiles
             if (ycount < mct) {
                 return;
             }
-            if (Projectile.ai[2] == 1) {
-                target.AddBuff(ModContent.BuffType<MarkedforDeath>(), 480);
-            }
             target.immune[Projectile.owner] = 0;
             for (int i = 0; i < 20; i++) {
                 Dust.NewDust(Projectile.Center, 12, 12, ModContent.DustType<IcePiece1>());

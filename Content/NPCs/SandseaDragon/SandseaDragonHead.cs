@@ -28,17 +28,26 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
         /// <summary>体节只由权威端生成一次</summary>
         private bool segmentsSpawned;
 
-        public float DamageReduction = SandseaDirector.DamageReduction;
-
         #region 本地视觉字段(由声明逐帧推导,不过线)
         public float Alpha = 1f;
         /// <summary>背鳍辉光 0..1</summary>
         public float Glow;
         public float JawOpen;
-        public float Barrier;
+        /// <summary>绘制用的仰头角,向声明值缓动</summary>
+        public float HeadTilt;
+        public float Outline;
+        public Color OutlineColor;
+        /// <summary>眼冒金星的绕转相位与显隐</summary>
+        public float StunPhase;
+        public float StunShown;
         private float jawIdlePhase;
-        private bool wasBuried;
-        private bool buriedKnown;
+        #endregion
+
+        #region 入沙保速(各端同算)
+        private bool headWasBuried;
+        private int plungeFrames;
+        private float plungeSpeed;
+        private float lastSpeed;
         #endregion
 
         public SandseaStateIndex CurrentStateIndex => (SandseaStateIndex)(int)NPC.ai[3];
@@ -52,11 +61,9 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             NPCID.Sets.MustAlwaysDraw[NPC.type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //冲刺 21 像素/帧以上,原版 netOffset 平滑会叠成锯齿,头身尾三个类型必须一致
+            //冲刺 32 像素/帧,原版 netOffset 平滑会叠成锯齿,头身尾三个类型必须一致
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
-            NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Venom] = true;
-            NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Poisoned] = true;
-            NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
+            ApplyImmunities(Type);
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = new NPCID.Sets.NPCBestiaryDrawModifiers() {
                 CustomTexturePath = "CalamityEntropy/Assets/BCL/SandseaDragon",
                 Scale = 0.28f,
@@ -64,6 +71,16 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
                 PortraitPositionXOverride = 0,
                 PortraitPositionYOverride = 0
             };
+        }
+
+        /// <summary>头身尾共用的减益免疫;11.30 追加诅咒狱火、暗影焰、带电</summary>
+        public static void ApplyImmunities(int type) {
+            NPCID.Sets.SpecificDebuffImmunity[type][BuffID.Venom] = true;
+            NPCID.Sets.SpecificDebuffImmunity[type][BuffID.Poisoned] = true;
+            NPCID.Sets.SpecificDebuffImmunity[type][BuffID.Confused] = true;
+            NPCID.Sets.SpecificDebuffImmunity[type][BuffID.CursedInferno] = true;
+            NPCID.Sets.SpecificDebuffImmunity[type][BuffID.ShadowFlame] = true;
+            NPCID.Sets.SpecificDebuffImmunity[type][BuffID.Electrified] = true;
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry) {
@@ -135,9 +152,10 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
         #region 承伤与判定
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) => ApplyHitRules(ref modifiers);
 
-        /// <summary>头身尾共用的承伤规则:减伤,以及三阶段前血量压不穿锁血线</summary>
+        /// <summary>头身尾共用的承伤规则:减伤(幽魂诅咒盘旋时提高),以及三阶段前血量压不穿三阶段血线</summary>
         public void ApplyHitRules(ref NPC.HitModifiers modifiers) {
-            modifiers.FinalDamage *= 1f - DamageReduction;
+            float reduction = Context == null || float.IsNaN(Context.DamageReductionDeclared) ? SandseaDirector.DamageReduction : Context.DamageReductionDeclared;
+            modifiers.FinalDamage *= 1f - reduction;
             if (Phase < 3) {
                 int floor = Math.Max(1, (int)(NPC.lifeMax * SandseaDirector.Phase3LifeRatio));
                 modifiers.SetMaxDamage(Math.Max(1, NPC.life - floor));
@@ -149,11 +167,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             return ContactDamageActive();
         }
 
-        public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo) {
-            target.AddDebuffFixed(BuffID.Venom, SandseaDirector.VenomFrames);
-        }
-
-        /// <summary>接触伤害常开,演出态和死亡期间关,体节也读它</summary>
+        /// <summary>接触伤害常开,演出态、眩晕与死亡期间关,体节也读它</summary>
         public bool ContactDamageActive() {
             if (Context == null || Context.Dying || Context.Invulnerable) {
                 return false;
@@ -173,7 +187,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
 
         #region 死亡
         /// <summary>
-        /// 三阶段前不许真死,血量回到锁血线,转阶段由全局转移接手
+        /// 三阶段前不许真死,血量回到三阶段血线,转阶段由全局转移接手
         /// 死亡演出没放完时锁血,客户端计时可能落后几帧,留容差免得收到击杀包时把自己救活
         /// </summary>
         public override bool CheckDead() {
@@ -252,11 +266,13 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             Context.BeginFrameDefaults();
             stateMachine.Update();
             ApplyDeclaredMovement();
+            ApplyPlungeLaw();
             UpdateSpine();
 
             NPC.damage = ContactDamageActive() ? NPC.defDamage : 0;
             NPC.dontTakeDamage = Context.Dying || Context.Invulnerable;
             UpdateVisualState();
+            lastSpeed = NPC.velocity.Length();
 
             if (client) {
                 netMotion.EndFrame(NPC);
@@ -404,6 +420,39 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
                     break;
             }
         }
+
+        /// <summary>
+        /// 入沙保速:头扎进沙里而尾尖还露在外面的这一段,速度不低于入沙时的 85%,身体像鱼入水一样顺着同一个洞滑进去
+        /// 只管入沙后的头 60 帧;悬停跟随与声明了 FreeBrake 的拍不管
+        /// </summary>
+        private void ApplyPlungeLaw() {
+            bool headBuried = SandseaTerrain.Buried(NPC.Center);
+            if (headBuried && !headWasBuried) {
+                plungeFrames = 0;
+                plungeSpeed = lastSpeed;
+            }
+            headWasBuried = headBuried;
+            if (!headBuried) {
+                plungeSpeed = 0f;
+                return;
+            }
+            plungeFrames++;
+            if (!spineReady || plungeSpeed <= 0f || plungeFrames > 60 || Context.FreeBrake || Context.Dying
+                || Context.Mode == SandseaMoveMode.HoldRelative || Context.RigidFollow) {
+                return;
+            }
+            if (SandseaTerrain.Buried(Joints[SandseaDirector.SegmentCount])) {
+                plungeSpeed = 0f;
+                return;
+            }
+            float min = Math.Min(plungeSpeed, Math.Max(plungeSpeed * SandseaDirector.PlungeKeepRatio, SandseaDirector.PlungeMinSpeed));
+            float v = NPC.velocity.Length();
+            if (v >= min) {
+                return;
+            }
+            Vector2 dir = v > 0.01f ? NPC.velocity / v : NPC.rotation.ToRotationVector2();
+            NPC.velocity = dir * min;
+        }
         #endregion
 
         #region 视觉推导(各端同算,不过线)
@@ -411,7 +460,13 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             Alpha = float.IsNaN(Context.AlphaDeclared) ? MathHelper.Lerp(Alpha, 1f, 0.2f) : Context.AlphaDeclared;
             float glowBase = Context.Phase >= 3 ? SandseaDirector.GlowPhase3 : Context.Phase >= 2 ? SandseaDirector.GlowPhase2 : 0f;
             Glow = MathHelper.Lerp(Glow, Math.Max(glowBase, Context.GlowBoost), 0.1f);
-            Barrier = MathHelper.Lerp(Barrier, Context.Barrier, 0.25f);
+            HeadTilt = MathHelper.Lerp(HeadTilt, MathHelper.Clamp(Context.HeadTilt, -SandseaDirector.HeadTiltMax, SandseaDirector.HeadTiltMax), 0.2f);
+            if (Context.OutlineStrength > 0.01f) {
+                OutlineColor = Context.OutlineColor;
+            }
+            Outline = MathHelper.Lerp(Outline, Context.OutlineStrength, 0.12f);
+            StunShown = MathHelper.Lerp(StunShown, Context.Stunned ? 1f : 0f, 0.15f);
+            StunPhase += 0.11f;
 
             //嘴一直在轻微开合,状态声明的张口叠在上面
             jawIdlePhase += 0.05f + NPC.velocity.Length() * 0.004f;
@@ -442,8 +497,12 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             writer.Write(Context.PendingState);
             writer.Write((sbyte)Context.SideDir);
             writer.WriteVector2(Context.LockedPoint);
+            writer.WriteVector2(Context.LockedPoint2);
             writer.WriteVector2(Context.LockedVelocity);
             writer.Write(Context.LockedAngle);
+            writer.Write(Context.Combo);
+            writer.Write(Context.BeatMark);
+            writer.Write(Context.RollSeed);
             writer.Write(Context.ArenaCenterX);
             writer.Write(Context.ArenaFloorY);
             writer.Write(Context.ArenaHalfWidth);
@@ -465,8 +524,12 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             Context.PendingState = reader.ReadInt32();
             Context.SideDir = reader.ReadSByte();
             Context.LockedPoint = reader.ReadVector2();
+            Context.LockedPoint2 = reader.ReadVector2();
             Context.LockedVelocity = reader.ReadVector2();
             Context.LockedAngle = reader.ReadSingle();
+            Context.Combo = reader.ReadInt32();
+            Context.BeatMark = reader.ReadInt32();
+            Context.RollSeed = reader.ReadInt32();
             Context.ArenaCenterX = reader.ReadSingle();
             Context.ArenaFloorY = reader.ReadSingle();
             Context.ArenaHalfWidth = reader.ReadSingle();

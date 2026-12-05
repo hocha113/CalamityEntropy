@@ -75,6 +75,9 @@ namespace CalamityEntropy.Content.Events.VoidDestroyerAftermath
                     ReplaceVanilla(npcLoot, ItemID.PaladinsShield, 3, 2);
                     npcLoot.Add(PostRule(ModContent.ItemType<AncientPaladinWhip>(), 4, 1, 1));
                     break;
+                case NPCID.Pixie:
+                    npcLoot.Add(PostRule(ModContent.ItemType<Items.Accessories.Aftermath.HolyBracelet>(), 100, 1, 1));
+                    break;
             }
         }
 

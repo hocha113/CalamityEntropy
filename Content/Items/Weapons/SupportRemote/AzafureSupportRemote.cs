@@ -1,6 +1,7 @@
 ﻿using CalamityEntropy.Content.Buffs;
 using CalamityEntropy.Content.Buffs.PortsDoT;
 using CalamityEntropy.Content.Items.Armor.Azafure;
+using CalamityEntropy.Content.NPCs.LuminarisMoth;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using CalamityEntropy.Content.Rarities;
@@ -24,7 +25,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SupportRemote
             ItemID.Sets.StaffMinionSlotsRequired[Item.type] = 1;
         }
         public override void SetDefaults() {
-            Item.damage = 60;
+            Item.damage = 51;
             Item.DamageType = DamageClass.Summon;
             Item.width = 22;
             Item.height = 30;
@@ -95,8 +96,14 @@ namespace CalamityEntropy.Content.Items.Weapons.SupportRemote
             Projectile.minionSlots = 1;
         }
         public override bool? CanDamage() => false;
+        /// <summary>实际位移占速度的比例,0.8 即移速降低 20%</summary>
+        public const float MoveSpeedMult = 0.8f;
         public int FireCooldown = 60;
         public int dir = 1;
+        //AI 之后、原版按速度挪位置之前扣掉多出来的那截
+        public override void PostAI() {
+            Projectile.position -= Projectile.velocity * (1f - MoveSpeedMult);
+        }
         public override void AI() {
             if (Projectile.ai[1] > 0)
                 Projectile.ai[1] -= 0.05f;
@@ -213,9 +220,14 @@ namespace CalamityEntropy.Content.Items.Weapons.SupportRemote
             }
             dmgMult *= 0.9f;
         }
+        /// <summary>对幻光星蛾的伤害倍率</summary>
+        public const float LuminarisDamageMult = 1.2f;
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) {
             modifiers.SourceDamage *= dmgMult;
             modifiers.ArmorPenetration += 16;
+            if (target.type == ModContent.NPCType<Luminaris>()) {
+                modifiers.SourceDamage *= LuminarisDamageMult;
+            }
         }
         public float dmgMult = 1;
         public override bool PreDraw(ref Color lightColor) {

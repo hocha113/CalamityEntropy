@@ -15,10 +15,13 @@ namespace CalamityEntropy.Content.Projectiles
             Projectile.tileCollide = false;
             Projectile.timeLeft = 16;
             Projectile.friendly = true;
-            Projectile.penetrate = -1;
+            //每只怪只吃一次,最多命中 MaxTargets 只;打满后射线照常画完,只是不再造成伤害
+            Projectile.penetrate = MaxTargets;
+            Projectile.stopsDealingDamageAfterPenetrateHits = true;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
         }
+        public const int MaxTargets = 6;
         public const float RayLength = 1200f;
         public override bool ShouldUpdatePosition() => false;
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {

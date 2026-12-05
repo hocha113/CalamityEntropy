@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Sharkbite
     public class AncientSharkbiteStaff : ModItem
     {
         #region 数值
-        public const int BaseDamage = 48;               //面板,静止目标每发约 8 到 8.5 倍面板
+        public const int BaseDamage = 84;               //面板
         public const int UseTime = 30;                  //帧,每秒 2 发
         public const int ManaCost = 12;                 //每发魔力
         public const float ShootSpeed = 16f;            //像素/帧,导弹巡航速度
@@ -549,12 +549,12 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Sharkbite
     public class AncientSharkbiteMist : ModProjectile
     {
         #region 数值
-        public const float DamageRatio = 0.5f;          //毒雾伤害占导弹伤害的比例
-        public const int Lifetime = 150;                //帧,2.5 秒
-        public const int HitCooldown = 15;              //帧,局部无敌帧
+        public const float DamageRatio = 1f;            //毒雾伤害占导弹伤害(即面板)的比例,11.30 由 50% 提到 100%
+        public const int Lifetime = 75;                 //帧,1.25 秒,11.30 减半
+        public const int HitCooldown = 30;              //帧,局部无敌帧,11.30 翻倍
         public const int VenomTime = 600;               //帧,酸性毒液 10 秒
         public const float DriftSpeed = 1.6f;           //像素/帧,初始飘散速度
-        public const float DriftDrag = 0.985f;          //速度每帧保留,全程约飘 96 像素
+        public const float DriftDrag = 0.985f;          //速度每帧保留,全程约飘 72 像素
         public const int ArmFrames = 6;                 //帧,淡入到看得清之前不判定
         public const float HitRadiusStart = 18f;        //像素,初始判定半径,可见雾团约 21
         public const float HitRadiusEnd = 46f;          //像素,末期判定半径,可见雾团约 56

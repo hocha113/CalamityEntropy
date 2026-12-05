@@ -108,6 +108,12 @@ namespace CalamityEntropy.Core.Dash
 
         public virtual bool IgnorePlatforms => false;
 
+        /// <summary>
+        /// YieldsToOtherDashes 为真时只往上补速度、不写 dashDelay
+        /// 别的模组的冲刺同帧起手时照常按它自己的速度和状态走
+        /// </summary>
+        public virtual bool YieldsToOtherDashes => false;
+
         public virtual bool CanBeEnhanced => true;
 
         public virtual float EndSpeed(Player player, Vector2 direction) {

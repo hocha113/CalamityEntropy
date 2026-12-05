@@ -1,14 +1,19 @@
 ﻿using CalamityEntropy.Common;
+using CalamityEntropy.Content.Buffs;
 using CalamityEntropy.Content.Items;
 using CalamityEntropy.Content.Items.Potions;
 using CalamityEntropy.Content.Items.SunMoonGods;
 using CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise;
 using CalamityEntropy.Content.Items.Weapons.BossLoot.StarryNight;
+using CalamityEntropy.Content.NPCs.Prophet.Core;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Fx;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States;
+using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Skies;
 using CalamityEntropy.Core.AI;
 using InnoVault;
+using InnoVault.PRT;
 using InnoVault.StateMachines;
 using System;
 using System.IO;
@@ -23,8 +28,9 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
 {
     /// <summary>
     /// 星月贤者,光阴符文夜里召出的先知强化体,InnoVault 状态机宿主
-    /// 状态号写 ai[3],阶段写 ai[2];状态只写声明,宿主统一落地运动、朝向、判定窗和表现
-    /// 转移、弹幕、锁向只在权威端,计时和事实随 SendExtraAI 过线;NPC.rotation 是头朝向,骨架根跟着它
+    /// 一二阶段照搬先知的技能树,血量归零进尾杀,尾杀放完才真正死亡
+    /// 状态号写 ai[3],阶段写 ai[2];转移、弹幕、锁向、瞬移只在权威端,计时和事实随 SendExtraAI 过线
+    /// NPC.rotation 是头朝向,骨架根跟着它;存活期间各端每帧把时间钉在午夜
     /// </summary>
     [AutoloadBossHead]
     public partial class StarmoonSage : ModNPC
@@ -35,16 +41,17 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         private Player targetPlayer;
         private int musicNormal;
         private int musicLate;
+        /// <summary>上一帧末的位置,客户端补演瞬移时拿它当起点</summary>
+        private Vector2 lastSeenCenter;
+        /// <summary>冲刺尾焰,冲刺类招式起冲时建,推进期间续命,纯表现</summary>
+        public PRT_ProminenceTrail DashTrail;
 
         #region 本地视觉字段(由声明逐帧推导,不过线)
         public float Alpha = 1f;
-        /// <summary>星遁淡出淡入的透明度,乘在 Alpha 上</summary>
-        private float blinkAlpha = 1f;
         public float CrestGlow;
         public float WingSpread;
         public float BodyGlow;
         public float CastGlow;
-        public float RingGlow;
         /// <summary>翼扇动相位,随速度加快</summary>
         private float wingPhase;
         #endregion
@@ -58,7 +65,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             NPCID.Sets.MustAlwaysDraw[NPC.type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //冲刺 46px/f,原版 netOffset 平滑会叠成锯齿
+            //冲刺与瞬移都会让原版 netOffset 平滑叠出锯齿
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Frostburn] = true;
@@ -121,13 +128,14 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             NPC.dontTakeDamage = true;
             NPC.damage = 0;
             NPC.netUpdate = true;
+            lastSeenCenter = NPC.Center;
         }
 
         public override bool CheckActive() => false;
 
-        /// <summary>星遁期间地图上不显示头像</summary>
+        /// <summary>隐进雾里或淡出时地图上不显示头像</summary>
         public override void BossHeadSlot(ref int index) {
-            if (Alpha * blinkAlpha < 0.3f) {
+            if (Alpha < 0.3f) {
                 index = -1;
             }
         }
@@ -135,7 +143,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
 
         #region 承伤与判定
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) {
-            modifiers.FinalDamage *= 1f - (Phase >= 3 ? SageDirector.DRPhase3 : SageDirector.DRPhase12);
+            modifiers.FinalDamage *= 1f - SageDirector.DamageReduction;
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) {
@@ -143,9 +151,13 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             return ContactDamageActive();
         }
 
-        /// <summary>接触伤害只在状态声明的窗里开,演出、星遁和落地宽限期间一律关</summary>
+        public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo) {
+            target.AddDebuffFixed(ModContent.BuffType<SoulDisorder>(), SageDirector.SoulDisorderFrames);
+        }
+
+        /// <summary>接触伤害只在状态声明的窗里开,演出、隐身与死亡期间一律关</summary>
         public bool ContactDamageActive() {
-            if (Context == null || Context.Dying || Context.Invulnerable || Context.BlinkTimer > 0 || Context.NoContactTimer > 0) {
+            if (Context == null || Context.Dying || Context.InFinale || Context.Invulnerable || Alpha < 0.5f) {
                 return false;
             }
             return Context.ContactWindow;
@@ -171,7 +183,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot) {
-            //每人一份,联机掉在各自脚下,单人掉在本体位置
+            //每人一份,联机掉在各自脚下,单人掉在本体位置;尾杀结束时本体已挪到可见区中心
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<WraithSoulEssence>(), 1, 35, 45, null));
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<PowerOfStarmoon>(), 1, 1, 1, null));
 
@@ -188,7 +200,10 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         #endregion
 
         #region 死亡
-        /// <summary>死亡演出没放完时锁血,客户端计时可能落后几帧,留容差免得收到击杀包时把自己救活</summary>
+        /// <summary>
+        /// 第一次归零进尾杀,尾杀放完转死亡演出,演出放完才真死
+        /// 客户端计时可能落后几帧,留容差免得收到击杀包时把自己救活
+        /// </summary>
         public override bool CheckDead() {
             EnsureContext();
             if (Context.DeathFinished) {
@@ -198,11 +213,10 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
                 && death.Counter >= SageDirector.DeathDuration - SageDirector.DeathKillTolerance) {
                 return true;
             }
-            if (!Context.Dying) {
-                Context.Dying = true;
-                Context.BlinkTimer = 0;
-                if (!VaultUtils.isClient && stateMachine != null && stateMachine.CurrentState is not SageDeathState) {
-                    stateMachine.ChangeState(new SageDeathState());
+            if (!Context.InFinale && !Context.Dying) {
+                Context.InFinale = true;
+                if (!VaultUtils.isClient && stateMachine != null && stateMachine.CurrentState is not SageFinaleState) {
+                    stateMachine.ChangeState(new SageFinaleState());
                 }
                 NPC.netUpdate = true;
             }
@@ -251,29 +265,20 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
                 CEBossHost.AdoptTimingAtFrameStart(netMotion, stateMachine);
             }
 
+            LockMidnight();
             FindTarget();
             Context.Target = targetPlayer;
             Context.TargetValid = NPC.HasValidTarget && targetPlayer != null && targetPlayer.active && !targetPlayer.dead
                 && NPC.Distance(targetPlayer.Center) <= SageDirector.MaxFindDistance;
             EvaluateGlobalTransitions();
 
-            if (Context.NoContactTimer > 0) {
-                Context.NoContactTimer--;
-            }
             Context.BeginFrameDefaults();
             stateMachine.Update();
-
-            if (Context.BlinkTimer > 0) {
-                UpdateBlink();
-            }
-            else {
-                blinkAlpha = MathHelper.Lerp(blinkAlpha, 1f, 0.3f);
-                ApplyDeclaredMovement();
-            }
+            ApplyDeclaredMovement();
             ApplyFacing();
 
             NPC.damage = ContactDamageActive() ? NPC.defDamage : 0;
-            NPC.dontTakeDamage = Context.Dying || Context.Invulnerable;
+            NPC.dontTakeDamage = Context.Dying || Context.InFinale || Context.Invulnerable;
             UpdateVisualState();
 
             if (client) {
@@ -282,6 +287,13 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             else {
                 CEBossHost.Heartbeat(NPC);
             }
+            lastSeenCenter = NPC.Center;
+        }
+
+        /// <summary>存活期间时间停在午夜,各端都写,值是常量,不会分叉</summary>
+        private static void LockMidnight() {
+            Main.dayTime = false;
+            Main.time = SageDirector.MidnightTime;
         }
 
         private void FindTarget() {
@@ -291,7 +303,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             targetPlayer = Main.player[NPC.target];
         }
 
-        /// <summary>全局转移只在权威端:死亡、脱战、转阶段,演出态不打断</summary>
+        /// <summary>全局转移只在权威端:死亡、脱战、转阶段,演出态和尾杀不打断</summary>
         private void EvaluateGlobalTransitions() {
             if (VaultUtils.isClient || stateMachine?.CurrentState == null) {
                 return;
@@ -303,16 +315,20 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
                 }
                 return;
             }
-            if (current is SageEntranceState or SagePhaseShiftState or SageDespawnState or SageDeathState) {
+            if (Context.InFinale) {
+                if (current is not SageFinaleState and not SageDeathState) {
+                    stateMachine.ChangeState(new SageFinaleState());
+                }
+                return;
+            }
+            if (current is SageEntranceState or SagePhaseShiftState or SageDespawnState) {
                 return;
             }
             if (!Context.TargetValid) {
                 stateMachine.ChangeState(new SageDespawnState());
                 return;
             }
-            bool toPhase2 = Context.Phase == 1 && NPC.life <= NPC.lifeMax * SageDirector.Phase2LifeRatio;
-            bool toPhase3 = Context.Phase == 2 && NPC.life <= NPC.lifeMax * SageDirector.Phase3LifeRatio;
-            if (toPhase2 || toPhase3) {
+            if (Context.Phase == 1 && NPC.life <= NPC.lifeMax * SageDirector.Phase2LifeRatio) {
                 stateMachine.ChangeState(new SagePhaseShiftState());
             }
         }
@@ -330,18 +346,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
                         desired = diff / dist * Math.Min(Context.MoveSpeed, dist / Context.SlowRadius * Context.MoveSpeed);
                     }
                     NPC.velocity = Vector2.Lerp(NPC.velocity, desired, Context.Accel);
-                    break;
-                }
-                case SageMoveMode.HoldRelative: {
-                    if (!Context.TargetValid) {
-                        NPC.velocity *= 0.9f;
-                        break;
-                    }
-                    Vector2 want = targetPlayer.velocity + (targetPlayer.Center + Context.HoldOffset - NPC.Center) * Context.Stiffness;
-                    if (want.Length() > Context.MoveSpeed) {
-                        want = want.SafeNormalize(Vector2.Zero) * Context.MoveSpeed;
-                    }
-                    NPC.velocity = Vector2.Lerp(NPC.velocity, want, Context.Accel);
                     break;
                 }
                 case SageMoveMode.Direct:
@@ -376,54 +380,34 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         }
         #endregion
 
-        #region 星遁
-        /// <summary>
-        /// 锚点就是落点,从第一帧起落点上就有星印标记;前半段淡出,过半换位,后半段淡入
-        /// 落点不贴脸,落地后一段时间没有接触伤害
-        /// </summary>
-        public void StartBlink(Vector2 destination) {
-            if (Context.TargetValid) {
-                Vector2 away = destination - targetPlayer.Center;
-                if (away.Length() < SageDirector.BlinkMinPlayerDistance) {
-                    destination = targetPlayer.Center + away.SafeNormalize(-Vector2.UnitY) * SageDirector.BlinkMinPlayerDistance;
-                }
-            }
-            Context.AnchorPos = destination;
-            Context.BlinkTimer = SageDirector.BlinkDuration;
-            Context.NoContactTimer = SageDirector.PostBlinkGrace + SageDirector.BlinkDuration;
+        #region 瞬移
+        /// <summary>只权威端调:清速度、两端星爆、落位后硬重建骨架,流水号加一并同步</summary>
+        public void TeleportTo(Vector2 pos) {
             NPC.velocity = Vector2.Zero;
-            BlinkCue(NPC.Center);
-            if (!VaultUtils.isClient) {
-                NPC.netUpdate = true;
-            }
+            TeleportCue(NPC.Center);
+            NPC.Center = pos;
+            TeleportCue(pos);
+            SnapRig();
+            //位置被直接改写,丢掉旧预测,免得下一包被纠偏器当成失步
+            netMotion.ForgetPrediction();
+            lastSeenCenter = pos;
+            Context.TeleportSeq++;
+            Context.TeleportPos = pos;
+            NPC.netUpdate = true;
         }
 
-        private void UpdateBlink() {
-            Context.BlinkTimer--;
-            NPC.velocity = Vector2.Zero;
-            int half = SageDirector.BlinkDuration / 2;
-            if (Context.BlinkTimer <= half) {
-                //后半段幂等地钉在锚点上,收包晚一帧也不会漏掉换位
-                if (NPC.Center != Context.AnchorPos) {
-                    NPC.Center = Context.AnchorPos;
-                    netMotion.ForgetPrediction();
-                    if (Context.TargetValid) {
-                        NPC.rotation = (targetPlayer.Center - NPC.Center).ToRotation();
-                    }
-                    SnapRig();
-                    BlinkCue(NPC.Center);
-                }
-                blinkAlpha = 1f - Context.BlinkTimer / (float)half;
-            }
-            else {
-                blinkAlpha = (Context.BlinkTimer - half) / (float)half;
-            }
+        /// <summary>客户端补演:包里的位置已经是落点,这里只补两端星爆、重建骨架、复位预测</summary>
+        private void ReplayTeleport(Vector2 pos) {
+            TeleportCue(lastSeenCenter);
+            TeleportCue(pos);
+            SnapRig();
+            netMotion.ForgetPrediction();
+            lastSeenCenter = pos;
         }
 
-        private static void BlinkCue(Vector2 at) {
-            SageVfx.Burst(at, 1.4f);
-            SageVfx.Stardust(at, 16, 2f, 7f);
-            SageVfx.Cue("teleport", at, 1.1f, 0.7f, 2);
+        private static void TeleportCue(Vector2 at) {
+            SageVfx.Burst(at, SageDirector.TeleportBurst);
+            SageVfx.Stardust(at, 10, 2f, 6f);
         }
         #endregion
 
@@ -434,25 +418,45 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             WingSpread = MathHelper.Lerp(WingSpread, Context.WingSpread, 0.14f);
             BodyGlow = MathHelper.Lerp(BodyGlow, Context.BodyGlow, 0.2f);
             CastGlow = MathHelper.Lerp(CastGlow, Context.CastGlow, 0.25f);
-            RingGlow = MathHelper.Lerp(RingGlow, Context.RingGlow, 0.2f);
             wingPhase += 0.08f + NPC.velocity.Length() * 0.004f;
 
             if (Main.dedServ) {
                 return;
             }
             UpdateRig();
-            float shown = Alpha * blinkAlpha;
-            Music = Context.Phase >= 3 ? musicLate : musicNormal;
+            if (DashTrail != null && DashTrail.Lifetime > 0) {
+                Vector2 dir = NPC.velocity.SafeNormalize(NPC.rotation.ToRotationVector2());
+                DashTrail.AddPoint(NPC.Center + dir * (NPC.velocity.Length() + ProphetDirector.TrailPointForward));
+            }
+            Music = Context.Phase >= 2 || Context.InFinale ? musicLate : musicNormal;
             GodSkyDrive.Moon.Report(Context.SkyIntensity, Context.Phase, NPC.Center);
-            Lighting.AddLight(NPC.Center, 0.55f * shown, 0.7f * shown, 1.3f * shown);
+            if (Context.InFinale && !Context.Dying) {
+                SageFogFx.Report(Context.FogStrength, Context.FinaleCenter);
+            }
+            Lighting.AddLight(NPC.Center, 0.55f * Alpha, 0.7f * Alpha, 1.3f * Alpha);
 
             //翼尖洒落的星尘,二阶段起更密
-            if (shown > 0.5f && Main.rand.NextBool(Context.Phase >= 2 ? 2 : 4)) {
+            if (Alpha > 0.5f && Main.rand.NextBool(Context.Phase >= 2 ? 2 : 4)) {
                 Vector2 pos = NPC.Center + Main.rand.NextVector2Circular(150f, 150f);
                 Dust d = Dust.NewDustPerfect(pos, Main.rand.NextBool(3) ? DustID.PurpleTorch : DustID.MagicMirror,
                     NPC.velocity * 0.2f + Main.rand.NextVector2Circular(0.6f, 0.6f), 100, default, Main.rand.NextFloat(0.8f, 1.3f));
                 d.noGravity = true;
             }
+        }
+
+        /// <summary>冲刺尾焰:起冲那一拍建,推进期每帧续 13 帧寿命;深蓝到白</summary>
+        public void KeepDashTrail() {
+            if (Main.dedServ) {
+                return;
+            }
+            if (DashTrail == null || DashTrail.Lifetime < 1) {
+                DashTrail = PRTLoader.NewParticle<PRT_ProminenceTrail>(NPC.Center, Vector2.Zero, Color.White, ProphetDirector.TrailSpawnScale);
+                DashTrail.color1 = SageVfx.RuneBlue;
+                DashTrail.color2 = SageVfx.RuneCore;
+                DashTrail.maxLength = ProphetDirector.TrailMaxLength;
+                DashTrail.Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0, -1);
+            }
+            DashTrail.Lifetime = ProphetDirector.TrailKeepAlive;
         }
         #endregion
 
@@ -471,13 +475,11 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             CEBossNetMotion.WriteTiming(writer, stateId, timer, counter);
 
             writer.Write(Context.AttackIndex);
-            writer.Write(Context.PendingState);
-            writer.Write((sbyte)Context.SideDir);
-            writer.WriteVector2(Context.AnchorPos);
             writer.Write(Context.LockedAngle);
-            writer.Write(Context.BaseAngle);
-            writer.Write(Context.BlinkTimer);
-            writer.Write(Context.NoContactTimer);
+            writer.Write(Context.TeleportSeq);
+            writer.WriteVector2(Context.TeleportPos);
+            writer.Write(Context.InFinale);
+            writer.WriteVector2(Context.FinaleCenter);
             writer.Write(Context.Dying);
             writer.Write(Context.DeathFinished);
         }
@@ -493,21 +495,19 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             netMotion.ReceiveTiming(reader, NPC, localStateId, localTimer);
 
             Context.AttackIndex = reader.ReadInt32();
-            Context.PendingState = reader.ReadInt32();
-            Context.SideDir = reader.ReadSByte();
-            Context.AnchorPos = reader.ReadVector2();
             Context.LockedAngle = reader.ReadSingle();
-            Context.BaseAngle = reader.ReadSingle();
-            int packetBlink = reader.ReadInt32();
-            Context.NoContactTimer = reader.ReadInt32();
+            int seq = reader.ReadInt32();
+            Vector2 pos = reader.ReadVector2();
+            Context.InFinale = reader.ReadBoolean();
+            Context.FinaleCenter = reader.ReadVector2();
             Context.Dying = reader.ReadBoolean();
             Context.DeathFinished = reader.ReadBoolean();
-
-            //星遁计时带容差收养,硬对齐会让换位拍被跳过或重放
-            int previous = Context.BlinkTimer;
-            Context.BlinkTimer = CEBossNetMotion.AdoptTimer(Context.BlinkTimer, packetBlink);
-            if (previous <= 0 && Context.BlinkTimer > SageDirector.BlinkDuration / 2) {
-                BlinkCue(NPC.Center);
+            if (seq != Context.TeleportSeq) {
+                Context.TeleportSeq = seq;
+                Context.TeleportPos = pos;
+                if (VaultUtils.isClient) {
+                    ReplayTeleport(pos);
+                }
             }
             NPC.netOffset = Vector2.Zero;
         }

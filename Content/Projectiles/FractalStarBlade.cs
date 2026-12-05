@@ -81,7 +81,6 @@ namespace CalamityEntropy.Content.Projectiles
         public bool hited = false;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             hited = true;
-            target.AddBuff(ModContent.BuffType<AstralInfectionDebuff>(), 360);
             Projectile.damage = (int)(Projectile.damage * 0.86f);
             if (Projectile.timeLeft > 30 * Projectile.MaxUpdates) {
                 Projectile.timeLeft = 30 * Projectile.MaxUpdates;

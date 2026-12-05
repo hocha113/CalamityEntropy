@@ -11,7 +11,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
     /// </summary>
     public class SweetRainStaff : ModItem
     {
-        public const int BaseDamage = 52;       //面板伤害,每滴雨一次
+        public const int BaseDamage = 48;       //面板伤害,每滴雨一次
         public const int ManaPerTick = 5;       //每个扣魔周期的魔力,起手那次由原版扣
         public const int ManaTickFrames = 12;   //扣魔周期,帧;也是起手的 useTime
         public const float AimSpeed = 1f;       //shootSpeed,只让原版在起手帧算出持杖朝向

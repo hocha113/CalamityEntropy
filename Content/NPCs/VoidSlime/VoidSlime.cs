@@ -1,4 +1,4 @@
-using CalamityEntropy.Common;
+﻿using CalamityEntropy.Common;
 using CalamityEntropy.Content.Buffs;
 using CalamityEntropy.Content.Items.Potions;
 using CalamityEntropy.Content.NPCs.VoidSlime.Core;
@@ -18,9 +18,9 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.NPCs.VoidSlime
 {
     /// <summary>
-    /// 虚空史莱姆,星冕召出的深空史莱姆,InnoVault 状态机宿主,四个形态共用一个 NPC
-    /// 状态号写 ai[3],形态写 ai[2];状态只写声明,宿主统一落地运动、判定、引力场和表现
-    /// 转移、弹幕、锁向只在权威端,计时和事实随 SendExtraAI 过线;血量上限随形态切换,各端按形态号自己算
+    /// 虚空史莱姆,星冕召出的深空史莱姆,InnoVault 状态机宿主;一个 NPC 走完虚空史莱姆、史莱姆归墟、奇点史莱姆、死兆星四种形态
+    /// 状态号写 ai[3],形态写 ai[2];状态只写声明,宿主统一落地运动、判定、限制圈和表现
+    /// 转移、弹幕、锁向只在权威端,计时和事实随 SendExtraAI 过线;它不受重力也不碰物块,"站在空气上"就是停在声明的高度
     /// </summary>
     [AutoloadBossHead]
     public partial class VoidSlime : ModNPC
@@ -31,13 +31,10 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         public VSlimeStateContext Context { get; private set; }
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
-
-        /// <summary>虚空形态经难度和人数缩放后的血量上限,首次用到时从 SetDefaults 的结果里记下</summary>
-        private int fullLifeMax;
-        /// <summary>虚空形态缩放后的接触伤害</summary>
-        private int fullDamage;
-        private int musicVoid;
-        private static int headPale = -1;
+        private int musicSlot;
+        /// <summary>开打时各端记下的时刻,存活期间每帧钉回去</summary>
+        private double frozenTime = -1;
+        private bool frozenDay;
         private static int headSingularity = -1;
         private static int headDeathStar = -1;
 
@@ -45,14 +42,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         public int Phase => Context?.Phase ?? Math.Max(1, (int)NPC.ai[2]);
         /// <summary>当前状态的 Timer,绘制按它算环绕物的相位,和权威端生成弹幕用的是同一个钟</summary>
         public int StateTimer => stateMachine?.CurrentState is VSlimeStateBase state ? state.Timer : 0;
-        public bool RowHeld => Context != null && Context.RowHeld;
-        public float HazardRadius => Context?.HazardRadius ?? 0f;
-        public float StarRadius => Context?.StarRadius ?? 0f;
+        /// <summary>ftw 里整体缩到彩虹史莱姆那么大</summary>
+        public static float SizeScale => Main.getGoodWorld ? VSlimeDirector.FtwScale : 1f;
 
         #region 定义
         public override void Load() {
             string path = "CalamityEntropy/Content/NPCs/VoidSlime/VoidSlime_Head_";
-            headPale = Mod.AddBossHeadTexture(path + "Pale");
             headSingularity = Mod.AddBossHeadTexture(path + "Singularity");
             headDeathStar = Mod.AddBossHeadTexture(path + "DeathStar");
         }
@@ -62,9 +57,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPCID.Sets.MustAlwaysDraw[NPC.type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //跃迁和下砸都在 30px/f 以上,原版 netOffset 平滑会叠成锯齿
+            //下砸、传送和对撞都在 30px/f 以上,原版 netOffset 平滑会叠成锯齿
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
-            NPCID.Sets.TrailCacheLength[Type] = 8;
+            NPCID.Sets.TrailCacheLength[Type] = 10;
             NPCID.Sets.TrailingMode[Type] = 3;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Poisoned] = true;
@@ -90,43 +85,70 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         public override void SetDefaults() {
             NPC.boss = true;
             NPC.aiStyle = -1;
-            NPC.width = (int)VSlimeDirector.BodySize.X;
-            NPC.height = (int)VSlimeDirector.BodySize.Y;
-            NPC.damage = VSlimeDirector.VoidContact;
-            NPC.defense = VSlimeDirector.VoidDefense;
-            NPC.lifeMax = VSlimeDirector.VoidLife;
+            Vector2 size = VSlimeDirector.BodySize * SizeScale;
+            NPC.width = (int)size.X;
+            NPC.height = (int)size.Y;
+            NPC.damage = VSlimeDirector.ContactNormal;
+            NPC.defense = VSlimeDirector.Defense;
+            NPC.lifeMax = VSlimeDirector.LifeNormal;
             NPC.knockBackResist = 0f;
-            NPC.noGravity = false;
-            NPC.noTileCollide = false;
+            NPC.noGravity = true;
+            NPC.noTileCollide = true;
             NPC.netAlways = true;
             NPC.npcSlots = 15f;
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = null;
-            //钱币走掉落表里固定的 10 铂金,本体不再按身价掉钱
             NPC.value = 0f;
             if (!Main.dedServ) {
                 //专属曲还没入库时先借巡游者的曲子,文件放进 Assets/Sounds/Music/VoidSlimeBoss 就自动切过去
-                musicVoid = MusicLoader.MusicExists(Mod, "Assets/Sounds/Music/VoidSlimeBoss")
+                musicSlot = MusicLoader.MusicExists(Mod, "Assets/Sounds/Music/VoidSlimeBoss")
                     ? MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/VoidSlimeBoss")
                     : MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/CruiserBoss");
-                Music = MusicID.Boss1;
+                Music = musicSlot;
             }
+        }
+
+        /// <summary>血量与接触伤害三档都不是 1 / 2 / 3 倍,按难度覆写;多人加成照原版的 balance 与 bossAdjustment 另乘</summary>
+        public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment) {
+            if (Main.GameModeInfo.IsJourneyMode) {
+                return;
+            }
+            int life = Main.masterMode ? VSlimeDirector.LifeMaster : Main.expertMode ? VSlimeDirector.LifeExpert : VSlimeDirector.LifeNormal;
+            NPC.lifeMax = (int)Math.Round(life * balance * bossAdjustment);
+            NPC.damage = ScaledContact();
+        }
+
+        /// <summary>本体三档接触伤害,ftw 另乘原版对敌人伤害的加成比例</summary>
+        private static int ScaledContact() {
+            int contact = Main.masterMode ? VSlimeDirector.ContactMaster : Main.expertMode ? VSlimeDirector.ContactExpert : VSlimeDirector.ContactNormal;
+            return (int)Math.Round(contact * FtwFactor());
+        }
+
+        private static float FtwFactor() {
+            if (!Main.getGoodWorld || Main.GameModeInfo.IsJourneyMode) {
+                return 1f;
+            }
+            float m = Main.GameModeInfo.EnemyDamageMultiplier;
+            return (m + 1f) / m;
         }
 
         public override void OnSpawn(IEntitySource source) {
             EnsureContext();
-            //召唤物走 SpawnOnPlayer,把本体挪到召唤者斜上方的高空
+            //召唤物走 SpawnOnPlayer,把流星的起点挪到召唤者斜上方的高空
             if (source is EntitySource_BossSpawn bossSpawn && bossSpawn.Target is Player summoner) {
                 NPC.target = summoner.whoAmI;
-                int side = Main.rand.NextBool() ? 1 : -1;
-                NPC.Center = summoner.Center + new Vector2(side * 260f, -VSlimeDirector.EntranceSpawnHeight);
+                Context.SideDir = Main.rand.NextBool() ? 1 : -1;
+                NPC.Center = summoner.Center + new Vector2(Context.SideDir * VSlimeDirector.EntranceMeteorSide, -VSlimeDirector.EntranceMeteorHeight);
+                Context.LockedPoint = summoner.Center + new Vector2(-Context.SideDir * VSlimeDirector.EntranceLandSide, 0f);
             }
             else {
                 NPC.TargetClosest(false);
+                Context.LockedPoint = NPC.Center + new Vector2(0f, VSlimeDirector.EntranceMeteorHeight);
             }
+            Context.LeapFrom = NPC.Center;
             NPC.velocity = Vector2.Zero;
             NPC.ai[3] = (int)VSlimeStateIndex.Entrance;
-            NPC.ai[2] = VSlimeForm.Pale;
+            NPC.ai[2] = VSlimeForm.Void;
             NPC.dontTakeDamage = true;
             NPC.damage = 0;
             NPC.netUpdate = true;
@@ -134,30 +156,31 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
 
         public override bool CheckActive() => false;
 
-        /// <summary>苍白、奇点、死兆星三个形态各有自己的名字,图鉴样本的 ai[2] 是 0,保持本名</summary>
+        /// <summary>归墟、奇点、死兆星各有自己的名字,ftw 的死兆星叫宇宙之卵;尾杀结算时换回本名,击败公告报的是虚空史莱姆</summary>
         public override void ModifyTypeName(ref string typeName) {
-            //终幕换回本名,击败公告报的是虚空史莱姆
-            if (Context != null && Context.Dying) {
+            if (Context != null && Context.DeathFinished) {
                 return;
             }
             switch ((int)NPC.ai[2]) {
-                case VSlimeForm.Pale:
-                    typeName = Language.GetTextValue(LocalizationRoot + "FormNames.Pale");
+                case VSlimeForm.Maelstrom:
+                    typeName = Language.GetTextValue(LocalizationRoot + "FormNames.Maelstrom");
                     break;
                 case VSlimeForm.Singularity:
                     typeName = Language.GetTextValue(LocalizationRoot + "FormNames.Singularity");
                     break;
                 case VSlimeForm.DeathStar:
-                    typeName = Language.GetTextValue(LocalizationRoot + "FormNames.DeathStar");
+                    typeName = Language.GetTextValue(LocalizationRoot + (Main.getGoodWorld ? "FormNames.CosmicEgg" : "FormNames.DeathStar"));
                     break;
             }
         }
 
         public override void BossHeadSlot(ref int index) {
+            if (Alpha * blinkAlpha < 0.2f) {
+                index = -1;
+                return;
+            }
             switch ((int)NPC.ai[2]) {
-                case VSlimeForm.Pale:
-                    index = headPale;
-                    break;
+                case VSlimeForm.Maelstrom:
                 case VSlimeForm.Singularity:
                     index = headSingularity;
                     break;
@@ -168,61 +191,17 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         }
         #endregion
 
-        #region 形态数值
-        /// <summary>SetDefaults 的缩放结果只能在改动血量上限之前记</summary>
-        private void CaptureScaledStats() {
-            if (fullLifeMax > 0) {
-                return;
-            }
-            fullLifeMax = Math.Max(1, NPC.lifeMax);
-            fullDamage = Math.Max(1, NPC.defDamage > 0 ? NPC.defDamage : NPC.damage);
-        }
-
-        /// <summary>
-        /// lifeMax 不过线,各端按形态号自己切;客户端收到满血标记时 life 取的是本地 lifeMax,切上限时把满血跟着带过去
-        /// </summary>
-        private void ApplyFormStats() {
-            CaptureScaledStats();
-            bool pale = Phase <= VSlimeForm.Pale;
-            int wantMax = pale
-                ? Math.Max(1, (int)Math.Round(fullLifeMax * (VSlimeDirector.PaleLife / (double)VSlimeDirector.VoidLife)))
-                : fullLifeMax;
-            if (NPC.lifeMax != wantMax) {
-                bool wasFull = NPC.life >= NPC.lifeMax;
-                NPC.lifeMax = wantMax;
-                if (wasFull || NPC.life > wantMax) {
-                    NPC.life = wantMax;
-                }
-            }
-            int defense = pale ? VSlimeDirector.PaleDefense : VSlimeDirector.VoidDefense;
-            NPC.defense = defense;
-            NPC.defDefense = defense;
-        }
-
-        /// <summary>破壳拍在权威端调,换成虚空形态的血量上限并回满</summary>
-        public void RefillLife() {
-            ApplyFormStats();
-            NPC.life = NPC.lifeMax;
-            NPC.netUpdate = true;
-        }
-
-        /// <summary>破壳拍在权威端调,以本体为心展开引力场</summary>
-        public void OpenArena() {
-            Context.ArenaActive = true;
-            Context.ArenaCenter = NPC.Center;
-            Context.ArenaRadius = VSlimeDirector.ArenaOpenRadius;
-        }
-        #endregion
-
         #region 承伤与判定
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) {
-            int form = Phase;
-            if (form >= VSlimeForm.Void) {
-                modifiers.FinalDamage *= 1f - VSlimeDirector.VoidDR;
+            modifiers.FinalDamage *= 1f - VSlimeDirector.DamageReduction;
+        }
+
+        /// <summary>死兆星的受击判定是半径 6 格的圆,弹幕按判定框与圆相交来认;判定框本身是外接方框,近战照方框算</summary>
+        public override bool? CanBeHitByProjectile(Projectile projectile) {
+            if (Phase >= VSlimeForm.DeathStar && !CircleHits(NPC.Center, VSlimeDirector.DeathStarHitRadius * SizeScale, projectile.Hitbox)) {
+                return false;
             }
-            if (form >= VSlimeForm.DeathStar) {
-                modifiers.FinalDamage *= VSlimeDirector.DeathStarDamageTaken;
-            }
+            return null;
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) {
@@ -230,77 +209,70 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             return ContactDamageActive();
         }
 
-        /// <summary>演出、闪现、落地宽限和状态声明 NoContact 期间一律没有接触伤害</summary>
+        public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo) {
+            target.AddDebuffFixed(ModContent.BuffType<VoidFire>(), VSlimeDirector.VoidFireFrames);
+        }
+
+        /// <summary>演出、传送、落地宽限和状态声明 NoContact 期间一律没有接触伤害</summary>
         public bool ContactDamageActive() {
-            if (Context == null || Context.Dying || Context.Invulnerable || Context.NoContact || Context.BlinkTimer > 0 || Context.NoContactTimer > 0) {
+            if (Context == null || Context.Dying || Context.NoContact || Context.BlinkTimer > 0 || Context.NoContactTimer > 0) {
+                return false;
+            }
+            if (Context.Invulnerable && Context.ContactBase <= 0) {
                 return false;
             }
             return Alpha * blinkAlpha > 0.5f;
         }
 
         /// <summary>
-        /// 接触判定的形状和倍率:状态声明了圆形判定就按圆算(黑洞、恒星、对撞的双黑洞),否则用略收窄的本体框
-        /// NPC.damage 恒为虚空形态的接触伤害,其余档位按基值比例乘倍率
+        /// 接触判定的形状和倍率:状态声明了圆形判定就按圆算,否则用略收窄的本体框
+        /// 声明了 ContactBase 的(归墟漩涡等)按弹幕倍率换算:基础伤害 × 2 × 难度倍率,再除以本体当前的接触伤害得到乘数
         /// </summary>
         public override bool ModifyCollisionData(Rectangle victimHitbox, ref int immunityCooldownSlot, ref MultipliableFloat damageMultiplier, ref Rectangle npcHitbox) {
             if (Context == null) {
                 return true;
             }
-            int baseDamage = Context.ContactBase > 0
-                ? Context.ContactBase
-                : Phase <= VSlimeForm.Pale ? VSlimeDirector.PaleContact : VSlimeDirector.VoidContact;
-            damageMultiplier *= baseDamage / (float)VSlimeDirector.VoidContact;
-
+            if (Context.ContactBase > 0 && NPC.damage > 0) {
+                float mode = Main.masterMode ? 3f : Main.expertMode ? 2f : 1f;
+                damageMultiplier *= Context.ContactBase * 2f * mode * FtwFactor() / NPC.damage;
+            }
             if (Context.HazardRadius > 0f) {
-                bool hit = CircleHits(NPC.Center, Context.HazardRadius, victimHitbox)
-                    || (Context.Hazard2Center != Vector2.Zero && CircleHits(Context.Hazard2Center, Context.HazardRadius, victimHitbox));
-                npcHitbox = hit ? victimHitbox : Rectangle.Empty;
+                npcHitbox = CircleHits(NPC.Center, Context.HazardRadius, victimHitbox) ? victimHitbox : Rectangle.Empty;
             }
             else {
                 //史莱姆贴图四角是圆的,判定框左右各收 14,上沿收 12
-                npcHitbox = new Rectangle(npcHitbox.X + 14, npcHitbox.Y + 12, Math.Max(2, npcHitbox.Width - 28), Math.Max(2, npcHitbox.Height - 12));
+                int sx = (int)(14 * SizeScale);
+                int sy = (int)(12 * SizeScale);
+                npcHitbox = new Rectangle(npcHitbox.X + sx, npcHitbox.Y + sy, Math.Max(2, npcHitbox.Width - sx * 2), Math.Max(2, npcHitbox.Height - sy));
             }
             return true;
         }
 
-        private static bool CircleHits(Vector2 center, float radius, Rectangle target) {
+        public static bool CircleHits(Vector2 center, float radius, Rectangle target) {
             Vector2 nearest = new Vector2(
                 MathHelper.Clamp(center.X, target.Left, target.Right),
                 MathHelper.Clamp(center.Y, target.Top, target.Bottom));
             return Vector2.DistanceSquared(center, nearest) <= radius * radius;
         }
 
-        /// <summary>红巨星的爆发冲击不伤图腾里的玩家,判定点取玩家中心</summary>
-        public bool InsideTotem(Vector2 point) {
-            if (Context == null || Context.TotemStrength < 0.5f) {
-                return false;
-            }
-            for (int i = 0; i < VSlimeDirector.TotemCount; i++) {
-                Vector2 center = VSlimeDirector.TotemCenter(Context.ArenaCenter, Context.TotemAngle, i);
-                if (Vector2.DistanceSquared(center, point) <= VSlimeDirector.TotemRadius * VSlimeDirector.TotemRadius) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         /// <summary>
-        /// 普通档基值转成弹幕 damage 字段,难度倍率由原版命中结算乘
-        /// FTW 世界本体接触伤害多乘 (倍率 + 1) / 倍率,弹幕补同一比例
+        /// 基础伤害转成弹幕 damage 字段,难度倍率由原版命中结算乘
+        /// ftw 世界本体接触伤害多乘 (倍率 + 1) / 倍率,弹幕补同一比例
         /// </summary>
-        public static int ProjDamage(int normalBase) {
-            float mult = 1f;
-            if (Main.getGoodWorld && !Main.GameModeInfo.IsJourneyMode) {
-                float m = Main.GameModeInfo.EnemyDamageMultiplier;
-                mult = (m + 1f) / m;
+        public static int ProjDamage(int baseDamage) => Math.Max(1, (int)Math.Round(baseDamage * FtwFactor()));
+
+        public override void HitEffect(NPC.HitInfo hit) {
+            if (Main.dedServ) {
+                return;
             }
-            return Math.Max(1, (int)Math.Round(normalBase * mult));
+            //受击时果冻抖一下,强度按伤害占比,纯表现
+            KickSpring(MathHelper.Clamp(hit.Damage / (float)Math.Max(1, NPC.lifeMax) * 900f, 0.05f, 0.28f));
         }
         #endregion
 
         #region 死亡
         /// <summary>
-        /// 终幕没放完一律锁在 1 血:苍白形态靠它触发破壳,死兆星靠它等四段演完
+        /// 尾杀没放完一律锁在 1 血:一阶段与二阶段的转阶段线在血量归零之前就会触发;死兆星归零时进尾杀
         /// 客户端计时可能落后几帧,留容差免得收到击杀包时把自己救活
         /// </summary>
         public override bool CheckDead() {
@@ -308,11 +280,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             if (Context.DeathFinished) {
                 return true;
             }
-            if (Context.Dying && stateMachine?.CurrentState is VSlimeDeathState death
-                && death.Counter >= VSlimeDirector.DeathDuration - VSlimeDirector.DeathKillTolerance) {
-                return true;
+            if (Phase >= VSlimeForm.DeathStar && !Context.Dying) {
+                Context.Dying = true;
+                if (!VaultUtils.isClient && stateMachine != null && stateMachine.CurrentState is not VSlimeFinaleState) {
+                    stateMachine.ChangeState(new VSlimeFinaleState());
+                }
             }
             NPC.life = 1;
+            NPC.dontTakeDamage = true;
             NPC.active = true;
             if (!VaultUtils.isClient) {
                 NPC.netUpdate = true;
@@ -325,7 +300,11 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         }
 
         public override void OnKill() {
+            bool first = !EDownedBosses.downedVoidSlime;
             NPC.SetEventFlagCleared(ref EDownedBosses.downedVoidSlime, -1);
+            if (first) {
+                VSlimeDeathText.AnnounceBlessing();
+            }
         }
         #endregion
 
@@ -339,7 +318,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private void InitializeStateMachine() {
             EnsureContext();
             if (NPC.ai[2] < 1f) {
-                NPC.ai[2] = VSlimeForm.Pale;
+                NPC.ai[2] = VSlimeForm.Void;
             }
             stateMachine = new NpcStateMachine<VSlimeStateContext>(Context);
             CEBossHost.HookStateSwapAdoption(netMotion, stateMachine);
@@ -366,7 +345,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 CEBossHost.AdoptTimingAtFrameStart(netMotion, stateMachine);
             }
 
-            ApplyFormStats();
+            FreezeTime();
             FindTarget();
             Context.Target = targetPlayer;
             Context.TargetValid = NPC.HasValidTarget && targetPlayer != null && targetPlayer.active && !targetPlayer.dead
@@ -386,12 +365,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 blinkAlpha = MathHelper.Lerp(blinkAlpha, 1f, 0.3f);
                 ApplyDeclaredMovement();
             }
-            ApplyPhysicsMode();
+            NPC.noGravity = true;
+            NPC.noTileCollide = true;
             UpdateHitbox();
             UpdateArena();
 
-            NPC.damage = ContactDamageActive() ? fullDamage : 0;
+            NPC.damage = ContactDamageActive() ? ScaledContact() : 0;
             NPC.dontTakeDamage = Context.Dying || Context.Invulnerable;
+            NPC.defense = VSlimeDirector.Defense;
             UpdateVisualState();
 
             if (client) {
@@ -402,6 +383,16 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
+        /// <summary>存活期间时间静止:各端记下开打时的时刻,每帧钉回去</summary>
+        private void FreezeTime() {
+            if (frozenTime < 0) {
+                frozenTime = Main.time;
+                frozenDay = Main.dayTime;
+            }
+            Main.time = frozenTime;
+            Main.dayTime = frozenDay;
+        }
+
         private void FindTarget() {
             if (NPC.target < 0 || NPC.target >= Main.maxPlayers || !Main.player[NPC.target].active || Main.player[NPC.target].dead) {
                 NPC.TargetClosest(false);
@@ -409,42 +400,30 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             targetPlayer = Main.player[NPC.target];
         }
 
-        /// <summary>全局转移只在权威端:终幕、脱战、破壳、转形态,演出态不打断</summary>
+        /// <summary>全局转移只在权威端:尾杀、脱战、两次转阶段,演出态不打断</summary>
         private void EvaluateGlobalTransitions() {
             if (VaultUtils.isClient || stateMachine?.CurrentState == null) {
                 return;
             }
             IVaultState<VSlimeStateContext> current = stateMachine.CurrentState;
             if (Context.Dying) {
-                if (current is not VSlimeDeathState) {
-                    stateMachine.ChangeState(new VSlimeDeathState());
+                if (current is not VSlimeFinaleState) {
+                    stateMachine.ChangeState(new VSlimeFinaleState());
                 }
                 return;
             }
-            if (current is VSlimeEntranceState or VSlimePaleBurstState or VSlimeSingularityShiftState or VSlimeDeathStarShiftState
-                or VSlimeDespawnState or VSlimeDeathState) {
+            if (current is VSlimeEntranceState or VSlimeMaelstromShiftState or VSlimeCollapseShiftState or VSlimeDespawnState or VSlimeFinaleState) {
                 return;
             }
             if (!Context.TargetValid) {
                 stateMachine.ChangeState(new VSlimeDespawnState());
                 return;
             }
-            switch (Context.Phase) {
-                case VSlimeForm.Pale:
-                    if (NPC.life <= 1) {
-                        stateMachine.ChangeState(new VSlimePaleBurstState());
-                    }
-                    break;
-                case VSlimeForm.Void:
-                    if (NPC.life <= NPC.lifeMax * VSlimeDirector.SingularityLifeRatio) {
-                        stateMachine.ChangeState(new VSlimeSingularityShiftState());
-                    }
-                    break;
-                case VSlimeForm.Singularity:
-                    if (NPC.life <= NPC.lifeMax * VSlimeDirector.DeathStarLifeRatio) {
-                        stateMachine.ChangeState(new VSlimeDeathStarShiftState());
-                    }
-                    break;
+            if (Context.Phase == VSlimeForm.Void && NPC.life <= NPC.lifeMax * VSlimeDirector.MaelstromLifeRatio) {
+                stateMachine.ChangeState(new VSlimeMaelstromShiftState());
+            }
+            else if (Context.Phase == VSlimeForm.Singularity && NPC.life <= NPC.lifeMax * VSlimeDirector.CollapseLifeRatio) {
+                stateMachine.ChangeState(new VSlimeCollapseShiftState());
             }
         }
         #endregion
@@ -463,18 +442,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                     NPC.velocity = Vector2.Lerp(NPC.velocity, desired, Context.Accel);
                     break;
                 }
-                case VSlimeMoveMode.HoldRelative: {
-                    if (!Context.TargetValid) {
-                        NPC.velocity *= 0.9f;
-                        break;
-                    }
-                    Vector2 want = targetPlayer.velocity + (targetPlayer.Center + Context.HoldOffset - NPC.Center) * Context.Stiffness;
-                    if (want.Length() > Context.MoveSpeed) {
-                        want = want.SafeNormalize(Vector2.Zero) * Context.MoveSpeed;
-                    }
-                    NPC.velocity = Vector2.Lerp(NPC.velocity, want, Context.Accel);
+                case VSlimeMoveMode.Orbit:
+                    ApplyOrbit();
                     break;
-                }
                 case VSlimeMoveMode.Direct:
                     break;
                 default:
@@ -486,20 +456,42 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
-        /// <summary>苍白形态声明落地物理的那一帧才受重力和物块碰撞,其余时候憬空穿墙</summary>
-        private void ApplyPhysicsMode() {
-            bool ground = Context.GroundPhysics && Context.BlinkTimer <= 0;
-            NPC.noGravity = !ground;
-            NPC.noTileCollide = !ground;
-            if (ground) {
-                NPC.GravityMultiplier *= VSlimeDirector.PaleGravityMult;
-                NPC.MaxFallSpeedMultiplier *= VSlimeDirector.PaleMaxFallMult;
+        /// <summary>
+        /// 绕玩家画弧:以玩家为圆心,本体的方位角每帧最多朝目标方位转 OrbitTurn,半径朝目标半径收拢
+        /// 由此得到这一帧想去的点,速度朝它带惯性地追;玩家无效时退回直飞
+        /// </summary>
+        private void ApplyOrbit() {
+            Vector2 dest = Context.MoveTarget;
+            if (!Context.TargetValid) {
+                Vector2 straight = dest - NPC.Center;
+                NPC.velocity = Vector2.Lerp(NPC.velocity, straight.SafeNormalize(Vector2.Zero) * Math.Min(Context.MoveSpeed, straight.Length() * 0.1f), 0.1f);
+                return;
             }
+            Vector2 pivot = targetPlayer.Center;
+            Vector2 from = NPC.Center - pivot;
+            Vector2 to = dest - pivot;
+            float fromAngle = from.ToRotation();
+            float turn = MathHelper.Clamp(MathHelper.WrapAngle(to.ToRotation() - fromAngle), -VSlimeDirector.OrbitTurn, VSlimeDirector.OrbitTurn);
+            float radius = MathHelper.Lerp(from.Length(), to.Length(), 0.08f);
+            Vector2 step = pivot + (fromAngle + turn).ToRotationVector2() * radius;
+            //离目标近了就直接收进去,不在终点附近来回绕
+            if (Vector2.Distance(NPC.Center, dest) < 90f) {
+                step = Vector2.Lerp(step, dest, 0.5f);
+            }
+            Vector2 want = step - NPC.Center + targetPlayer.velocity;
+            if (want.Length() > Context.MoveSpeed) {
+                want = want.SafeNormalize(Vector2.Zero) * Context.MoveSpeed;
+            }
+            NPC.velocity = Vector2.Lerp(NPC.velocity, want, 0.16f);
         }
 
-        /// <summary>受击判定框朝状态声明的边长逐帧靠近,中心不动</summary>
+        /// <summary>受击判定框朝状态声明的边长逐帧靠近,中心不动;死兆星换成半径 6 格圆的外接方框</summary>
         private void UpdateHitbox() {
-            Vector2 target = Context.HitboxTarget == Vector2.Zero ? VSlimeDirector.BodySize : Context.HitboxTarget;
+            Vector2 target = Context.HitboxTarget;
+            if (target == Vector2.Zero) {
+                target = Phase >= VSlimeForm.DeathStar ? new Vector2(VSlimeDirector.DeathStarHitRadius * 2f) : VSlimeDirector.BodySize;
+            }
+            target *= SizeScale;
             int width = (int)MoveToward(NPC.width, target.X, VSlimeDirector.HitboxStep);
             int height = (int)MoveToward(NPC.height, target.Y, VSlimeDirector.HitboxStep);
             if (width == NPC.width && height == NPC.height) {
@@ -517,14 +509,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         }
         #endregion
 
-        #region 闪现
-        /// <summary>锚点就是落点,前半段淡出,过半换位,后半段淡入,落地后一段时间没有接触伤害</summary>
+        #region 传送
+        /// <summary>只权威端调:落点先亮星门,本体缩进虚空;过半换位,从星门里吐出来;落地后一段时间没有接触伤害</summary>
         public void StartBlink(Vector2 destination) {
             Context.AnchorPos = destination;
-            Context.BlinkTimer = VSlimeDirector.BlinkDuration;
-            Context.NoContactTimer = VSlimeDirector.PostBlinkGrace + VSlimeDirector.BlinkDuration;
+            Context.BlinkTimer = VSlimeDirector.TeleportOut + VSlimeDirector.TeleportIn;
+            Context.NoContactTimer = Context.BlinkTimer + 20;
             NPC.velocity = Vector2.Zero;
-            BlinkCue(NPC.Center);
+            BlinkCue(NPC.Center, false);
             if (!VaultUtils.isClient) {
                 NPC.netUpdate = true;
             }
@@ -533,18 +525,18 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private void UpdateBlink() {
             Context.BlinkTimer--;
             NPC.velocity = Vector2.Zero;
-            int half = VSlimeDirector.BlinkDuration / 2;
-            if (Context.BlinkTimer <= half) {
-                //后半段幂等地钉在锚点上,收包晚一帧也不会漏掉换位
+            int inFrames = VSlimeDirector.TeleportIn;
+            if (Context.BlinkTimer <= inFrames) {
+                //后半段幂等地钉在落点上,收包晚一帧也不会漏掉换位
                 if (NPC.Center != Context.AnchorPos) {
                     NPC.Center = Context.AnchorPos;
                     netMotion.ForgetPrediction();
-                    BlinkCue(NPC.Center);
+                    BlinkCue(NPC.Center, true);
                 }
-                blinkAlpha = 1f - Context.BlinkTimer / (float)half;
+                blinkAlpha = 1f - Context.BlinkTimer / (float)inFrames;
             }
             else {
-                blinkAlpha = (Context.BlinkTimer - half) / (float)half;
+                blinkAlpha = (Context.BlinkTimer - inFrames) / (float)VSlimeDirector.TeleportOut;
             }
         }
 
@@ -555,10 +547,13 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPC.netUpdate = true;
         }
 
-        private static void BlinkCue(Vector2 at) {
-            VSlimeVfx.VoidBurst(at, 1.3f);
+        private void BlinkCue(Vector2 at, bool arrive) {
+            VSlimeVfx.VoidBurst(at, arrive ? 1.4f : 1f);
             VSlimeVfx.Stardust(at, 14, 2f, 7f);
-            VSlimeVfx.Sound(SoundID.Item8 with { Volume = 0.8f, Pitch = -0.2f, MaxInstances = 2 }, at);
+            VSlimeVfx.Cue(arrive ? "soulshine" : "BlackholeSpawn", at, arrive ? 1.3f : 1.5f, 0.55f, 3);
+            if (arrive) {
+                KickSpring(-0.3f);
+            }
         }
         #endregion
 
@@ -586,7 +581,6 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             writer.Write(Context.LockedAngle);
             writer.Write(Context.RollSeed);
             writer.Write(Context.Combo);
-            writer.Write(Context.HeldRadius);
             writer.Write(Context.BlinkTimer);
             writer.Write(Context.NoContactTimer);
             writer.Write(Context.ArenaActive);
@@ -616,7 +610,6 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             Context.LockedAngle = reader.ReadSingle();
             Context.RollSeed = reader.ReadInt32();
             Context.Combo = reader.ReadInt32();
-            Context.HeldRadius = reader.ReadSingle();
             int packetBlink = reader.ReadInt32();
             Context.NoContactTimer = reader.ReadInt32();
             Context.ArenaActive = reader.ReadBoolean();
@@ -625,15 +618,13 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             Context.Dying = reader.ReadBoolean();
             Context.DeathFinished = reader.ReadBoolean();
 
-            //闪现计时带容差收养,硬对齐会让换位拍被跳过或重放
+            //传送计时带容差收养,硬对齐会让换位拍被跳过或重放
             int previous = Context.BlinkTimer;
             Context.BlinkTimer = CEBossNetMotion.AdoptTimer(Context.BlinkTimer, packetBlink);
-            if (previous <= 0 && Context.BlinkTimer > VSlimeDirector.BlinkDuration / 2) {
-                BlinkCue(NPC.Center);
+            if (previous <= 0 && Context.BlinkTimer > VSlimeDirector.TeleportIn) {
+                BlinkCue(NPC.Center, false);
             }
             NPC.netOffset = Vector2.Zero;
-            //形态号和生命值已经随这个包写入,血量上限当场跟上
-            ApplyFormStats();
         }
         #endregion
     }

@@ -50,15 +50,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             return true;
         }
 
-        public override void AddRecipes() {
-            CreateRecipe()
-                .AddIngredient<NihilityFragments>(5)
-                .AddIngredient(ItemID.LunarBar, 5)
-                .AddIngredient(ItemID.FallenStar, 20)
-                .AddIngredient(ItemID.Gel, 50)
-                .AddTile(TileID.LunarCraftingStation)
-                .Register();
-        }
+        //11.30 起星冕不能合成,只从彗星史莱姆身上掉
     }
 
     /// <summary>超新星凝胶,虚空史莱姆和彗星史莱姆掉的材料</summary>

@@ -1,9 +1,13 @@
 using CalamityEntropy.Common;
+using Terraria;
 using Terraria.ModLoader;
 
 namespace CalamityEntropy.Core.Dash
 {
-    /// <summary>基础冲刺,距离很短,优先级垫底,任何饰品冲刺都会盖过它</summary>
+    /// <summary>
+    /// 基础冲刺,距离很短,优先级垫底,任何饰品冲刺都会盖过它
+    /// 别的模组的冲刺饰品不走本框架,同一次双击会同帧起手:这里只补速度不压速度,也不碰 dashDelay
+    /// </summary>
     public sealed class BaseMobilityDash : CEDashEffect
     {
         public override string ID => "BaseMobilityDash";
@@ -12,6 +16,10 @@ namespace CalamityEntropy.Core.Dash
         public override float Distance => 1 * 16f;
         public override int Cooldown => 60;
         public override float Curve => 1.6f;
+        public override bool YieldsToOtherDashes => true;
+
+        //dashDelay 非 0 说明别的冲刺正在冲或在冷却
+        public override bool CanStart(Player player) => player.dashDelay == 0;
     }
 
     /// <summary>ServerConfig.BaseMobilityBoost 开启后给 +25% 移动速度和基础冲刺</summary>

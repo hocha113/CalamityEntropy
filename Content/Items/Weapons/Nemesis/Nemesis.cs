@@ -49,8 +49,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             if (player.altFunctionUse == 2) {
                 newLevel = 2;
             }
-            //ai[1] 恒为 +1:每次都从上往下劈,不再往返
-            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, newLevel, 1f);
+            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, newLevel);
             return false;
         }
 

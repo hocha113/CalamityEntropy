@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Particles;
+using CalamityEntropy.Content.Particles.CalamityPorts;
 using CalamityEntropy.Core.CalamityRef;
 using CalamityEntropy.Core.Graphics;
 using InnoVault;
@@ -242,12 +243,15 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.MaxUpdates = 4;
             Projectile.friendly = true;
             Projectile.penetrate = 4;
+            //260 的判定盒不能直接撞墙,改由 AI 测剑气前沿
             Projectile.tileCollide = false;
             Projectile.light = 1f;
             Projectile.timeLeft = 80;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
         }
+        /// <summary>剑气弧顶在中心前方的距离,像素</summary>
+        public const float FrontOffset = 56f;
         public override bool? CanHitNPC(NPC target) {
             if (Projectile.timeLeft < 20)
                 return false;
@@ -257,6 +261,10 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.rotation = Projectile.velocity.ToRotation();
             Projectile.Opacity = float.Min(1, Projectile.timeLeft / 16f);
             Projectile.velocity *= 0.95f;
+            if (MoonlightSwordShared.HitsWall(Projectile, FrontOffset)) {
+                MoonlightSwordShared.WallBurst(Projectile, FrontOffset, new Color(160, 255, 220), Color.LightSeaGreen);
+                Projectile.Kill();
+            }
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) {
             modifiers.SourceDamage *= Projectile.timeLeft / 80f;
@@ -272,6 +280,49 @@ namespace CalamityEntropy.Content.Items.Weapons
             Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, null, clr * Projectile.Opacity, Projectile.rotation, tex.Size() * 0.5f + new Vector2(70, 0), Projectile.scale * 0.9f * new Vector2(0.8f, Projectile.timeLeft / 80f * 1.1f), SpriteEffects.None);
             Main.spriteBatch.ExitShaderRegion();
             return false;
+        }
+    }
+
+    /// <summary>月光大剑两档剑气共用的撞墙判定与碎光</summary>
+    public static class MoonlightSwordShared
+    {
+        /// <summary>前沿探测盒边长,像素</summary>
+        private const int ProbeSize = 16;
+
+        public static bool HitsWall(Projectile proj, float frontOffset) {
+            Vector2 front = proj.Center + proj.velocity.SafeNormalize(Vector2.UnitX) * frontOffset;
+            return Collision.SolidCollision(front - new Vector2(ProbeSize / 2), ProbeSize, ProbeSize);
+        }
+
+        /// <summary>剑气拍在墙面上散开:沿墙面一道闪线,火花往回溅</summary>
+        public static void WallBurst(Projectile proj, float frontOffset, Color edge, Color core) {
+            if (Main.dedServ) {
+                return;
+            }
+            Vector2 dir = proj.velocity.SafeNormalize(Vector2.UnitX);
+            Vector2 front = proj.Center + dir * frontOffset;
+            float wallRot = dir.ToRotation() + MathHelper.PiOver2;
+            float fade = MathHelper.Clamp(proj.Opacity, 0.35f, 1f);
+            for (int i = 0; i < 2; i++) {
+                var line = PRTLoader.NewParticle<PRT_AbyssalLine>(front, Vector2.Zero, edge * fade, 1f);
+                line.xadd = 0.7f + i * 0.25f;
+                line.lx = 1.2f;
+                line.spawnColor = edge;
+                line.endColor = core;
+                line.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, wallRot);
+            }
+            PRTLoader.NewParticle<PRT_CustomPulse>(front, Vector2.Zero, edge * fade, 0.005f)
+                .Configure("CalamityEntropy/Assets/Particles/SoftRoundExplosion", new Vector2(0.35f, 1f), dir.ToRotation(), 0.005f, 0.06f, 16);
+            for (int i = 0; i < 18; i++) {
+                Vector2 vel = (-dir).RotatedByRandom(1.2f) * Main.rand.NextFloat(4f, 14f);
+                PRTLoader.NewParticle<PRT_GlowSparkCal>(front, vel, Color.Lerp(edge, Color.White, Main.rand.NextFloat(0.5f)) * fade, Main.rand.NextFloat(0.035f, 0.055f))
+                    .Configure(false, Main.rand.Next(10, 16), new Vector2(0.4f, 1f), true);
+            }
+            for (int i = 0; i < 8; i++) {
+                PRTLoader.NewParticle<PRT_HeavySmokeCal>(front + CEUtils.randomPointInCircle(18), -dir * Main.rand.NextFloat(1f, 3f) + CEUtils.randomPointInCircle(1.5f), core * 0.8f, 0.5f)
+                    .Configure(0.6f * fade, 26, 0.03f, true, 0, true);
+            }
+            CEUtils.PlaySound("HammerShoot" + Main.rand.Next(1, 4), Main.rand.NextFloat(1.5f, 1.8f), front, 4, 0.45f);
         }
     }
 

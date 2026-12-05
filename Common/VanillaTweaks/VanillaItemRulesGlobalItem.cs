@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Common.VanillaTweaks
 {
-    /// <summary>和谐杖禁用与提示、混沌传送杖提示、月亮领主宝藏袋夜明矿翻倍并去掉天界星盘、天顶剑面板与提示、天界星盘改为红色普通物品</summary>
+    /// <summary>和谐杖禁用与提示、混沌传送杖提示、月亮领主宝藏袋夜明矿翻倍并去掉天界星盘、天顶剑面板与提示、天界星盘改为火红色普通物品</summary>
     public class VanillaItemRulesGlobalItem : GlobalItem
     {
         //天顶剑面板伤害,原版 190
@@ -23,8 +23,10 @@ namespace CalamityEntropy.Common.VanillaTweaks
                 item.damage = ZenithDamage;
             }
             else if (item.type == ItemID.LongRainbowTrailWings) {
-                //天界星盘改由配方合成,不再是专家物品
-                item.rare = ItemRarityID.Red;
+                //改由配方合成,稀有度火红色
+                //重铸会把 -13 挪成 -12 / -11,颜色靠 master 保住,它带出的「大师」行在 ModifyTooltips 删
+                item.rare = ItemRarityID.Master;
+                item.master = true;
                 item.expert = false;
             }
         }
@@ -34,6 +36,10 @@ namespace CalamityEntropy.Common.VanillaTweaks
         }
 
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips) {
+            if (item.type == ItemID.LongRainbowTrailWings) {
+                tooltips.RemoveAll(tip => tip.Mod == "Terraria" && tip.Name == "Master");
+                return;
+            }
             string key = item.type switch {
                 ItemID.RodOfHarmony => "Mods.CalamityEntropy.PostMoonLordRodHarmony",
                 ItemID.RodofDiscord => "Mods.CalamityEntropy.PostMoonLordRodDiscord",

@@ -4,55 +4,62 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
 {
     /// <summary>
     /// 太阳女神的节奏、判定、伤害和招式数值都在这里,状态里只留姿态、亮度和悬停手感这类系数
+    /// 招式骨架照搬原版光之女皇 AI_120_HallowBoss 的专家档,注释里的原版数取自 NPC.cs 第 40206 行起
     /// 数值存普通档基值,专家和大师由原版在血量缩放与命中结算时乘
-    /// 招式骨架取自光之女皇,拍点都是状态 Timer 的区间
     /// </summary>
     public static class SunDirector
     {
         //==================== 基础数值 ====================
 
-        /// <summary>驱逐舰 248000 之后的一档,普通 / 专家 / 大师 = 300000 / 600000 / 900000</summary>
-        public const int BaseLife = 300000;
-        /// <summary>接触伤害只在冲刺窗里开,普通 / 专家 / 大师 = 136 / 272 / 408</summary>
-        public const int BaseDamage = 136;
-        public const int BaseDefense = 64;
+        /// <summary>普通 / 专家 / 大师 = 380000 / 760000 / 1140000,原版缩放即是</summary>
+        public const int BaseLife = 380000;
+        /// <summary>接触 50000 / 100000 / 150000,不能被闪避</summary>
+        public const int BaseDamage = 50000;
+        public const int BaseDefense = 80;
         public const float DRPhase12 = 0.12f;
         public const float DRPhase3 = 0.2f;
-        public const float Phase2LifeRatio = 0.66f;
-        public const float Phase3LifeRatio = 0.33f;
+        /// <summary>一阶段 100%→55%,二阶段 55%→15%,三阶段 15%→0</summary>
+        public const float Phase2LifeRatio = 0.55f;
+        public const float Phase3LifeRatio = 0.15f;
         public const float MaxFindDistance = 6400f;
         public const int NoTargetDespawnFrames = 150;
+        /// <summary>正午的刻数:白天 54000 刻从 4:30 起算,7.5 小时后是 12:00</summary>
+        public const double NoonTime = 27000.0;
 
         //==================== 伤害档(普通档基值) ====================
-        //弹幕 damage 字段存这里的数,命中时原版乘 2 再乘难度倍率 1 / 2 / 3
 
-        public const int DmgBird = 52;
-        public const int DmgLance = 58;
-        public const int DmgRay = 64;
-        public const int DmgFlare = 52;
-        public const int DmgSunfall = 84;
-        /// <summary>烈阳灼烧时长,单位是帧</summary>
-        public const int BurnFrames = 120;
+        /// <summary>全部弹幕的基础伤害,命中时原版乘 2 再乘难度倍率 1 / 2 / 3</summary>
+        public const int DmgProj = 20000;
 
         //==================== 节奏 ====================
 
-        /// <summary>连接段总长,女皇原版是 45 / 20,这里留出起势拍</summary>
-        public static int ConnectorFrames(int phase) => phase >= 3 ? 32 : phase >= 2 ? 38 : 46;
-        /// <summary>连接段末尾的起势拍,日轮亮起</summary>
-        public const int ConnectorPostureFrames = 12;
+        /// <summary>招与招之间的空档与每招尾等的倍率:攻击间隔缩短 25%,ftw 减半</summary>
+        public static float Pace => Main.getGoodWorld ? 0.5f : 0.75f;
+        public static int Paced(int vanillaFrames) => System.Math.Max(0, (int)System.Math.Round(vanillaFrames * Pace));
+        /// <summary>原版 num17:二阶段 +15、专家 +5,各招尾等减掉它;这里按专家档取</summary>
+        public static int Num17(int phase) => phase >= 2 ? 20 : 5;
+        /// <summary>选招停顿,原版一阶段 45、二阶段起 20</summary>
+        public static int ConnectorFrames(int phase) => Paced(phase >= 2 ? 20 : 45);
+        /// <summary>停顿开头冲向玩家头顶的帧数,原版 10</summary>
+        public const int ConnectorDashFrames = 10;
         public const float ConnectorFlySpeed = 22f;
         /// <summary>新招锚点超过这个距离就化光闪过去</summary>
         public const float ConnectorBlinkDistance = 1300f;
         /// <summary>没有专属锚点的招用这个悬停点,X 乘侧向</summary>
-        public static readonly Vector2 DefaultAnchor = new Vector2(180f, -260f);
+        public static readonly Vector2 DefaultAnchor = new Vector2(0f, -300f);
         /// <summary>场上本体弹幕超过这个数,连接段最多再等 ClutterWaitMax 帧</summary>
-        public const int ClutterThreshold = 45;
-        public const int ClutterWaitMax = 40;
+        public const int ClutterThreshold = 90;
+        public const int ClutterWaitMax = 30;
         public const int AttackTimeoutFrames = 60 * 14;
         /// <summary>化光闪现总帧数,前半淡出,过半换位,后半淡入</summary>
         public const int BlinkDuration = 20;
         /// <summary>闪现落地后的无接触伤害窗</summary>
         public const int PostBlinkGrace = 24;
+
+        /// <summary>原版招内跟随:目标点外 40 才追,速度 12,加速度 0.5</summary>
+        public const float FollowGate = 40f;
+        public const float FollowSpeed = 12f;
+        public const float FollowAccel = 0.5f;
 
         //==================== 演出 ====================
 
@@ -60,179 +67,182 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
         public const int EntranceDuration = 150;
         public const int EntranceBurstFrame = 110;
         public const float EntranceSpawnHeight = 340f;
-        /// <summary>转阶段 100 帧:0-50 蓄光,50 爆闪并切阶段,50-100 落定</summary>
+        /// <summary>转二阶段 100 帧:0-50 蓄光,50 爆闪并切阶段,50-100 落定</summary>
         public const int ShiftDuration = 100;
         public const int ShiftBurstFrame = 50;
+        /// <summary>转三阶段 180 帧:0-120 静止被金光逐渐遮蔽、限制圈从本体处扩开,120 切阶段,之后落定</summary>
+        public const int AscendDuration = 180;
+        public const int AscendBurstFrame = 120;
         /// <summary>死亡 170 帧:0-120 光柱迸裂,120 超新星,120-170 余烬</summary>
         public const int DeathDuration = 170;
         public const int DeathNovaFrame = 120;
         /// <summary>客户端计时可能落后几帧,收到击杀包时不把自己救活</summary>
         public const int DeathKillTolerance = 10;
 
-        //==================== 金乌齐飞(原版棱彩弹) ====================
+        //==================== 三阶段限制圈 ====================
 
-        public static readonly Vector2 BirdAnchor = new Vector2(190f, -250f);
-        /// <summary>弹幕档前摇下限 30 帧</summary>
-        public const int BirdWindup = 30;
-        public static int BirdCount(int phase) => phase >= 3 ? 15 : phase >= 2 ? 12 : 9;
-        public static int BirdInterval(int phase) => phase >= 3 ? 4 : phase >= 2 ? 5 : 6;
-        public const int BirdTail = 24;
-        public const float BirdLaunchSpeed = 10f;
+        /// <summary>半径 100 格</summary>
+        public const float ArenaRadius = 100f * 16f;
+        /// <summary>圈心追随本体的最大速度,约每秒 3 格,远慢于玩家</summary>
+        public const float ArenaFollowSpeed = 0.8f;
+        /// <summary>越界后每帧抵消的外向速度比例与向内的推力</summary>
+        public const float ArenaPushBack = 0.6f;
+        public const float ArenaInwardKick = 1.2f;
+        /// <summary>越出这么远就直接按回圈边,防止冲刺类饰品穿墙</summary>
+        public const float ArenaHardMargin = 160f;
+        /// <summary>玩家离圈边这么近时圈墙开始显形</summary>
+        public const float ArenaRevealDistance = 60f * 16f;
+        /// <summary>三阶段金光遮蔽的强度,本体透出的程度是 1 - 它的一半</summary>
+        public const float ShroudStrength = 0.8f;
+        /// <summary>三阶段随机出招满这么多次,再放一次超速长枪</summary>
+        public const int OverdriveEvery = 10;
+
+        //==================== 凤凰(替原版七彩矢) ====================
+
+        /// <summary>扇形版锚点:原版七彩矢悬在玩家左上 (-150, -250),X 乘侧向</summary>
+        public static readonly Vector2 PhoenixAnchor = new Vector2(150f, -250f);
+        /// <summary>发射窗,原版 60 帧</summary>
+        public const int PhoenixEmitFrames = 60;
+        /// <summary>原版七彩矢尾等 90 - num17</summary>
+        public static int PhoenixTail(int phase) => Paced(90 - Num17(phase));
+        /// <summary>原有金乌 9 / 12 / 15 只,数目增加 20%</summary>
+        public static int PhoenixCount(int phase) => phase >= 3 ? 18 : phase >= 2 ? 14 : 11;
+        /// <summary>出手初速,原有 10,速度增加 25%</summary>
+        public const float PhoenixLaunchSpeed = 12.5f;
         /// <summary>起飞扇面半角,围绕正上方摆开</summary>
-        public const float BirdFanHalfAngle = 1.25f;
+        public const float PhoenixFanHalfAngle = 1.25f;
         /// <summary>起飞后这么多帧只减速不追踪</summary>
-        public const int BirdGlideFrames = 30;
+        public const int PhoenixGlideFrames = 30;
         /// <summary>追踪窗长度,过窗后只直飞,横移就能甩开</summary>
-        public const int BirdHomingFrames = 55;
-        public const float BirdTurnRate = 0.05f;
-        public static float BirdCruiseSpeed(int phase) => phase >= 3 ? 17f : phase >= 2 ? 16f : 15f;
-        public const float BirdMaxSpeed = 20f;
-        public const int BirdLife = 190;
+        public const int PhoenixHomingFrames = 55;
+        public const float PhoenixTurnRate = 0.05f;
+        /// <summary>原有巡航 15 / 16 / 17,速度增加 25%</summary>
+        public static float PhoenixCruiseSpeed(int phase) => phase >= 3 ? 21.25f : phase >= 2 ? 20f : 18.75f;
+        public const float PhoenixMaxSpeed = 25f;
+        public const int PhoenixLife = 190;
+        /// <summary>拖尾记录的帧数</summary>
+        public const int PhoenixTrailLength = 18;
 
-        //==================== 曜日冲(原版冲刺) ====================
+        /// <summary>环形版(替二阶段七彩矢螺旋):起手上冲 12,10-60 帧绕整圈放出,原版尾等 90 - num17</summary>
+        public const int PhoenixRingStart = 10;
+        public const int PhoenixRingEnd = 60;
+        public const float PhoenixRingRise = 12f;
+        public const float PhoenixRingLaunchSpeed = 15f;
+        public static int PhoenixRingTail(int phase) => Paced(90 - Num17(phase));
 
-        public static int DashReps(int phase) => phase >= 3 ? 3 : phase >= 2 ? 2 : 1;
-        /// <summary>站位到玩家的横向距离,原版 550</summary>
-        public const float DashStandoff = 560f;
-        /// <summary>接触档前摇 38 帧,最后 DashLockLead 帧航道冻结</summary>
-        public const int DashAimFrames = 38;
-        public const int DashLockLead = 12;
-        /// <summary>飞行约 1175px 加刹车 210px,收在玩家另一侧 800px 左右,下一冲的站位就在这一侧</summary>
-        public const int DashFlyFrames = 26;
-        public const int DashBrakeFrames = 14;
-        public const int DashCycle = DashAimFrames + DashFlyFrames + DashBrakeFrames;
+        //==================== 空灵长枪(原版 919) ====================
+
+        /// <summary>原版长枪定在原地 60 帧再以 40 飞出,速度增加 20%</summary>
+        public const int LanceTelegraphFrames = 60;
+        public const float LanceSpeed = 48f;
+        public const int LanceLife = 360;
+        /// <summary>原版判定是长 80、宽 8 的线段</summary>
+        public const float LanceHitHalfLength = 40f;
+        public const float LanceHitWidth = 8f;
+        /// <summary>预告线长度,原版 180 × 40 / 2</summary>
+        public const float LanceLaneLength = 3600f;
+
+        /// <summary>长枪一:锚点 (0, -350),原版每 4 帧一支、100 帧共 25 支,数目增加 20% 即 120 帧 30 支</summary>
+        public static readonly Vector2 LanceAnchor = new Vector2(0f, -350f);
+        public const int LanceInterval = 4;
+        public const int LanceEmitFrames = 120;
+        /// <summary>原版专家档 5 个方向,出生在玩家外 450</summary>
+        public const int LanceDirections = 5;
+        public const float LanceSpawnDistance = 450f;
+        /// <summary>出生点减去玩家速度这么多帧,瞄准玩家速度 90 帧后的位置</summary>
+        public const int LanceSpawnBack = 30;
+        public const int LanceAimLead = 90;
+        public static int LanceTail(int phase) => Paced(20 - Num17(phase));
+
+        /// <summary>二阶段追身长枪(原版 case 11):每 3 帧一支,原版 100 帧,数目增加 20% 即 120 帧</summary>
+        public const int ChaseInterval = 3;
+        public const int ChaseEmitFrames = 120;
+        /// <summary>出生在玩家身后,距离 = 玩家速度 × 100,至少 100</summary>
+        public const float ChaseBackScale = 100f;
+        public const float ChaseMinDistance = 100f;
+        public static int ChaseTail(int phase) => Paced(20 - Num17(phase));
+
+        //==================== 长枪墙(原版 case 7) ====================
+
+        /// <summary>原版专家档:6 排,每 40 帧一排</summary>
+        public const int WallCount = 6;
+        public const int WallInterval = 40;
+        /// <summary>原版专家档每排 19 支(18 段),数目增加 20% 取 23 支</summary>
+        public const int WallSegments = 22;
+        /// <summary>原版专家档排长 975、间距约 54;间距提升 33% 取 72,排长随之 1584,离玩家的距离同比拉远</summary>
+        public const float WallSpacing = 72f;
+        public const float WallLength = WallSegments * WallSpacing;
+        /// <summary>斜排的位置系数与长度系数,原版 0.4 / 1.4</summary>
+        public const float WallDiagonalOffset = 0.4f;
+        public const float WallDiagonalLength = 1.4f;
+        /// <summary>原版专家档:朝玩家速度 20 帧后的预判点偏 75%</summary>
+        public const float WallAimBlend = 0.75f;
+        public const int WallAimLead = 20;
+        public static int WallTail(int phase) => Paced(40 - Num17(phase));
+
+        /// <summary>超速长枪:每 0.33 秒一排,连续 18 排(三套长枪墙首尾相接)</summary>
+        public const int OverdriveWalls = 18;
+        public const int OverdriveInterval = 20;
+        /// <summary>超速长枪前摇,金丝聚成光痕的时间</summary>
+        public const int OverdriveWindup = 40;
+        public const int OverdriveTail = 50;
+
+        //==================== 永恒彩虹(原版 872) ====================
+
+        /// <summary>锚点 (0, -350),右手位置 (55, -30)</summary>
+        public static readonly Vector2 RainbowAnchor = new Vector2(0f, -350f);
+        public static readonly Vector2 RainbowHand = new Vector2(55f, -30f);
+        /// <summary>原版 13 发,数目增加至 19</summary>
+        public const int RainbowCount = 19;
+        /// <summary>原版初速 8,扩散范围和速度提升 60%</summary>
+        public const float RainbowSpeed = 12.8f;
+        /// <summary>出生时沿法线错开 30</summary>
+        public const float RainbowSideOffset = 30f;
+        /// <summary>原版每帧转角爬到 π/360,用 30 帧;角速度不变,半径随速度一起放大 60%</summary>
+        public const float RainbowTurnMax = MathHelper.Pi / 360f;
+        public const float RainbowTurnRamp = 30f;
+        /// <summary>原版寿命 660 帧,前 60 淡入、后 60 淡出</summary>
+        public const int RainbowLife = 660;
+        /// <summary>原版拖尾 80 个旧位置都参与判定</summary>
+        public const int RainbowTrailLength = 80;
+        public const int RainbowWindow = 42;
+        public static int RainbowTail(int phase) => Paced(30 - Num17(phase));
+
+        //==================== 太阳舞(原版 923) ====================
+
+        /// <summary>原版锚点 (-80, -500),只用 0.3 倍速度缓慢跟随</summary>
+        public static readonly Vector2 DanceAnchor = new Vector2(-80f, -500f);
+        public const float DanceFollowMult = 0.3f;
+        /// <summary>原版 3 波,每 60 帧一波,专家档每波 8 道</summary>
+        public const int DanceWaves = 3;
+        public const int DanceWaveInterval = 60;
+        public const int DanceRays = 8;
+        /// <summary>原版光柱寿命 180,50 帧起转 π/9</summary>
+        public const int DanceRayLife = 180;
+        public const float DanceRaySweep = MathHelper.Pi / 9f;
+        public const int DanceSweepStart = 50;
+        /// <summary>相对原版大小增加 30%</summary>
+        public const float DanceRayScale = 1.3f;
+        public static int DanceTail(int phase) => Paced(120 - Num17(phase));
+
+        //==================== 猛冲(原版 case 8 / 9) ====================
+
+        /// <summary>冲刺起手的站位,原版在玩家侧面 550</summary>
+        public static readonly Vector2 DashAnchor = new Vector2(600f, -120f);
+        /// <summary>原版:0-40 蓄势,20 帧放音效,6-40 无敌;40-90 速度以 0.05 逼近 50</summary>
+        public const int DashWindup = 40;
+        public const int DashSoundFrame = 20;
+        public const int DashInvulnStart = 6;
+        public const int DashFlyFrames = 50;
         public const float DashSpeed = 50f;
-        /// <summary>加速到满速用的帧数</summary>
-        public const int DashRampFrames = 6;
-        public const float DashBrakeDrag = 0.82f;
-        /// <summary>速度高于它才有接触伤害</summary>
-        public const float DashContactSpeed = 20f;
-        public const float DashLaneLength = 1500f;
-        /// <summary>航道边线的间距,本体判定框高 120,斜冲时扫过的宽度约 140</summary>
-        public const float DashLaneWidth = 140f;
-        /// <summary>三阶段第三冲从斜上方起手的站位</summary>
-        public static readonly Vector2 DashDiagonalStandoff = new Vector2(420f, -420f);
-        /// <summary>二阶段起冲刺沿途每隔这么多帧向两侧撒一对火羽,间距约 250px</summary>
-        public const int DashFeatherInterval = 5;
-        public const float DashFeatherSpeed = 4.5f;
-        public const int DashFeatherLife = 150;
-        public const int DashTail = 16;
-
-        //==================== 日冕之舞(原版太阳舞) ====================
-
-        public static readonly Vector2 CoronaAnchor = new Vector2(0f, -300f);
-        public const int CoronaWindup = 36;
-        public static int CoronaWaves(int phase) => phase >= 3 ? 4 : 3;
-        public static int CoronaRays(int phase) => phase >= 3 ? 8 : 6;
-        public const int CoronaWaveInterval = 60;
-        /// <summary>细线预告帧数,射线档前摇下限 36</summary>
-        public const int RayTelegraphFrames = 36;
-        public const int RayActiveFrames = 78;
-        public const int RayFadeFrames = 14;
-        public const int RayLife = RayTelegraphFrames + RayActiveFrames + RayFadeFrames;
-        /// <summary>每波光芒在存活期内的总转角,原版是 π/9</summary>
-        public const float RaySweep = MathHelper.Pi / 9f;
-        public const float RayLength = 1000f;
-        /// <summary>判定半宽 15,可见亮体半宽约 23,判定藏在可见体里</summary>
-        public const float RayHitHalfWidth = 15f;
-        public const float RayDrawHalfWidth = 23f;
-        public const int CoronaTail = 16;
-        /// <summary>舞蹈期间朝玩家缓慢漂移的速度上限</summary>
-        public const float CoronaDriftSpeed = 3f;
-
-        //==================== 日矛·追猎(原版以太长枪) ====================
-
-        public static readonly Vector2 LanceAnchor = new Vector2(0f, -330f);
-        public const int LanceWindup = 30;
-        public static int LanceCount(int phase) => phase >= 3 ? 22 : phase >= 2 ? 18 : 14;
-        public static int LanceInterval(int phase) => phase >= 3 ? 4 : phase >= 2 ? 5 : 6;
-        /// <summary>长枪出生点到玩家的距离,原版 300 到 450</summary>
-        public const float LanceSpawnRadius = 380f;
-        /// <summary>相邻两枪的方位步进,取无理比让方位铺开</summary>
-        public const float LanceAngleStep = 2.4f;
-        /// <summary>航线预告帧数,出生即锁向</summary>
-        public const int LanceTelegraphFrames = 50;
-        public const float LanceSpeed = 38f;
-        public const int LanceFlyFrames = 70;
-        /// <summary>奇数枪瞄预判点,提前量按预告帧数算,上限这么多像素</summary>
-        public const float LanceLeadMax = 420f;
-        public const int LanceTail = 40;
-        public const float LanceHitHalfWidth = 7f;
-        public const float LanceHitLength = 90f;
-
-        //==================== 日珥绽放(原版永恒彩虹) ====================
-
-        public static readonly Vector2 BloomAnchor = new Vector2(0f, -300f);
-        public static int BloomPetals(int phase) => phase >= 3 ? 13 : phase >= 2 ? 11 : 9;
-        /// <summary>花瓣弹生成拍,生成后先画弧线预告</summary>
-        public const int BloomSpawnBeat = 6;
-        public const int BloomPetalDelay = 34;
-        /// <summary>二阶段起的第二圈,等第一圈扫过玩家身位再出</summary>
-        public const int BloomSecondBeat = 78;
-        public const float BloomPetalSpeed = 9f;
-        /// <summary>花瓣圈半径 600,角速度 = 速度 / 半径</summary>
-        public const float BloomPetalRadius = 600f;
-        public const int BloomPetalFlyFrames = 200;
-        public const int BloomTrailPoints = 36;
-        /// <summary>火带判定半宽 9,亮体半宽从头部的 12 收到判定段末尾的 9,再往后的尾段不判定</summary>
-        public const float BloomHitHalfWidth = 9f;
-        public static int BloomDuration(int phase) => phase >= 2 ? 150 : 82;
-
-        //==================== 日矛·天罗(原版二阶段枪墙) ====================
-
-        public static readonly Vector2 WallAnchor = new Vector2(0f, -360f);
-        public const int WallWindup = 30;
-        public static int WallWaves(int phase) => phase >= 3 ? 5 : 4;
-        public const int WallWaveInterval = 46;
-        public const int WallLances = 11;
-        public static float WallSpacing(int phase) => phase >= 3 ? 150f : 170f;
-        /// <summary>枪墙到玩家的距离</summary>
-        public const float WallDistance = 760f;
-        public const int WallTail = 70;
-
-        //==================== 坠日(二阶段签名招) ====================
-
-        public static readonly Vector2 SunfallAnchor = new Vector2(260f, -300f);
-        public const int SunfallOrbBeat = 4;
-        /// <summary>落点锁定拍,之后还有 24 帧蓄力加 22 帧飞行可以离开</summary>
-        public const int SunfallLockBeat = 46;
-        public const int SunfallThrowBeat = 70;
-        public const int SunfallFlightFrames = 22;
-        public const float SunfallBlastRadius = 170f;
-        public const int SunfallBlastFrames = 8;
-        public const int SunfallRingBolts = 18;
-        public const float SunfallRingSpeed = 7f;
-        public const float SunfallSecondRingSpeed = 5.5f;
-        public const int SunfallSecondRingDelay = 12;
-        public const int SunfallDuration = 150;
-        /// <summary>日球悬在头顶的高度</summary>
-        public const float SunfallOrbHeight = 120f;
-
-        //==================== 炎阳天轮(三阶段签名招) ====================
-
-        public static readonly Vector2 StormAnchor = new Vector2(0f, -300f);
-        public const int StormWindup = 50;
-        /// <summary>光芒生成拍,生成后到前摇结束都是细线预告</summary>
-        public const int StormRayBeat = 6;
-        public const int StormActiveFrames = 240;
-        public const int StormRays = 4;
-        /// <summary>每帧转 0.6 度,半径 400 处的切向速度约 4.2px</summary>
-        public const float StormAngularSpeed = 0.0105f;
-        /// <summary>转速从 0 爬到满值的帧数,预告位置就是起转位置</summary>
-        public const int StormSpinUp = 30;
-        public const float StormRayLength = 1300f;
-        public const int StormRingInterval = 44;
-        /// <summary>第一圈火羽晚于光芒点亮的帧数</summary>
-        public const int StormFirstRingDelay = 20;
-        /// <summary>火羽飞到光芒末端附近就消失</summary>
-        public const int StormRingBoltLife = 210;
-        public const int StormRingBolts = 14;
-        public const float StormRingSpeed = 5.5f;
-        public const int StormTail = 40;
-
-        //==================== 火羽弹 ====================
-
-        public const int FlareBoltLife = 240;
+        public const float DashLerp = 0.05f;
+        public const float DashEndKeep = 0.7f;
+        /// <summary>偏离水平线的上限,ftw 60°</summary>
+        public static float DashMaxTilt => MathHelper.ToRadians(Main.getGoodWorld ? 60f : 24f);
+        public static int DashTail(int phase) => Paced(20 - Num17(phase));
+        /// <summary>环绕残影:原版 3D 旋转,半径 200 起,随纵深再加 150</summary>
+        public const float DashSpinRadius = 200f;
+        public const float DashSpinDepth = 150f;
 
         //==================== 表现 ====================
 

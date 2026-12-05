@@ -1,3 +1,4 @@
+using CalamityEntropy.Common;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using CalamityEntropy.Content.Rarities;
@@ -168,7 +169,6 @@ namespace CalamityEntropy.Content.Items.Donator
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = Projectile.GetTexture();
-            Vector2 origin = tex.Size() / 2f;
             float scale = Projectile.scale * 2.1f;
             Main.spriteBatch.UseBlendState(BlendState.Additive);
             for (int i = 1; i < Projectile.oldPos.Length; i++) {
@@ -177,13 +177,24 @@ namespace CalamityEntropy.Content.Items.Donator
                 }
                 float fade = (1f - i / (float)Projectile.oldPos.Length) * Projectile.Opacity;
                 Vector2 pos = Projectile.oldPos[i] + Projectile.Size / 2f - Main.screenPosition;
-                Main.EntitySpriteDraw(tex, pos, null, SteelColor * fade * 0.35f, Projectile.oldRot[i], origin, scale * (0.85f + 0.15f * fade), SpriteEffects.None);
+                DrawLens(tex, pos, SteelColor * fade * 0.35f, Projectile.oldRot[i], scale * (0.85f + 0.15f * fade));
             }
             Vector2 drawPos = Projectile.Center - Main.screenPosition;
-            Main.EntitySpriteDraw(tex, drawPos, null, SteelColor * Projectile.Opacity, Projectile.rotation, origin, scale * 1.08f, SpriteEffects.None);
-            Main.EntitySpriteDraw(tex, drawPos, null, EdgeColor * Projectile.Opacity, Projectile.rotation, origin, scale * 0.8f, SpriteEffects.None);
+            DrawLens(tex, drawPos, SteelColor * Projectile.Opacity, Projectile.rotation, scale * 1.08f);
+            DrawLens(tex, drawPos, EdgeColor * Projectile.Opacity, Projectile.rotation, scale * 0.8f);
             Main.spriteBatch.ExitShaderRegion();
             return false;
+        }
+
+        /// <summary>
+        /// slash 贴图只有半片(右缘是剖开的最亮处),绕切口转半圈再画一次拼成整片
+        /// 横向各压一半,整片长度与原来露出的半片一样
+        /// </summary>
+        private static void DrawLens(Texture2D tex, Vector2 pos, Color color, float rotation, float scale) {
+            Vector2 origin = new Vector2(tex.Width, tex.Height * 0.5f);
+            Vector2 halfScale = new Vector2(scale * 0.5f, scale);
+            Main.EntitySpriteDraw(tex, pos, null, color, rotation, origin, halfScale, SpriteEffects.None);
+            Main.EntitySpriteDraw(tex, pos, null, color, rotation + MathHelper.Pi, origin, halfScale, SpriteEffects.None);
         }
     }
 
@@ -245,7 +256,8 @@ namespace CalamityEntropy.Content.Items.Donator
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            CEUtils.PlaySound("soul", 1.3f, target.Center, 6, 0.5f);
+            //扑中是一下清脆的光击,不再用鬼魂哀嚎
+            CEUtils.PlaySound("LightHit", Main.rand.NextFloat(1.25f, 1.45f), target.Center, 6, 0.45f);
             PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, GhostColor, 1.4f).Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, 0f, 10);
             for (int i = 0; i < 10; i++) {
                 Vector2 vel = CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(3f, 9f);
@@ -267,8 +279,24 @@ namespace CalamityEntropy.Content.Items.Donator
             Main.spriteBatch.UseBlendState(BlendState.Additive);
             Main.EntitySpriteDraw(tex, pos, rect, GhostColor * a * 0.9f, Projectile.rotation, origin, Projectile.scale * 1.1f, effects);
             Main.spriteBatch.ExitShaderRegion();
+            DrawWhiteOutline(tex, pos, rect, a, origin, effects);
             Main.EntitySpriteDraw(tex, pos, rect, Color.White * a * 0.55f, Projectile.rotation, origin, Projectile.scale, effects);
             return false;
+        }
+
+        /// <summary>原版兔子图集每帧四周留了 2 像素透明边,描边着色器正好画得下</summary>
+        private void DrawWhiteOutline(Texture2D tex, Vector2 pos, Rectangle rect, float alpha, Vector2 origin, SpriteEffects effects) {
+            Effect outline = EffectLoader.OutlineShader;
+            if (outline == null) {
+                return;
+            }
+            Main.spriteBatch.End();
+            outline.Parameters["texSize"].SetValue(tex.Size());
+            outline.Parameters["color"].SetValue(Color.White.ToVector4());
+            Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, outline, Main.GameViewMatrix.TransformationMatrix);
+            outline.CurrentTechnique.Passes[0].Apply();
+            Main.EntitySpriteDraw(tex, pos, rect, Color.White * alpha, Projectile.rotation, origin, Projectile.scale, effects);
+            Main.spriteBatch.ExitShaderRegion();
         }
     }
 }

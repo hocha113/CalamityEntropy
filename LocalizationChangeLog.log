@@ -1998,3 +1998,188 @@
 [Mods.CalamityEntropy.Projectiles.StarBlessingProj.DisplayName] - added
 [Mods.CalamityEntropy.Projectiles.StarBlessingCluster.DisplayName] - added
 [Mods.CalamityEntropy.Projectiles.StarBlessingConstellation.DisplayName] - added
+[Mods.CalamityEntropy.SunGoddessBestiary] - changed // 11.30 描述方面:两神图鉴按策划重写,代词用祂
+[Mods.CalamityEntropy.StarmoonSageBestiary] - changed
+[Mods.CalamityEntropy.Items.SolunarRune.Tooltip] - changed // 11.30 描述方面:光阴符文按策划重写,两行红字警告,策划写的「灵魂宝珠」即预知宝珠
+[Mods.CalamityEntropy.Projectiles.SunGoddessLance.DisplayName] - added // 太阳女神 11.30 重做:原版光之女皇弹幕的金橙版,旧的五种自创弹幕删除
+[Mods.CalamityEntropy.Projectiles.SunGoddessSunDance.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SunGoddessRainbow.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SunFlareBolt.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunLance.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunCoronaRay.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunFlarePetal.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunfallOrb.DisplayName] - removed
+[Mods.CalamityEntropy.Items.PowerOfSunlight.Tooltip] - changed // 11.30 物品#52:不再加生命上限,首行只留 25 点魔力上限
+[Mods.CalamityEntropy.Items.PowerOfStarmoon.Tooltip] - changed // 11.30 物品#52:同上
+[Mods.CalamityEntropy.Items.CelestialRing.Tooltip] - changed // 11.30 物品#20:新增「免疫击退」一行,暴击与再生按策划不写数
+[Mods.CalamityEntropy.Items.WelkinFractal.Tooltip] - changed // 11.30 物品#13:射线不再无限穿透,最多命中 6 个敌怪,倍率 150%→100%
+[Mods.CalamityEntropy.Items.ElementalFractal.Tooltip] - changed // 11.30 物品#8:元素协鸣换成 5 秒破晓;zh 新增一行,en 改原减益行
+[Mods.CalamityEntropy.Items.StarlitFractal.Tooltip] - changed // 11.30 物品#7:en 删星幻感染一行,zh 原本没写
+[Mods.CalamityEntropy.Items.AbyssFractal.Tooltip] - changed // 11.30 物品#6:en 删深渊水压一行,zh 原本没写
+[Mods.CalamityEntropy.Items.PrisonOfPermafrost.Tooltip] - changed // 11.30 物品#15:en 删死亡标记,改成追踪冰块,zh 原本没写
+[Mods.CalamityEntropy.Items.CinderLantern.Tooltip] - changed // 11.30 物品#36:补一行,火球穿墙、只命中瞄准的目标
+[Mods.CalamityEntropy.Items.AzafureSupportRemote.Tooltip] - changed // 11.30 物品#40:补一行,对幻光星蛾伤害 +20%
+[Mods.CalamityEntropy.Buffs.SoulDisorder.ItemTooltip] - changed // 11.30 物品#2:删「减少15%伤害减免」一行
+[Mods.CalamityEntropy.Buffs.LifeOppress.ItemTooltip] - changed // 11.30 物品#24:每秒伤害改 1500(旧文案 4500 本就过时),补「减少15%伤害减免」
+[Mods.CalamityEntropy.Buffs.VoidVirus.ItemTooltip] - changed // 11.30 物品#25:补「减少10%伤害减免」
+[Mods.CalamityEntropy.DustCarverSolo] - added // 11.30 物品#35:未装灾厄时刻尘者整段 Tooltip 换成这份,不写等级与解锁条件,魔灵最多四只
+[Mods.CalamityEntropy.SusiesBraceletCal] - removed // 11.30 物品#45:苏西腕带去掉灾厄联动,装灾厄的这份 Tooltip 不再使用
+[Mods.CalamityEntropy.Projectiles.ElectricLaser.DisplayName] - removed // 11.30 物品#38:风暴之心的旧电光弹幕删除
+[Mods.CalamityEntropy.Projectiles.HeartOfStormThunderBolt.DisplayName] - added // 11.30 物品#38:风暴之心落雷,画法同大修闪电
+[Mods.CalamityEntropy.Projectiles.GungnirThunderBolt.DisplayName] - added // 11.30 物品#38:冈格尼尔天雷
+[Mods.CalamityEntropy.Projectiles.GungnirFallingStar.DisplayName] - added // 11.30 物品#38:冈格尼尔落星,狂星之怒射弹换橙青色
+[Mods.CalamityEntropy.Projectiles.SandseaSharkWall.DisplayName] - added // 沙海冥龙 11.30 重做:新技能树的弹幕,旧的甲虫炸弹、环上沙鲨、沙鲨雨删除
+[Mods.CalamityEntropy.Projectiles.SandseaTornadoShark.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SandseaStrikeZone.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SandseaSpiritCurse.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SandseaCurseCore.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SandseaStormOrb.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SandseaVenomNeedle.DisplayName] - changed
+[Mods.CalamityEntropy.Projectiles.SandseaBeetleBomb.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SandseaRingShark.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SandseaRainShark.DisplayName] - removed
+[Mods.CalamityEntropy.Items.YharimsStimulants.DisplayName] - changed // 11.30 星辰炼药锅:亚利姆兴奋剂改为强效兴奋药水,类名不变
+[Mods.CalamityEntropy.Items.YharimsStimulants.Tooltip] - changed // 效果改为 5% 伤害、5% 暴击、5 防御,加策划的物品描述
+[Mods.CalamityEntropy.Buffs.YharimPower.DisplayName] - changed // 亚利姆之力改为日耀暴怒,类名不变
+[Mods.CalamityEntropy.Buffs.YharimPower.Description] - changed
+[Mods.CalamityEntropy.Items.StellarCauldron.DisplayName] - added // 11.30 星辰炼药锅与六种新太空药水;药水 Tooltip 首行写效果,末行是策划的物品描述
+[Mods.CalamityEntropy.Items.StellarCauldron.Tooltip] - added
+[Mods.CalamityEntropy.Tiles.StellarCauldronTile.MapEntry] - added
+[Mods.CalamityEntropy.Items.SpacewalkerPotion.DisplayName] - added
+[Mods.CalamityEntropy.Items.SpacewalkerPotion.Tooltip] - added
+[Mods.CalamityEntropy.Items.GreaterMagicPowerPotion.DisplayName] - added
+[Mods.CalamityEntropy.Items.GreaterMagicPowerPotion.Tooltip] - added
+[Mods.CalamityEntropy.Items.CowboyPotion.DisplayName] - added
+[Mods.CalamityEntropy.Items.CowboyPotion.Tooltip] - added
+[Mods.CalamityEntropy.Items.FlaskOfDaybreak.DisplayName] - added
+[Mods.CalamityEntropy.Items.FlaskOfDaybreak.Tooltip] - added
+[Mods.CalamityEntropy.Items.FlaskOfStardust.DisplayName] - added
+[Mods.CalamityEntropy.Items.FlaskOfStardust.Tooltip] - added
+[Mods.CalamityEntropy.Items.SniperPotion.DisplayName] - added
+[Mods.CalamityEntropy.Items.SniperPotion.Tooltip] - added
+[Mods.CalamityEntropy.Buffs.SpaceParkourMaster.DisplayName] - added // 六个药水增益,描述照策划的 buff 描述
+[Mods.CalamityEntropy.Buffs.SpaceParkourMaster.Description] - added
+[Mods.CalamityEntropy.Buffs.NebulaCaress.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.NebulaCaress.Description] - added
+[Mods.CalamityEntropy.Buffs.StardustLash.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.StardustLash.Description] - added
+[Mods.CalamityEntropy.Buffs.WeaponImbueSolar.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.WeaponImbueSolar.Description] - added
+[Mods.CalamityEntropy.Buffs.WeaponImbueStardust.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.WeaponImbueStardust.Description] - added
+[Mods.CalamityEntropy.Buffs.Unerring.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.Unerring.Description] - added
+[Mods.CalamityEntropy.HemopiranhaOrEbonkoi] - added // 强效兴奋药水配方里的二选一材料组名
+[Mods.CalamityEntropy.Items.SunflareBullet.DisplayName] - added // 11.30 三种月后弹药:烈日弹、星月弹、星月箭
+[Mods.CalamityEntropy.Items.SunflareBullet.Tooltip] - added
+[Mods.CalamityEntropy.Items.MoonstarBullet.DisplayName] - added
+[Mods.CalamityEntropy.Items.MoonstarBullet.Tooltip] - added
+[Mods.CalamityEntropy.Items.MoonstarArrow.DisplayName] - added
+[Mods.CalamityEntropy.Items.MoonstarArrow.Tooltip] - added
+[Mods.CalamityEntropy.Projectiles.SunflareBulletProj.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.MoonstarBulletProj.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.MoonstarArrowProj.DisplayName] - added
+[Mods.CalamityEntropy.Items.DaybreakAegis.DisplayName] - added // 11.30 饰品与专家物品;输入照仓库冲刺饰品写「双击方向键或按冲刺键」,补一行首次撞中引发破晓爆炸
+[Mods.CalamityEntropy.Items.DaybreakAegis.Tooltip] - added
+[Mods.CalamityEntropy.Items.HarmonyPact.DisplayName] - added
+[Mods.CalamityEntropy.Items.HarmonyPact.Tooltip] - added
+[Mods.CalamityEntropy.Items.HolyBracelet.DisplayName] - added
+[Mods.CalamityEntropy.Items.HolyBracelet.Tooltip] - added
+[Mods.CalamityEntropy.Items.OmniEmblem.DisplayName] - added
+[Mods.CalamityEntropy.Items.OmniEmblem.Tooltip] - added
+[Mods.CalamityEntropy.Items.StarspiritQuiver.DisplayName] - added
+[Mods.CalamityEntropy.Items.StarspiritQuiver.Tooltip] - added
+[Mods.CalamityEntropy.Items.AstralKleinBottle.DisplayName] - added
+[Mods.CalamityEntropy.Items.AstralKleinBottle.Tooltip] - added
+[Mods.CalamityEntropy.Items.ElectronicPass.DisplayName] - added // [KEY] 由代码换成「电子通行证传送」键的绑定,未绑定时显示 KeyNotBound
+[Mods.CalamityEntropy.Items.ElectronicPass.Tooltip] - added
+[Mods.CalamityEntropy.Items.VoidflameGauntlet.DisplayName] - added // 四件职业饰品
+[Mods.CalamityEntropy.Items.VoidflameGauntlet.Tooltip] - added
+[Mods.CalamityEntropy.Items.MarksmansHeart.DisplayName] - added // 第四行把策划的「完善你使用弓弩和发射器的能力」写成具体效果
+[Mods.CalamityEntropy.Items.MarksmansHeart.Tooltip] - added
+[Mods.CalamityEntropy.Items.NullBloom.DisplayName] - added
+[Mods.CalamityEntropy.Items.NullBloom.Tooltip] - added
+[Mods.CalamityEntropy.Items.NightKnightSash.DisplayName] - added
+[Mods.CalamityEntropy.Items.NightKnightSash.Tooltip] - added
+[Mods.CalamityEntropy.Buffs.LegionWill.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.LegionWill.Description] - added
+[Mods.CalamityEntropy.Projectiles.DaybreakAegisBlast.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.HarmonyPactStar.DisplayName] - added
+[Mods.CalamityEntropy.Keybinds.ElectronicPassTeleport.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageRuneTorrent.DisplayName] - added // 星月贤者 11.30 重做:一二阶段照搬先知弹幕的深蓝版,尾杀的坠星、简影与白色十字;旧的星魂、星符、十字星爆、月刃、满月光炮删除
+[Mods.CalamityEntropy.Projectiles.SageRuneBullet.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageRuneCrystal.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageRune.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageRuneAlt.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageLightning.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageFableEye.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageRuneSword.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageVoidSpike.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageMeteor.DisplayName] - changed
+[Mods.CalamityEntropy.Projectiles.SageShadow.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageCrossBlast.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SageStarWisp.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SageStarRune.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SageCrossBurst.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SageCrescent.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SageMoonBeam.DisplayName] - removed
+[Mods.CalamityEntropy.Buffs.CognitiveDisarray.DisplayName] - added // 星月贤者尾杀:身处可见区外的白雾中持续获得
+[Mods.CalamityEntropy.Buffs.CognitiveDisarray.Description] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeStar.DisplayName] - added // 虚空史莱姆 11.30 重做:一二三阶段与尾杀的新弹幕;旧的灰色凝胶球、暗物质球、暗物质凝胶球、紫色大辉星、小辉星、黑洞碎片删除,星穿者排除表引用的四个旧弹幕留着
+[Mods.CalamityEntropy.Projectiles.VSlimeNebulaArrow.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeComet.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeRainbowBeam.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeRayPoint.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeRainbowRay.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeSuckedSlime.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeCompanionStar.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeIonOrb.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeCollideHole.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeFinalFlash.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.VSlimeGalaxy.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.CometSlimeSword.DisplayName] - added // 彗星史莱姆的白色圣剑,借裂天剑弹幕的贴图
+[Mods.CalamityEntropy.Projectiles.VSlimeGreyGel.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeDarkOrb.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeDarkGel.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeBigStar.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeStarlet.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeDebris.DisplayName] - removed
+[Mods.CalamityEntropy.Buffs.CosmicSpace.Description] - changed // 宇宙空间按策划去掉回血惩罚,描述改成只说无限飞行
+[Mods.CalamityEntropy.NPCs.VoidSlime.FormNames.Maelstrom] - added // 形态名:史莱姆归墟、奇点史莱姆、死兆星,ftw 的死兆星叫宇宙之卵;旧的苍白史莱姆不再使用
+[Mods.CalamityEntropy.NPCs.VoidSlime.FormNames.CosmicEgg] - added
+[Mods.CalamityEntropy.NPCs.VoidSlime.FormNames.Pale] - removed
+[Mods.CalamityEntropy.NPCs.VSlimeConstellation.DisplayName] - added // 归墟法阵边上的十二星座
+[Mods.CalamityEntropy.VSlimeDeath.Star] - added // 虚空史莱姆的特殊死亡文本与首次击败的公告
+[Mods.CalamityEntropy.VSlimeDeath.Paper] - added
+[Mods.CalamityEntropy.VSlimeDeath.Decay] - added
+[Mods.CalamityEntropy.VSlimeDeath.Neutrino] - added
+[Mods.CalamityEntropy.VSlimeDeath.Blessing] - added
+[Mods.CalamityEntropy.CometSlimeBestiary] - changed // 彗星史莱姆图鉴按策划原句
+[Mods.CalamityEntropy.Items.InterstellarVoyagerBreastplate.DisplayName] - added // 星际旅者套装:胸甲、护腿与四顶职业头盔,任一头盔配胸甲护腿成套
+[Mods.CalamityEntropy.Items.InterstellarVoyagerBreastplate.Tooltip] - added
+[Mods.CalamityEntropy.Items.InterstellarVoyagerLeggings.DisplayName] - added
+[Mods.CalamityEntropy.Items.InterstellarVoyagerLeggings.Tooltip] - added
+[Mods.CalamityEntropy.Items.InterstellarWarriorHelm.DisplayName] - added
+[Mods.CalamityEntropy.Items.InterstellarWarriorHelm.Tooltip] - added
+[Mods.CalamityEntropy.Items.InterstellarAnnihilatorHelmet.DisplayName] - added
+[Mods.CalamityEntropy.Items.InterstellarAnnihilatorHelmet.Tooltip] - added
+[Mods.CalamityEntropy.Items.InterstellarBardHat.DisplayName] - added
+[Mods.CalamityEntropy.Items.InterstellarBardHat.Tooltip] - added
+[Mods.CalamityEntropy.Items.InterstellarSeerMask.DisplayName] - added
+[Mods.CalamityEntropy.Items.InterstellarSeerMask.Tooltip] - added
+[Mods.CalamityEntropy.InterstellarMeleeSetBonus] - added // 四份套装奖励;[KEY] 由代码换成闪星步键的当前绑定,冷却统一按描述写 45 秒
+[Mods.CalamityEntropy.InterstellarRangedSetBonus] - added
+[Mods.CalamityEntropy.InterstellarMagicSetBonus] - added
+[Mods.CalamityEntropy.InterstellarSummonSetBonus] - added
+[Mods.CalamityEntropy.Buffs.CosmicHunter.DisplayName] - added // 射手套星云给的远程暴击伤害增益
+[Mods.CalamityEntropy.Buffs.CosmicHunter.Description] - added
+[Mods.CalamityEntropy.Buffs.StarPowerMax.DisplayName] - added // 法师套魔法暴击给全队的增益
+[Mods.CalamityEntropy.Buffs.StarPowerMax.Description] - added
+[Mods.CalamityEntropy.Buffs.BigDipperDomain.DisplayName] - added // 召唤师套召出北斗星座的增益
+[Mods.CalamityEntropy.Buffs.BigDipperDomain.Description] - added
+[Mods.CalamityEntropy.Projectiles.InterstellarFlashStepTrail.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.InterstellarCosmicDart.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.InterstellarStarPowerPulse.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.InterstellarBigDipper.DisplayName] - added
+[Mods.CalamityEntropy.Keybinds.InterstellarFlashStep.DisplayName] - added // 闪星步专用键,默认 G
+[Mods.CalamityEntropy.InterstellarFlashStepCD] - added // 冷却条上的名字

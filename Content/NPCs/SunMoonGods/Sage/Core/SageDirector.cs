@@ -3,58 +3,50 @@
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
 {
     /// <summary>
-    /// 星月贤者的节奏、判定、伤害和招式数值都在这里,状态里只留姿态、亮度和悬停手感这类系数
-    /// 数值存普通档基值,专家和大师由原版在血量缩放与命中结算时乘
-    /// 招式骨架取自先知,拍点都是状态 Timer 的区间
+    /// 星月贤者的全部数值,状态里只留姿态与亮度系数
+    /// 一二阶段照搬先知的技能树,招式本体的节拍与参数直接读 ProphetDirector,这里只放贤者自己的部分
+    /// 伤害存普通档基值,专家和大师由原版在血量缩放与命中结算时乘
     /// </summary>
     public static class SageDirector
     {
         //==================== 基础数值 ====================
 
-        /// <summary>和太阳女神同档,普通 / 专家 / 大师 = 280000 / 560000 / 840000</summary>
-        public const int BaseLife = 280000;
-        /// <summary>接触伤害只在冲刺窗里开</summary>
-        public const int BaseDamage = 130;
-        public const int BaseDefense = 56;
-        public const float DRPhase12 = 0.1f;
-        public const float DRPhase3 = 0.18f;
-        public const float Phase2LifeRatio = 0.66f;
-        public const float Phase3LifeRatio = 0.33f;
+        /// <summary>普通 / 专家 / 大师 = 320000 / 640000 / 960000,原版缩放即是</summary>
+        public const int BaseLife = 320000;
+        /// <summary>接触 144 / 288 / 432,只在冲刺类招式里开</summary>
+        public const int BaseDamage = 144;
+        public const int BaseDefense = 60;
+        public const float DamageReduction = 0.18f;
+        /// <summary>一阶段 100%→50%,二阶段 50%→0,归零后进尾杀</summary>
+        public const float Phase2LifeRatio = 0.5f;
         public const float MaxFindDistance = 6400f;
         public const int NoTargetDespawnFrames = 150;
+        /// <summary>午夜的刻数:夜晚 32400 刻从 19:30 起算,4.5 小时后是 0:00</summary>
+        public const double MidnightTime = 16200.0;
 
         //==================== 伤害档(普通档基值) ====================
-        //弹幕 damage 字段存这里的数,命中时原版乘 2 再乘难度倍率 1 / 2 / 3
+        //敌对弹幕命中玩家时原版乘 2 再乘难度倍率 1 / 2 / 3
 
-        public const int DmgWisp = 50;
-        public const int DmgRune = 56;
-        public const int DmgCross = 60;
-        public const int DmgCrescent = 58;
-        public const int DmgMeteor = 62;
-        public const int DmgBeam = 90;
+        /// <summary>全部弹幕取接触的 75%:54 × 2 = 108 = 144 × 0.75</summary>
+        public const int DmgProj = 54;
+        /// <summary>激光取接触的 100%:72 × 2 = 144</summary>
+        public const int DmgLaser = 72;
+        /// <summary>全部伤害附带灵魂紊乱 6 秒,尾杀的彗星 3 秒,不随难度变</summary>
+        public const int SoulDisorderFrames = 6 * 60;
+        public const int CometSoulDisorderFrames = 3 * 60;
 
         //==================== 节奏 ====================
 
-        public static int ConnectorFrames(int phase) => phase >= 3 ? 30 : phase >= 2 ? 36 : 44;
-        /// <summary>连接段末尾的起势拍,月轮亮起</summary>
-        public const int ConnectorPostureFrames = 12;
-        public const float ConnectorFlySpeed = 20f;
-        /// <summary>新招锚点超过这个距离就星遁过去,贤者比女神更爱闪</summary>
-        public const float ConnectorBlinkDistance = 900f;
-        public static readonly Vector2 DefaultAnchor = new Vector2(300f, -200f);
-        public const int ClutterThreshold = 45;
-        public const int ClutterWaitMax = 40;
+        /// <summary>
+        /// 技能切换速度提升 50%:每招最后一个与本体相关的动作之后的空档缩到 1 / 1.5,招内节拍不变
+        /// 先知没有连接段,招与招的空档就是这段尾巴
+        /// </summary>
+        public const float SwitchSpeedup = 1.5f;
         public const int AttackTimeoutFrames = 60 * 14;
-        /// <summary>星遁总帧数,前半淡出,过半换位,后半淡入,落点从第一帧起就有标记</summary>
-        public const int BlinkDuration = 24;
-        /// <summary>星遁落地后的无接触伤害窗</summary>
-        public const int PostBlinkGrace = 24;
-        /// <summary>落点离玩家不近于这个距离,太近就沿连线外推</summary>
-        public const float BlinkMinPlayerDistance = 300f;
+        /// <summary>冲刺类招式起冲前这么多帧星光向嘴前收拢,是代替预警线的读招信号</summary>
+        public const int DashGatherFrames = 12;
         /// <summary>朝向每帧追目标角的比例</summary>
         public const float TurnRate = 0.12f;
-        /// <summary>各招起手飞向锚点的默认速度上限</summary>
-        public const float HoverSpeed = 12f;
 
         //==================== 演出 ====================
 
@@ -62,7 +54,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         public const int EntranceDuration = 150;
         public const int EntranceBurstFrame = 110;
         public const float EntranceSpawnHeight = 320f;
-        /// <summary>转阶段 100 帧:0-50 聚星,50 爆闪并切阶段,50-100 落定</summary>
+        /// <summary>转二阶段 100 帧:0-50 聚星,50 爆闪并切阶段,50-100 落定</summary>
         public const int ShiftDuration = 100;
         public const int ShiftBurstFrame = 50;
         /// <summary>死亡 170 帧:0-120 星爆逐个炸开,120 十字星爆,120-170 星尘散尽</summary>
@@ -71,165 +63,125 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         /// <summary>客户端计时可能落后几帧,收到击杀包时不把自己救活</summary>
         public const int DeathKillTolerance = 10;
 
-        //==================== 星流扇(先知的符文洪流) ====================
+        //==================== 尾杀:可见区与白雾 ====================
 
-        public static readonly Vector2 TorrentAnchor = new Vector2(420f, -160f);
-        public static int TorrentBursts(int phase) => phase >= 3 ? 3 : 2;
-        /// <summary>每轮先锁向并亮出航线,弹幕档前摇下限 30 帧</summary>
-        public const int TorrentTelegraph = 30;
-        /// <summary>每轮先刹停这么多帧再锁向,航线从锁向拍亮到第一波出手</summary>
-        public const int TorrentLockBeat = 8;
-        public const int TorrentVolleys = 4;
-        public const int TorrentVolleyInterval = 8;
-        public const int TorrentBurstGap = 16;
-        public const int TorrentBurstCycle = TorrentTelegraph + TorrentVolleys * TorrentVolleyInterval + TorrentBurstGap;
-        /// <summary>偶数轮 5 道正中对准玩家,奇数轮 4 道把玩家夹在正中空隙</summary>
-        public static int TorrentLanes(int burst) => burst % 2 == 0 ? 5 : 4;
-        public const float TorrentLaneSpread = 0.3f;
-        public const float TorrentSpeed = 11f;
-        /// <summary>星魂沿航线左右摆动的幅度,相邻两波反相,织成麻花</summary>
-        public const float TorrentWeaveAmplitude = 30f;
-        public const int TorrentWeavePeriod = 44;
-        public const int TorrentLife = 170;
-        public const float TorrentLaneLength = 1300f;
-        public const int TorrentTail = 30;
+        /// <summary>可见区半径 30 格</summary>
+        public const float FogRadius = 30f * 16f;
+        /// <summary>白雾 60 帧涌起,这段时间圆心跟着玩家,涌满后钉死</summary>
+        public const int FogIn = 60;
+        public const int FogOut = 60;
+        /// <summary>本体退到圆心正上方这么远,已在雾墙以外;淡出帧数</summary>
+        public const float FinaleHideLift = FogRadius + 200f;
+        public const int FinaleHideFrames = 40;
+        /// <summary>白雾浓度过半才开始给认知错乱</summary>
+        public const float DisarrayFogThreshold = 0.5f;
+        /// <summary>雾里每帧把认知错乱续到这么多帧,回到圈内后照常倒数消失</summary>
+        public const int DisarrayRefreshFrames = 30;
+        /// <summary>认知错乱每秒失去 100 点生命</summary>
+        public const int DisarrayLifePerSecond = 100;
 
-        //==================== 彗星冲(先知的冲刺) ====================
+        //==================== 尾杀 1:蓝色坠星(照搬原三阶段的流星雨) ====================
 
-        public static int ChargeReps(int phase) => phase >= 2 ? 3 : 2;
-        public const float ChargeStandoff = 520f;
-        /// <summary>接触档前摇 36 帧,最后 ChargeLockLead 帧航道冻结</summary>
-        public const int ChargeAimFrames = 36;
-        public const int ChargeLockLead = 12;
-        public const int ChargeFlyFrames = 26;
-        public const int ChargeBrakeFrames = 12;
-        /// <summary>两冲之间星遁到下一个站位的帧数</summary>
-        public const int ChargeRepositionFrames = BlinkDuration + 2;
-        public const int ChargeCycle = ChargeAimFrames + ChargeFlyFrames + ChargeBrakeFrames + ChargeRepositionFrames;
-        public const float ChargeSpeed = 46f;
-        public const int ChargeRampFrames = 6;
-        public const float ChargeBrakeDrag = 0.8f;
-        /// <summary>速度高于它才有接触伤害</summary>
-        public const float ChargeContactSpeed = 18f;
-        public const float ChargeLaneLength = 1400f;
-        /// <summary>航道边线的间距,本体判定框 110,斜冲时扫过的宽度约 155</summary>
-        public const float ChargeLaneWidth = 156f;
-        /// <summary>相邻两冲站位方位的步进</summary>
-        public const float ChargeAngleStep = 2.5f;
-        /// <summary>二阶段起冲刺沿途向两侧撒星魂</summary>
-        public const int ChargeBoltInterval = 5;
-        public const float ChargeBoltSpeed = 4f;
-        public const int ChargeBoltLife = 150;
-        public const int ChargeTail = 16;
-
-        //==================== 星环(先知的符文球) ====================
-
-        /// <summary>本体绕玩家慢转的半径和角速度</summary>
-        public const float RingOrbitRadius = 420f;
-        public const float RingOrbitSpeed = 0.012f;
-        public const int RingWindup = 36;
-        public static int RingCount(int phase) => phase >= 3 ? 12 : phase >= 2 ? 10 : 8;
-        public static int RingInterval(int phase) => phase >= 3 ? 7 : phase >= 2 ? 8 : 9;
-        /// <summary>星符绕本体的半径</summary>
-        public const float RingSlotRadius = 130f;
-        public const float RingSlotSpin = 0.045f;
-        /// <summary>星符脱环后停住锁向的帧数</summary>
-        public const int RingTelegraph = 24;
-        public const float RingSpeed = 18f;
-        public const int RingFlyFrames = 110;
-        /// <summary>奇数星符瞄预判点,提前量上限</summary>
-        public const float RingLeadMax = 380f;
-        public const float RuneHitRadius = 13f;
-        public const int RingTail = 40;
-
-        //==================== 新月斩(先知的符文剑) ====================
-
-        public static readonly Vector2 CrescentAnchor = new Vector2(380f, -120f);
-        public static int CrescentVolleys(int phase) => phase >= 2 ? 2 : 1;
-        public static int CrescentCount(int phase, int volley) => volley == 0 ? 3 : phase >= 3 ? 4 : 2;
-        public const int CrescentSpawnBeat = 6;
-        /// <summary>月刃起飞前先画出整条回旋轨迹</summary>
-        public const int CrescentTelegraph = 30;
-        public const int CrescentVolleyInterval = 60;
-        public const float CrescentSpread = 0.5f;
-        /// <summary>回旋轨迹的远端距离和横向鼓出的宽度</summary>
-        public const float CrescentReach = 640f;
-        public const float CrescentBulge = 150f;
-        public const int CrescentFlightFrames = 96;
-        public const float CrescentHitRadius = 34f;
-        public const int CrescentTail = 56;
-
-        //==================== 十字星爆(星月套装的十字星爆) ====================
-
-        public static readonly Vector2 CrossAnchor = new Vector2(380f, -220f);
-        public const int CrossWindup = 20;
-        public static int CrossWaves(int phase) => phase >= 3 ? 5 : phase >= 2 ? 4 : 3;
-        public const int CrossWaveInterval = 34;
-        /// <summary>十字标记亮出到爆开的帧数,射线档前摇下限 36</summary>
-        public const int CrossTelegraph = 40;
-        public const int CrossActiveFrames = 14;
-        public const int CrossFadeFrames = 10;
-        public const float CrossArmLength = 520f;
-        /// <summary>判定半宽 9,可见亮体半宽约 17,判定藏在可见体里</summary>
-        public const float CrossHitHalfWidth = 9f;
-        public const float CrossDrawHalfWidth = 17f;
-        public const int CrossSatellites = 4;
-        public const float CrossSatelliteRadius = 340f;
-        public const float CrossLeadMax = 380f;
-        public const int CrossTail = 50;
-
-        //==================== 流星雨(二阶段签名招) ====================
-
-        public static readonly Vector2 MeteorAnchor = new Vector2(0f, -420f);
-        public const int MeteorWindup = 30;
-        public static int MeteorWaves(int phase) => phase >= 3 ? 6 : 4;
-        public const int MeteorWaveInterval = 40;
-        public const int MeteorLanes = 13;
-        public static float MeteorSpacing(int phase) => phase >= 3 ? 140f : 160f;
-        /// <summary>航线与水平的夹角,左右两个方向逐波交替</summary>
-        public const float MeteorAngle = 1.05f;
-        /// <summary>流星出生点沿航线退到玩家上方的距离</summary>
-        public const float MeteorSpawnDistance = 900f;
+        /// <summary>进入尾杀 2 秒后开始,共 8 轮,每 40 帧一轮</summary>
+        public const int CometStart = 120;
+        public const int CometWaves = 8;
+        public const int CometWaveInterval = 40;
+        /// <summary>每轮 13 道航线,相邻航线间距 140,航线与水平夹 1.05 弧度,左右两个方向逐轮交替</summary>
+        public const int CometLanes = 13;
+        public const float CometSpacing = 140f;
+        public const float CometAngle = 1.05f;
+        /// <summary>彗星出生点沿航线退到玩家上方的距离</summary>
+        public const float CometSpawnDistance = 900f;
+        /// <summary>预告 40 帧,同一轮里相邻航线错开 2 帧起飞</summary>
         public const int MeteorTelegraph = 40;
-        /// <summary>同一波里相邻航线的起飞间隔,整波像雨幕一样扫过去</summary>
-        public const int MeteorRipple = 2;
+        public const int CometRipple = 2;
         public const float MeteorSpeed = 30f;
         public const int MeteorFlyFrames = 70;
         public const float MeteorHitRadius = 16f;
-        public const int MeteorTail = 60;
+        public static int CometEnd => CometStart + (CometWaves - 1) * CometWaveInterval + MeteorTelegraph + (CometLanes - 1) * CometRipple + MeteorFlyFrames;
 
-        //==================== 满月光炮(三阶段签名招) ====================
+        //==================== 尾杀 2:Boss 简影 ====================
 
-        public static readonly Vector2 BeamAnchor = new Vector2(620f, -60f);
-        public const int BeamSweeps = 2;
-        /// <summary>预告画出起始线和整片扫掠扇面</summary>
-        public const int BeamTelegraph = 44;
-        /// <summary>点亮后先停这么多帧再开始扫</summary>
-        public const int BeamStaticFrames = 16;
-        public const int BeamSweepFrames = 74;
-        public const int BeamFadeFrames = 12;
-        public const int BeamLife = BeamTelegraph + BeamStaticFrames + BeamSweepFrames + BeamFadeFrames;
-        public const int BeamGap = 20;
-        public const int BeamCycle = BeamLife + BeamGap;
-        /// <summary>起始线落在玩家方位的扫掠反方向这么多弧度处,预告期间可以穿到起始线背后</summary>
-        public const float BeamStartOffset = 0.42f;
-        /// <summary>每帧 0.6 度,半径 600 处的切向速度约 6.3px</summary>
-        public const float BeamAngularSpeed = 0.0105f;
-        public const float BeamLength = 2400f;
-        /// <summary>判定半宽 36,可见光柱半宽 56</summary>
-        public const float BeamHitHalfWidth = 36f;
-        public const float BeamDrawHalfWidth = 56f;
-        public const int BeamTail = 30;
+        /// <summary>坠星结束 1 秒后开始,每 15 帧一个,持续 7.5 秒,共 30 个</summary>
+        public static int ShadowStart => CometEnd + 60;
+        public const int ShadowInterval = 15;
+        public const int ShadowWindow = 450;
+        public static int ShadowCount => ShadowWindow / ShadowInterval;
+        /// <summary>预警 40 帧后起飞,速度 24</summary>
+        public const int ShadowWarn = 40;
+        public const float ShadowSpeed = 24f;
+        /// <summary>影子从圈外这么远的雾里出发,飞到另一侧同样远处消失</summary>
+        public const float ShadowMargin = 320f;
+        /// <summary>航线离玩家的横向偏移上限,保证每一道都真的扫过玩家附近</summary>
+        public const float ShadowAimSpread = 140f;
+        /// <summary>航线与水平夹角的范围,斜着飞,不走正横或正竖</summary>
+        public const float ShadowAngleMin = 0.35f;
+        public const float ShadowAngleMax = 1.2f;
+        /// <summary>出发圈的半径:可见区外再退 ShadowMargin,影子从这个圈上出发,飞到圈的另一侧消失</summary>
+        public static float ShadowRing => FogRadius + ShadowMargin;
+        /// <summary>航程上限是出发圈的直径,实际航程是航线在出发圈里的弦长</summary>
+        public static float ShadowPath => 2f * ShadowRing;
+        public static int ShadowFlyFrames => (int)System.MathF.Ceiling(ShadowPath / ShadowSpeed);
+        public static int ShadowEnd => ShadowStart + (ShadowCount - 1) * ShadowInterval + ShadowWarn + ShadowFlyFrames;
+        /// <summary>五种简影依次登场,相邻两个不重样:0 魔眼、2 机械骷髅王、4 血肉墙、1 骷髅王、3 魔焰眼</summary>
+        public const int ShadowKinds = 5;
+        public static int ShadowKindFor(int index) => index * 2 % ShadowKinds;
+
+        //==================== 尾杀 3:白色十字爆炸(喵喵炸弹换色) ====================
+
+        /// <summary>影子结束 1.25 秒后开始,持续 7.5 秒</summary>
+        public static int CrossStart => ShadowEnd + 75;
+        public const int CrossWindow = 450;
+        /// <summary>每批 2 个,间隔从 30 帧在 3 秒内线性缩到 20 帧</summary>
+        public const int CrossPerBatch = 2;
+        public const int CrossIntervalStart = 30;
+        public const int CrossIntervalEnd = 20;
+        public const int CrossRampFrames = 180;
+        /// <summary>闪光预告 0.5 秒后炸开,判定 4 帧,余光 16 帧</summary>
+        public const int CrossTelegraph = 30;
+        public const int CrossBlastFrames = 4;
+        public const int CrossFade = 16;
+        /// <summary>喵喵炸弹未强化的十字:每臂 320 像素,判定宽 26</summary>
+        public const int CrossArm = 320;
+        public const int CrossWidth = 26;
+        /// <summary>落点在玩家周围这么大的圆里</summary>
+        public const float CrossScatter = 260f;
+        /// <summary>闪光中心离可见区边缘至少这么远,十字的中心总落在看得见的地方</summary>
+        public const float CrossEdgeKeep = 60f;
+        public static int CrossEnd => CrossStart + CrossWindow + CrossTelegraph + CrossBlastFrames + CrossFade;
+        public static int FinaleEnd => CrossEnd + FogOut;
+
+        /// <summary>每批十字闪光相对 CrossStart 的帧,间隔按已过时间从 30 线性缩到 20,3 秒后保持 20</summary>
+        public static readonly int[] CrossBatches = BuildCrossBatches();
+
+        private static int[] BuildCrossBatches() {
+            System.Collections.Generic.List<int> list = new();
+            float t = 0f;
+            while (t < CrossWindow) {
+                list.Add((int)t);
+                t += MathHelper.Lerp(CrossIntervalStart, CrossIntervalEnd, MathHelper.Clamp(t / CrossRampFrames, 0f, 1f));
+            }
+            return list.ToArray();
+        }
+
+        //==================== 尾杀:本体 ====================
+
+        /// <summary>雾散前这么多帧本体从可见区中心的星尘里重新凝出来</summary>
+        public const int FinaleReformFrames = 40;
+        /// <summary>尾杀里所有玩家都失效这么久就离场</summary>
+        public const int FinaleNoTargetFrames = 150;
 
         //==================== 表现 ====================
 
         /// <summary>嘴部到本体中心的距离,弹幕从这里出</summary>
         public const float MuzzleDistance = 62f;
-        /// <summary>月轮常态亮度,随阶段抬高</summary>
-        public static float CrestIdle(int phase) => phase >= 3 ? 0.62f : phase >= 2 ? 0.44f : 0.26f;
-        /// <summary>月轮的弧长:新月、弦月、满月</summary>
-        public static float CrestArc(int phase) => phase >= 3 ? MathHelper.TwoPi : phase >= 2 ? MathHelper.Pi * 1.35f : MathHelper.Pi * 0.8f;
+        /// <summary>月轮常态亮度,二阶段抬高</summary>
+        public static float CrestIdle(int phase) => phase >= 2 ? 0.5f : 0.26f;
+        /// <summary>月轮的弧长:一阶段新月,二阶段合成整环</summary>
+        public static float CrestArc(int phase) => phase >= 2 ? MathHelper.TwoPi : MathHelper.Pi * 0.8f;
         public const float SkyFadePerTick = 0.02f;
+        /// <summary>瞬移两端的星爆大小</summary>
+        public const float TeleportBurst = 1.2f;
 
         /// <summary>已经过的帧数在区间里的进度,钳到 0..1</summary>
         public static float Progress(int timer, int from, int length)

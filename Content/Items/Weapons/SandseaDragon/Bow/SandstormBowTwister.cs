@@ -8,8 +8,8 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
 {
     /// <summary>
-    /// 沙龙卷,巨箭命中时左右各生成一道。横向起步慢、匀加速,每个敌人只打一次。外观与纵向范围照原版沙尘龙卷(aiStyle 127 与 Main.DrawProj 的 656 段)
-    /// ai[0] 行进方向 ±1,ai[1] 已存在帧数。两者随生成包同步,之后的运动各端按同一套算式自己推
+    /// 沙龙卷,巨箭命中时左右各生成一道。横向起步慢、匀加速,每个敌人只打一次,总共打满 MaxHits 次就缩小散掉。外观与纵向范围照原版沙尘龙卷(aiStyle 127 与 Main.DrawProj 的 656 段)
+    /// ai[0] 行进方向 ±1,ai[1] 已存在帧数,ai[2] 为 1 表示打满了。前两者随生成包同步,ai[2] 由拥有者置位后 netUpdate
     /// </summary>
     public class SandstormBowTwister : ModProjectile
     {
@@ -19,9 +19,11 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
         private const int TimeLeftSlack = Lifetime * 2; //寿命看 ai[1],timeLeft 只留余量
         private const int FormFrames = 12;              //淡入成形的帧数,期间不判定
         private const int FadeFrames = 40;              //末尾淡出的帧数,期间不判定
-        private const float StartSpeed = 0.8f;          //起步横向速度,像素每帧
-        private const float Acceleration = 0.03f;       //横向加速度,像素每帧平方
-        private const float MaxSpeed = 9f;              //横向速度上限,像素每帧
+        private const float StartSpeed = 2.4f;          //起步横向速度,像素每帧,11.30 起三项速度都翻三倍
+        private const float Acceleration = 0.09f;       //横向加速度,像素每帧平方
+        private const float MaxSpeed = 27f;             //横向速度上限,像素每帧
+        private const int MaxHits = 10;                 //总命中次数上限,打满即散
+        private const float ExhaustScaleEnd = 0.3f;     //打满后淡出到末尾时环片缩到的比例
         private const int SpawnSize = 10;               //生成时的碰撞箱边长,同原版
         private const int CritterLifeMax = 5;           //原版以 lifeMax 5 分界小动物
         //以下照原版 aiStyle 127 取纵向范围与判定宽高
@@ -44,6 +46,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
         private const float RingAlphaScale = 0.5f;      //环片 A 通道折半
         //以下是在原版画法上加的动势
         private const float LeanPerSpeed = 2.5f;        //顶端落后根部的距离,每 1 像素/帧的速度对应的像素数
+        private const float MaxLean = 40f;              //顶端落后的上限,像素,高速时别斜成一条线
         private const float SwayAmplitude = 6f;         //顶端左右摆幅,像素
         private const float SwaySpeed = 0.09f;          //摆动角速度,弧度每帧
         private const float SwayWaves = 3.5f;           //从根到顶的摆动相位差,弧度
@@ -53,12 +56,14 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
         private bool buried;            //中心陷在实心物块里,或上下空间不够成柱
         private int buriedFrames;       //已连续被埋的帧数
         private float presence = 1f;    //0-1,被埋时淡出、脱出后淡回
+        private int hitCount;           //只在拥有者端累计
 
         private int Direction => Projectile.ai[0] < 0f ? -1 : 1;
         private ref float Age => ref Projectile.ai[1];
+        private bool Exhausted => Projectile.ai[2] > 0f;
         private float Fade => Utils.GetLerpValue(0f, FormFrames, Age, true) * Utils.GetLerpValue(Lifetime, Lifetime - FadeFrames, Age, true) * presence;
         //判定只在成形期间开
-        private bool Formed => Age >= FormFrames && Age <= Lifetime - FadeFrames && !buried;
+        private bool Formed => Age >= FormFrames && Age <= Lifetime - FadeFrames && !buried && !Exhausted;
 
         public override void SetDefaults() {
             Projectile.width = SpawnSize;
@@ -149,6 +154,16 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
             return Formed ? null : false;
         }
 
+        //打满就跳进末尾淡出,各端照 ai[1] 一起缩小消散
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
+            if (Exhausted || ++hitCount < MaxHits) {
+                return;
+            }
+            Projectile.ai[2] = 1f;
+            Age = Math.Max(Age, Lifetime - FadeFrames);
+            Projectile.netUpdate = true;
+        }
+
         //龙卷穿墙横扫上百格,不让它一路割草破罐
         public override bool? CanCutTiles() {
             return false;
@@ -165,7 +180,10 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
             Vector2 bottom = Projectile.Bottom - Main.screenPosition;
             float age = Age;
             float formScale = MathHelper.Lerp(FormScaleStart, 1f, Utils.GetLerpValue(0f, FormFrames, age, true));
-            float lag = -Direction * Math.Abs(Projectile.velocity.X) * LeanPerSpeed;
+            if (Exhausted) {
+                formScale *= MathHelper.Lerp(ExhaustScaleEnd, 1f, Utils.GetLerpValue(Lifetime, Lifetime - FadeFrames, age, true));
+            }
+            float lag = -Direction * Math.Min(Math.Abs(Projectile.velocity.X) * LeanPerSpeed, MaxLean);
             for (float rise = RingSpacing; rise < height; rise += RingSpacing) {
                 float along = rise / height;    //0 根部,1 顶端
                 //两端透明、中段最实,颜色从根部的橙过渡到沙黄

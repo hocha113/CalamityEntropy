@@ -6,25 +6,25 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
     /// <summary>
     /// 沙海冥龙的全部数值,状态里只留插值系数
     /// 伤害存普通档基值,专家和大师由原版在血量缩放与命中结算时乘
-    /// 拍点都是状态 Timer 的区间,1 格 = 16 像素
+    /// 拍点都是状态 Timer 的区间,1 格 = 16 像素,1 秒 = 60 帧
     /// </summary>
     public static class SandseaDirector
     {
         //==================== 基础数值 ====================
 
-        /// <summary>普通 / 专家 / 大师 = 48400 / 96800 / 145200</summary>
-        public const int BaseLife = 48400;
-        /// <summary>接触伤害,普通 / 专家 / 大师 = 75 / 150 / 225</summary>
-        public const int BaseDamage = 75;
+        /// <summary>普通 / 专家 / 大师 = 51600 / 103200 / 154800,策划 11.30</summary>
+        public const int BaseLife = 51600;
+        /// <summary>接触伤害,普通 / 专家 / 大师 = 80 / 160 / 240,策划 11.30,不附减益</summary>
+        public const int BaseDamage = 80;
         public const int DefenseHead = 40;
         public const int DefenseBody = 35;
         public const int DefenseTail = 20;
         public const float DamageReduction = 0.2f;
+        /// <summary>幽魂诅咒盘旋时的减伤,策划 30%</summary>
+        public const float CurseSpinDamageReduction = 0.3f;
         public const float Phase2LifeRatio = 0.6f;
-        /// <summary>锁血线,到线后进入鲨卷风</summary>
-        public const float Phase3LifeRatio = 0.1f;
-        /// <summary>头部接触施加的酸性毒液,不随难度变,单位是帧</summary>
-        public const int VenomFrames = 120;
+        /// <summary>三阶段血线:新三阶段要打完整的二阶段招式,旧的 10% 太短,改 25%;二阶段内血量压不穿这条线</summary>
+        public const float Phase3LifeRatio = 0.25f;
         /// <summary>目标超出 150 格即脱战</summary>
         public const float DisengageDistance = 2400f;
         /// <summary>超距的容错帧数,防单帧误判</summary>
@@ -38,21 +38,35 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         //==================== 伤害档(普通档基值) ====================
         //弹幕 damage 字段存这里的数,命中时原版乘 2 再乘难度倍率 1 / 2 / 3
 
-        /// <summary>毒针 56 / 112 / 168</summary>
-        public const int DmgNeedle = 28;
-        /// <summary>沙鲨射弹 60 / 120 / 180</summary>
-        public const int DmgShark = 30;
-        /// <summary>甲虫炸弹,一阶段 70 / 140 / 210,二阶段 72 / 144 / 216</summary>
-        public static int DmgBomb(int phase) => phase >= 2 ? 36 : 35;
-        /// <summary>沙弹 56 / 112 / 168</summary>
-        public const int DmgSandBlast = 28;
-        /// <summary>边界旋风与鲨卷风 120 / 240 / 360</summary>
+        /// <summary>毒牙 64 / 128 / 192</summary>
+        public const int DmgFang = 32;
+        /// <summary>沙鲨 64 / 128 / 192</summary>
+        public const int DmgShark = 32;
+        /// <summary>禁戒旋风 70 / 140 / 210</summary>
+        public const int DmgTwister = 35;
+        /// <summary>旋风相撞的沙弹 60 / 120 / 180</summary>
+        public const int DmgSandBlast = 30;
+        /// <summary>闪电 72 / 144 / 216</summary>
+        public const int DmgLightning = 36;
+        /// <summary>二阶段金色大闪电 100 / 200 / 300</summary>
+        public const int DmgBigLightning = 50;
+        /// <summary>沙漠幽魂爆炸 72 / 144 / 216</summary>
+        public const int DmgCurseBlast = 36;
+        /// <summary>大号带电能量球,接触与胀爆同档,100 / 200 / 300</summary>
+        public const int DmgCurseCore = 50;
+        /// <summary>蓝色大电球 80 / 160 / 240</summary>
+        public const int DmgStormOrb = 40;
+        /// <summary>三阶段龙卷风本体,策划未给,取禁戒旋风同档</summary>
+        public const int DmgTornado = 35;
+        /// <summary>边界旋风 120 / 240 / 360,沿用旧版</summary>
         public const int DmgWall = 60;
-        /// <summary>小型禁戒龙卷风,策划未给值,取沙鲨档 60 / 120 / 180</summary>
-        public const int DmgTwister = 30;
+
+        //减益时长都不随难度变,单位是帧
+        public const int FangVenomFrames = 120;
         public const int SharkCursedFrames = 120;
-        public const int SharkIchorFrames = 300;
-        public const int SharkSlowFrames = 120;
+        public const int SharkIchorFrames = 480;
+        public const int SharkSlowFrames = 240;
+        public const int OrbElectrifiedFrames = 120;
 
         //==================== 身体 ====================
         //关节坐标是贴图像素,贴图头朝左,由离线拼装量得(Doc/plans/2026-11-11-sandsea-dragon/tools/boss/assemble.py)
@@ -72,7 +86,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float TrailSpacing = 10f;
         /// <summary>轨迹点上限,960 像素盖住 533 像素的身长</summary>
         public const int TrailCapacity = 96;
-        /// <summary>摆尾波长,约 0.8 个身长,身上同时看得到大半个 S</summary>
+        /// <summary>摆尾波长,约 0.8 个身长</summary>
         public const float WaveLength = 420f;
         /// <summary>尾尖摆幅,头部为 0,沿身体按 1.3 次方增长</summary>
         public const float WaveAmpTail = 34f;
@@ -87,26 +101,31 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float JawMaxOpen = 0.36f;
         /// <summary>下颌转轴在头部贴图里的像素坐标,与拆图脚本 derive.py 的 HINGE 一致</summary>
         public static readonly Vector2 JawHinge = new(112f, 132f);
+        /// <summary>仰头与垂头的最大绘制角,弧度,只是绘制偏移,绕颈关节转</summary>
+        public const float HeadTiltMax = 0.55f;
 
         //==================== 运动 ====================
 
         public const float Gravity = 0.42f;
         public const float MaxFallSpeed = 28f;
-        /// <summary>节距约 100、相邻两节最大折角 42 度时头部的最小转弯半径是 140,所有转向都不小于它</summary>
+        /// <summary>节距约 100、相邻两节最大折角 42 度时头部的最小转弯半径是 140,所有看得见的转向都不小于它</summary>
         public const float TurnRadius = 150f;
         /// <summary>埋在沙里时的转弯半径:身体被物块挡着,折角看不见,可以转得急</summary>
         public const float BuriedTurnRadius = 80f;
-        /// <summary>沙里上航道用的更急的半径与更短的前视距离,短距离内就能对准</summary>
+        /// <summary>沙里上航道用的更急的半径与更短的前视距离</summary>
         public const float TightTurnRadius = 45f;
         public const float TightLookahead = 70f;
-        /// <summary>沙里巡航时离沙面不到这么深就不许再往上,免得无故冒头</summary>
+        /// <summary>沙里巡航时离沙面不到这么深就开始压回水平,再往上 40 像素压满</summary>
         public const float MinSwimDepth = 64f;
-        /// <summary>随玩家平移的参考系速度封顶,玩家冲刺时本体不跟着暴冲</summary>
+        public const float SwimDepthBlend = 40f;
+        /// <summary>沙里朝点游时的最低速度比例与最小转弯半径,到点后绕着它慢游,不停死</summary>
+        public const float SwimMinSpeedRatio = 0.35f;
+        public const float SwimMinRadius = 40f;
+        /// <summary>随玩家平移的参考系速度封顶</summary>
         public const float CarryMax = 10f;
-        /// <summary>破沙上浮前先潜到这么深就位,再沿竖直线游到 RiseStartDepth,出沙时头朝上且横坐标对准</summary>
+        /// <summary>破沙上浮前先潜到这么深就位,再沿竖直线游到 RiseStartDepth</summary>
         public const float RiseDeepDepth = 420f;
         public const float RiseStartDepth = 150f;
-        /// <summary>沿竖直线上游占潜行段的最后这么多帧</summary>
         public const int RiseLeadFrames = 34;
         public const float SwimSpeed = 14f;
         /// <summary>巡航时头部在沙面下的深度,背鳍不露</summary>
@@ -115,11 +134,24 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float ShallowDepth = 96f;
         /// <summary>沙面探测向上下各找的格数</summary>
         public const int SurfaceProbeTiles = 140;
+        /// <summary>
+        /// 入沙时身体还露在外面的那几帧,头部速度不低于入沙速度的 85%、也不低于 9:
+        /// 路径跟随的身体以头的速度滑进同一个洞,头在沙下急刹会让外面那截身体跟着顿住,读成卡在地里
+        /// </summary>
+        public const float PlungeKeepRatio = 0.85f;
+        public const float PlungeMinSpeed = 9f;
+        /// <summary>头部穿过沙面后这么多帧内不再放第二次大喷溅,贴着沙面游时不连环炸沙</summary>
+        public const int BreachCooldown = 10;
 
         //==================== 连接段 ====================
 
         public static int ConnectorFrames(int phase) => phase >= 2 ? 44 : 54;
         public const int AttackTimeoutFrames = 60 * 20;
+        /// <summary>二阶段起在空中游弋的速度与到点减速半径</summary>
+        public const float HubFlySpeed = 17f;
+        public const float HubFlyArrive = 180f;
+        /// <summary>空中默认锚点相对玩家的偏移,X 乘侧向</summary>
+        public static readonly Vector2 AirAnchorOffset = new(460f, -300f);
 
         //==================== 竞技场 ====================
 
@@ -132,28 +164,48 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float ArenaWallHalfWidth = 52f;
         /// <summary>旋风成形帧数,成形前没有判定</summary>
         public const int ArenaWallFormFrames = 90;
-        /// <summary>三阶段每秒合拢 2 格</summary>
-        public const float ArenaCloseSpeed = 32f / 60f;
-        /// <summary>合拢下限,停在鲨卷风顶宽之外</summary>
-        public const float ArenaMinHalfWidth = 420f;
 
-        //==================== 演出 ====================
+        //==================== 战吼(登场与三连冲共用) ====================
 
-        /// <summary>登场 190 帧:0-70 沙面震动、旋风升起,70 破沙跃过玩家头顶,落回沙里收尾</summary>
-        public const int EntranceDuration = 190;
+        /// <summary>三道空气冲击环,间隔 8 帧,每道 44 帧扩到 1700 像素</summary>
+        public const int RoarRings = 3;
+        public const int RoarRingGap = 8;
+        public const int RoarRingLife = 44;
+        public const float RoarRingMaxRadius = 1700f;
+        /// <summary>环宽从 70 涨到 130 像素,扭曲强度按 (1-t)^1.5 衰减</summary>
+        public const float RoarRingWidthStart = 70f;
+        public const float RoarRingWidthEnd = 130f;
+        public const float RoarRingStrength = 0.7f;
+        /// <summary>战吼震屏与地面沙尘的扫掠半径</summary>
+        public const float RoarShake = 14f;
+        public const float RoarDustReach = 900f;
+
+        //==================== 登场 ====================
+
+        /// <summary>0-70 沙面震动、旋风升起,70 破沙</summary>
         public const int EntranceLeapAt = 70;
-        /// <summary>破沙点离玩家 520 像素,弧顶在玩家正上方,横向速度约 10,弧顶足够圆</summary>
-        public const float EntranceBreachDist = 520f;
-        public const float EntranceApex = 430f;
+        public const float EntranceBreachDist = 560f;
+        /// <summary>弧顶高出沙面 40 格,旧版 27 格</summary>
+        public const float EntranceApex = 640f;
         public const float EntranceMaxHorizontalSpeed = 14f;
-        /// <summary>转阶段 120 帧:游到展示位,60 帧战吼亮鳍并切阶段,随后下潜</summary>
+        /// <summary>弧顶前 4 帧起滞空 34 帧:重力降到 0.05、竖直速度钳在 ±1.2,仰头战吼</summary>
+        public const int HangLead = 4;
+        public const int HangFrames = 34;
+        public const float HangGravity = 0.05f;
+        public const float HangMaxVerticalSpeed = 1.2f;
+        public const float HangDrag = 0.97f;
+        public const int EntranceTimeout = 420;
+
+        //==================== 转阶段与死亡 ====================
+
+        /// <summary>转二阶段 120 帧:游到展示位,60 帧战吼亮鳍并切阶段,随后留在空中</summary>
         public const int ShiftDuration = 120;
         public const int ShiftBurstFrame = 60;
         public const float ShiftDisplayHeight = 280f;
-        /// <summary>锁血喷白 70 帧后赶往场地中央,最多再给 150 帧</summary>
-        public const int FinaleBurstFrames = 70;
-        public const int FinaleTravelMax = 150;
-        public const float FinaleTravelSpeed = 20f;
+        /// <summary>转三阶段 100 帧:飞到展示位,40 帧战吼并放出龙卷风</summary>
+        public const int FinaleDuration = 100;
+        public const int FinaleRoarAt = 40;
+        public static readonly Vector2 FinaleDisplayOffset = new(380f, -300f);
         /// <summary>死亡 70 帧:每 10 帧从尾到身炸掉一节,60 帧头部落地</summary>
         public const int DeathDuration = 70;
         public const int DeathSegmentInterval = 10;
@@ -161,275 +213,311 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         /// <summary>客户端计时可能落后几帧,收到击杀包时不把自己救活</summary>
         public const int DeathKillTolerance = 10;
 
-        //==================== 跳跃追逐(C) ====================
+        //==================== 一阶段 1:沙海大跳 ====================
 
-        public const int LeapCount = 3;
-        /// <summary>首跳出手帧,其后每 2.5 秒一跳</summary>
-        public const int LeapFirstAt = 80;
-        public const int LeapPeriod = 150;
-        /// <summary>起跳前摇:收速下沉加沙面喷涌</summary>
-        public const int LeapWindup = 30;
-        /// <summary>出手前这么多帧锁定落点,弹道随即画出</summary>
-        public const int LeapLockLead = 12;
-        /// <summary>前摇开始时到玩家的水平距离;前摇里再滑近约 100,实际起跳距离约 350</summary>
-        public const float LeapLaunchDist = 460f;
-        /// <summary>每跳之前先游到起跳点外侧这么远再回头,掉头在沙里完成</summary>
-        public const float LeapOuterMargin = 110f;
-        /// <summary>沙里游向起跳点的速度,落地到下次前摇只有 60 帧,要游过 700 像素</summary>
-        public const float LeapStalkSpeed = 19f;
-        /// <summary>从外侧待机点上航道留的帧数,剩得比这多就先在外侧深处等</summary>
-        public const int LeapApproachFrames = 40;
-        public const float LeapWindupSpeed = 2.5f;
-        /// <summary>锁点后把头朝起跳方向抬起来的速度,出手时不折角</summary>
-        public const float LeapLiftSpeed = 4f;
-        /// <summary>弧顶高出沙面的下限,玩家站在地面时也跳出一个可见的弧</summary>
-        public const float LeapMinApex = 110f;
-        /// <summary>弧顶高出锁定点的量,保证下落段穿过锁定点</summary>
-        public const float LeapExtraRise = 96f;
-        /// <summary>前两跳最高 30 格,第三跳 60 格</summary>
-        public static float LeapMaxApex(int index) => index >= 2 ? 960f : 480f;
-        /// <summary>第三跳重力加三成,读作速度略快</summary>
-        public static float LeapGravity(int index) => index >= 2 ? Gravity * 1.3f : Gravity;
-        public const float LeapMaxHorizontalSpeed = 16f;
-        /// <summary>横向速度下限:弧顶的曲率半径是横向速度的平方除以重力,7 对应 117 像素,再小身体就在弧顶对折</summary>
-        public const float LeapMinHorizontalSpeed = 7f;
-        /// <summary>深处起跳这么多帧还没出沙就不算这一跳</summary>
-        public const int LeapAbortFrames = 40;
-        public static int LeapLaunchAt(int index) => LeapFirstAt + index * LeapPeriod;
-        /// <summary>第三跳落地后一阶段的收招帧</summary>
-        public const int LeapTailFrames = 130;
-
-        //二阶段追加:跳完后停到玩家正下方,放三轮合拢的小龙卷
-        public const int TwisterCycles = 3;
-        /// <summary>停到玩家脚下的落位帧数</summary>
-        public const int PerchSettleFrames = 70;
-        public const int TwisterGrow = 20;
-        /// <summary>成形后原地停留 0.5 秒</summary>
-        public const int TwisterHold = 30;
-        /// <summary>合拢用时 2 秒</summary>
-        public const int TwisterClose = 120;
-        public const int TwisterFade = 10;
-        public const int TwisterLife = TwisterGrow + TwisterHold + TwisterClose + TwisterFade;
-        /// <summary>生成点离合拢点 20 格</summary>
-        public const float TwisterStartOffset = 320f;
-        /// <summary>高 12 格</summary>
-        public const float TwisterHeight = 192f;
-        public const float TwisterHalfWidth = 26f;
-        public const int TwisterRingBlasts = 10;
-        public const float TwisterRingSpeed = 3.4f;
-        /// <summary>环形沙弹从合拢点上方这么高处放出,免得贴地即灭</summary>
-        public const float TwisterRingHeight = 84f;
-        /// <summary>头部探出沙面时中心在沙面上方的高度</summary>
-        public const float PerchHeadRise = 30f;
-        public const float PerchSpeed = 12f;
-        /// <summary>探头前先潜到玩家正下方这么深,再沿竖直线上来,头是竖着出沙的</summary>
-        public const float PerchDeepDepth = 430f;
-        public static int PerchStartAt => LeapLaunchAt(LeapCount - 1) + LeapTailFrames;
-        public static int TwisterSpawnAt(int cycle) => PerchStartAt + PerchSettleFrames + cycle * TwisterLife;
-        public static int PerchEndAt => TwisterSpawnAt(TwisterCycles) + 20;
-
-        //==================== 跳跃冲刺(A) ====================
-
-        public const int DashCount = 3;
-        /// <summary>对齐时到玩家的水平距离</summary>
-        public const float DashStandoff = 420f;
-        /// <summary>首冲的锁向帧,此前是潜行、上浮与对齐</summary>
-        public const int DashFirstLockAt = 150;
-        /// <summary>沙中潜到上浮点的帧数</summary>
-        public const int DashSubmergeFrames = 46;
-        /// <summary>航道冻结到出手的帧数,期间只沿航道缓慢滑行</summary>
-        public const int DashLockFrames = 14;
-        public const int DashFlyFrames = 46;
-        /// <summary>两次冲刺之间的间隔,含下一次的锁向帧</summary>
-        public const int DashInterval = 100;
-        public const int DashCycle = DashFlyFrames + DashInterval;
-        /// <summary>接近猪鲨二阶段,46 帧飞 60 格;二阶段速度与距离各加 15%</summary>
-        public static float DashSpeed(int phase) => phase >= 2 ? 24.15f : 21f;
-        public const int DashRampFrames = 4;
-        /// <summary>冲完收到折返速度的帧数</summary>
-        public const int DashRecoverFrames = 8;
-        /// <summary>锁向期间沿航道滑行的速度,14 帧滑 70 像素让颈部摆正</summary>
-        public const float DashGlideSpeed = 5f;
-        /// <summary>上浮后压上航道的四分之一圆:从对齐位外侧一个半径、航道下方一个半径处头朝上起转,终点正好在对齐位</summary>
-        public const float DashArcRadius = TurnRadius;
-        public const float DashArcSpeed = 15f;
-        /// <summary>上浮要在这一帧前到达起转高度,玩家越高上浮越快</summary>
-        public const int DashRiseBy = 110;
-        public const float RiseSpeedMin = 17f;
-        public const float RiseSpeedMax = 34f;
-        /// <summary>首冲锁向前这么多帧还没到起转高度就强制起转</summary>
-        public const int DashForceTurnLead = 34;
+        /// <summary>起跳点在玩家前进方向 60 格外的沙下 300 像素;玩家几乎不动时取本体所在的一侧</summary>
+        public const float LeapLaunchDist = 960f;
+        public const float LeapRushDepth = 300f;
+        public const float LeapAheadMinSpeed = 1.5f;
+        /// <summary>沙下疾游的速度,到起跳点 160 像素内或 100 帧后开始前摇</summary>
+        public const float LeapRushSpeed = 22f;
+        public const float LeapRushReach = 160f;
+        public const int LeapRushMax = 100;
+        /// <summary>前摇:收速、抬头、沙面喷涌,这是这一跳唯一的预告(策划要求删掉预警线)</summary>
+        public const int LeapWindup = 24;
+        public const float LeapWindupSpeed = 7f;
+        /// <summary>比普通重力重一成,弧线高而不飘</summary>
+        public const float LeapGravity = 0.46f;
+        /// <summary>弧顶高出玩家 300,按沙面算在 27 到 56 格之间</summary>
+        public const float LeapApexAbovePlayer = 300f;
+        public const float LeapApexMin = 440f;
+        public const float LeapApexMax = 900f;
+        /// <summary>横向速度下限 10:弧顶曲率半径 = 横速平方 / 重力 = 217,大于脖子的最小转弯半径</summary>
+        public const float LeapVxMin = 10f;
+        public const float LeapVxMax = 22f;
+        /// <summary>第一跳瞄提前点(玩家速度乘 40 帧,封顶 260 像素),第二跳瞄当前位置</summary>
+        public const float LeapLeadFrames = 40f;
+        public const float LeapLeadMax = 260f;
+        /// <summary>出手后这么多帧还没离开沙子就算这一跳作废</summary>
+        public const int LeapAbortFrames = 50;
         /// <summary>
-        /// 两冲之间的折返:向上兜 270 度再反向转 90 度,合起来是一个 e 字,终点水平落回原航道、朝向玩家,
-        /// 比起点靠近玩家两个半径;半径 130 时尾节折角约 63 度,15 像素/帧走完要 55 帧
+        /// 入沙后沙下疾游到本体这一侧 60 格外的起跳点,至多 70 帧,第二跳前摇 20 帧
+        /// 横速下限 10、弧顶 27 格起,下落段要在约 1000 像素外才落得回玩家身上,起跳点太近会从玩家头顶飞过去
         /// </summary>
-        public const float DashLoopRadius = 130f;
-        public const float DashLoopSpeed = 15f;
-        /// <summary>驶入航道的前视距离</summary>
-        public const float LaneLookahead = 200f;
-        public const float DashLaneLength = 1180f;
-        /// <summary>航道边线到中线的距离,本体判定高 110</summary>
-        public const float DashLaneHalfWidth = 62f;
-        public static int DashLockAt(int index) => DashFirstLockAt + index * DashCycle;
-        public static int DashFlyAt(int index) => DashLockAt(index) + DashLockFrames;
-        public static int DashEndAt(int index) => DashFlyAt(index) + DashFlyFrames;
-        /// <summary>末冲后下潜入沙的帧数</summary>
-        public const int DashExitFrames = 80;
+        public const int Leap2TurnFrames = 70;
+        public const int Leap2Windup = 20;
+        public const float Leap2TurnSpeed = 22f;
+        public const int LeapExitFrames = 36;
+        /// <summary>入沙时朝玩家方向 120 度扇面散射 6 发毒牙,扇面中线钳在水平线以上 60 度,下沿不低于水平线,6 发都飞得出沙面</summary>
+        public const int FangCount = 6;
+        public const float FangSpread = MathHelper.Pi * 2f / 3f;
+        public const float FangAimMinLift = MathHelper.Pi / 3f;
+        /// <summary>毒牙从入沙点上方这么高处放出,不生在沙里</summary>
+        public const float FangSpawnLift = 12f;
+        public const float FangStartSpeed = 6.5f;
+        public const float FangAccel = 1.06f;
+        public const float FangMaxSpeed = 15f;
+        public const int FangLife = 200;
 
-        //末冲沿途的毒针
+        //==================== 一阶段 2:禁戒旋风合击 ====================
+
+        /// <summary>露头点在玩家一侧 200 像素,探头前先潜到 430 深再竖直上来</summary>
+        public const float PerchOffset = 200f;
+        public const float PerchDeepDepth = 430f;
+        /// <summary>露头时头部中心高出沙面 70 像素,约半个头</summary>
+        public const float PerchHeadRise = 70f;
+        public const float PerchSpeed = 12f;
+        public const int PerchApproachMax = 110;
+        /// <summary>上浮到位的宽限,超时直接从当前位置探头</summary>
+        public const int PerchRiseGrace = 40;
+        public const int PerchOmenFrom = 30;
+        /// <summary>露头后上下轻晃的幅度与角速度</summary>
+        public const float PerchBob = 0.7f;
+        public const float PerchBobRate = 0.09f;
+        /// <summary>最后一对放出后再盯这么多帧才下潜</summary>
+        public const int PincerLinger = 30;
+        /// <summary>每 50 帧放一对,共 5 次,策划 11.30</summary>
+        public const int TwisterReleases = 5;
+        public const int TwisterInterval = 50;
+        public const int TwisterFirstDelay = 16;
+        /// <summary>高 25 格,生在玩家左右 30 格,策划 11.30</summary>
+        public const float TwisterHeight = 400f;
+        public const float TwisterStartOffset = 480f;
+        public const int TwisterGrow = 20;
+        public const int TwisterHold = 16;
+        /// <summary>移速翻四倍:旧版 120 帧走 20 格合 2.67 像素/帧,现在 10.67</summary>
+        public const float TwisterCloseSpeed = 32f / 3f;
+        public static int TwisterCloseFrames => (int)MathF.Ceiling(TwisterStartOffset / TwisterCloseSpeed);
+        public const int TwisterFade = 10;
+        public static int TwisterLife => TwisterGrow + TwisterHold + TwisterCloseFrames + TwisterFade;
+        public const float TwisterHalfWidth = 30f;
+        /// <summary>旋风柱底部与顶部的可见直径,25 格高的柱子按原版沙尘龙卷的比例放大</summary>
+        public const float TwisterDiameterBottom = 56f;
+        public const float TwisterDiameterTop = 150f;
+        /// <summary>相撞放一圈 10 发沙弹,速度翻三倍:旧版 3.4,现在 10.2</summary>
+        public const int TwisterRingBlasts = 10;
+        public const float TwisterRingSpeed = 10.2f;
+        /// <summary>沙弹从合拢点上方这么高处放出,约玩家身高的一半</summary>
+        public const float TwisterRingHeight = 60f;
+        /// <summary>沙弹贴图 24 像素放大 2 倍到 48,和玩家差不多大,判定半径 18 比可见体小一圈</summary>
+        public const float SandBlastScale = 2f;
+        public const float SandBlastRadius = 18f;
+        public const int SandBlastLife = 150;
+        public const int PincerSinkFrames = 40;
+
+        //==================== 一阶段 3:沙鲨墙 ====================
+
+        /// <summary>以玩家为中心盘旋,半径 35 格,策划 11.30</summary>
+        public const float WallOrbitRadius = 560f;
+        public const float WallOrbitSpeed = 17f;
+        public const int WallJoinMax = 100;
+        public const float WallJoinTolerance = 70f;
+        /// <summary>盘旋圆心每帧向玩家收拢的比例与步长封顶</summary>
+        public const float WallCenterLerp = 0.15f;
+        public const float WallCenterMaxStep = 14f;
+        /// <summary>三波,每波间隔 80 帧,一波内两排间隔 0.4 秒,策划 11.30</summary>
+        public const int WallWaves = 3;
+        public const int WallFirstDelay = 40;
+        public const int WallWaveInterval = 80;
+        public const int WallRowDelay = 24;
+        /// <summary>石巨人火球速度 8(NPC.cs 石巨人 AI,弹幕 258 无重力)</summary>
+        public const float WallSpeed = 8f;
+        /// <summary>排的中心生在玩家身后 1150 像素,飞 2300 像素后消失</summary>
+        public const float WallSpawnDist = 1150f;
+        public const float WallTravel = 2300f;
+        /// <summary>一排 110 格长,46 像素一只,共 39 只</summary>
+        public const float WallLength = 1760f;
+        public const float WallSpacing = 46f;
+        public static int WallCount => (int)(WallLength / WallSpacing) + 1;
+        /// <summary>离缺口中心 62 像素内的鲨鱼不生成,缺口净宽约 150 像素,翅膀能稳稳钻过</summary>
+        public const float WallGapHalf = 62f;
+        /// <summary>两排缺口共同经过的安全点,在玩家附近横向 ±260、纵向 -150 到 +50 内,落在物块里换位置</summary>
+        public const float WallSafeReachX = 260f;
+        public const float WallSafeUp = 150f;
+        public const float WallSafeDown = 50f;
+        public const int WallSafeTries = 10;
+        /// <summary>鲨鱼贴图缩放与判定带,判定带比相邻间距窄 12 像素,窄于玩家宽度,墙是实的</summary>
+        public const float WallSharkScale = 0.85f;
+        public const float SharkBandHalfLength = 40f;
+        public const float SharkBandHalfWidth = 17f;
+        public const int WallExitFrames = 40;
+        public static int WallRowsDoneAt => WallFirstDelay + (WallWaves - 1) * WallWaveInterval + WallRowDelay + (int)(WallSpawnDist / WallSpeed) + 30;
+
+        //==================== 一、二阶段 4:雷暴 ====================
+
+        /// <summary>预警区 6 格宽,相邻两区间距 7 格,一周期 13 格,策划 11.30</summary>
+        public const float ZoneWidth = 96f;
+        public const float ZoneGap = 112f;
+        public const float ZonePeriod = ZoneWidth + ZoneGap;
+        /// <summary>前三波铺在玩家两侧各 100 格内</summary>
+        public const float ZoneSpreadRange = 1600f;
+        /// <summary>闪电柱从沙面向上这么高,画到屏幕上沿以外</summary>
+        public const float ZoneHeight = 1400f;
+        /// <summary>预警 30 帧后落雷,判定 8 帧,余光 40 帧</summary>
+        public const int ZoneWarn = 30;
+        public const int ZoneHitFrames = 8;
+        public const int ZoneAfterglow = 40;
+        public const int StormWaveInterval = 50;
+        public const int StormSpreadWaves = 3;
+        public const int StormDenseWaves = 2;
+        /// <summary>密集排列 6 个区覆盖 30 格,区与区重叠成一整条</summary>
+        public const int DenseCount = 6;
+        public const float DenseLength = 480f;
+        /// <summary>密集条的近端在玩家前方 56 像素:看见了刹住或回头就出得去,闷头直冲出不去</summary>
+        public const float DenseNearMargin = 56f;
+        /// <summary>玩家横向速度低于它算站着不动,密集条直接盖在玩家身上</summary>
+        public const float DenseStillSpeed = 1.5f;
+        /// <summary>最后 8 道每 15 帧一道劈在玩家当前位置</summary>
+        public const int FinalStrikes = 8;
+        public const int FinalInterval = 15;
+        public static int FinalStart => StormWaveInterval * (StormSpreadWaves + StormDenseWaves);
+        public static int SmallStormEnd => FinalStart + (FinalStrikes - 1) * FinalInterval + ZoneWarn + ZoneAfterglow;
+        /// <summary>二阶段追加:10 格宽的大区追玩家 90 帧,最后 24 帧追踪力衰减到 0 停下,停住 10 帧后劈下金色大闪电,共 2 次</summary>
+        public const float BigZoneWidth = 160f;
+        public const int BigTrack = 90;
+        public const int BigTrackFade = 24;
+        public const int BigHold = 10;
+        public const int BigHitFrames = 10;
+        public const float BigMaxSpeed = 9f;
+        public const float BigLeadFrames = 20f;
+        public const int BigCount = 2;
+        public const int BigGap = 110;
+        public static int BigFirstAt => FinalStart + (FinalStrikes - 1) * FinalInterval + ZoneWarn + 10;
+        public static int BigStrikeAge => BigTrack + BigHold;
+        public static int BigStormEnd => BigFirstAt + (BigCount - 1) * BigGap + BigStrikeAge + ZoneAfterglow;
+        public const float BigShake = 6f;
+        /// <summary>一阶段潜在玩家脚下 330 深;二阶段盘在玩家上方 520 处,半径 170</summary>
+        public const float StormSwimDepth = 330f;
+        public static readonly Vector2 StormHoverOffset = new(200f, -520f);
+        public const float StormCoilRadius = 170f;
+        public const float StormCoilSpeed = 11f;
+        public const int StormSettleMax = 80;
+        public const int StormExitFrames = 24;
+
+        //==================== 二阶段 1:三连冲 ====================
+
+        /// <summary>先跃到玩家侧上方,到位后战吼停 28 帧</summary>
+        public static readonly Vector2 DashRiseOffset = new(420f, -380f);
+        public const float DashRiseSpeed = 20f;
+        public const int DashRiseMax = 56;
+        public const int DashRoarHold = 28;
+        public const int DashCount = 3;
+        /// <summary>前摇 22 帧收速蓄势,第 12 帧锁向,其后只沿锁定方向修正;不画预警线</summary>
+        public const int DashWindup = 22;
+        public const int DashLockAt = 12;
+        public const float DashWindupSpeed = 4f;
+        /// <summary>冲 31 帧,每帧 32 像素,前 2 帧起速,合 960 像素即 60 格,策划 11.30</summary>
+        public const float DashSpeed = 32f;
+        public const int DashFly = 31;
+        public const int DashRamp = 3;
+        public const int DashBrake = 10;
+        public const float DashBrakeSpeed = 16f;
+        /// <summary>收招后至少转 8 帧、至多 44 帧,航向与玩家方向差 0.5 弧度内就进下一冲</summary>
+        public const int DashTurnMin = 8;
+        public const int DashTurnMax = 44;
+        public const float DashTurnAlign = 0.5f;
+        public const int DashExitFrames = 24;
+        /// <summary>末冲随行 4 只沙鲨,上下各 2,策划 11.30</summary>
+        public const int EscortPerSide = 2;
+        public const float EscortSpacingY = 64f;
+        public const float EscortSpacingBack = 72f;
+        public const int EscortExitFrames = 150;
+        /// <summary>末冲沿途留 12 发毒牙,各自出生时锁向</summary>
         public const int NeedleCount = 12;
         public const float NeedleStartSpeed = 1.6f;
-        /// <summary>每帧速度乘数</summary>
         public const float NeedleAccel = 1.05f;
         public const float NeedleMaxSpeed = 15f;
-        /// <summary>出生后这么多帧只悬停蓄势,不前进</summary>
         public const int NeedleChargeFrames = 20;
         public const int NeedleLife = 260;
         /// <summary>单数针瞄的提前量,按玩家速度乘这么多帧</summary>
         public const float NeedleLeadFrames = 26f;
 
-        //二阶段随冲的沙鲨,与本体排成 > 形
-        public static int EscortPerSide => Main.getGoodWorld ? 5 : 3;
-        /// <summary>相邻两只的竖向间隔 4 格</summary>
-        public const float EscortSpacingY = 64f;
-        public const float EscortSpacingBack = 72f;
-        /// <summary>本体收速后继续沿原路飞出场外的帧数</summary>
-        public const int EscortExitFrames = 150;
+        //==================== 二阶段 2:沙漠幽魂诅咒 ====================
 
-        //==================== 沙鲨冲击(B) ====================
+        /// <summary>盘旋圆心在玩家侧上方,半径 190(大于脖子下限 150),速度 13</summary>
+        public static readonly Vector2 CurseCenterOffset = new(300f, -340f);
+        public const float CurseCircleRadius = 190f;
+        public const float CurseCircleSpeed = 13f;
+        public const int CurseJoinMax = 80;
+        public const float CurseJoinTolerance = 50f;
+        /// <summary>能量球 40 帧凝聚,之后每 10 帧一发,持续 4 秒,再胀 36 帧爆开</summary>
+        public const int CoreGrow = 40;
+        public const int CoreFireFrames = 240;
+        public const int CoreFireInterval = 10;
+        public const int CoreSwell = 36;
+        public static int CoreExplodeAge => CoreGrow + CoreFireFrames + CoreSwell;
+        public const int CoreBlastFrames = 10;
+        public const int CoreFade = 24;
+        public const float CoreRadius = 64f;
+        public const float CoreSwellScale = 1.7f;
+        public const float CoreBlastRadius = 210f;
+        /// <summary>诅咒飞行速度 15,偶数发瞄提前点(20 帧),奇数发落在玩家 150 像素内的随机点</summary>
+        public const float CurseSpeed = 15f;
+        public const float CurseLeadFrames = 20f;
+        public const float CurseNearRadius = 150f;
+        /// <summary>到点或碰到玩家时爆,半径 7 格,判定在第 4 到 12 帧</summary>
+        public const float CurseBlastRadius = 112f;
+        public const int CurseBlastHitStart = 4;
+        public const int CurseBlastHitEnd = 12;
+        public const int CurseBlastLife = 40;
+        /// <summary>能量球胀爆时向周围放 10 发不定点的诅咒,一直飞到寿命尽头</summary>
+        public const int BurstCurses = 10;
+        public const float BurstCurseSpeed = 9f;
+        public const int BurstCurseLife = 170;
+        /// <summary>眼冒金星 2.5 秒:被炸开 14 像素/帧,随后每帧速度乘 0.93、缓慢下沉,合计被推开约 200 像素</summary>
+        public const int StunFrames = 150;
+        public const float StunKnock = 14f;
+        public const float StunDrag = 0.93f;
+        public const float StunSink = 0.06f;
+        public const float StunMaxSink = 2.2f;
+        public const float StunDroop = -0.38f;
+        public const int StunStars = 4;
+        public const int CurseRecoverFrames = 24;
 
-        /// <summary>悬停点相对玩家的偏移,X 乘侧向,合 36 格</summary>
-        public static readonly Vector2 BarrageHoverOffset = new(407f, -407f);
-        /// <summary>
-        /// 上浮后压向悬停点的弧:头朝上起转 135 度,终点在悬停点上,头正对玩家
-        /// 起转点在悬停点外侧 R(1+√½)、下方 R√½ 处,半径 150 时是外 256 下 106
-        /// </summary>
-        public const float BarrageArcRadius = TurnRadius;
-        public const float BarrageArcSpeed = 15f;
-        /// <summary>上浮要在这一帧前到达起转高度</summary>
-        public const int BarrageRiseBy = 74;
-        /// <summary>到这一帧还没到起转高度就强制起转</summary>
-        public const int BarrageForceTurnAt = 100;
-        public const int BarrageSubmergeFrames = 40;
-        /// <summary>首波开始帧,此前是潜行、上浮与驶入</summary>
-        public const int BarrageFirstVolleyAt = 140;
-        public static int BarrageSharks => Main.getGoodWorld ? 20 : 10;
-        public static float BarrageRingRadius => Main.getGoodWorld ? 320f : 240f;
-        /// <summary>一圈沙鲨在 1 秒内生成完</summary>
-        public const int BarrageSpawnSpan = 60;
-        /// <summary>生成完再等 1 秒才发射</summary>
-        public const int BarrageLaunchAt = 120;
-        /// <summary>眼部蓝光先于发射的帧数</summary>
-        public const int BarrageEyeFlashLead = 14;
-        public static int BarrageLaunchGap => Main.getGoodWorld ? 2 : 3;
-        public static int BarrageVolleys(int phase) => phase >= 2 ? 3 : 1;
-        /// <summary>二阶段两波之间等 100 帧</summary>
-        public const int BarrageVolleyWait = 100;
-        public static int BarrageVolleyLength => BarrageLaunchAt + BarrageSharks * BarrageLaunchGap + 10;
-        public static int BarrageVolleyAt(int index) => BarrageFirstVolleyAt + index * (BarrageVolleyLength + BarrageVolleyWait);
-        public const int BarrageExitFrames = 90;
-        public const float BarrageHoldSpeed = 26f;
-        /// <summary>与世纪之花种子相近</summary>
-        public const float SharkLaunchSpeed = 14f;
-        public const int SharkLife = 300;
-        /// <summary>沙鲨圈的转速,弧度每帧,约 8.7 秒转一圈</summary>
-        public const float SharkRingSpin = 0.012f;
+        //==================== 二阶段 3:蓝色大电球 ====================
 
-        //==================== 甲虫炸弹(D) ====================
+        /// <summary>停在玩家侧前方,头对着玩家张口蓄力 1.5 秒,策划 11.30</summary>
+        public static readonly Vector2 OrbHoldOffset = new(520f, -200f);
+        public const int OrbApproachMax = 90;
+        public const int OrbCharge = 90;
+        /// <summary>半径 7 格</summary>
+        public const float OrbRadius = 112f;
+        /// <summary>追 9 秒,速度参照星云奥秘的追踪速度 4 稍快,转向每帧至多 0.02 弧度</summary>
+        public const int OrbChase = 540;
+        public const int OrbShrink = 30;
+        public const float OrbSpeedStart = 2f;
+        public const float OrbSpeed = 4.8f;
+        public const int OrbAccelFrames = 40;
+        public const float OrbTurnRate = 0.02f;
+        /// <summary>追逐期间权威端每 40 帧对一次账</summary>
+        public const int OrbSyncInterval = 40;
+        /// <summary>放球后坐 30 帧:沿朝向反方向弹回,初速 9,每帧乘 0.86</summary>
+        public const int OrbRecoil = 30;
+        public const float OrbRecoilSpeed = 9f;
+        public const float OrbRecoilDrag = 0.86f;
+        /// <summary>蓄力到这一步之后球体才有判定</summary>
+        public const int OrbHarmlessFrames = 30;
+        public static int OrbLife => OrbCharge + OrbChase + OrbShrink;
 
-        public const int BombSubmergeFrames = 50;
-        public const int BombWindup = 30;
-        public static int BombLaunchAt => BombSubmergeFrames + BombWindup;
-        /// <summary>破沙点到玩家的水平距离,35 格</summary>
-        public const float BombBreachDist = 560f;
-        /// <summary>弧顶停在玩家近侧这么远,给俯冲的转向弧留出地方</summary>
-        public const float BombApexShort = 170f;
-        /// <summary>跃起的横向速度上下限,下限保证弧顶是圆的(曲率半径 134 像素)</summary>
-        public const float BombMinHorizontalSpeed = 7.5f;
-        public const float BombMaxHorizontalSpeed = 12f;
-        /// <summary>破沙前停在破沙点正下方这么深</summary>
-        public const float BombLaunchDepth = 230f;
-        /// <summary>弧顶高出玩家的量</summary>
-        public const float BombApexAbovePlayer = 260f;
-        public const float BombMinApex = 320f;
-        /// <summary>最高跃到沙面上方 70 格</summary>
-        public const float BombMaxApex = 1120f;
-        public static int BombCount(int phase) => phase >= 2 ? 7 : 5;
-        /// <summary>爆炸半径 8 格,FTW 12 格</summary>
-        public static float BombRadius => Main.getGoodWorld ? 192f : 128f;
-        /// <summary>抛出 3 秒后爆炸</summary>
-        public const int BombFuse = 180;
-        public const int BombTravelFrames = 40;
-        public const int BombBlastFrames = 8;
-        /// <summary>出手后这么多帧开始抛,之后每 4 帧一个</summary>
-        public const int BombTossDelay = 12;
-        public const int BombTossInterval = 4;
-        /// <summary>悬停点离玩家的最大水平距离,40 格</summary>
-        public const float BombSpreadX = 640f;
-        /// <summary>悬停带在玩家上方 14 格到下方 4 格之间,带外总是安全</summary>
-        public const float BombBandUp = 224f;
-        public const float BombBandDown = 64f;
-        /// <summary>悬停点离沙面的最小高度</summary>
-        public const float BombGroundClear = 80f;
-        /// <summary>两个炸弹圆心的最小间距,按爆炸半径的倍数</summary>
-        public const float BombMinSpacing = 1.5f;
-        /// <summary>弧顶前这么多帧锁定俯冲方向并画出航道</summary>
-        public const int DiveLockLead = 14;
-        public const float DiveSpeed = 22f;
-        /// <summary>弧顶转入俯冲的转弯半径与每帧加速;预告航道从这段弧的终点画起</summary>
-        public const float DiveTurnRadius = 140f;
-        public const float DiveAccel = 2.5f;
-        /// <summary>俯冲线与水平的最小夹角 35 度,保证扎得进地面</summary>
-        public const float DiveMinAngle = 0.61f;
-        public const int DiveMaxFrames = 110;
-        public const float DiveLaneLength = 1400f;
-        public const int SlamBlastsMin = 24;
-        public const int SlamBlastsMax = 28;
-        /// <summary>沙弹只在正上方左右各 50 度的扇面里,扇面外是安全区</summary>
-        public const float SlamFanHalfAngle = 0.87f;
-        public const float SlamSpeedMin = 6.5f;
-        public const float SlamSpeedMax = 13f;
-        /// <summary>沙弹上升 1.5 秒后转入缓落</summary>
-        public const int SandBlastRiseFrames = 90;
-        public const float SandBlastFallAccel = 0.05f;
-        public const float SandBlastFallMax = 3.2f;
-        public const int SandBlastLife = 460;
-        public const int BombExitFrames = 46;
+        //==================== 三阶段:龙卷风 ====================
 
-        //==================== 鲨卷风(三阶段) ====================
-
-        /// <summary>盘旋半径,不小于最小转弯半径;533 像素的身长绕满半圈多一点</summary>
-        public const float SpinRadius = 160f;
-        public const float SpinSpeed = 14f;
-        /// <summary>盘旋圆心跟随玩家高度的速度上限</summary>
-        public const float SpinFollowSpeed = 6f;
-        public const float SpinAlpha = 0.55f;
-        /// <summary>龙卷风 2.5 秒成形</summary>
-        public const int MaelstromFormFrames = 150;
-        /// <summary>高 80 格,顶宽 40 格</summary>
+        /// <summary>龙卷风立在玩家朝场地中线一侧 40 格的沙面上,离边界旋风至少 300 像素</summary>
+        public const float TornadoOffset = 640f;
+        public const float TornadoWallMargin = 300f;
+        /// <summary>高 80 格,顶宽 40 格,150 帧卷起</summary>
         public const float MaelstromHeight = 1280f;
         public const float MaelstromTopHalfWidth = 320f;
         public const float MaelstromBottomHalfWidth = 56f;
+        public const int MaelstromFormFrames = 150;
         public const int MaelstromFadeFrames = 40;
-        /// <summary>沙鲨雨在进入本态 3 秒后开始</summary>
-        public const int RainStartAt = 180;
-        /// <summary>生成率从 3 只/秒爬到上限用的帧数</summary>
-        public const int RainRampFrames = 360;
-        public const float RainRateMin = 3f;
-        /// <summary>每秒最多 8 只,FTW 10 只</summary>
-        public static float RainRateMax => Main.getGoodWorld ? 10f : 8f;
-        /// <summary>每秒下落 10 格</summary>
-        public const float RainSpeed = 160f / 60f;
-        /// <summary>斜落方向与竖直的夹角</summary>
-        public const float RainSlant = 0.6f;
-        public const int RainLife = 600;
-        /// <summary>生成点在玩家上方这么高,出屏幕上沿</summary>
-        public const float RainSpawnHeight = 640f;
-        public const float RainHalfSpan = 1100f;
-        /// <summary>相邻两只生成点的最小横向间距,不排成墙</summary>
-        public const float RainMinGap = 150f;
-        /// <summary>GFB 里沙鲨换成仙人球的概率</summary>
-        public const float RainCactusChance = 0.2f;
+        /// <summary>每 40 帧(FTW 30 帧)吐一只,速度 11,奇数只瞄提前点</summary>
+        public static int TornadoSpitInterval => Main.getGoodWorld ? 30 : 40;
+        public const float TornadoSharkSpeed = 11f;
+        public const float TornadoLeadFrames = 30f;
+        public const int TornadoSharkLife = 220;
+        /// <summary>FTW 里沙鲨换成仙人球的概率,沿用旧版</summary>
+        public const float TornadoCactusChance = 0.2f;
+        public const float CactusSpeed = 9f;
         /// <summary>三阶段每隔这么多帧查一次沙尘暴还在不在</summary>
         public const int WeatherCheckFrames = 300;
 
@@ -440,6 +528,11 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         /// <summary>二阶段背鳍辉光的常态亮度</summary>
         public const float GlowPhase2 = 0.75f;
         public const float GlowPhase3 = 1f;
+        /// <summary>轮廓外环 12 抽、半径 5 像素,内环 8 抽、半径 2.5</summary>
+        public const int OutlineTaps = 12;
+        public const float OutlineRadius = 5f;
+        public const int OutlineInnerTaps = 8;
+        public const float OutlineInnerRadius = 2.5f;
 
         /// <summary>已经过的帧数在区间里的进度,钳到 0..1</summary>
         public static float Progress(int timer, int from, int length)

@@ -1,4 +1,4 @@
-using CalamityEntropy.Content.NPCs.SandseaDragon;
+﻿using CalamityEntropy.Content.NPCs.SandseaDragon;
 using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
 using Terraria;
 using Terraria.ID;
@@ -7,10 +7,10 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 {
     /// <summary>
-    /// 小型禁戒龙卷风,成对生成:20 帧成形,原地停 30 帧,用 120 帧朝合拢点匀速平移,合拢后消散并放出一圈 10 发直飞的沙弹
+    /// 禁戒龙卷风,成对生成:20 帧成形,原地停 16 帧,以每帧 10.7 像素朝合拢点匀速平移,合拢后消散并放出一圈 10 发直飞的沙弹
     /// ai[0] 侧向 ±1,ai[1] 合拢点的世界 X,ai[2] 出生时底部的世界 Y
     /// 横坐标只由出生数据和存活帧决定;底部每帧重新贴地,物块各端一致,所以各端自算也一致
-    /// 成形期间没有判定;高 12 格,能从上方越过;一对里只有右侧那道放沙弹
+    /// 成形期间没有判定;高 25 格,能从上方越过;一对里只有右侧那道放沙弹
     /// </summary>
     public class SandseaTwister : SandseaHostileProjectile
     {
@@ -24,7 +24,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 
         private ref float Age => ref Projectile.localAI[0];
         private int CloseAt => SandseaDirector.TwisterGrow + SandseaDirector.TwisterHold;
-        private int FadeAt => CloseAt + SandseaDirector.TwisterClose;
+        private int FadeAt => CloseAt + SandseaDirector.TwisterCloseFrames;
 
         /// <summary>当前底部的世界 Y,各端自己记</summary>
         private float baseY;
@@ -60,7 +60,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             Projectile.velocity = Vector2.Zero;
 
             float start = Projectile.ai[1] + Projectile.ai[0] * SandseaDirector.TwisterStartOffset;
-            float close = MathHelper.Clamp((Age - CloseAt) / SandseaDirector.TwisterClose, 0f, 1f);
+            float close = MathHelper.Clamp((Age - CloseAt) / SandseaDirector.TwisterCloseFrames, 0f, 1f);
             float x = MathHelper.Lerp(start, Projectile.ai[1], close);
             float ground = SandseaTerrain.Surface(x, baseY - ProbeLift, true);
             baseY += MathHelper.Clamp(ground - baseY, -MaxClimb, MaxClimb);
@@ -74,7 +74,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
                     for (int i = 0; i < SandseaDirector.TwisterRingBlasts; i++) {
                         Vector2 velocity = (MathHelper.TwoPi * i / SandseaDirector.TwisterRingBlasts).ToRotationVector2() * SandseaDirector.TwisterRingSpeed;
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), merge, velocity, ModContent.ProjectileType<SandseaSandBlast>(),
-                            SandseaDirector.ProjDamage(SandseaDirector.DmgSandBlast), 0f, Main.myPlayer, 1f);
+                            SandseaDirector.ProjDamage(SandseaDirector.DmgSandBlast), 0f, Main.myPlayer);
                     }
                 }
             }
@@ -101,7 +101,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             }
             //原版沙尘龙卷的轮廓:底窄顶宽;原版底端完全透明,这里贴地的一段就有判定,底端淡入段收短
             SandseaTwisterDraw.DrawColumn(new Vector2(Projectile.Center.X, baseY), SandseaDirector.TwisterHeight * (0.4f + 0.6f * shown),
-                t => 50f + 60f * t, shown, 1f, 0.18f, 0.35f, 1.8f);
+                t => MathHelper.Lerp(SandseaDirector.TwisterDiameterBottom, SandseaDirector.TwisterDiameterTop, t), shown, 1f, 0.12f, 0.2f, 1.8f);
             return false;
         }
     }

@@ -11,8 +11,7 @@ namespace CalamityEntropy.Content.Items.SunMoonGods
     /// </summary>
     public class SunMoonPowerPlayer : ModPlayer
     {
-        /// <summary>每枚增加的生命上限与魔力上限</summary>
-        public const int LifeBonus = 25;
+        /// <summary>每枚增加的魔力上限(不加生命上限)</summary>
         public const int ManaBonus = 25;
         public const int DayDefense = 5;
         /// <summary>白天暴击率加成,单位是百分点</summary>
@@ -27,7 +26,6 @@ namespace CalamityEntropy.Content.Items.SunMoonGods
             health = StatModifier.Default;
             mana = StatModifier.Default;
             int count = (SunlightUsed ? 1 : 0) + (StarmoonUsed ? 1 : 0);
-            health.Base = count * LifeBonus;
             mana.Base = count * ManaBonus;
         }
 

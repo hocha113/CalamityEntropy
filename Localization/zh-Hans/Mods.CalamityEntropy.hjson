@@ -190,8 +190,69 @@ Items: {
 	}
 
 	YharimsStimulants: {
-		DisplayName: 亚利姆牌兴奋剂
-		Tooltip: 给你全属性的提升
+		DisplayName: 强效兴奋药水
+		Tooltip:
+			'''
+			伤害和暴击率增加5%，防御力增加5点
+			“来自太空的神奇药水，太阳之怒蕴含其中”
+			'''
+	}
+
+	StellarCauldron: {
+		DisplayName: 星辰炼药锅
+		Tooltip:
+			'''
+			可以酿造一些神奇的太空药水
+			同时有炼药桌和灌注站的效果
+			'''
+	}
+
+	SpacewalkerPotion: {
+		DisplayName: 太空行者药水
+		Tooltip:
+			'''
+			翅膀飞行时的水平速度增加10%，飞行时间增加1秒
+			免疫太空的低重力
+			“来自太空的神奇药水，使饮用者变身为太空人”
+			'''
+	}
+
+	GreaterMagicPowerPotion: {
+		DisplayName: 强效魔能药水
+		Tooltip:
+			'''
+			魔力消耗降低12%，最大魔力值增加100
+			“来自太空的神奇药水，星云魔力流转其中”
+			'''
+	}
+
+	CowboyPotion: {
+		DisplayName: 牛仔药水
+		Tooltip:
+			'''
+			召唤伤害增加10%，鞭子攻击距离增加8%
+			鞭子标记的持续时间延长1秒
+			“来自太空的神奇药水，拥有星尘碎片的力量”
+			'''
+	}
+
+	FlaskOfDaybreak: {
+		DisplayName: 破晓瓶
+		Tooltip: 近战和鞭子攻击会对敌人施加[cebuff:Daybreak]
+	}
+
+	FlaskOfStardust: {
+		DisplayName: 星尘瓶
+		Tooltip: 近战和鞭子攻击会施加[cebuff:CalamityEntropy/StarcellDevour]，使敌人防御力降低25点
+	}
+
+	SniperPotion: {
+		DisplayName: 狙击手药水
+		Tooltip:
+			'''
+			枪械伤害增加5%
+			“来自太空的神奇药水，星璇风暴在其中迸发”
+			'''
 	}
 
 	VoidHealingPotion: {
@@ -344,8 +405,11 @@ Items: {
 		DisplayName: 光阴符文
 		Tooltip:
 			'''
-			刻着日晷与月相的符文，握在手里能感到时间在流动
-			白天使用召唤太阳女神，夜晚使用召唤星月贤者
+			刻着日晷与月相的符文，握在手里能感觉到时间在流动
+			白天使用召唤太阳女神的化身，祂的考验冷酷无情，仅一击便能将你粉碎
+			[c/ff0000:预知宝珠和神谕卡组或许能帮你争取一线生机]
+			夜晚使用召唤星月贤者的化身，祂的考验层层递进，直到最后也不能掉以轻心
+			[c/ff0000:尽量避免被连续击中]
 			不会被消耗
 			'''
 	}
@@ -354,7 +418,7 @@ Items: {
 		DisplayName: 日光之力
 		Tooltip:
 			'''
-			永久增加25点生命上限和25点魔力上限
+			永久增加25点魔力上限
 			在白天，防御力增加5，暴击率增加5%
 			只能使用一次
 			'''
@@ -364,7 +428,7 @@ Items: {
 		DisplayName: 星月之力
 		Tooltip:
 			'''
-			永久增加25点生命上限和25点魔力上限
+			永久增加25点魔力上限
 			在夜晚，所有伤害增加5%，移动速度增加5%
 			只能使用一次
 			'''
@@ -972,6 +1036,7 @@ Items: {
 			'''
 			全方面大幅度提升你的属性
 			最大召唤栏数目增加1个
+			免疫击退
 			“天堂的力量”
 			'''
 	}
@@ -1611,6 +1676,202 @@ Items: {
 	NegentropyBullet: {
 		DisplayName: 逆熵弹
 		Tooltip: 击中后传送到目标周围并反复穿透目标
+	}
+
+	SunflareBullet: {
+		DisplayName: 烈日弹
+		Tooltip:
+			'''
+			命中时施加8秒[cebuff:CalamityEntropy/FlareBurn]
+			“命中时传播太阳的福音”
+			'''
+	}
+
+	MoonstarBullet: {
+		DisplayName: 星月弹
+		Tooltip:
+			'''
+			无视物块阻拦
+			击中屏幕边缘时分裂成两发，反弹向最近的敌人
+			'''
+	}
+
+	MoonstarArrow: {
+		DisplayName: 星月箭
+		Tooltip: 飞行时产生一支复制体，两者都会轻微追踪敌人
+	}
+
+	DaybreakAegis: {
+		DisplayName: 破晓护盾
+		Tooltip:
+			'''
+			免疫击退和绝大多数火系减益
+			最大生命值增加40点
+			双击方向键或按冲刺键进行破晓冲刺
+			破晓冲刺可以撞击穿过敌怪但不会受到伤害
+			每次冲刺首次撞中敌怪时引发破晓爆炸
+			“祝福来自天堂”
+			'''
+	}
+
+	HarmonyPact: {
+		DisplayName: 调和契约
+		Tooltip:
+			'''
+			增加12%魔法伤害和5%魔法暴击率
+			魔法攻击产生追踪星辰
+			减半魔力病的效果
+			使用魔法武器暴击目标时恢复少量魔力值
+			“阴阳平衡的见证”
+			'''
+	}
+
+	HolyBracelet: {
+		DisplayName: 圣洁手环
+		Tooltip:
+			'''
+			最大仆从数量增加2个
+			召唤伤害增加8%
+			'''
+	}
+
+	OmniEmblem: {
+		DisplayName: 全能徽章
+		Tooltip: 根据手持武器的伤害类型增加20%对应职业的伤害
+	}
+
+	StarspiritQuiver: {
+		DisplayName: 星灵箭袋
+		Tooltip:
+			'''
+			弓弩的伤害增加12%
+			降低20%弓箭消耗几率并大幅提升箭速
+			'''
+	}
+
+	AstralKleinBottle: {
+		DisplayName: 星界克莱因瓶
+		Tooltip:
+			'''
+			使用时恢复300生命值和400魔力值
+			“传说它通向高维空间”
+			'''
+	}
+
+	ElectronicPass: {
+		DisplayName: 电子通行证
+		Tooltip:
+			'''
+			左键使用将你传送回上次死亡时的地点，首领存活时无效
+			允许你使用“[KEY]”键传送到光标位置
+			放在背包、猪猪存钱罐或虚空袋里即可生效
+			'''
+	}
+
+	VoidflameGauntlet: {
+		DisplayName: 虚炎手套
+		Tooltip:
+			'''
+			近战伤害和近战速度提升16%
+			近战暴击率提升8%，近战攻击造成[cebuff:CalamityEntropy/SunblazeBurn]减益
+			增加近战武器的大小与击退
+			近战武器和鞭子可以自动挥舞
+			敌人更可能以你为目标
+			'''
+	}
+
+	MarksmansHeart: {
+		DisplayName: 神射手之心
+		Tooltip:
+			'''
+			远程伤害提升18%
+			远程暴击率提升12%
+			大幅提升远程射弹的飞行速度
+			箭矢不再下坠，自己的火箭与榴弹不会炸伤自己
+			降低敌人瞄准你的几率和弹药消耗速度
+			'''
+	}
+
+	NullBloom: {
+		DisplayName: 空无花
+		Tooltip:
+			'''
+			魔法伤害提升10%
+			魔法暴击率增加10%
+			最大魔力值增加80并扩大魔力星的拾取范围
+			对距离最近的敌人施加来自虚空的诅咒
+			被诅咒的敌人受到更多的魔法伤害
+			'''
+	}
+
+	NightKnightSash: {
+		DisplayName: 暗夜骑士饰带
+		Tooltip:
+			'''
+			最大仆从数量增加2个
+			召唤物攻击时造成[cebuff:Daybreak]减益
+			用鞭子攻击敌人为你提供临时的增幅
+			'''
+	}
+
+	InterstellarVoyagerBreastplate: {
+		DisplayName: 星际旅者胸甲
+		Tooltip:
+			'''
+			增加75点最大生命值
+			增加10%伤害和10%暴击率
+			'''
+	}
+
+	InterstellarVoyagerLeggings: {
+		DisplayName: 星际旅者护腿
+		Tooltip:
+			'''
+			增加8%伤害和8%暴击率
+			增加20%移动速度
+			'''
+	}
+
+	InterstellarWarriorHelm: {
+		DisplayName: 星际武士战盔
+		Tooltip:
+			'''
+			近战伤害提高19%
+			近战暴击率提高10%
+			近战攻击速度提高20%
+			敌人更容易瞄准你
+			'''
+	}
+
+	InterstellarAnnihilatorHelmet: {
+		DisplayName: 星际抹杀者头盔
+		Tooltip:
+			'''
+			远程伤害增加24%
+			远程暴击率增加18%
+			有25%的几率不消耗弹药
+			敌人不容易瞄准你
+			'''
+	}
+
+	InterstellarBardHat: {
+		DisplayName: 星际游吟诗人法帽
+		Tooltip:
+			'''
+			最大魔力值增加100点，魔力消耗降低27%
+			魔法伤害增加20%
+			魔法暴击率增加12%
+			'''
+	}
+
+	InterstellarSeerMask: {
+		DisplayName: 星际预言家面具
+		Tooltip:
+			'''
+			最大仆从数量增加2个
+			召唤伤害增加30%
+			挥鞭距离增加20%
+			'''
 	}
 
 	Zyphros: {
@@ -2394,8 +2655,8 @@ Items: {
 		Tooltip:
 			'''
 			从天上与地下召唤分形之羽，羽毛无视8点护甲
-			每第三次攻击改为向前刺出，并射出一道无限穿透的分形射线
-			射线伤害为面板的150%
+			每第三次攻击改为向前刺出，并射出一道分形射线
+			射线最多命中6个敌怪，伤害为面板的100%
 			[c/d4fff8:它被苍穹所赐福]
 			'''
 	}
@@ -2419,6 +2680,7 @@ Items: {
 		Tooltip:
 			'''
 			旋转挥舞并生成许多元素光星，随后发射一道强力的剑影
+			攻击命中时施加5秒[cebuff:Daybreak]
 			[c/ff00a6:剑上闪耀着元素之光]
 			'''
 	}
@@ -4313,7 +4575,11 @@ Items: {
 
 	CinderLantern: {
 		DisplayName: 狱烬灯笼
-		Tooltip: 召唤一个狱烬灵核，向附近敌人发射火球
+		Tooltip:
+			'''
+			召唤一个狱烬灵核，向附近敌人发射火球
+			火球穿墙，只会命中它瞄准的敌人
+			'''
 	}
 
 	Fuusen: {
@@ -4336,7 +4602,11 @@ Items: {
 
 	AzafureSupportRemote: {
 		DisplayName: 地狱工业支援遥控
-		Tooltip: 召唤一架地狱工业迷你战斗机，向敌人发射穿甲弹
+		Tooltip:
+			'''
+			召唤一架地狱工业迷你战斗机，向敌人发射穿甲弹
+			对幻光星蛾造成的伤害提高20%
+			'''
 	}
 
 	AerialiteMissile: {
@@ -6696,6 +6966,40 @@ StarmoonRangedSetBonus:
 	为100格内离你最近的敌人加上月亮标记
 	远程攻击命中被标记的敌人时，获得5秒[cebuff:CalamityEntropy/StarlightLock]
 	'''
+InterstellarMeleeSetBonus:
+	'''
+	生命再生速度提高4点/秒
+	近战攻击命中敌人时向四周放出6枚追踪敌人的宇宙光镖，每3秒最多一次
+	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
+	闪星步有45秒冷却
+	闪星步结束后的5秒内，生命再生速度再提高10点/秒
+	'''
+InterstellarRangedSetBonus:
+	'''
+	生命再生速度提高4点/秒
+	不断在身边留下紫色星云，你和队友碰到星云时获得[cebuff:CalamityEntropy/CosmicHunter]
+	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
+	闪星步有45秒冷却
+	闪星步结束后的5秒内，远程护甲穿透增加100点
+	'''
+InterstellarMagicSetBonus:
+	'''
+	生命再生速度提高4点/秒
+	魔法攻击暴击时为你和全队玩家提供5秒[cebuff:CalamityEntropy/StarPowerMax]，每4秒最多一次
+	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
+	闪星步有45秒冷却
+	闪星步结束后的5秒内，使用魔法武器不消耗魔力
+	'''
+InterstellarSummonSetBonus:
+	'''
+	生命再生速度提高4点/秒
+	最大仆从数量增加4个，召唤伤害增加36%
+	身后浮现北斗星座，造成召唤伤害时展开半径40格的北斗星域
+	星域每秒对范围内的敌人造成300点基础伤害，停止召唤伤害5秒后消散
+	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
+	闪星步有45秒冷却
+	闪星步结束后的5秒内，受到的最终伤害减半
+	'''
 
 VDAftermath: {
 	Sun: 烈阳怒焰在神圣地熊熊燃烧
@@ -6708,13 +7012,7 @@ VDAftermath: {
 }
 
 Projectiles: {
-	VSlimeGreyGel.DisplayName: 灰色凝胶球
 	VSlimeShockwave.DisplayName: 冲击波
-	VSlimeDarkOrb.DisplayName: 暗物质球
-	VSlimeDarkGel.DisplayName: 暗物质凝胶球
-	VSlimeBigStar.DisplayName: 紫色大辉星
-	VSlimeStarlet.DisplayName: 小辉星
-	VSlimeDebris.DisplayName: 黑洞碎片
 	VSlimeGammaRay.DisplayName: 伽马射线
 	VSlimeCrossStar.DisplayName: 十字星爆
 	VSlimeStarLaser.DisplayName: 恒星激光
@@ -6727,17 +7025,7 @@ Projectiles: {
 	Sunbird.DisplayName: 太阳神鸟
 	StarCrossBurst.DisplayName: 十字星爆
 	SunGoddessBird.DisplayName: 烈阳神鸟
-	SunFlareBolt.DisplayName: 火羽
-	SunLance.DisplayName: 日矛
-	SunCoronaRay.DisplayName: 日冕光芒
-	SunFlarePetal.DisplayName: 日珥
-	SunfallOrb.DisplayName: 坠日
-	SageStarWisp.DisplayName: 星魂
-	SageStarRune.DisplayName: 星符
-	SageCrossBurst.DisplayName: 十字星爆
-	SageCrescent.DisplayName: 月刃
-	SageMeteor.DisplayName: 流星
-	SageMoonBeam.DisplayName: 满月光炮
+	SageMeteor.DisplayName: 蓝色坠星
 	LDDaggerHeld.DisplayName: 光暗龙匕
 	LDKnifeLight.DisplayName: 耀光飞刃
 	LDKnifeDark.DisplayName: 黯影飞刃
@@ -7005,7 +7293,18 @@ Projectiles: {
 	AnnihilateArrowSplit.DisplayName: 虚湮裂片
 	NegentropyBulletProjectile.DisplayName: 逆熵弹
 	ZyphrosCrystal.DisplayName: 逝怨水晶
-	ElectricLaser.DisplayName: 电弧
+	HeartOfStormThunderBolt.DisplayName: 风暴落雷
+	GungnirThunderBolt.DisplayName: 神枪天雷
+	GungnirFallingStar.DisplayName: 神枪落星
+	SunflareBulletProj.DisplayName: 烈日弹
+	MoonstarBulletProj.DisplayName: 星月弹
+	MoonstarArrowProj.DisplayName: 星月箭
+	DaybreakAegisBlast.DisplayName: 破晓爆炸
+	HarmonyPactStar.DisplayName: 调和星辰
+	InterstellarFlashStepTrail.DisplayName: 闪星步
+	InterstellarCosmicDart.DisplayName: 宇宙光镖
+	InterstellarStarPowerPulse.DisplayName: 星之舞
+	InterstellarBigDipper.DisplayName: 北斗星座
 	Pioneer1.DisplayName: 虚空撕裂
 	NyxolithrakenDragon.DisplayName: 沧溟渊龙
 	NxCrack.DisplayName: 深渊撕裂
@@ -7566,14 +7865,11 @@ Projectiles: {
 	SweetRainCloud.DisplayName: 雷雨云
 	SweetRainDrop.DisplayName: 雨滴
 	SandseaArenaWall.DisplayName: 禁戒旋风
-	SandseaBeetleBomb.DisplayName: 甲虫炸弹
 	SandseaEscortShark.DisplayName: 沙鲨
 	SandseaMaelstrom.DisplayName: 鲨卷风
-	SandseaRainShark.DisplayName: 沙鲨
-	SandseaRingShark.DisplayName: 沙鲨
 	SandseaSandBlast.DisplayName: 沙弹
 	SandseaTwister.DisplayName: 禁戒龙卷风
-	SandseaVenomNeedle.DisplayName: 毒针
+	SandseaVenomNeedle.DisplayName: 毒牙
 	DefiledExcaliburSwing.DisplayName: 玷污圣剑
 	DefiledExcaliburBeam.DisplayName: 玷污剑气
 	DefiledExcaliburOrb.DisplayName: 圣金光球
@@ -7683,6 +7979,39 @@ Projectiles: {
 	StarDanceOrbYellow.DisplayName: 黄色能量球
 	StellarFuryHole.DisplayName: 迷你黑洞
 	StellarFuryMissile.DisplayName: 黑色魔法导弹
+	SunGoddessLance.DisplayName: 烈阳长枪
+	SunGoddessSunDance.DisplayName: 太阳舞
+	SunGoddessRainbow.DisplayName: 永恒日虹
+	SandseaSharkWall.DisplayName: 沙鲨
+	SandseaTornadoShark.DisplayName: 沙鲨
+	SandseaStrikeZone.DisplayName: 落雷
+	SandseaSpiritCurse.DisplayName: 沙漠幽魂诅咒
+	SandseaCurseCore.DisplayName: 带电能量球
+	SandseaStormOrb.DisplayName: 蓝色大电球
+	SageRuneTorrent.DisplayName: 符文洪流
+	SageRuneBullet.DisplayName: 符文弹
+	SageRuneCrystal.DisplayName: 符文晶簇
+	SageRune.DisplayName: 符文
+	SageRuneAlt.DisplayName: 星月符文
+	SageLightning.DisplayName: 脉冲束
+	SageFableEye.DisplayName: 预言之眼激光
+	SageRuneSword.DisplayName: 符文飞剑
+	SageVoidSpike.DisplayName: 虚空触手
+	SageShadow.DisplayName: 简影
+	SageCrossBlast.DisplayName: 白色十字
+	VSlimeStar.DisplayName: 彩色辉星
+	VSlimeNebulaArrow.DisplayName: 星云箭矢
+	VSlimeComet.DisplayName: 彗星史莱姆
+	VSlimeRainbowBeam.DisplayName: 彩虹射线
+	VSlimeRayPoint.DisplayName: 十字光点
+	VSlimeRainbowRay.DisplayName: 星辰射线
+	VSlimeSuckedSlime.DisplayName: 被吸入的史莱姆
+	VSlimeCompanionStar.DisplayName: 恒星
+	VSlimeIonOrb.DisplayName: 暗离子球
+	VSlimeCollideHole.DisplayName: 黑洞
+	VSlimeFinalFlash.DisplayName: 最终闪光
+	VSlimeGalaxy.DisplayName: 星系
+	CometSlimeSword.DisplayName: 白色圣剑
 }
 
 LegendTooltip: - 传奇物品 -
@@ -7691,7 +8020,7 @@ KilledByVoidTouch: "{0}消散在了时间与空间的各处"
 Buffs: {
 	CosmicSpace: {
 		DisplayName: 宇宙空间
-		Description: 你可以无限飞行，但回血受阻
+		Description: 可以无限飞行
 	}
 
 	CosmicDecay: {
@@ -7771,8 +8100,63 @@ Buffs: {
 	}
 
 	YharimPower: {
-		DisplayName: 亚利姆之力
-		Description: 你感觉你能徒手将嘉登掰成两半！
+		DisplayName: 日耀暴怒
+		Description: 提升你的攻防属性
+	}
+
+	SpaceParkourMaster: {
+		DisplayName: 太空跑酷大师
+		Description: 增加飞行速度和飞行时间，免疫太空重力的影响
+	}
+
+	NebulaCaress: {
+		DisplayName: 星云爱抚
+		Description: 大幅提升魔法属性
+	}
+
+	StardustLash: {
+		DisplayName: 星尘鞭挞
+		Description: 增加10%召唤伤害，提高鞭子攻击距离和召唤标记持续时间
+	}
+
+	WeaponImbueSolar: {
+		DisplayName: 武器灌注：日耀
+		Description: 近战攻击会对敌人施加破晓焚烧
+	}
+
+	WeaponImbueStardust: {
+		DisplayName: 武器灌注：星尘
+		Description: 近战和鞭子攻击降低敌人的防御力
+	}
+
+	Unerring: {
+		DisplayName: 百发百中
+		Description: 枪械伤害提高5%
+	}
+
+	LegionWill: {
+		DisplayName: 军团的意志
+		Description: 团结的力量
+	}
+
+	CosmicHunter: {
+		DisplayName: 宇宙猎手
+		Description: 你的远程暴击伤害提高20%
+	}
+
+	StarPowerMax: {
+		DisplayName: 星力MAX
+		Description:
+			'''
+			星之舞激励了你
+			伤害和近战攻速提高10%，防御力提高10点
+			生命再生速度提高2点/秒，最大魔力值增加80点
+			'''
+	}
+
+	BigDipperDomain: {
+		DisplayName: 北斗星域
+		Description: 召唤北斗星座为你而战
 	}
 
 	DoGBuff: {
@@ -7936,7 +8320,11 @@ Buffs: {
 	VoidVirus: {
 		DisplayName: 虚空病毒
 		Description: 你感染了虚空病毒
-		ItemTooltip: 每秒造成240点伤害
+		ItemTooltip:
+			'''
+			每秒造成240点伤害
+			减少10%伤害减免（如果有）
+			'''
 	}
 
 	NyxolithrakenBuff: {
@@ -7985,7 +8373,6 @@ Buffs: {
 			'''
 			敌怪所受伤害增加 5%
 			减少15点护甲
-			减少15%伤害减免（如果有）
 			'''
 	}
 
@@ -8097,7 +8484,11 @@ Buffs: {
 	LifeOppress: {
 		DisplayName: 生命压制
 		Description: 你看见了你的死亡
-		ItemTooltip: 每秒造成4500点伤害
+		ItemTooltip:
+			'''
+			每秒造成1500点伤害
+			减少15%伤害减免（如果有）
+			'''
 	}
 
 	MechanicalTrauma: {
@@ -8433,6 +8824,11 @@ Buffs: {
 		DisplayName: 安息
 		Description: 防御力降低30
 	}
+
+	CognitiveDisarray: {
+		DisplayName: 认知错乱
+		Description: 身处白雾之中,每秒失去 100 点生命
+	}
 }
 
 Uh: 呃啊~
@@ -8442,9 +8838,10 @@ NPCs: {
 		DisplayName: 虚空史莱姆
 
 		FormNames: {
-			Pale: 苍白史莱姆
+			Maelstrom: 史莱姆归墟
 			Singularity: 奇点史莱姆
 			DeathStar: 死兆星
+			CosmicEgg: 宇宙之卵
 		}
 
 		BossChecklistIntegration: {
@@ -8598,6 +8995,8 @@ NPCs: {
 			DespawnMessage: ""
 		}
 	}
+
+	VSlimeConstellation.DisplayName: 星座
 }
 
 WyrmChatNoHome: 我们现在要去哪？
@@ -8685,6 +9084,8 @@ Keybinds: {
 	ArmorSetBonus.DisplayName: 盔甲套装技能
 	Dash.DisplayName: 冲刺
 	AccessoryAbility.DisplayName: 饰品主动技能
+	ElectronicPassTeleport.DisplayName: 电子通行证传送
+	InterstellarFlashStep.DisplayName: 闪星步
 }
 
 ProphetLoreEffect:
@@ -8698,6 +9099,7 @@ KeyNotBound: 未绑定
 LoreHoldShift: 按住 Shift 阅读传记
 Status.Death.AuricRejection: "{0}被圣金源的排斥力撕碎了"
 CdMoonlight: 月光护盾
+InterstellarFlashStepCD: 闪星步冷却
 CdDS: 神圣干预冷却
 CdAntivoid: 返虚冲刺冷却
 AbyssalStorm: 深渊狂舞冷却
@@ -8732,7 +9134,7 @@ ProphetBestiary:
 	'''
 LuminarisBestiary: 一种隐匿于夜空中的巨型昆虫，将星光储存在身体内用于发起攻击。它格外喜欢星星口味的蜜露。
 VoidSlimeBestiary: 一尊异界神明残像。祂曾用星辰引导它的世界走向繁荣昌盛，但是这份慈爱在面对凶残的入侵者时却成为了致命的毒药。随着祂的宇宙迈入故事的结局，这位曾经伟大过的存在在虚空力量的折磨下坠落到了你的世界。
-CometSlimeBestiary: 沾上了虚空史莱姆残光的史莱姆，拖着一缕冰尘在高空游荡。它体内偶尔能找到还没冷却的超新星凝胶。
+CometSlimeBestiary: 由纯粹能量组成的奇异凝胶生物，来自一个已毁灭的世界。它们是寰宇凝元在漫长的流浪生涯中分裂出的碎片，处于极不稳定的状态。
 
 Achievements: {
 	StarPickerAchievement: {
@@ -8746,16 +9148,8 @@ SandseaDragonBestiary:
 	吸收了沙漠精华的古老掠食者，被丛林大植物怪死亡产生的震动所惊醒。
 	它正在沙海中不知疲倦地寻找下一顿美餐。
 	'''
-SunGoddessBestiary:
-	'''
-	借走光之女皇形貌的烈阳化身，日轮悬在她的身后，羽翼间落下的每一片火羽都是正午的日光。
-	只有白昼的符文才唤得动她。
-	'''
-StarmoonSageBestiary:
-	'''
-	先知曾在预言里窥见的存在，一位游弋在星海里的贤者，月相随它的呼吸盈亏。
-	只有夜晚的符文才唤得动它。
-	'''
+SunGoddessBestiary: 借用光之女皇形貌降临的烈阳化身，祂是一切光明的摇篮和始发站。日轮悬挂于祂的身后，羽翼间落下的每一片火羽都是恒星的碎片。
+StarmoonSageBestiary: 借用先知形貌降临的星海化身，祂塑造并掌管着夜空与星辰。月相随着祂的呼吸而盈缺，身后遗留的每一缕残像都是星海的倒影。
 ApsychosBestiary:
 	'''
 	在岩浆深处游荡的生物，身上的甲壳由地壳岩石构成。
@@ -8765,6 +9159,7 @@ WorldGen.VoidOreSpawn: 天空中散发出虚空能量
 
 Tiles: {
 	GalaxySolidifierTile.MapEntry: 星河固化机
+	StellarCauldronTile.MapEntry: 星辰炼药锅
 	AuricBoulder.MapEntry: 圣金源巨石
 	AuricBoulderTile.MapEntry: 圣金源巨石
 	VoidOre.MapEntry: Void Ore
@@ -9538,11 +9933,21 @@ MoonLordFirstKillMessage: 来自异界的力量蠢蠢欲动……
 AnyFairy: 任意仙灵
 Gems: 任意宝石
 Butterflies: 任意蝴蝶
+
+VSlimeDeath: {
+	Star: "{0}变成了一颗明星"
+	Paper: "{0}被渊宇凝原压成了一张薄纸"
+	Decay: "{0}在一瞬间化为乌有"
+	Neutrino: "{0}在宇宙的恶意注视下碎成了中微子"
+	Blessing: 太空中的黏腻后裔获得了宇宙赐福
+}
+
 ZenithIgnoreDefense: 目标防御力低于 100 时无视其防御力
 AnyGoldBar: 金锭或铂金锭
 AnyPearl: 任意珍珠
 CursedFlameOrIchor: 诅咒焰或灵液
 AnyMythrilAnvil: 秘银砧或山铜砧
+HemopiranhaOrEbonkoi: 血腥食人鱼或黑檀锦鲤
 BCBarInfo: 苍郁充能
 HallowedEnemiesDrop: 掉落自神圣之地地下敌怪
 EvilEnemiesDrop: 掉落自邪恶地形地下敌怪
@@ -9753,14 +10158,15 @@ LeylaCal:
 	攻击时施加一组随进度解锁的减益，每种各有10%概率，持续1到5秒
 	等级 [L]/[ML]
 	'''
-SusiesBraceletCal:
+DustCarverSolo:
 	'''
-	随着游戏进度提供越来越多的属性加成
-	免疫击退
-	+[DEF] 防御
-	+[DMG]% 伤害
-	+[LIFE] 最大生命值
-	+[MANA] 最大魔力值
+	射击时召唤刻尘魔灵保护你，最多四只
+	右键切换魔灵的行为模式，按住Shift再点右键只切换离光标最近的一只
+	穿刺模式反复切割目标，命中时为你回复1点生命，内置冷却0.5秒
+	射击模式朝目标发射追踪深渊束
+	防御模式拦下靠近你的敌对射弹，每拦下一发需要10秒恢复
+	从屏幕外发射猩红尖刺穿透目标
+	射击时额外发射追踪深渊束
 	'''
 
 CWRQuest: {

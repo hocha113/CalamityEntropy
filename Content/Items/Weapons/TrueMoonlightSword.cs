@@ -34,7 +34,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             Item.autoReuse = true;
             Item.shoot = ModContent.ProjectileType<TrueMoonlightSwordHeld>();
             Item.shootSpeed = 12f;
-            Item.scale *= 0.66f;
+            Item.scale *= 0.5f;
         }
         public int atkType = 1;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
@@ -269,7 +269,9 @@ namespace CalamityEntropy.Content.Items.Weapons
                     gd.Textures[0] = trail;
 
                     gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, ve.ToArray(), 0, ve.Count - 2);
-
+                    //不还原的话后面画的弹幕全被这层着色器染蓝、乘透明度
+                    gd.Textures[1] = null;
+                    Main.spriteBatch.ExitShaderRegion();
                 }
             }
             return false;
@@ -290,13 +292,16 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.height = 360;
             Projectile.MaxUpdates = 4;
             Projectile.friendly = true;
-            Projectile.penetrate = 8;
+            Projectile.penetrate = 5;
+            //360 的判定盒不能直接撞墙,改由 AI 测剑气前沿
             Projectile.tileCollide = false;
             Projectile.light = 1f;
             Projectile.timeLeft = 120;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
         }
+        /// <summary>剑气弧顶在中心前方的距离,像素</summary>
+        public const float FrontOffset = 120f;
         public override bool? CanHitNPC(NPC target) {
             if (Projectile.timeLeft < 16)
                 return false;
@@ -307,6 +312,10 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.Opacity = Projectile.timeLeft / 30f;
 
             Projectile.velocity *= 0.96f;
+            if (MoonlightSwordShared.HitsWall(Projectile, FrontOffset)) {
+                MoonlightSwordShared.WallBurst(Projectile, FrontOffset, new Color(120, 230, 255), new Color(140, 150, 255));
+                Projectile.Kill();
+            }
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) {
 

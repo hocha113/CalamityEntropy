@@ -191,24 +191,31 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             return true;
         }
 
-        /// <summary>第 seg 节贴图的绘制旋转,贴图里后关节指向前关节的轴与水平有小夹角,一并扣掉</summary>
+        /// <summary>仰头角换成屏幕转角:朝右时背侧在上,仰头是逆时针;朝左反之</summary>
+        public float HeadTiltSigned => HeadTilt * (FacingDir > 0 ? -1f : 1f);
+
+        /// <summary>头部的绘制锚点:绕颈关节转过仰头角,判定与弹幕仍用 Joints[0]</summary>
+        public Vector2 HeadAnchor => Joints[1] + (Joints[0] - Joints[1]).RotatedBy(HeadTiltSigned);
+
+        /// <summary>第 seg 节贴图的绘制旋转,贴图里后关节指向前关节的轴与水平有小夹角,一并扣掉;头部再叠仰头角</summary>
         public float SegmentDrawRotation(int seg, out bool flip) {
             flip = FacingDir > 0;
             Vector2 axis = SandseaDirector.JointFront[seg] - SandseaDirector.JointBack[seg];
             if (flip) {
                 axis.X = -axis.X;
             }
-            return SegmentAngles[seg] - axis.ToRotation();
+            float rotation = SegmentAngles[seg] - axis.ToRotation();
+            return seg == 0 ? rotation + HeadTiltSigned : rotation;
         }
 
-        /// <summary>第 seg 节贴图上的像素点换成世界坐标</summary>
+        /// <summary>第 seg 节贴图上的像素点换成世界坐标,头部按仰头后的锚点算</summary>
         public Vector2 SegmentPoint(int seg, Vector2 spritePoint) {
             Vector2 local = spritePoint - SandseaDirector.JointFront[seg];
             float rotation = SegmentDrawRotation(seg, out bool flip);
             if (flip) {
                 local.X = -local.X;
             }
-            return Joints[seg] + local.RotatedBy(rotation);
+            return (seg == 0 ? HeadAnchor : Joints[seg]) + local.RotatedBy(rotation);
         }
 
         public Vector2 EyeWorld => SegmentPoint(0, SandseaDirector.EyeInSprite);

@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
     /// </summary>
     public class SharkSquadStaff : ModItem
     {
-        public const int BaseDamage = 140;                     //面板;整队每秒约 7.5 倍面板,约 1050/秒
+        public const int BaseDamage = 102;                     //面板;整队每秒约 7.5 倍面板,约 765/秒
         public const int UseFrames = 30;                       //使用间隔(帧)
         public const int ManaCost = 10;
         public const float BaseKnockback = 3f;

@@ -1,6 +1,5 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Items.VoidSlime;
-using CalamityEntropy.Content.Items.Weapons.Fractal;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Projectiles;
 using CalamityEntropy.Core.CalamityRef;
@@ -119,23 +118,18 @@ namespace CalamityEntropy.Content.Items.Donator
             slash.centerColor = Color.White;
             slash.Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, Projectile.rotation + MathHelper.Pi, 8);
             if (Projectile.ai[1]-- > -1) {
-                CEUtils.PlaySound("ThunderStrike", Main.rand.NextFloat(0.8f, 1.2f), target.Center, 6, 0.4f);
+                //雷声随天雷落地再响
                 CEUtils.PlaySound("ystn_hit", 2.7f, target.Center);
-                for (int i = 0; i < 8; i++) {
-                    Vector2 pos = target.Center + new Vector2(0, -900) + CEUtils.randomPointInCircle(600);
-                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), pos, (target.Center - pos).normalize() * 42, ModContent.ProjectileType<AstralStarMelee>(), Projectile.damage / 6, Projectile.owner);
+                for (int i = 0; i < GungnirFallingStar.StarsPerHit; i++) {
+                    Vector2 pos = target.Center + new Vector2(0, -GungnirFallingStar.SpawnHeight) + CEUtils.randomPointInCircle(GungnirFallingStar.SpawnSpread);
+                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), pos, (target.Center - pos).normalize() * GungnirFallingStar.LaunchSpeed, ModContent.ProjectileType<GungnirFallingStar>(),
+                        Projectile.damage / GungnirFallingStar.DamageDivisor, Projectile.knockBack * 0.25f, Projectile.owner, target.whoAmI + 1, i % 2);
                 }
-                for (int i = 0; i < 1; i++) {
-                    //天雷改用自有 Lightning 弹幕,ai 必须保持 0,让弹幕自己初始化
-                    // 自有闪电路径约 480px，落点上移量相应缩短以保证劈中目标
-                    int lightningDamage = (int)(Projectile.damage * 1.25f);
-                    Vector2 lightningSpawnPosition = target.Center - Vector2.UnitY.RotatedByRandom(0.2f) * 240f;
-                    Vector2 lightningShootVelocity = (target.Center - lightningSpawnPosition + target.velocity * 7.5f).SafeNormalize(Vector2.UnitY) * 30f;
-                    int lightning = Projectile.NewProjectile(Projectile.GetSource_FromThis(), lightningSpawnPosition, lightningShootVelocity, ModContent.ProjectileType<Lightning>(), lightningDamage, 0f, Projectile.owner);
-                    if (Main.projectile.IndexInRange(lightning)) {
-                        Main.projectile[lightning].CritChance = Projectile.CritChance;
-                        Main.projectile[lightning].DamageType = Projectile.DamageType;
-                    }
+                int bolt = Projectile.NewProjectile(Projectile.GetSource_FromThis(), SkyThunderBolt.SkyOrigin(target.Center, GungnirThunderBolt.SkyHeight), Vector2.UnitY, ModContent.ProjectileType<GungnirThunderBolt>(),
+                    (int)(Projectile.damage * GungnirThunderBolt.DamageMult), 0f, Projectile.owner, 0f, 0f, target.whoAmI + 1);
+                if (Main.projectile.IndexInRange(bolt)) {
+                    Main.projectile[bolt].CritChance = Projectile.CritChance;
+                    Main.projectile[bolt].DamageType = Projectile.DamageType;
                 }
             }
         }

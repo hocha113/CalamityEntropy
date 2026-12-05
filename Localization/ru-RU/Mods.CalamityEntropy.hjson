@@ -193,8 +193,71 @@ Items: {
 	}
 
 	YharimsStimulants: {
-		DisplayName: Стимуляторы Ярима
-		Tooltip: Дает приличные усиления ВСЕМ атакующим и оборонительным характеристикам
+		// DisplayName: Greater Stimulant Potion
+		/* Tooltip:
+			'''
+			5% increased damage and critical strike chance
+			Increases defense by 5
+			'A wondrous potion from space, holding the wrath of the sun'
+			''' */
+	}
+
+	StellarCauldron: {
+		// DisplayName: Stellar Cauldron
+		/* Tooltip:
+			'''
+			Used to brew wondrous space potions
+			Also works as an Alchemy Table and an Imbuing Station
+			''' */
+	}
+
+	SpacewalkerPotion: {
+		// DisplayName: Spacewalker Potion
+		/* Tooltip:
+			'''
+			10% increased horizontal speed while flying with wings
+			Increases wing flight time by 1 second
+			Grants immunity to the low gravity of space
+			'A wondrous potion from space that turns the drinker into an astronaut'
+			''' */
+	}
+
+	GreaterMagicPowerPotion: {
+		// DisplayName: Greater Magic Power Potion
+		/* Tooltip:
+			'''
+			12% reduced mana cost and 100 increased maximum mana
+			'A wondrous potion from space, with nebula mana flowing inside'
+			''' */
+	}
+
+	CowboyPotion: {
+		// DisplayName: Cowboy Potion
+		/* Tooltip:
+			'''
+			10% increased summon damage and 8% increased whip range
+			Whip tags last 1 second longer
+			'A wondrous potion from space, holding the power of stardust fragments'
+			''' */
+	}
+
+	FlaskOfDaybreak: {
+		// DisplayName: Flask of Daybreak
+		// Tooltip: Melee and whip attacks inflict [cebuff:Daybreak] on enemies
+	}
+
+	FlaskOfStardust: {
+		// DisplayName: Flask of Stardust
+		// Tooltip: Melee and whip attacks inflict [cebuff:CalamityEntropy/StarcellDevour], reducing enemy defense by 25
+	}
+
+	SniperPotion: {
+		// DisplayName: Sniper Potion
+		/* Tooltip:
+			'''
+			5% increased gun damage
+			'A wondrous potion from space, with a vortex storm bursting inside'
+			''' */
 	}
 
 	VoidHealingPotion: {
@@ -348,7 +411,10 @@ Items: {
 		/* Tooltip:
 			'''
 			A rune engraved with a sundial and the phases of the moon. Holding it, you can feel time flowing
-			Summons the Sun Goddess when used during the day, and the Starmoon Sage when used at night
+			Use during the day to summon the avatar of the Sun Goddess. Its trial is merciless, and a single hit can crush you
+			[c/ff0000:Divine Foresight and the Oracle Deck may buy you a sliver of hope]
+			Use at night to summon the avatar of the Starmoon Sage. Its trial escalates step by step, so do not let your guard down until the very end
+			[c/ff0000:Try not to get hit repeatedly]
 			Not consumable
 			''' */
 	}
@@ -357,7 +423,7 @@ Items: {
 		// DisplayName: Power of Sunlight
 		/* Tooltip:
 			'''
-			Permanently increases maximum life by 25 and maximum mana by 25
+			Permanently increases maximum mana by 25
 			During the day, increases defense by 5 and critical strike chance by 5%
 			Can only be used once
 			''' */
@@ -367,7 +433,7 @@ Items: {
 		// DisplayName: Power of Starmoon
 		/* Tooltip:
 			'''
-			Permanently increases maximum life by 25 and maximum mana by 25
+			Permanently increases maximum mana by 25
 			At night, increases all damage by 5% and movement speed by 5%
 			Can only be used once
 			''' */
@@ -877,6 +943,7 @@ Items: {
 			'''
 			Значительно улучшает все ваши характеристики
 			Увеличивает максимум прислужников на 1
+			Даёт иммунитет к отбрасыванию
 			«Сила небес»
 			'''
 	}
@@ -1401,6 +1468,202 @@ Items: {
 	NegentropyBullet: {
 		DisplayName: Негэнтропийная пуля
 		Tooltip: ""
+	}
+
+	SunflareBullet: {
+		// DisplayName: Sunflare Bullet
+		/* Tooltip:
+			'''
+			Inflicts [cebuff:CalamityEntropy/FlareBurn] for 8 seconds on hit
+			'Spreads the gospel of the sun with every hit'
+			''' */
+	}
+
+	MoonstarBullet: {
+		// DisplayName: Moonstar Bullet
+		/* Tooltip:
+			'''
+			Passes through tiles
+			Splits in two on hitting the edge of the screen, bouncing toward the nearest enemy
+			''' */
+	}
+
+	MoonstarArrow: {
+		// DisplayName: Moonstar Arrow
+		// Tooltip: Creates a copy of itself in flight, and both home in on enemies slightly
+	}
+
+	DaybreakAegis: {
+		// DisplayName: Daybreak Aegis
+		/* Tooltip:
+			'''
+			Grants immunity to knockback and most fire debuffs
+			Increases max life by 40
+			Double tap a direction or press the Dash key to perform a Daybreak Dash
+			The Daybreak Dash passes through enemies without taking damage
+			The first enemy struck in each dash sets off a Daybreak explosion
+			'Blessings from the heavens'
+			''' */
+	}
+
+	HarmonyPact: {
+		// DisplayName: Harmony Pact
+		/* Tooltip:
+			'''
+			12% increased magic damage and 5% increased magic critical strike chance
+			Magic attacks release homing stars
+			Halves the effect of Mana Sickness
+			Magic critical strikes restore a small amount of mana
+			'A testament to the balance of yin and yang'
+			''' */
+	}
+
+	HolyBracelet: {
+		// DisplayName: Holy Bracelet
+		/* Tooltip:
+			'''
+			Increases your max number of minions by 2
+			8% increased summon damage
+			''' */
+	}
+
+	OmniEmblem: {
+		// DisplayName: Omni Emblem
+		// Tooltip: 20% increased damage for the class of your held weapon
+	}
+
+	StarspiritQuiver: {
+		// DisplayName: Starspirit Quiver
+		/* Tooltip:
+			'''
+			12% increased bow damage
+			20% chance not to consume arrows and greatly increases arrow speed
+			''' */
+	}
+
+	AstralKleinBottle: {
+		// DisplayName: Astral Klein Bottle
+		/* Tooltip:
+			'''
+			Restores 300 life and 400 mana when used
+			'Legend says it leads to a higher dimension'
+			''' */
+	}
+
+	ElectronicPass: {
+		// DisplayName: Electronic Pass
+		/* Tooltip:
+			'''
+			Use to teleport back to where you last died; does not work while a boss is alive
+			Press '[KEY]' to teleport to the cursor
+			Works while in your inventory, Piggy Bank or Void Bag
+			''' */
+	}
+
+	VoidflameGauntlet: {
+		// DisplayName: Voidflame Gauntlet
+		/* Tooltip:
+			'''
+			16% increased melee damage and speed
+			8% increased melee critical strike chance, and melee attacks inflict [cebuff:CalamityEntropy/SunblazeBurn]
+			Increases the size and knockback of melee weapons
+			Enables auto swing for melee weapons and whips
+			Enemies are more likely to target you
+			''' */
+	}
+
+	MarksmansHeart: {
+		// DisplayName: Marksman's Heart
+		/* Tooltip:
+			'''
+			18% increased ranged damage
+			12% increased ranged critical strike chance
+			Greatly increases the velocity of ranged projectiles
+			Arrows no longer fall, and your own rockets and grenades cannot hurt you
+			Enemies are less likely to target you, and ammo is consumed less often
+			''' */
+	}
+
+	NullBloom: {
+		// DisplayName: Null Bloom
+		/* Tooltip:
+			'''
+			10% increased magic damage
+			10% increased magic critical strike chance
+			Increases max mana by 80 and the pickup range of mana stars
+			Curses the nearest enemy with the void
+			Cursed enemies take more magic damage
+			''' */
+	}
+
+	NightKnightSash: {
+		// DisplayName: Night Knight's Sash
+		/* Tooltip:
+			'''
+			Increases your max number of minions by 2
+			Minion attacks inflict [cebuff:Daybreak]
+			Striking enemies with a whip grants a temporary boost
+			''' */
+	}
+
+	InterstellarVoyagerBreastplate: {
+		// DisplayName: Interstellar Voyager Breastplate
+		/* Tooltip:
+			'''
+			Increases maximum life by 75
+			10% increased damage and critical strike chance
+			''' */
+	}
+
+	InterstellarVoyagerLeggings: {
+		// DisplayName: Interstellar Voyager Leggings
+		/* Tooltip:
+			'''
+			8% increased damage and critical strike chance
+			20% increased movement speed
+			''' */
+	}
+
+	InterstellarWarriorHelm: {
+		// DisplayName: Interstellar Warrior Helm
+		/* Tooltip:
+			'''
+			19% increased melee damage
+			10% increased melee critical strike chance
+			20% increased melee speed
+			Enemies are more likely to target you
+			''' */
+	}
+
+	InterstellarAnnihilatorHelmet: {
+		// DisplayName: Interstellar Annihilator Helmet
+		/* Tooltip:
+			'''
+			24% increased ranged damage
+			18% increased ranged critical strike chance
+			25% chance not to consume ammo
+			Enemies are less likely to target you
+			''' */
+	}
+
+	InterstellarBardHat: {
+		// DisplayName: Interstellar Bard Hat
+		/* Tooltip:
+			'''
+			Increases maximum mana by 100 and reduces mana usage by 27%
+			20% increased magic damage
+			12% increased magic critical strike chance
+			''' */
+	}
+
+	InterstellarSeerMask: {
+		// DisplayName: Interstellar Seer Mask
+		/* Tooltip:
+			'''
+			Increases your max number of minions by 2
+			30% increased summon damage
+			20% increased whip range
+			''' */
 	}
 
 	Zyphros: {
@@ -3969,7 +4232,11 @@ Items: {
 
 	CinderLantern: {
 		DisplayName: Огни из пепла.
-		Tooltip: Вызовите ядро из пепла и запустите огненный шар по близлежащим врагам.
+		Tooltip:
+			'''
+			Вызовите ядро из пепла и запустите огненный шар по близлежащим врагам.
+			Огненные шары проходят сквозь стены и поражают только ту цель, в которую были выпущены
+			'''
 	}
 
 	Fuusen: {
@@ -3992,7 +4259,11 @@ Items: {
 
 	AzafureSupportRemote: {
 		DisplayName: Дистанционное управление с поддержкой Адской промышленности.
-		Tooltip: Вызовите мини - истребитель Адской промышленности и выпустите бронебойный снаряд по врагу.
+		Tooltip:
+			'''
+			Вызовите мини - истребитель Адской промышленности и выпустите бронебойный снаряд по врагу.
+			Наносит на 20% больше урона Галлюциногенной моли
+			'''
 	}
 
 	AerialiteMissile: {
@@ -6304,6 +6575,41 @@ StarmoonRangedSetBonus:
 	Ближайший враг в пределах 100 блоков получает лунную метку
 	Попадание по отмеченному врагу атаками дальнего боя даёт [cebuff:CalamityEntropy/StarlightLock] на 5 секунд
 	'''
+/* InterstellarMeleeSetBonus:
+	'''
+	Increases life regeneration by 4 HP per second
+	Melee hits release 6 homing Cosmic Darts around you, at most once every 3 seconds
+	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
+	Flash Step has a 45 second cooldown
+	For 5 seconds after a Flash Step, life regeneration increases by another 10 HP per second
+	''' */
+/* InterstellarRangedSetBonus:
+	'''
+	Increases life regeneration by 4 HP per second
+	You leave purple nebulae behind; touching one grants you or a teammate [cebuff:CalamityEntropy/CosmicHunter]
+	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
+	Flash Step has a 45 second cooldown
+	For 5 seconds after a Flash Step, ranged armor penetration increases by 100
+	''' */
+/* InterstellarMagicSetBonus:
+	'''
+	Increases life regeneration by 4 HP per second
+	Magic critical hits grant [cebuff:CalamityEntropy/StarPowerMax] to you and your team for 5 seconds, once every 4 seconds at most
+	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
+	Flash Step has a 45 second cooldown
+	For 5 seconds after a Flash Step, magic weapons cost no mana
+	''' */
+/* InterstellarSummonSetBonus:
+	'''
+	Increases life regeneration by 4 HP per second
+	Increases your max number of minions by 4 and summon damage by 36%
+	The Big Dipper appears behind you; dealing summon damage unfolds its domain, 40 tiles in radius
+	The domain deals 300 base damage per second to enemies inside it
+	It fades 5 seconds after you stop dealing summon damage
+	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
+	Flash Step has a 45 second cooldown
+	For 5 seconds after a Flash Step, final damage taken is halved
+	''' */
 
 VDAftermath: {
 	Sun: Яростное пламя палящего солнца неистово пылает в Освящении
@@ -6316,13 +6622,7 @@ VDAftermath: {
 }
 
 Projectiles: {
-	// VSlimeGreyGel.DisplayName: Grey Gel Ball
 	// VSlimeShockwave.DisplayName: Shockwave
-	// VSlimeDarkOrb.DisplayName: Dark Matter Orb
-	// VSlimeDarkGel.DisplayName: Dark Matter Gel
-	// VSlimeBigStar.DisplayName: Great Violet Star
-	// VSlimeStarlet.DisplayName: Starlet
-	// VSlimeDebris.DisplayName: Black Hole Debris
 	// VSlimeGammaRay.DisplayName: Gamma Ray
 	// VSlimeCrossStar.DisplayName: Cross Starburst
 	// VSlimeStarLaser.DisplayName: Stellar Laser
@@ -6335,17 +6635,7 @@ Projectiles: {
 	Sunbird.DisplayName: Солнечная птица
 	StarCrossBurst.DisplayName: Звёздный крестовый взрыв
 	// SunGoddessBird.DisplayName: Blazing Sunbird
-	// SunFlareBolt.DisplayName: Flare Feather
-	// SunLance.DisplayName: Sun Lance
-	// SunCoronaRay.DisplayName: Corona Ray
-	// SunFlarePetal.DisplayName: Solar Prominence
-	// SunfallOrb.DisplayName: Falling Sun
-	// SageStarWisp.DisplayName: Star Wisp
-	// SageStarRune.DisplayName: Star Rune
-	// SageCrossBurst.DisplayName: Star Cross Burst
-	// SageCrescent.DisplayName: Crescent Blade
-	// SageMeteor.DisplayName: Meteor
-	// SageMoonBeam.DisplayName: Full Moon Beam
+	// SageMeteor.DisplayName: Blue Comet
 	// LDDaggerHeld.DisplayName: Light-Dark Dragon Dagger
 	// LDKnifeLight.DisplayName: Radiant Blade
 	// LDKnifeDark.DisplayName: Umbral Blade
@@ -6613,7 +6903,18 @@ Projectiles: {
 	AnnihilateArrowSplit.DisplayName: Annihilate Arrow Split
 	NegentropyBulletProjectile.DisplayName: Negentropy Bullet Projectile
 	ZyphrosCrystal.DisplayName: Zyphros Crystal
-	ElectricLaser.DisplayName: Electric Laser
+	// HeartOfStormThunderBolt.DisplayName: Storm Bolt
+	// GungnirThunderBolt.DisplayName: Gungnir Thunderbolt
+	// GungnirFallingStar.DisplayName: Gungnir Falling Star
+	// SunflareBulletProj.DisplayName: Sunflare Bullet
+	// MoonstarBulletProj.DisplayName: Moonstar Bullet
+	// MoonstarArrowProj.DisplayName: Moonstar Arrow
+	// DaybreakAegisBlast.DisplayName: Daybreak Blast
+	// HarmonyPactStar.DisplayName: Harmony Star
+	// InterstellarFlashStepTrail.DisplayName: Flash Step
+	// InterstellarCosmicDart.DisplayName: Cosmic Dart
+	// InterstellarStarPowerPulse.DisplayName: Star Dance
+	// InterstellarBigDipper.DisplayName: Big Dipper
 	Pioneer1.DisplayName: Pioneer1
 	NyxolithrakenDragon.DisplayName: Nyxolith Dragon
 	NxCrack.DisplayName: Abyssal Crack
@@ -7174,14 +7475,11 @@ Projectiles: {
 	// SweetRainCloud.DisplayName: Thundercloud
 	// SweetRainDrop.DisplayName: Raindrop
 	// SandseaArenaWall.DisplayName: Forbidden Whirlwind
-	// SandseaBeetleBomb.DisplayName: Beetle Bomb
 	// SandseaEscortShark.DisplayName: Sand Shark
 	// SandseaMaelstrom.DisplayName: Sharknado
-	// SandseaRainShark.DisplayName: Sand Shark
-	// SandseaRingShark.DisplayName: Sand Shark
 	// SandseaSandBlast.DisplayName: Sand Blast
 	// SandseaTwister.DisplayName: Forbidden Twister
-	// SandseaVenomNeedle.DisplayName: Venom Needle
+	// SandseaVenomNeedle.DisplayName: Venom Fang
 	// DefiledExcaliburSwing.DisplayName: Defiled Excalibur
 	// DefiledExcaliburBeam.DisplayName: Defiled Sword Beam
 	// DefiledExcaliburOrb.DisplayName: Hallowed Gold Orb
@@ -7291,6 +7589,39 @@ Projectiles: {
 	// StarDanceOrbYellow.DisplayName: Yellow Energy Orb
 	// StellarFuryHole.DisplayName: Mini Black Hole
 	// StellarFuryMissile.DisplayName: Black Magic Missile
+	// SunGoddessLance.DisplayName: Solar Lance
+	// SunGoddessSunDance.DisplayName: Sun Dance
+	// SunGoddessRainbow.DisplayName: Everlasting Sunbow
+	// SandseaSharkWall.DisplayName: Sand Shark
+	// SandseaTornadoShark.DisplayName: Sand Shark
+	// SandseaStrikeZone.DisplayName: Lightning Strike
+	// SandseaSpiritCurse.DisplayName: Desert Spirit Curse
+	// SandseaCurseCore.DisplayName: Charged Energy Orb
+	// SandseaStormOrb.DisplayName: Great Storm Orb
+	// SageRuneTorrent.DisplayName: Rune Torrent
+	// SageRuneBullet.DisplayName: Rune Bullet
+	// SageRuneCrystal.DisplayName: Rune Crystal
+	// SageRune.DisplayName: Rune
+	// SageRuneAlt.DisplayName: Starmoon Rune
+	// SageLightning.DisplayName: Pulse Beam
+	// SageFableEye.DisplayName: Foresee Eye
+	// SageRuneSword.DisplayName: Rune Sword
+	// SageVoidSpike.DisplayName: Void Spike
+	// SageShadow.DisplayName: Silhouette
+	// SageCrossBlast.DisplayName: White Cross
+	// VSlimeStar.DisplayName: Prismatic Star
+	// VSlimeNebulaArrow.DisplayName: Nebula Arrow
+	// VSlimeComet.DisplayName: Comet Slime
+	// VSlimeRainbowBeam.DisplayName: Rainbow Beam
+	// VSlimeRayPoint.DisplayName: Cross Spark
+	// VSlimeRainbowRay.DisplayName: Stellar Ray
+	// VSlimeSuckedSlime.DisplayName: Drawn-In Slime
+	// VSlimeCompanionStar.DisplayName: Companion Star
+	// VSlimeIonOrb.DisplayName: Dark Ion Orb
+	// VSlimeCollideHole.DisplayName: Black Hole
+	// VSlimeFinalFlash.DisplayName: Final Flash
+	// VSlimeGalaxy.DisplayName: Galaxy
+	// CometSlimeSword.DisplayName: White Holy Sword
 }
 
 LegendTooltip: - Легенда -
@@ -7299,7 +7630,7 @@ KilledByVoidTouch: был убит пустотой
 Buffs: {
 	CosmicSpace: {
 		// DisplayName: Cosmic Space
-		// Description: You can fly forever, but your healing is hindered
+		// Description: You can fly forever
 	}
 
 	CosmicDecay: {
@@ -7380,8 +7711,63 @@ Buffs: {
 	}
 
 	YharimPower: {
-		DisplayName: Сила Ярима
-		Description: Вы чувствуете, что можете разорвать мир пополам... голыми руками!
+		// DisplayName: Solar Fury
+		// Description: Increases your offense and defense
+	}
+
+	SpaceParkourMaster: {
+		// DisplayName: Space Parkour Master
+		// Description: Increased flight speed and flight time, immune to the low gravity of space
+	}
+
+	NebulaCaress: {
+		// DisplayName: Nebula's Caress
+		// Description: Greatly improves your magic stats
+	}
+
+	StardustLash: {
+		// DisplayName: Stardust Lash
+		// Description: 10% increased summon damage, increased whip range and whip tag duration
+	}
+
+	WeaponImbueSolar: {
+		// DisplayName: Weapon Imbue: Solar
+		// Description: Melee attacks set enemies ablaze with Daybreak
+	}
+
+	WeaponImbueStardust: {
+		// DisplayName: Weapon Imbue: Stardust
+		// Description: Melee and whip attacks reduce enemy defense
+	}
+
+	Unerring: {
+		// DisplayName: Unerring
+		// Description: 5% increased gun damage
+	}
+
+	LegionWill: {
+		// DisplayName: Will of the Legion
+		// Description: The strength of unity
+	}
+
+	CosmicHunter: {
+		// DisplayName: Cosmic Hunter
+		// Description: Your ranged critical strike damage is increased by 20%
+	}
+
+	StarPowerMax: {
+		// DisplayName: Star Power MAX
+		/* Description:
+			'''
+			The Star Dance inspires you
+			10% increased damage and melee speed, defense increased by 10
+			Life regeneration increased by 2 HP per second, maximum mana increased by 80
+			''' */
+	}
+
+	BigDipperDomain: {
+		// DisplayName: Big Dipper Domain
+		// Description: The Big Dipper fights for you
 	}
 
 	DoGBuff: {
@@ -7549,7 +7935,11 @@ Buffs: {
 	VoidVirus: {
 		DisplayName: Вирус пустоты
 		Description: Mods.CalamityEntropy.Buffs.VoidVirus.Description
-		// ItemTooltip: Typeless - 240 DPS
+		/* ItemTooltip:
+			'''
+			Typeless - 240 DPS
+			Reduces the target's damage reduction by 10%
+			''' */
 	}
 
 	NyxolithrakenBuff: {
@@ -7711,7 +8101,11 @@ Buffs: {
 	LifeOppress: {
 		DisplayName: Подавление жизни
 		Description: Ты видел свою смерть.
-		// ItemTooltip: Typeless - 4500 DPS
+		/* ItemTooltip:
+			'''
+			Typeless - 1500 DPS
+			Reduces the target's damage reduction by 15%
+			''' */
 	}
 
 	MechanicalTrauma: {
@@ -8047,6 +8441,11 @@ Buffs: {
 		// DisplayName: Requiem
 		// Description: Defense reduced by 30
 	}
+
+	CognitiveDisarray: {
+		// DisplayName: Cognitive Disarray
+		// Description: Losing 100 life per second inside the white fog
+	}
 }
 
 Uh: ""
@@ -8056,9 +8455,10 @@ NPCs: {
 		// DisplayName: Void Slime
 
 		FormNames: {
-			// Pale: Pale Slime
+			// Maelstrom: Slime Maelstrom
 			// Singularity: Singularity Slime
 			// DeathStar: Death Star
+			// CosmicEgg: Cosmic Egg
 		}
 
 		BossChecklistIntegration: {
@@ -8212,6 +8612,8 @@ NPCs: {
 			// DespawnMessage: ""
 		}
 	}
+
+	// VSlimeConstellation.DisplayName: Constellation
 }
 
 WyrmChatNoHome: Куда мы идем теперь?
@@ -8302,6 +8704,8 @@ Keybinds: {
 	// ArmorSetBonus.DisplayName: Armor Set Bonus
 	// Dash.DisplayName: Dash
 	// AccessoryAbility.DisplayName: Accessory Ability
+	// ElectronicPassTeleport.DisplayName: Electronic Pass Teleport
+	// InterstellarFlashStep.DisplayName: Flash Step
 }
 
 ProphetLoreEffect:
@@ -8315,6 +8719,7 @@ Disabled: Выключенный
 // LoreHoldShift: Hold Shift to read the lore
 // Status.Death.AuricRejection: "{0} was torn apart by the auric repulsion"
 CdMoonlight: Лунный Щит
+// InterstellarFlashStepCD: Flash Step Cooldown
 CdDS: Перезарядка Божественного Щита
 CdAntivoid: охлаждение с обратным спринтом
 AbyssalStorm: Буря в бездне
@@ -8349,7 +8754,7 @@ ProphetBestiary:
 	'''
 LuminarisBestiary: Гигантское насекомое, скрывающееся в ночном небе. Оно накапливает звёздный свет в своём теле и использует его для атак. Особенно любит сладкую росу со вкусом звёзд.
 // VoidSlimeBestiary: The afterimage of an otherworldly god. It once used the stars to guide its world to prosperity, but that kindness became a deadly poison when it faced savage invaders. As its universe reached the end of its story, this once great being fell into your world under the torment of the void.
-// CometSlimeBestiary: A slime stained by the afterglow of the Void Slime, drifting through the upper sky with a wisp of ice dust in tow. Supernova Gel that has not cooled yet can sometimes be found inside it.
+// CometSlimeBestiary: A strange gel creature made of pure energy, from a world that has already been destroyed. These slimes are fragments that split off from the Cosmic Coalescence during its long wandering, and they are extremely unstable.
 
 Achievements: {
 	StarPickerAchievement: {
@@ -8363,16 +8768,8 @@ Achievements: {
 	An ancient predator steeped in the essence of the desert, roused by the tremors of the great jungle plant-beast's death.
 	It now prowls the sea of sand, tirelessly hunting for its next meal.
 	''' */
-/* SunGoddessBestiary:
-	'''
-	An avatar of the blazing sun that wears the shape of the Empress of Light. A sun wheel hangs behind her, and every feather shed from her wings is a shard of noon.
-	Only the rune of daytime can call her.
-	''' */
-/* StarmoonSageBestiary:
-	'''
-	The being the Prophet once glimpsed in its visions: a sage that swims through the sea of stars, the moon waxing and waning with its breath.
-	Only the rune of night can call it.
-	''' */
+// SunGoddessBestiary: An avatar of the blazing sun that descended in the guise of the Empress of Light, the cradle and first station of all light. A sun wheel hangs behind it, and every fiery feather that falls from its wings is a shard of a star.
+// StarmoonSageBestiary: An avatar of the sea of stars that descended in the guise of the Prophet, the one who shapes and governs the night sky and its stars. The moon waxes and wanes with its breath, and every afterimage it leaves behind is a reflection of the starry sea.
 ApsychosBestiary:
 	'''
 	Живые существа, блуждающие глубоко в магме, имеют раковины, состоящие из пород земной коры.
@@ -8382,6 +8779,7 @@ WorldGen.VoidOreSpawn: Из неба исходит энергия пустот�
 
 Tiles: {
 	// GalaxySolidifierTile.MapEntry: Galaxy Solidifier
+	// StellarCauldronTile.MapEntry: Stellar Cauldron
 	AuricBoulder.MapEntry: Ауритовый валун
 	AuricBoulderTile.MapEntry: Плитка из золотистого валуна
 	VoidOre.MapEntry: Пустотная руда
@@ -9146,11 +9544,21 @@ MoonLordFirstKillMessage: Сила из иного мира пробуждает
 AnyFairy: Любые феи.
 Gems: Любые драгоценные камни
 Butterflies: Любая бабочка
+
+VSlimeDeath: {
+	// Star: "{0} became a star"
+	// Paper: "{0} was pressed paper-thin by the Abyssal Coalescence"
+	// Decay: "{0} was reduced to nothing in an instant"
+	// Neutrino: "{0} shattered into neutrinos under the malicious gaze of the cosmos"
+	// Blessing: The sticky offspring of space have received the blessing of the cosmos
+}
+
 // ZenithIgnoreDefense: Ignores the defense of targets with less than 100 defense
 // AnyGoldBar: Any Gold Bar
 // AnyPearl: Any Pearl
 // CursedFlameOrIchor: Cursed Flame or Ichor
 // AnyMythrilAnvil: Any Mythril Anvil
+// HemopiranhaOrEbonkoi: Hemopiranha or Ebonkoi
 BCBarInfo: Блудливая зарядка
 HallowedEnemiesDrop: Упал из священной земли.
 EvilEnemiesDrop: Упал с подземного врага.
@@ -9361,15 +9769,16 @@ LeylaCal:
 	Атаки накладывают набор дебаффов, открывающихся по мере прогресса, каждый с шансом 10%, на 1-5 секунд
 	Уровень [L]/[ML]
 	'''
-SusiesBraceletCal:
+/* DustCarverSolo:
 	'''
-	С ростом прогресса даёт всё больше усилений
-	Даёт иммунитет к отбрасыванию
-	+[DEF] к защите
-	+[DMG]% урона
-	+[LIFE] к максимальному здоровью
-	+[MANA] к максимальной мане
-	'''
+	Shooting summons Dust Carver spirits to protect you, up to four
+	Right click to cycle their behavior; hold Shift while right clicking to change only the spirit nearest the cursor
+	In piercing mode, they repeatedly slash targets, healing you for 1 life on a half second cooldown
+	In shooting mode, they fire tracking abyss beams at targets
+	In defense mode, they destroy hostile projectiles that get close to you, needing 10 seconds to recover after each block
+	Crimson spikes fly in from off-screen and pierce through targets
+	When shooting, fire additional tracking abyss beams
+	''' */
 
 CWRQuest: {
 	AcropolisMachine: {

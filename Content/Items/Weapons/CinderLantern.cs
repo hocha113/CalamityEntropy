@@ -156,15 +156,31 @@ namespace CalamityEntropy.Content.Items.Weapons
         public Vector2 Shoot(NPC target) {
             if (target == null)
                 return Vector2.Zero;
-            Vector2 vel = (target.Center + target.velocity * 3 - Projectile.Center).normalize() * 17;
+            Vector2 vel = (target.Center + target.velocity * 3 - Projectile.Center).normalize() * MinionCinderFireball.Speed;
             if (Main.myPlayer == Projectile.owner) {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, vel, ModContent.ProjectileType<MinionCinderFireball>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, vel, ModContent.ProjectileType<MinionCinderFireball>(), Projectile.damage, Projectile.knockBack, Projectile.owner, target.whoAmI);
             }
             return vel;
         }
     }
+    /// <summary>
+    /// 狱烬火球:穿墙,只打发射时锁定的那个目标(ai[0] 存 NPC 下标,随生成包同步),飞行中缓慢转向它
+    /// </summary>
     public class MinionCinderFireball : ModProjectile
     {
+        public const float Speed = 17f;         //像素/更新
+        public const float HomingInertia = 20f; //越大转向越慢,照灾厄乌贼墨汁的写法
+        private ref float TargetIndex => ref Projectile.ai[0];
+        private NPC LockedTarget {
+            get {
+                int index = (int)TargetIndex;
+                if (index < 0 || index >= Main.maxNPCs) {
+                    return null;
+                }
+                NPC npc = Main.npc[index];
+                return npc.active && npc.CanBeChasedBy(Projectile) ? npc : null;
+            }
+        }
         public override string Texture => CEUtils.WhiteTexPath;
         public List<Vector2> odp = new List<Vector2>();
         public List<float> odr = new List<float>();
@@ -211,14 +227,22 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.height = 18;
             Projectile.friendly = true;
             Projectile.penetrate = 1;
-            Projectile.tileCollide = true;
+            Projectile.tileCollide = false;
             Projectile.light = 0.4f;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 500;
             Projectile.MaxUpdates = 3;
         }
+        public override bool? CanHitNPC(NPC target) {
+            return target.whoAmI == (int)TargetIndex ? null : false;
+        }
         public override void AI() {
+            NPC target = LockedTarget;
+            if (target != null) {
+                Vector2 want = (target.Center - Projectile.Center).SafeNormalize(Projectile.velocity.SafeNormalize(Vector2.UnitX)) * Speed;
+                Projectile.velocity = (Projectile.velocity * HomingInertia + want) / (HomingInertia + 1f);
+            }
             //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
             PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center - Projectile.velocity + CEUtils.randomPointInCircle(3), CEUtils.randomPointInCircle(3), Color.Firebrick, 0.4f).Configure(1f, 8, Main.rand.NextFloat(-0.1f, 0.1f), true);
         }

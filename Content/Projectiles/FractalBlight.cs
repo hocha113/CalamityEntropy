@@ -57,8 +57,9 @@ namespace CalamityEntropy.Content.Projectiles
             return MathHelper.SmoothStep(8f, 20f, widthInterpolant);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
+            //ai[1]=1 只由元素分形生成
             if (Projectile.ai[1] == 1) {
-                target.AddBuff(ModContent.BuffType<ElementalMix>(), 400);
+                target.AddBuff(BuffID.Daybreak, 300);
             }
         }
         public override bool PreDraw(ref Color lightColor) {

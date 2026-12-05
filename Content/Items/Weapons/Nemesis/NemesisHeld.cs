@@ -17,56 +17,50 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 {
     /// <summary>
-    /// ai[0]:0 普通挥砍,1 天罚,2 蓄力旋斩;ai[1] +1 下劈 / -1 上撩
-    /// 刀光是 odr 扫掠体,着色 SwordTrail2,不依赖挥舞基类
+    /// ai[0]:0 普通挥砍,1 天罚,2 蓄力旋斩
+    /// 模式 0 / 1 照旧版 BaseKnife 的离散步进(每帧 5 次)预先推演刀路再插值,按策划不加顿帧与身体倾斜;刀光是 odr 扫掠体,着色 SwordTrail2
     /// </summary>
     internal class NemesisHeld : ModProjectile
     {
         public override string Texture => "CalamityEntropy/Content/Items/Weapons/Nemesis/Nemesis";
 
         #region 调参旋钮
-        //每帧逻辑更新次数,odr 采样密度、顿帧与冷却都以它为单位
+        //每帧逻辑更新次数,odr 采样密度与命中冷却都以它为单位
         public const int Updates = 16;
-        //模式 0:收势结束进度、爆发落点进度,余下为停势
-        public const float GatherFrac = 0.22f;
-        public const float BurstFrac = 0.45f;
-        //模式 0:起手角(相对瞄准方向)、收势回拉角、落点过冲角;三者加起来控制在 180 度内,读作切穿而不是绕圈
-        public const float StartDeg = 80f;
-        public const float PullDeg = 15f;
-        public const float OvershootDeg = 5f;
-        //过冲回坐所用帧数
-        public const float SettleFrames = 2f;
-        //模式 1:抡到头顶所占进度、头顶停顿结束进度、刀体弹放倍率
-        public const float SmiteRaiseFrac = 0.2f;
-        public const float SmiteHoldFrac = 0.4f;
-        public const float SmiteScale = 1.24f;
-        public const float SmiteStartDeg = 50f;
-        //模式 2:充满帧数、警示音帧、旋转帧数、火焰斩间隔帧、基础角速度(度/帧)、旋转期同目标命中冷却帧
+        //旧版每帧 5 次步进;刀身中心离手的基准距离、绘制矫正与判定方盒边长(像素)
+        public const float LegacyUpdates = 5f;
+        public const float LegacyLength = 124f;
+        public const float LegacyCoreOffset = 11f;
+        public const float LegacyBoxSize = 182f;
+        public const float ChargeLength = 160f;
+        //198x180 贴图以左下角为原点,刀尖像素 (197,0) 距原点 266.9,半对角线 133.5
+        public const float BladeReach = 268f;
+        public const float HalfBladeDiag = 133.5f;
+        public const float HitLineWidth = 56f;
+        public const float CutTileWidth = 50f;
+        //模式 0 两轮龙陨星(第一轮在 useTime 一半处)、模式 1 降下天罚的旧版步进序号,不随攻速缩放(旧版同)
+        public const float MeteorVolley1Frac = 0.5f;
+        public const int MeteorVolley2 = 50;
+        public const int SmiteShotTick = 20;
+        public const float SmiteMeleeSize = 1.24f;
+        //模式 2:充满帧数、警示音帧、旋转帧数、火焰斩间隔帧、基础角速度(度/帧)、蓄力举刀角(相对瞄准往后)
         public const int ChargeFrames = 140;
         public const int ChargeCueFrame = 130;
         public const int SpinFrames = 60;
         public const int SpinShotInterval = 4;
         public const float SpinDegPerFrame = 45f;
-        public const int SpinHitCooldownFrames = 10;
-        public const float ChargePoseDeg = 60f;
-        //刀身可达长度(柄到尖)、碰撞线宽、割草线宽,均再乘 scale
-        //198x180 贴图以左下角为原点,刀尖像素 (197,0) 距原点 266.9,刀光与判定必须盖过它(2026-09-18 实测,原 210 短了 57)
-        public const float BladeReach = 268f;
-        public const float HitLineWidth = 56f;
-        public const float CutTileWidth = 50f;
-        //刀光:主层内缘占比、刃线内缘占比、历史采样上限、旋转期环形刀光覆盖的角度(留口不闭合,避免加法混合叠圈)、爆发后完全消散的进度、刃线白闪帧数
+        public const float ChargePoseDeg = 150f;
+        //同一目标两次命中的间隔帧,旧版同值
+        public const int HitCooldownFrames = 10;
+        //刀光:主层内缘占比、刃线内缘占比、普通挥砍覆盖的历史帧数、旋转期环形刀光角度、开始淡出的挥舞进度、刃线与整刀白闪帧数
         public const float RibbonInnerFrac = 0.45f;
         public const float EdgeInnerFrac = 0.88f;
-        public const int RibbonSamples = 96;
+        public const int SwingRibbonFrames = 15;
         public const float SpinRibbonDeg = 350f;
-        public const float RibbonFadeEnd = 0.75f;
+        public const float RibbonFadeFrom = 0.7f;
+        public const float EmberUntil = 0.6f;
         public const int EdgeFlashFrames = 2;
         public const int BladeFlashFrames = 2;
-        //身体倾斜(度):模式 1 起手后仰、模式 2 释放前扑
-        public const float LeanSmiteDeg = -8f;
-        public const float LeanSpinDeg = 10f;
-        //顿帧帧数、震屏幅度
-        public const int HitStopFrames = 3;
         public const float ShakeAmp = 8f;
         public const float SpinShakeAmp = 4f;
         //火焰调色:暗余烬 → 热金;刃线:浅金 → 白
@@ -77,6 +71,14 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         public static readonly Color MarginColor = new Color(255, 50, 50);
         #endregion
 
+        /// <summary>旧版 SwingDataStruct 的同名参数:角度为度,速度为度每旧步进,增减比例按每帧 5 步摊开</summary>
+        private readonly record struct LegacySwingData(float StarArg, float BaseSpeed, float UpLength, float UpSpeed, float UpSize,
+            float DownLength, float DownSpeed, float DownSize, float MinLength, float MaxLength, int Ler1Time, int MaxSwingTime);
+
+        //普通挥砍:最短 / 最长臂长取旧版 (int)(124 x 1.2 / 1.4);Ler1Time 与 MaxSwingTime 为 0 时按 useTime 推(旧版同)
+        private static readonly LegacySwingData NormalSwing = new(60f, 4f, 0.08f, 0.1f, 0.012f, 0.01f, 0.1f, 0f, 148f, 173f, 0, 0);
+        private static readonly LegacySwingData SmiteSwing = new(13f, 2f, 0.1f, 0.1f, 0.062f, 0.01f, 0.14f, 0f, 160f, 200f, 8, 20);
+
         private enum ChargePhase : byte
         {
             Charging = 0,
@@ -85,27 +87,33 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 
         private Player Owner => Main.player[Projectile.owner];
         private int Mode => (int)Projectile.ai[0];
-        private int SwingSign => Projectile.ai[1] < 0 ? -1 : 1;
-        //逻辑帧(顿帧时冻结)
-        private float Frame => counter / Updates;
-        //刀尖可达距离,含天罚弹放与释放爆增
+        //刀尖到刀柄的可达距离,含天罚放大与释放爆增
         private float Reach => BladeReach * Projectile.scale * bladeScaleMul * reachMul;
-        private Vector2 TipPos => Projectile.Center + Projectile.rotation.ToRotationVector2() * Reach;
+        private Vector2 HiltPos => Projectile.Center + Projectile.rotation.ToRotationVector2() * hiltOffset;
+        private Vector2 TipPos => HiltPos + Projectile.rotation.ToRotationVector2() * Reach;
 
         private bool initialized;
         private int facing = 1;
         private float aim;
         private float atkSpeed = 1f;
-        private float swingFrames = 18f;
         private float counter;
-        private int stopTicks;
-        private bool hitStopUsed;
         private bool healOrbsSpawned;
+        private bool shookThisSwing;
+        private int volley1Tick;
+        private bool volley1;
+        private bool volley2;
         private bool shotFired;
-        private bool burstEntered;
         private float bladeScaleMul = 1f;
         private float reachMul = 1f;
+        private float hiltOffset;
+        private float boxDistance;
+        private float meleeSize = 1f;
         private int bladeFlashTicks;
+
+        //旧版刀路:相对角(弧度,已扣起手角)、臂长、刀体缩放,按旧步进下标存
+        private float[] legacyRot;
+        private float[] legacyLen;
+        private float[] legacyScale;
 
         //模式 2 相位,所有者决定,SendExtraAI 下发
         private ChargePhase phase = ChargePhase.Charging;
@@ -113,13 +121,9 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         private int spinTicks;
         private bool cuePlayed;
 
-        //身体倾斜的写入记录,用于仲裁 fullRotation 的其他写入者
-        private bool leanOwned;
-        private float leanWritten;
-
         //刀光旋转历史与包络
         private readonly List<float> odr = new List<float>();
-        private int ribbonCap = RibbonSamples;
+        private int ribbonCap = SwingRibbonFrames * Updates;
         private float ribbonAlpha;
         private int edgeFlashTicks;
         private int ribbonSense = 1;
@@ -132,7 +136,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = -1;
+            Projectile.localNPCHitCooldown = HitCooldownFrames * Updates;
             Projectile.timeLeft = 100000;
             Projectile.MaxUpdates = Updates;
         }
@@ -160,21 +164,65 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             facing = Projectile.velocity.X != 0 ? Math.Sign(Projectile.velocity.X) : owner.direction;
             aim = Projectile.velocity.LengthSquared() > 0.01f ? Projectile.velocity.ToRotation() : (facing > 0 ? 0f : MathHelper.Pi);
             atkSpeed = MathHelper.Clamp(owner.GetWeaponAttackSpeed(owner.HeldItem), 0.2f, 5f);
-            int baseUse = owner.HeldItem.useTime > 0 ? owner.HeldItem.useTime : 18;
-            swingFrames = baseUse / atkSpeed;
             Projectile.scale = owner.GetAdjustedItemScale(owner.HeldItem);
-            if (Mode == 2) {
-                Projectile.localNPCHitCooldown = SpinHitCooldownFrames * Updates;
-                //按实际角速度算采样数,让环覆盖 SpinRibbonDeg 度后正好收口
-                float degPerUpdate = SpinDegPerFrame * atkSpeed / Updates;
-                ribbonCap = Math.Max(8, (int)(SpinRibbonDeg / degPerUpdate));
+            meleeSize = Projectile.scale * (Mode == 1 ? SmiteMeleeSize : 1f);
+            switch (Mode) {
+                case 1:
+                    BuildLegacyTrajectory(SmiteSwing, 0);
+                    break;
+                case 2:
+                    //按实际角速度算采样数,让环覆盖 SpinRibbonDeg 度后正好收口
+                    float degPerUpdate = SpinDegPerFrame * atkSpeed / Updates;
+                    ribbonCap = Math.Max(8, (int)(SpinRibbonDeg / degPerUpdate));
+                    SetArm(ChargeLength, 1f);
+                    break;
+                default:
+                    int useTime = owner.HeldItem.useTime > 0 ? owner.HeldItem.useTime : 18;
+                    volley1Tick = (int)(useTime * MeteorVolley1Frac);
+                    BuildLegacyTrajectory(NormalSwing, useTime);
+                    SoundEngine.PlaySound(SoundID.Item71, owner.position);
+                    break;
             }
+        }
+
+        //照旧版 SwingBehavior 逐步推演:起速段臂长与角速度按比例增长、刀体放大,之后角速度按攻速衰减,每 5 步把臂长钳回区间
+        private void BuildLegacyTrajectory(in LegacySwingData d, int useTime) {
+            int maxSwingTime = d.MaxSwingTime > 0 ? d.MaxSwingTime : useTime;
+            int ler1Time = d.Ler1Time > 0 ? d.Ler1Time : (int)(maxSwingTime * 0.4f);
+            float speedUp = 1f / atkSpeed;
+            int total = Math.Max(2, (int)Math.Ceiling(maxSwingTime * LegacyUpdates * speedUp));
+            legacyRot = new float[total];
+            legacyLen = new float[total];
+            legacyScale = new float[total];
+            float rot = -MathHelper.ToRadians(d.StarArg);
+            float speed = MathHelper.ToRadians(d.BaseSpeed) / speedUp;
+            float length = LegacyLength;
+            float scale = 1f;
+            for (int t = 0; t < total; t++) {
+                bool up = t < ler1Time * speedUp;
+                length *= up ? 1f + d.UpLength / LegacyUpdates : 1f - d.DownLength / LegacyUpdates;
+                rot += speed;
+                speed *= up ? 1f + d.UpSpeed / LegacyUpdates : 1f - d.DownSpeed / LegacyUpdates / speedUp;
+                scale += up ? d.UpSize : -d.DownSize;
+                if (t % (int)LegacyUpdates == (int)LegacyUpdates - 1) {
+                    length = MathHelper.Clamp(length, d.MinLength, d.MaxLength);
+                }
+                legacyRot[t] = rot;
+                legacyLen[t] = length;
+                legacyScale[t] = scale;
+            }
+        }
+
+        //旧版刀体中心离手 臂长 x (1 + (近战缩放 - 1) / 2),再往回扣绘制矫正;刀柄落在中心往回半条对角线处
+        private void SetArm(float length, float legacyBladeScale) {
+            bladeScaleMul = legacyBladeScale * (Mode == 1 ? SmiteMeleeSize : 1f);
+            boxDistance = length * (1f + (meleeSize - 1f) / 2f);
+            hiltOffset = boxDistance - LegacyCoreOffset - HalfBladeDiag * Projectile.scale * bladeScaleMul;
         }
 
         public override void AI() {
             Player owner = Owner;
             if (!owner.active || owner.dead || owner.HeldItem.type != ModContent.ItemType<Nemesis>()) {
-                ReleaseLean(owner);
                 Projectile.Kill();
                 return;
             }
@@ -190,9 +238,9 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             owner.direction = facing;
 
             bool alive = Mode switch {
-                1 => UpdateSmite(owner),
+                1 => UpdateLegacySwing(owner, true),
                 2 => UpdateCharge(owner),
-                _ => UpdateSwing(owner),
+                _ => UpdateLegacySwing(owner, false),
             };
             if (!alive) {
                 return;
@@ -207,12 +255,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
                 }
             }
 
-            if (stopTicks > 0) {
-                stopTicks--;
-            }
-            else {
-                counter++;
-            }
+            counter++;
             if (edgeFlashTicks > 0) {
                 edgeFlashTicks--;
             }
@@ -221,57 +264,53 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             }
         }
 
-        #region 模式 0:普通挥砍
-        private bool UpdateSwing(Player owner) {
-            float p = Frame / swingFrames;
-            int sense = SwingSign * facing;
-            ribbonSense = sense;
-            float offDeg;
-            if (p < GatherFrac) {
-                //收势:回拉 15 度后近乎静止,只留呼吸颤动
-                float t = p / GatherFrac;
-                float ease = MathHelper.SmoothStep(0f, 1f, t);
-                offDeg = -StartDeg - PullDeg * ease + (float)Math.Sin(counter * 0.7f) * 0.6f * t;
-                ribbonAlpha = 0f;
+        #region 模式 0 / 1:旧版挥砍与天罚
+        private bool UpdateLegacySwing(Player owner, bool smite) {
+            int last = legacyRot.Length - 1;
+            float tau = counter * LegacyUpdates / Updates;
+            if (tau >= last) {
+                Finish(owner);
+                return false;
             }
-            else if (p < BurstFrac) {
-                //爆发:加速曲线,前段几乎不动、末两帧跨过大半弧
-                if (!burstEntered) {
-                    burstEntered = true;
-                    odr.Clear();
-                }
-                float t = (p - GatherFrac) / (BurstFrac - GatherFrac);
-                float acc = (float)Math.Pow(t, 2.4);
-                offDeg = -StartDeg - PullDeg + (2f * StartDeg + PullDeg + OvershootDeg) * acc;
-                ribbonAlpha = 1f;
-                if (!Main.dedServ && counter % 2 == 0) {
-                    SpawnTipEmber(sense);
+            int i = (int)tau;
+            float f = tau - i;
+            float rel = MathHelper.Lerp(legacyRot[i], legacyRot[i + 1], f);
+            SetArm(MathHelper.Lerp(legacyLen[i], legacyLen[i + 1], f), MathHelper.Lerp(legacyScale[i], legacyScale[i + 1], f));
+            ribbonSense = facing;
+            //旧版起始方向是瞄准方向往回转 90 度,再叠起手角与累积转角
+            Projectile.rotation = aim + facing * (rel - MathHelper.PiOver2);
+            float progress = tau / last;
+            ribbonAlpha = 1f - MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((progress - RibbonFadeFrom) / (1f - RibbonFadeFrom), 0f, 1f));
+
+            if (smite) {
+                if (!shotFired && tau >= SmiteShotTick) {
+                    shotFired = true;
+                    bladeFlashTicks = BladeFlashFrames * Updates;
+                    edgeFlashTicks = EdgeFlashFrames * Updates;
+                    SoundEngine.PlaySound(SoundID.Item69, owner.position);
+                    if (Main.myPlayer == Projectile.owner) {
+                        FireSmite(owner);
+                    }
                 }
             }
             else {
-                //落点:发射龙陨星,过冲两帧回坐后几何冻结
-                if (!shotFired) {
-                    shotFired = true;
-                    edgeFlashTicks = EdgeFlashFrames * Updates;
-                    SoundEngine.PlaySound(SoundID.Item71, owner.position);
+                if (!volley1 && tau >= volley1Tick) {
+                    volley1 = true;
                     if (Main.myPlayer == Projectile.owner) {
                         FireMeteors(owner);
                     }
                 }
-                float sinceLand = Frame - BurstFrac * swingFrames;
-                float settle = MathHelper.Clamp(sinceLand / SettleFrames, 0f, 1f);
-                offDeg = StartDeg + OvershootDeg * (1f - settle);
-                ribbonAlpha = 1f - MathHelper.Clamp((p - BurstFrac) / (RibbonFadeEnd - BurstFrac), 0f, 1f);
+                if (!volley2 && tau >= MeteorVolley2) {
+                    volley2 = true;
+                    if (Main.myPlayer == Projectile.owner) {
+                        FireMeteors(owner);
+                    }
+                }
             }
-
-            Projectile.rotation = aim + sense * MathHelper.ToRadians(offDeg);
-            if (p >= GatherFrac) {
-                RecordRibbon(sense);
+            if (!Main.dedServ && progress < EmberUntil && counter % 2 == 0) {
+                SpawnTipEmber(facing);
             }
-            if (p >= 1f) {
-                Finish(owner);
-                return false;
-            }
+            RecordRibbon(facing);
             return true;
         }
 
@@ -291,73 +330,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
                 Projectile.NewProjectile(src, spawnPos, vel, type, Projectile.damage / 4, Projectile.knockBack, owner.whoAmI, 0f, 0f);
             }
         }
-        #endregion
-
-        #region 模式 1:天罚
-        private bool UpdateSmite(Player owner) {
-            float total = 20f / atkSpeed;
-            float p = Frame / total;
-            //起手方向按朝向水平线取,不跟鼠标,抡起方向为逆朝向(面朝右时逆时针向上)
-            int sense = -facing;
-            ribbonSense = sense;
-            float baseDir = facing > 0 ? 0f : MathHelper.Pi;
-            float thetaDeg;
-            float lean = 0f;
-            if (p < SmiteRaiseFrac) {
-                //起手:加速抡到头顶,刀体同步弹放
-                if (!burstEntered) {
-                    burstEntered = true;
-                    odr.Clear();
-                }
-                float t = p / SmiteRaiseFrac;
-                float acc = t * t;
-                thetaDeg = SmiteStartDeg - (SmiteStartDeg + 90f + OvershootDeg) * acc;
-                bladeScaleMul = 1f + (SmiteScale - 1f) * acc;
-                ribbonAlpha = 1f;
-                lean = LeanSmiteDeg * t;
-                if (!Main.dedServ && counter % 2 == 0) {
-                    SpawnTipEmber(sense);
-                }
-            }
-            else if (p < SmiteHoldFrac) {
-                //头顶停顿:落点帧降下天罚,过冲回坐,身体缓缓回正
-                if (!shotFired) {
-                    shotFired = true;
-                    bladeFlashTicks = BladeFlashFrames * Updates;
-                    edgeFlashTicks = EdgeFlashFrames * Updates;
-                    SoundEngine.PlaySound(SoundID.Item69, owner.position);
-                    if (Main.myPlayer == Projectile.owner) {
-                        FireSmite(owner);
-                    }
-                }
-                float sinceLand = Frame - SmiteRaiseFrac * total;
-                float settle = MathHelper.Clamp(sinceLand / SettleFrames, 0f, 1f);
-                thetaDeg = -90f - OvershootDeg * (1f - settle);
-                bladeScaleMul = SmiteScale;
-                float holdT = (p - SmiteRaiseFrac) / (SmiteHoldFrac - SmiteRaiseFrac);
-                ribbonAlpha = 1f - holdT;
-                lean = LeanSmiteDeg * (1f - holdT);
-            }
-            else {
-                //缓落:头顶回到前方,刀体缩回原尺寸
-                float t = (p - SmiteHoldFrac) / (1f - SmiteHoldFrac);
-                float ease = MathHelper.SmoothStep(0f, 1f, t);
-                thetaDeg = -90f + (SmiteStartDeg - 20f + 90f) * ease;
-                bladeScaleMul = MathHelper.Lerp(SmiteScale, 1f, ease);
-                ribbonAlpha = 0f;
-            }
-
-            Projectile.rotation = baseDir + facing * MathHelper.ToRadians(thetaDeg);
-            if (p < SmiteHoldFrac) {
-                RecordRibbon(sense);
-            }
-            ApplyLean(owner, lean);
-            if (p >= 1f) {
-                Finish(owner);
-                return false;
-            }
-            return true;
-        }
 
         private void FireSmite(Player owner) {
             Vector2 pos = Main.MouseWorld;
@@ -373,13 +345,12 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         private bool UpdateCharge(Player owner) {
             int sense = facing;
             ribbonSense = sense;
-            float baseDir = facing > 0 ? 0f : MathHelper.Pi;
             if (phase == ChargePhase.Charging) {
                 int chargeFrame = chargeTicks / Updates;
                 float progress = MathHelper.Clamp(chargeFrame / (float)ChargeFrames, 0f, 1f);
-                //蓄力姿态锁在前下方,临近充满时轻微颤动
+                //举过头顶蓄力(旧版姿势),临近充满时轻微颤动
                 float tremble = progress > 0.8f ? (float)Math.Sin(counter * 1.3f) * 0.8f * (progress - 0.8f) / 0.2f : 0f;
-                Projectile.rotation = baseDir + facing * MathHelper.ToRadians(ChargePoseDeg + tremble);
+                Projectile.rotation = aim - facing * MathHelper.ToRadians(ChargePoseDeg + tremble);
                 ribbonAlpha = 0f;
                 if (!cuePlayed && chargeFrame >= ChargeCueFrame) {
                     cuePlayed = true;
@@ -410,7 +381,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             //释放:一帧半径爆增后高速旋转,火焰斩按固定间隔射出
             float envelope = MathHelper.Clamp(1f - spinTicks / (10f * Updates), 0f, 1f);
             reachMul = 1.1f + 0.15f * envelope;
-            bladeScaleMul = 1f + 0.1f * envelope;
+            SetArm(ChargeLength, 1f + 0.1f * envelope);
             Projectile.rotation += sense * MathHelper.ToRadians(SpinDegPerFrame * atkSpeed) / Updates;
             int fadeStart = (SpinFrames - 10) * Updates;
             ribbonAlpha = spinTicks > fadeStart ? 1f - (spinTicks - fadeStart) / (10f * Updates) : 1f;
@@ -423,7 +394,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             if (!Main.dedServ && spinTicks % 4 == 0) {
                 SpawnTipEmber(sense);
             }
-            ApplyLean(owner, LeanSpinDeg * envelope);
             RecordRibbon(sense);
             spinTicks++;
             if (spinTicks >= SpinFrames * Updates) {
@@ -452,55 +422,14 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         }
         #endregion
 
-        #region 收尾与仲裁
         private void Finish(Player owner) {
             owner.itemTime = 1;
             owner.itemAnimation = 1;
-            ReleaseLean(owner);
             Projectile.Kill();
         }
 
-        public override void OnKill(int timeLeft) {
-            if (Projectile.owner >= 0 && Projectile.owner < Main.maxPlayers) {
-                ReleaseLean(Main.player[Projectile.owner]);
-            }
-        }
-
-        //前倾正值为面朝方向;骑乘或已有其他写入者时放弃本帧
-        private void ApplyLean(Player owner, float deg) {
-            float target = MathHelper.ToRadians(deg) * facing;
-            if (owner.mount.Active) {
-                ReleaseLean(owner);
-                return;
-            }
-            if (leanOwned && owner.fullRotation != leanWritten) {
-                leanOwned = false;
-                return;
-            }
-            if (!leanOwned && owner.fullRotation != 0f) {
-                return;
-            }
-            if (Math.Abs(target) < 0.0005f) {
-                ReleaseLean(owner);
-                return;
-            }
-            owner.fullRotationOrigin = new Vector2(owner.width / 2f, owner.height);
-            owner.fullRotation = target;
-            leanWritten = target;
-            leanOwned = true;
-        }
-
-        private void ReleaseLean(Player owner) {
-            if (leanOwned && owner != null && owner.fullRotation == leanWritten) {
-                owner.fullRotation = 0f;
-            }
-            leanOwned = false;
-            leanWritten = 0f;
-        }
-        #endregion
-
         #region 刀光采样
-        //刀光头永远钉在当前刀角:前进则追加,回坐则先裁掉超前于刀体的采样再补当前角,静止不动
+        //刀光头永远钉在当前刀角:前进则追加,回退则先裁掉超前于刀体的采样再补当前角,静止不动
         private void RecordRibbon(int sense) {
             float rot = Projectile.rotation;
             if (odr.Count == 0) {
@@ -524,7 +453,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 
         private void SpawnTipEmber(int sense) {
             Vector2 tangent = (Projectile.rotation + sense * MathHelper.PiOver2).ToRotationVector2();
-            Vector2 pos = Projectile.Center + Projectile.rotation.ToRotationVector2() * Reach * Main.rand.NextFloat(0.75f, 1f);
+            Vector2 pos = HiltPos + Projectile.rotation.ToRotationVector2() * Reach * Main.rand.NextFloat(0.75f, 1f);
             Vector2 vel = tangent * Main.rand.NextFloat(2f, 5f) + CEUtils.randomPointInCircle(1.5f);
             PRTLoader.NewParticle<PRT_FlameCal>(pos, vel, Color.Gold, 0.05f).Configure(18, Main.rand.NextFloat(0.3f, 0.5f), Color.Firebrick);
         }
@@ -532,27 +461,24 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 
         #region 碰撞与命中
         public override bool? CanDamage() {
-            switch (Mode) {
-                case 1: {
-                        float total = 20f / atkSpeed;
-                        return Frame <= SmiteRaiseFrac * total + SettleFrames;
-                    }
-                case 2:
-                    return phase == ChargePhase.Released;
-                default: {
-                        float p = Frame / swingFrames;
-                        return p >= GatherFrac && Frame <= BurstFrac * swingFrames + SettleFrames;
-                    }
+            if (Mode == 2 && phase != ChargePhase.Released) {
+                return false;
             }
+            return null;
         }
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
-            //从手心起算到刀尖,贴脸与擦边都算
-            return CEUtils.LineThroughRect(Projectile.Center, TipPos, targetHitbox, (int)(HitLineWidth * Projectile.scale));
+            //刀身线段之外再并上旧版那只随刀身中心走的方盒,范围不比旧版小
+            if (CEUtils.LineThroughRect(HiltPos, TipPos, targetHitbox, (int)(HitLineWidth * Projectile.scale))) {
+                return true;
+            }
+            int box = (int)(LegacyBoxSize * meleeSize);
+            Vector2 boxCenter = Projectile.Center + Projectile.rotation.ToRotationVector2() * boxDistance;
+            return Utils.CenteredRectangle(boxCenter, new Vector2(box)).Intersects(targetHitbox);
         }
 
         public override void CutTiles() {
-            Utils.PlotTileLine(Projectile.Center, TipPos, CutTileWidth * Projectile.scale, DelegateMethods.CutTiles);
+            Utils.PlotTileLine(HiltPos, TipPos, CutTileWidth * Projectile.scale, DelegateMethods.CutTiles);
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) {
@@ -573,16 +499,16 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
                     }
                 }
             }
-            if (Mode == 0 && !hitStopUsed) {
-                hitStopUsed = true;
-                stopTicks = HitStopFrames * Updates;
-            }
             if (Main.dedServ) {
                 return;
             }
 
             Vector2 tangent = (Projectile.rotation + ribbonSense * MathHelper.PiOver2).ToRotationVector2();
-            ScreenShaker.AddShake(new ScreenShaker.ScreenShake(tangent, Mode == 2 ? SpinShakeAmp : ShakeAmp));
+            //一刀只震一次,连段多目标不叠震
+            if (!shookThisSwing) {
+                shookThisSwing = true;
+                ScreenShaker.AddShake(new ScreenShaker.ScreenShake(tangent, Mode == 2 ? SpinShakeAmp : ShakeAmp));
+            }
             CEUtils.PlaySound("SwordHit" + Main.rand.Next(2), Main.rand.NextFloat(0.85f, 1.05f), target.Center, 6, 0.6f * CEUtils.WeapSound);
 
             //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造
@@ -611,7 +537,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             Player owner = Owner;
             //主刀光:暗余烬到热金的扫掠体,噪声随挥舞方向滚动
             DrawRibbon(RibbonInnerFrac, 1f, ribbonAlpha, CEExtraAssets.MotionTrail2, CEExtraAssets.TurbulentNoise, EmberColor1, EmberColor2, 12f * ribbonSense);
-            //刃线白:只在落点后两帧出现的结构性白
+            //刃线白:天罚降下与蓄满警示时出现的结构性白
             if (edgeFlashTicks > 0) {
                 float edgeAlpha = edgeFlashTicks / (float)(EdgeFlashFrames * Updates);
                 DrawRibbon(EdgeInnerFrac, 1.02f, edgeAlpha * Math.Max(ribbonAlpha, 0.35f), CEExtraAssets.MotionTrail2, CEExtraAssets.white, EdgeColor1, EdgeColor2, 0f);
@@ -622,7 +548,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             Vector2 origin = drawDir > 0 ? new Vector2(0, tex.Height) : new Vector2(tex.Width, tex.Height);
             SpriteEffects effect = drawDir > 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             float rot = drawDir > 0 ? Projectile.rotation + MathHelper.PiOver4 : Projectile.rotation + MathHelper.Pi * 0.75f;
-            Vector2 drawPos = Projectile.Center + owner.gfxOffY * Vector2.UnitY - Main.screenPosition;
+            Vector2 drawPos = HiltPos + owner.gfxOffY * Vector2.UnitY - Main.screenPosition;
             float drawScale = Projectile.scale * bladeScaleMul;
 
             //模式 1/2 的红色旋转描边是「已充能」身份,蓄力期随进度浮现
@@ -662,7 +588,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             if (odr.Count < 2 || alpha <= 0.01f || shape == null || noise == null) {
                 return;
             }
-            float reach = Reach;
+            float reach = hiltOffset + Reach;
             Vector2 center = Projectile.Center - Main.screenPosition;
             List<ColoredVertex> ve = new List<ColoredVertex>(odr.Count * 2);
             for (int i = 0; i < odr.Count; i++) {

@@ -106,9 +106,10 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             NPC.aiStyle = -1;
             NPC.width = 80;
             NPC.height = 80;
-            NPC.damage = 75;
+            //普通 / 专家 / 大师 = 78 / 156 / 234,血量 56000 / 112000 / 168000,原版缩放即是
+            NPC.damage = 78;
             DamageReduction = ProphetDirector.BaseDamageReduction;
-            NPC.lifeMax = 55000;
+            NPC.lifeMax = 56000;
             NPC.defense = ProphetDirector.Defense;
             var snd = CEUtils.GetSound("prophet_hurt", maxIns: 1);
             var snd2 = CEUtils.GetSound("prophet_death");

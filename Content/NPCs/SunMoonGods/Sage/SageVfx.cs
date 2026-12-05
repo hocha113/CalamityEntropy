@@ -18,6 +18,12 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         /// <summary>暗色描边,只配真透明贴图</summary>
         public static readonly Color Rim = new(24, 20, 70);
 
+        //先知弹幕的深蓝换色:实体层用 RuneDeep / RuneBlue 走真 alpha,夜空上也托得出轮廓;发光层用 RuneLight / RuneCore 走加法
+        public static readonly Color RuneDeep = new(12, 24, 96);
+        public static readonly Color RuneBlue = new(44, 92, 238);
+        public static readonly Color RuneLight = new(140, 182, 255);
+        public static readonly Color RuneCore = new(222, 236, 255);
+
         //天幕压到深海军蓝,亮色留给本体和弹幕
         public static readonly Color SkyTop = new(5, 7, 22);
         public static readonly Color SkyHorizon = new(26, 22, 70);

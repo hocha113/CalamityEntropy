@@ -119,10 +119,8 @@ namespace CalamityEntropy.Common
 
             if (npc.HasBuff<Koishi>())
                 mult -= 0.2f;
-            if (npc.HasBuff<SoulDisorder>())
-                mult -= 0.12f;
             if (npc.HasBuff<VoidVirus>())
-                mult -= 0.12f;
+                mult -= 0.1f;
             if (npc.Entropy().Decrease20DR > 0)
                 mult -= 0.2f;
 
@@ -131,7 +129,7 @@ namespace CalamityEntropy.Common
 
             // 原灾厄 DR 越高衰减越弱的补偿项已随灾厄 DR 体系移除，倍率直接生效
             if (npc.HasBuff<LifeOppress>())
-                mult -= 0.25f;
+                mult -= 0.15f;
 
             if (mult < 0)
                 mult = 0;
@@ -1183,12 +1181,8 @@ namespace CalamityEntropy.Common
                 }
                 if (player.Entropy().heartOfStorm) {
                     // 2026-08-31 平衡案:重做为命中目标时召唤闪电,内置冷却1秒,基础伤害800
-                    if (source is not Projectile srcProj || srcProj.type != ModContent.ProjectileType<ElectricLaser>()) {
-                        if (CECooldowns.CheckBMProc("HeartOfStormBolt", 60)) {
-                            int boltDamage = (int)player.GetTotalDamage(DamageClass.Generic).ApplyTo(800);
-                            Projectile.NewProjectile(player.GetSource_FromThis(), npc.Center - new Vector2(0, 480), Vector2.Zero, ModContent.ProjectileType<ElectricLaser>(), boltDamage, 0, player.whoAmI, npc.Center.X, npc.Center.Y, 0);
-                        }
-                    }
+                    if (source is not Projectile srcProj || srcProj.type != ModContent.ProjectileType<HeartOfStormThunderBolt>())
+                        HeartOfStormThunderBolt.TrySummon(player, npc);
                 }
             }
         }

@@ -12,33 +12,36 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
     {
         /// <summary>破沙登场</summary>
         Entrance = 0,
-        /// <summary>选招连接段,沙中巡航</summary>
+        /// <summary>选招连接段:一阶段沙中巡航,二阶段起空中游弋</summary>
         Hub = 1,
         /// <summary>60% 血转二阶段</summary>
         PhaseShift = 2,
-        /// <summary>10% 血锁血喷白,赶往场地中央</summary>
+        /// <summary>25% 血转三阶段,放出龙卷风</summary>
         FinaleShift = 3,
         /// <summary>死亡演出</summary>
         Death = 4,
         /// <summary>脱战下潜</summary>
         Despawn = 5,
 
-        /// <summary>跳跃追逐(C):浅沙游弋后三次扑跳,二阶段追加合拢龙卷</summary>
-        LeapChase = 10,
-        /// <summary>跳跃冲刺(A):空中对齐后三次水平冲刺,末冲撒毒针</summary>
-        LeapDash = 11,
-        /// <summary>沙鲨冲击(B):悬在斜上方结一圈沙鲨再发射</summary>
-        SharkBarrage = 12,
-        /// <summary>甲虫炸弹(D):跃起抛炸弹,弧顶俯冲砸地溅起沙弹</summary>
-        BeetleBombs = 13,
-        /// <summary>鲨卷风:三阶段唯一的招,打到战斗结束</summary>
-        Sharknado = 14,
+        /// <summary>一阶段 1:沙下疾游到玩家前方远处,连跳两次大弧,入沙时散射毒牙</summary>
+        SandLeap = 10,
+        /// <summary>一阶段 2:露头放五对合拢的禁戒旋风</summary>
+        TwisterPincer = 11,
+        /// <summary>一阶段 3:绕玩家盘旋,三波两排带缺口的沙鲨墙</summary>
+        SharkWall = 12,
+        /// <summary>一、二阶段 4:雷暴,二阶段追加两道追踪的金色大闪电</summary>
+        Thunderstorm = 13,
+        /// <summary>二阶段 1:战吼后三次 60 格长冲刺</summary>
+        TripleDash = 14,
+        /// <summary>二阶段 2:紫色轮廓盘旋,能量球连发沙漠幽魂诅咒后胀爆,本体眼冒金星</summary>
+        SpiritCurse = 15,
+        /// <summary>二阶段 3:蓝色轮廓蓄力,放出追逐 9 秒的蓝色大电球</summary>
+        StormOrb = 16,
     }
 
     /// <summary>
-    /// 拍点都是 Timer 的区间,不设会清零 Timer 的拍子枚举,客户端只靠过线的 Timer 就能重放
-    /// 运动助手各端都跑,弹幕、骰点和锁向只在权威端做
-    /// 运动的几何与节拍先在离线模拟里跑过(Doc/plans/2026-11-11-sandsea-dragon/tools/boss/sim.py),改这里的助手要同步改那边再跑一遍
+    /// 拍点都是 Timer 的区间,子阶段用过线的 Combo 与 BeatMark,客户端只靠过线的事实就能重放
+    /// 运动助手各端都跑,弹幕、骰点、锁向和换子阶段只在权威端做
     /// </summary>
     public abstract class SandseaStateBase : CEBossStateBase<SandseaStateContext>
     {
@@ -47,18 +50,32 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public override string StateName => StateIndex.ToString();
         public override int TimeoutFrames => SandseaDirector.AttackTimeoutFrames;
 
-        /// <summary>本招起手时头部想待的沙中位置,连接段朝它游并停在那里</summary>
+        /// <summary>本招起手时头部想待的位置,连接段朝它游并停在那里;一阶段在沙里,二阶段起在空中</summary>
         public virtual Vector2 AnchorFor(SandseaStateContext ctx) {
+            if (ctx.Phase >= 2) {
+                return ctx.Target.Center + new Vector2(ctx.SideDir * SandseaDirector.AirAnchorOffset.X, SandseaDirector.AirAnchorOffset.Y);
+            }
             float x = ctx.Target.Center.X + ctx.SideDir * 420f;
             return new Vector2(x, SurfaceAt(ctx, x) + SandseaDirector.CruiseDepth);
         }
 
         /// <summary>上一帧的 Timer,拍点按越过判定,客户端收养计时跳帧也不漏拍</summary>
         private int lastTimer = -1;
+        /// <summary>本地已经放过一次性表现的子阶段号</summary>
+        private int cuedCombo = int.MinValue;
+        /// <summary>本地已经做过一次性运动设置的子阶段号</summary>
+        private int sightCombo = int.MinValue;
 
         public override void OnEnter(SandseaStateContext ctx) {
             base.OnEnter(ctx);
             lastTimer = -1;
+            cuedCombo = int.MinValue;
+            sightCombo = int.MinValue;
+            //客户端的换态包里已经带着本招的事实,只权威端清
+            if (IsServer) {
+                ctx.Combo = 0;
+                ctx.BeatMark = 0;
+            }
         }
 
         public sealed override IVaultState<SandseaStateContext> OnUpdate(SandseaStateContext ctx) {
@@ -81,6 +98,40 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         /// <summary>本帧 Timer 刚越过 beat</summary>
         protected bool At(int beat) => lastTimer < beat && Timer >= beat;
 
+        /// <summary>本帧刚越过子阶段内的第 offset 帧</summary>
+        protected bool AtPhase(SandseaStateContext ctx, int offset) => At(ctx.BeatMark + offset);
+
+        /// <summary>子阶段已经过的帧数</summary>
+        protected int PhaseTime(SandseaStateContext ctx) => Timer - ctx.BeatMark;
+
+        /// <summary>权威端换子阶段,BeatMark 记本帧,决策点同步</summary>
+        protected void SetPhase(SandseaStateContext ctx, int combo) {
+            if (!IsServer) {
+                return;
+            }
+            ctx.Combo = combo;
+            ctx.BeatMark = Timer;
+            MarkNetUpdate(ctx);
+        }
+
+        /// <summary>本端第一次看到这个子阶段时返回真,不论是否过了宽限;出手初速这类运动上的一次性设置挂在这里</summary>
+        protected bool FirstSight(SandseaStateContext ctx) {
+            if (sightCombo == ctx.Combo) {
+                return false;
+            }
+            sightCombo = ctx.Combo;
+            return true;
+        }
+
+        /// <summary>本端第一次看到这个子阶段时返回真,一次性的音效与粒子挂在这里;中途加入且已过宽限的不补放</summary>
+        protected bool CueEnter(SandseaStateContext ctx) {
+            if (cuedCombo == ctx.Combo) {
+                return false;
+            }
+            cuedCombo = ctx.Combo;
+            return PhaseTime(ctx) <= CueCatchUpGrace;
+        }
+
         protected static IVaultState<SandseaStateContext> EndAttack(SandseaStateContext ctx) => new SandseaHubState();
 
         /// <summary>服务端生成敌对弹幕,伤害传普通档基值,客户端返回 -1</summary>
@@ -101,13 +152,16 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
 
         /// <summary>本体在目标的哪一侧,±1</summary>
         protected static int SideOfTarget(SandseaStateContext ctx) => ctx.Npc.Center.X >= ctx.Target.Center.X ? 1 : -1;
+
+        /// <summary>玩家的前进方向,几乎不动时取本体所在的一侧</summary>
+        protected static int AheadOfTarget(SandseaStateContext ctx) {
+            float vx = ctx.Target.velocity.X;
+            return Math.Abs(vx) > SandseaDirector.LeapAheadMinSpeed ? Math.Sign(vx) : ctx.SideDir;
+        }
         #endregion
 
         #region 运动助手
-        /// <summary>
-        /// 当前航向:平时取速度方向,几乎静止时取头的朝向
-        /// 上一帧在悬停或平移跟随时也取朝向:那时的速度只是跟着玩家平移,拿它当航向头会倒着轧过自己的脖子
-        /// </summary>
+        /// <summary>当前航向:平时取速度方向,几乎静止或上一帧在悬停时取头的朝向</summary>
         protected static float Heading(SandseaStateContext ctx) {
             NPC npc = ctx.Npc;
             if (ctx.Held) {
@@ -138,8 +192,8 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         }
 
         /// <summary>
-        /// 沙里朝目标点游并停在那里:身体被物块挡着,转弯半径收紧,临近时半径跟着距离收小,螺旋收拢到目标上而不是绕圈
-        /// 离沙面太近时不许再往上,巡航不冒头;人在空中(洞穴)时先落回沙里
+        /// 沙里朝目标点游:身体被物块挡着,转弯半径收紧,到点后以低速绕着它游,不停死
+        /// 离沙面太近时把期望航向连续地压回水平,不在深度门槛上来回抽;人在空中时先落回沙里
         /// </summary>
         protected static void Swim(SandseaStateContext ctx, Vector2 target, float speed, float accel = 0.8f) {
             NPC npc = ctx.Npc;
@@ -151,23 +205,25 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
             float dist = diff.Length();
             float desired = dist > 1f ? diff.ToRotation() : Heading(ctx);
             float depth = npc.Center.Y - SandseaTerrain.Surface(npc.Center.X, npc.Center.Y);
-            if (depth < SandseaDirector.MinSwimDepth && MathF.Sin(desired) < 0f) {
-                //压成略朝下的水平方向
-                desired = MathF.Cos(desired) >= 0f ? 0.25f : MathHelper.Pi - 0.25f;
+            float lift = -MathF.Sin(desired);
+            if (lift > 0f) {
+                //朝上的分量按离门槛的深度线性削掉,越浅越平
+                float keep = MathHelper.Clamp((depth - SandseaDirector.MinSwimDepth) / SandseaDirector.SwimDepthBlend, 0f, 1f);
+                Vector2 d = desired.ToRotationVector2();
+                d.Y = MathHelper.Lerp(0.25f, d.Y, keep);
+                desired = d.ToRotation();
             }
-            float k = MathHelper.Clamp(dist / 110f, 0.08f, 1f);
-            float radius = MathHelper.Clamp(dist * 0.5f, 12f, SandseaDirector.BuriedTurnRadius);
+            float k = MathHelper.Clamp(dist / 110f, SandseaDirector.SwimMinSpeedRatio, 1f);
+            float radius = MathHelper.Clamp(dist * 0.5f, SandseaDirector.SwimMinRadius, SandseaDirector.BuriedTurnRadius);
             SteerHeading(ctx, desired, speed * k, accel, radius);
         }
 
         /// <summary>
         /// 沿过 stop、方向 dir 的航道驶入:朝航道上前方 look 远的点追,横向偏差收敛后头就顺着 dir
-        /// 离 stop 不到 slow 时从 cruise 收到 glide,过了 stop 只沿航道慢慢前滑,不回头
+        /// 离 stop 不到 slow 时从 cruise 收到 glide,过了 stop 只沿航道慢慢前滑
         /// </summary>
-        /// <param name="along">本体沿航道方向超过 stop 的距离,还没到是负的</param>
-        /// <param name="lateral">本体到航道的横向距离</param>
         protected static void ApproachLane(SandseaStateContext ctx, Vector2 stop, Vector2 dir, float cruise, float glide, out float along, out float lateral,
-            float radius = SandseaDirector.TurnRadius, float slow = 260f, float look = SandseaDirector.LaneLookahead) {
+            float radius = SandseaDirector.TurnRadius, float slow = 260f, float look = 200f) {
             NPC npc = ctx.Npc;
             Vector2 rel = npc.Center - stop;
             along = Vector2.Dot(rel, dir);
@@ -180,12 +236,24 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         }
 
         protected static void ApproachLane(SandseaStateContext ctx, Vector2 stop, Vector2 dir, float cruise, float glide,
-            float radius = SandseaDirector.TurnRadius, float slow = 260f, float look = SandseaDirector.LaneLookahead)
+            float radius = SandseaDirector.TurnRadius, float slow = 260f, float look = 200f)
             => ApproachLane(ctx, stop, dir, cruise, glide, out _, out _, radius, slow, look);
 
         /// <summary>
+        /// 绕 center 转圈:沿切线走,离圆周太远就往里、太近就往外偏,偏角封顶 1.1 弧度,转向不小于看得见的转弯半径
+        /// spin 为 +1 时角度递增(屏幕上顺时针),-1 反之
+        /// </summary>
+        protected static void Orbit(SandseaStateContext ctx, Vector2 center, float radius, float speed, int spin, float accel = 0.6f) {
+            NPC npc = ctx.Npc;
+            Vector2 rel = npc.Center - center;
+            float r = Math.Max(rel.Length(), 1f);
+            float tangent = rel.ToRotation() + spin * MathHelper.PiOver2;
+            float correction = spin * MathHelper.Clamp((r - radius) / radius * 2.2f, -1.1f, 1.1f);
+            SteerHeading(ctx, tangent + correction, speed, accel, SandseaDirector.TurnRadius);
+        }
+
+        /// <summary>
         /// 破沙上浮前的潜行段:先在 x 正下方的深处就位,最后 RiseLeadFrames 帧沿过 x 的竖直线往上游
-        /// 这样出沙时头朝上、横坐标对准 x,后面按固定圆弧转向的招式才能落在预定位置上
         /// </summary>
         /// <param name="until">潜行段结束的 Timer</param>
         protected void RiseLine(SandseaStateContext ctx, float x, int until) {
@@ -198,22 +266,12 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
                 SandseaDirector.TightTurnRadius, 120f, SandseaDirector.TightLookahead);
         }
 
-        /// <summary>头朝正上方上浮到 topY,速度按剩余帧数算,保证 riseBy 那一帧前到;沙里用急的转弯半径</summary>
-        protected void RiseTo(SandseaStateContext ctx, float topY, int riseBy) {
-            float need = (ctx.Npc.Center.Y - topY) / Math.Max(1f, riseBy - Timer);
-            SteerHeading(ctx, -MathHelper.PiOver2, MathHelper.Clamp(need, SandseaDirector.RiseSpeedMin, SandseaDirector.RiseSpeedMax), 1.6f,
-                InSand(ctx) ? SandseaDirector.BuriedTurnRadius : SandseaDirector.TurnRadius);
-        }
-
-        /// <summary>
-        /// 在随玩家平移的参考系里操舵的前一半:把上一帧叠上去的牵连速度扣掉,剩下的才是自身速度
-        /// 操舵之后用 AddCarry 叠回本帧的牵连速度
-        /// </summary>
+        /// <summary>在随玩家平移的参考系里操舵的前一半:把上一帧叠上去的牵连速度扣掉</summary>
         protected static void DropCarry(SandseaStateContext ctx) {
             ctx.Npc.velocity -= ctx.CarryPrev;
         }
 
-        /// <summary>把参考系的速度叠到自身速度上,身体轨迹随参考系一起平移,路径形状在玩家看来不变</summary>
+        /// <summary>把参考系的速度叠到自身速度上,身体轨迹随参考系一起平移</summary>
         protected static void AddCarry(SandseaStateContext ctx, Vector2 frame) {
             float length = frame.Length();
             if (length > SandseaDirector.CarryMax) {
@@ -239,17 +297,16 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
                 return;
             }
             if (ctx.Held) {
-                //刚离开悬停:只留沿身体轴向的速度,横向的跟随速度丢掉,否则头会横着拖过自己的脖子
+                //刚离开悬停:只留沿身体轴向的速度,横向的跟随速度丢掉
                 Vector2 facing = npc.rotation.ToRotationVector2();
                 npc.velocity = facing * Vector2.Dot(npc.velocity, facing);
             }
             Ballistic(ctx);
-            //空中把横向速度慢慢收掉,落点不至于飘得太远
             npc.velocity.X *= 0.985f;
         }
 
         /// <summary>与目标保持相对静止,整条身体随头部平移</summary>
-        protected static void HoldAt(SandseaStateContext ctx, Vector2 offset, float stiffness = 0.12f, float lerp = 0.3f, float maxSpeed = SandseaDirector.BarrageHoldSpeed) {
+        protected static void HoldAt(SandseaStateContext ctx, Vector2 offset, float stiffness = 0.12f, float lerp = 0.3f, float maxSpeed = 26f) {
             ctx.Mode = SandseaMoveMode.HoldRelative;
             ctx.HoldOffset = offset;
             ctx.HoldStiffness = stiffness;
@@ -257,37 +314,30 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
             ctx.HoldMaxSpeed = maxSpeed;
         }
 
-        /// <summary>从 from 起跳、弧顶高 apex、下落段穿过 through 的弹道初速,横向速度封顶,够不着时落在半路</summary>
-        protected static Vector2 LeapVelocity(Vector2 from, Vector2 through, float apex, float gravity, float maxHorizontal) {
+        /// <summary>从 from 起跳、弧顶高 apex、下落段穿过 through 的弹道初速,横向速度钳在 [minH, maxH]</summary>
+        protected static Vector2 LeapVelocity(Vector2 from, Vector2 through, float apex, float gravity, float minHorizontal, float maxHorizontal, int fallbackSign) {
             float rise = Math.Max(0f, from.Y - through.Y);
             float vy = MathF.Sqrt(2f * gravity * apex);
             float tUp = vy / gravity;
             float tDown = MathF.Sqrt(2f * Math.Max(0f, apex - rise) / gravity);
-            float vx = (through.X - from.X) / Math.Max(1f, tUp + tDown);
-            return new Vector2(MathHelper.Clamp(vx, -maxHorizontal, maxHorizontal), -vy);
+            float dx = through.X - from.X;
+            float sign = Math.Abs(dx) > 24f ? Math.Sign(dx) : fallbackSign;
+            float vx = MathHelper.Clamp(Math.Abs(dx) / Math.Max(1f, tUp + tDown), minHorizontal, maxHorizontal);
+            return new Vector2(sign * vx, -vy);
         }
         #endregion
 
         #region 预告声明
-        protected static void DeclareLane(SandseaStateContext ctx, Vector2 start, Vector2 dir, float length, float halfWidth, float strength) {
-            ctx.LaneStart = start;
-            ctx.LaneDir = dir;
-            ctx.LaneLength = length;
-            ctx.LaneHalfWidth = halfWidth;
-            ctx.LaneStrength = strength;
-        }
-
-        protected static void DeclareArc(SandseaStateContext ctx, Vector2 start, Vector2 velocity, float gravity, float strength) {
-            ctx.ArcStart = start;
-            ctx.ArcVelocity = velocity;
-            ctx.ArcGravity = gravity;
-            ctx.ArcStrength = strength;
-        }
-
         /// <summary>破沙预兆:x 处的沙面持续喷涌</summary>
         protected static void DeclareOmen(SandseaStateContext ctx, float x, float strength) {
             ctx.OmenPos = new Vector2(x, SurfaceAt(ctx, x));
             ctx.OmenStrength = strength;
+        }
+
+        /// <summary>外描边,颜色与强度每帧声明</summary>
+        protected static void DeclareOutline(SandseaStateContext ctx, Color color, float strength) {
+            ctx.OutlineColor = color;
+            ctx.OutlineStrength = strength;
         }
         #endregion
     }

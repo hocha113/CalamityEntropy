@@ -1,11 +1,10 @@
-using CalamityEntropy.Content.NPCs.SandseaDragon;
+﻿using CalamityEntropy.Content.NPCs.SandseaDragon;
 using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 {
@@ -17,6 +16,12 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
     public abstract class SandseaSharkBase : SandseaHostileProjectile
     {
         public override string Texture => "Terraria/Images/NPC_" + NPCID.SandShark;
+
+        /// <summary>空中的鲨鱼在任何光照下都要看得清,环境光只取一半</summary>
+        private const float LightKeep = 0.5f;
+        /// <summary>游动时身体左右摆的幅度与角速度,直线飞行也不是一张平移的贴图</summary>
+        public const float SwayAngle = 0.08f;
+        public const float SwayRate = 0.32f;
 
         protected virtual int VariantIndex => (int)Projectile.ai[0] & 3;
 
@@ -40,8 +45,11 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             Projectile.height = 28;
         }
 
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            switch (VariantIndex) {
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => ApplyVariantDebuff(target, VariantIndex);
+
+        /// <summary>环境变体的命中减益,时长不随难度变</summary>
+        public static void ApplyVariantDebuff(Player target, int variant) {
+            switch (variant) {
                 case 1:
                     target.AddDebuffFixed(BuffID.CursedInferno, SandseaDirector.SharkCursedFrames);
                     break;
@@ -54,11 +62,12 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             }
         }
 
-        /// <summary>判定是沿朝向的一条 80x26 的带,比贴图窄一圈</summary>
+        /// <summary>判定是沿朝向的一条带,比贴图窄一圈</summary>
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
             Vector2 dir = Projectile.rotation.ToRotationVector2();
             float point = 0f;
-            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center - dir * 40f, Projectile.Center + dir * 40f, 26f, ref point);
+            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center - dir * SandseaDirector.SharkBandHalfLength,
+                Projectile.Center + dir * SandseaDirector.SharkBandHalfLength, SandseaDirector.SharkBandHalfWidth * 2f, ref point);
         }
 
         public override void OnKill(int timeLeft) {
@@ -70,124 +79,54 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             }
         }
 
-        /// <summary>残影与弹体同一张图;空中的弹幕要在任何光照下都看得清,亮度只取一半环境光</summary>
+        /// <summary>残影与弹体同一张图</summary>
         protected void DrawShark(Color lightColor, bool trail) {
             float opacity = Projectile.Opacity;
             if (opacity <= 0.01f) {
                 return;
             }
-            int npcType = NpcTypeOf(VariantIndex);
-            Main.instance.LoadNPC(npcType);
-            Texture2D tex = TextureAssets.Npc[npcType].Value;
-            int frames = Math.Max(1, Main.npcFrameCount[npcType]);
-            int frameHeight = tex.Height / frames;
-            int frame = (int)(Main.GameUpdateCount / 6 + (uint)Projectile.whoAmI) % frames;
-            Rectangle source = new Rectangle(0, frame * frameHeight, tex.Width, frameHeight);
-            Vector2 origin = source.Size() / 2f;
-            Color color = Color.Lerp(lightColor, Color.White, 0.5f) * opacity;
-
+            Color color = Color.Lerp(lightColor, Color.White, LightKeep) * opacity;
+            float sway = MathF.Sin(Age * SwayRate + Projectile.whoAmI) * SwayAngle;
             if (trail) {
                 for (int i = Projectile.oldPos.Length - 1; i > 0; i--) {
                     if (Projectile.oldPos[i] == Vector2.Zero) {
                         continue;
                     }
                     float t = 1f - i / (float)Projectile.oldPos.Length;
-                    Facing(Projectile.oldRot[i], out float trailRot, out SpriteEffects trailFx);
-                    Main.EntitySpriteDraw(tex, Projectile.oldPos[i] + Projectile.Size / 2f - Main.screenPosition, source, color * (0.35f * t),
-                        trailRot, origin, Projectile.scale * (0.8f + 0.2f * t), trailFx, 0);
+                    DrawSharkSprite(VariantIndex, Projectile.oldPos[i] + Projectile.Size / 2f, Projectile.oldRot[i], Projectile.scale * (0.8f + 0.2f * t), color * (0.35f * t), Projectile.whoAmI);
                 }
             }
-            Facing(Projectile.rotation, out float rotation, out SpriteEffects effects);
-            Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, source, color, rotation, origin, Projectile.scale, effects, 0);
+            DrawSharkSprite(VariantIndex, Projectile.Center, Projectile.rotation + sway, Projectile.scale, color, Projectile.whoAmI);
         }
 
-        private static void Facing(float facing, out float rotation, out SpriteEffects effects) {
+        /// <summary>按朝向角画一只沙鲨,朝右时翻转,背鳍始终朝上;frameSeed 错开各只的游动帧</summary>
+        public static void DrawSharkSprite(int variant, Vector2 worldPos, float facing, float scale, Color color, int frameSeed) {
+            int npcType = NpcTypeOf(variant);
+            Main.instance.LoadNPC(npcType);
+            Texture2D tex = TextureAssets.Npc[npcType].Value;
+            int frames = Math.Max(1, Main.npcFrameCount[npcType]);
+            int frameHeight = tex.Height / frames;
+            int frame = (int)((Main.GameUpdateCount / 6 + (uint)frameSeed) % (uint)frames);
+            Rectangle source = new Rectangle(0, frame * frameHeight, tex.Width, frameHeight);
             bool right = MathF.Cos(facing) > 0f;
-            effects = right ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            rotation = right ? facing : facing + MathHelper.Pi;
+            SpriteEffects effects = right ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+            float rotation = right ? facing : facing + MathHelper.Pi;
+            Main.EntitySpriteDraw(tex, worldPos - Main.screenPosition, source, color, rotation, source.Size() / 2f, scale, effects, 0);
         }
     }
 
     /// <summary>
-    /// 沙鲨冲击的环上沙鲨:先绕本体头部慢转,到点由权威端锁向发射,之后匀速直飞
-    /// ai[0] 低两位是种类、其余是圈上序号,ai[1] 本体下标,ai[2] 出生时距发射的帧数,发射后写成 -1
-    /// 每只都瞄玩家在它发射那一帧的位置;绕圈期间没有判定
-    /// </summary>
-    public class SandseaRingShark : SandseaSharkBase
-    {
-        private int RingIndex => (int)Projectile.ai[0] >> 2;
-        private bool Launched => Projectile.ai[2] < 0f;
-        /// <summary>发射的音效与寿命重置各端只做一次</summary>
-        private bool launchSeen;
-
-        public override bool ShouldUpdatePosition() => Launched;
-
-        public override bool? CanDamage() => Launched && Projectile.Opacity > 0.7f ? null : false;
-
-        public override void AI() {
-            if (Projectile.localAI[1] == 0f) {
-                Projectile.localAI[1] = 1f;
-                Projectile.timeLeft = (int)Math.Max(0f, Projectile.ai[2]) + SandseaDirector.SharkLife + 60;
-            }
-            Projectile.localAI[0]++;
-
-            if (!Launched) {
-                SandseaDragonHead head = OwnerHead(Projectile.ai[1]);
-                if (head == null || head.Context.Dying) {
-                    if (Projectile.owner == Main.myPlayer) {
-                        Projectile.Kill();
-                    }
-                    return;
-                }
-                //圈的转角用本体状态计时,先后生成的沙鲨也等距
-                float angle = RingIndex * MathHelper.TwoPi / SandseaDirector.BarrageSharks + SandseaDirector.SharkRingSpin * head.StateTimer;
-                float grow = MathHelper.Clamp(Age / 24f, 0f, 1f);
-                float radius = SandseaDirector.BarrageRingRadius * (0.35f + 0.65f * (1f - (1f - grow) * (1f - grow)));
-                Projectile.Center = head.NPC.Center + angle.ToRotationVector2() * radius;
-                Projectile.velocity = Vector2.Zero;
-
-                //绕圈时头朝切线,临发射转向玩家
-                Player target = Main.player[head.NPC.target];
-                float left = Projectile.ai[2] - Age;
-                float aim = (target.Center - Projectile.Center).ToRotation();
-                Projectile.rotation = (angle + MathHelper.PiOver2).AngleLerp(aim, Utils.GetLerpValue(16f, 2f, left, true));
-                Projectile.Opacity = MathHelper.Clamp(Age / 20f, 0f, 1f) * 0.8f;
-
-                if (left <= 0f && Projectile.owner == Main.myPlayer) {
-                    Launch(target);
-                }
-                return;
-            }
-
-            if (!launchSeen) {
-                launchSeen = true;
-                Projectile.timeLeft = SandseaDirector.SharkLife;
-                SandseaVfx.Sound(SoundID.Zombie7 with { Volume = 0.6f, PitchVariance = 0.25f, MaxInstances = 5 }, Projectile.Center);
-            }
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            Projectile.Opacity = MathHelper.Clamp(Projectile.Opacity + 0.08f, 0f, MathHelper.Clamp(Projectile.timeLeft / 20f, 0f, 1f));
-        }
-
-        /// <summary>策划写明瞄玩家当前位置:每只在自己发射的那一帧锁向,不取提前量</summary>
-        private void Launch(Player target) {
-            Projectile.velocity = (target.Center - Projectile.Center).SafeNormalize(Vector2.UnitY) * SandseaDirector.SharkLaunchSpeed;
-            Projectile.ai[2] = -1f;
-            Projectile.netUpdate = true;
-        }
-
-        public override bool PreDraw(ref Color lightColor) {
-            DrawShark(lightColor, Launched);
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// 二阶段随冲沙鲨:锁向拍起贴在本体上下的队形位上,与本体排成 > 形一同冲刺,本体收速后沿原航向自己飞出场外
+    /// 二阶段末冲的随行沙鲨:锁向拍起贴在本体上下的队形位上,与本体排成 > 形一同冲刺,本体收速后沿原航向自己飞出场外
     /// ai[0] 种类,ai[1] 本体下标,ai[2] 带符号的队形位;贴位期间位置由各端按本体的声明重算,不过线
     /// 本体起冲之前没有判定
     /// </summary>
     public class SandseaEscortShark : SandseaSharkBase
     {
+        /// <summary>客户端的本体计时可能落后一两帧,出生后的前 12 帧不认松开</summary>
+        private const int HoldGrace = 12;
+        /// <summary>本体速度超过它就算在冲刺</summary>
+        private const float DashingSpeed = 12f;
+
         /// <summary>已经松开队形位,各端自己判定</summary>
         private bool released;
         private bool dashing;
@@ -199,14 +138,13 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         public override void AI() {
             if (Projectile.localAI[1] == 0f) {
                 Projectile.localAI[1] = 1f;
-                Projectile.timeLeft = SandseaDirector.DashLockFrames + SandseaDirector.DashFlyFrames + SandseaDirector.EscortExitFrames + 30;
+                Projectile.timeLeft = SandseaDirector.DashWindup + SandseaDirector.DashFly + SandseaDirector.EscortExitFrames + 30;
             }
             Projectile.localAI[0]++;
             SandseaDragonHead head = OwnerHead(Projectile.ai[1]);
             float fade = MathHelper.Clamp(Projectile.timeLeft / 20f, 0f, 1f);
 
-            //客户端的本体计时可能落后一两帧,出生后的前 12 帧不认松开
-            if (!released && head != null && (head.Context.EscortHold || Age < 12f)) {
+            if (!released && head != null && (head.Context.EscortHold || Age < HoldGrace)) {
                 Vector2 dir = head.Context.LockedAngle.ToRotationVector2();
                 int slot = (int)Projectile.ai[2];
                 int rank = Math.Abs(slot);
@@ -215,16 +153,14 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
                 Projectile.velocity = Vector2.Zero;
                 Projectile.rotation = dir.ToRotation();
                 Projectile.Opacity = MathHelper.Clamp(Age / 12f, 0f, 1f) * fade;
-                dashing = head.NPC.velocity.Length() > 12f;
+                dashing = head.NPC.velocity.Length() > DashingSpeed;
                 return;
             }
 
             if (!released) {
                 released = true;
                 dashing = false;
-                Vector2 dir = Projectile.rotation.ToRotationVector2();
-                int phase = head != null ? head.Phase : 2;
-                Projectile.velocity = dir * SandseaDirector.DashSpeed(phase);
+                Projectile.velocity = Projectile.rotation.ToRotationVector2() * SandseaDirector.DashSpeed;
                 Projectile.timeLeft = Math.Min(Projectile.timeLeft, SandseaDirector.EscortExitFrames);
             }
             Projectile.Opacity = MathHelper.Clamp(Projectile.Opacity + 0.1f, 0f, fade);
@@ -236,21 +172,29 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         }
     }
 
-    /// <summary>三阶段从屏幕上方斜落的沙鲨:匀速直线,不追踪,ai[0] 种类</summary>
-    public class SandseaRainShark : SandseaSharkBase
+    /// <summary>三阶段龙卷风喷出的沙鲨:出生即锁向,匀速直飞不追踪,身体左右摆动;ai[0] 种类</summary>
+    public class SandseaTornadoShark : SandseaSharkBase
     {
-        public override int DefaultTimeLeft => SandseaDirector.RainLife;
+        private const int FadeIn = 12;
+        private const int FadeOut = 20;
+
+        public override int DefaultTimeLeft => SandseaDirector.TornadoSharkLife;
 
         public override bool? CanDamage() => Projectile.Opacity > 0.7f ? null : false;
 
         public override void AI() {
             if (Projectile.localAI[1] == 0f) {
                 Projectile.localAI[1] = 1f;
-                Projectile.timeLeft = SandseaDirector.RainLife;
+                Projectile.timeLeft = SandseaDirector.TornadoSharkLife;
             }
             Projectile.localAI[0]++;
             Projectile.rotation = Projectile.velocity.ToRotation();
-            Projectile.Opacity = MathHelper.Clamp(Age / 20f, 0f, 1f) * MathHelper.Clamp(Projectile.timeLeft / 20f, 0f, 1f);
+            Projectile.Opacity = MathHelper.Clamp(Age / FadeIn, 0f, 1f) * MathHelper.Clamp(Projectile.timeLeft / (float)FadeOut, 0f, 1f);
+            if (!Main.dedServ && Main.rand.NextBool(4)) {
+                Dust d = Dust.NewDustPerfect(Projectile.Center - Projectile.velocity * 2f + Main.rand.NextVector2Circular(14f, 14f), DustID.Sand,
+                    -Projectile.velocity * 0.15f, 0, default, Main.rand.NextFloat(0.8f, 1.2f));
+                d.noGravity = true;
+            }
         }
 
         public override bool PreDraw(ref Color lightColor) {

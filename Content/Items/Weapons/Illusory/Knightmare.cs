@@ -27,7 +27,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Illusory
             ItemID.Sets.StaffMinionSlotsRequired[Item.type] = 2;
         }
         public override void SetDefaults() {
-            Item.damage = 175;
+            Item.damage = 200;
             Item.DamageType = DamageClass.Summon;
             Item.width = 36;
             Item.height = 50;
@@ -37,13 +37,13 @@ namespace CalamityEntropy.Content.Items.Weapons.Illusory
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.shoot = ModContent.ProjectileType<IllusoryBladeMinion>();
             Item.shootSpeed = 2f;
-            Item.value = Item.buyPrice(platinum: 2, gold: 40);
             Item.autoReuse = true;
             Item.UseSound = SoundID.Item4;
             Item.noMelee = true;
             Item.buffType = ModContent.BuffType<IllusoryBlade>();
             Item.rare = ModContent.RarityType<VoidPurple>();
-            Item.value = Item.buyPrice(platinum: 2, gold: 40);
+            //买价压到 48 金,重铸便宜
+            Item.value = Item.buyPrice(gold: 48);
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             player.AddBuff(Item.buffType, 5);

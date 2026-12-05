@@ -1,4 +1,5 @@
-﻿using CalamityEntropy.Content.Items.Donator.BreakStar;
+﻿using CalamityEntropy.Content.Items.Accessories;
+using CalamityEntropy.Content.Items.Donator.BreakStar;
 using CalamityEntropy.Content.Items.Weapons;
 using CalamityEntropy.Content.NPCs.Cruiser;
 using CalamityEntropy.Content.Projectiles;
@@ -40,10 +41,10 @@ namespace CalamityEntropy
                 P<VoidshadeHeld>(),
                 P<StarBreakerHeld>()
             };
-            //脱离灾厄:灾厄弹幕条目(FlashBolt)已删除,ElectricLaser 为本模组自有类型
+            //脱离灾厄:灾厄弹幕条目(FlashBolt)已删除,风暴之心落雷为本模组自有类型
             GodheadBlacklist = new()
             {
-                P<ElectricLaser>()
+                P<HeartOfStormThunderBolt>()
             };
             CalVanityItems = new();
             CruiserSpecificDeathProjs = new()

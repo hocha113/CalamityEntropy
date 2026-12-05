@@ -25,8 +25,10 @@ namespace CalamityEntropy.Content.Items.Donator.Jy
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
             ItemID.Sets.StaffMinionSlotsRequired[Item.type] = 1;
         }
+        /// <summary>11.30 去掉成长,固定按原来的满档算</summary>
+        public const int FixedLevel = 11;
         public override void SetDefaults() {
-            Item.damage = 14;
+            Item.damage = GetDamage(FixedLevel);
             Item.DamageType = DamageClass.Summon;
             Item.width = 64;
             Item.height = 64;
@@ -46,9 +48,6 @@ namespace CalamityEntropy.Content.Items.Donator.Jy
         }
         public override bool AllowPrefix(int pre) {
             return false;
-        }
-        public override void UpdateInventory(Player player) {
-            Item.damage = GetDamage(Level());
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             player.AddBuff(Item.buffType, 3);
@@ -72,38 +71,13 @@ namespace CalamityEntropy.Content.Items.Donator.Jy
             11 => 500,
             _ => 500
         };
-        public static int Level() {
-            // 装灾厄走 3.33 细档(含 11 档死档回生),无灾厄保持 4.0 的 11 档形状
-            //死档回生:灾厄在场解锁 11 档,缺席时恒假=4.0 现状
-            if (CECal.DownedCalamitas(false) && CECal.DownedExoMechs(false))
-                return 11;
-            if (CECal.DownedYharon(EDownedBosses.downedCruiser))
-                return 10;
-            if (CECal.DownedDoG(EDownedBosses.downedNihilityTwin))
-                return 9;
-            if (NPC.downedMoonlord)
-                return 8;
-            if (NPC.downedGolemBoss)
-                return 7;
-            if (NPC.downedPlantBoss && CECal.DownedCalamitasClone(true))
-                return 6;
-            if (NPC.downedMechBossAny)
-                return 5;
-            if (Main.hardMode)
-                return 4;
-            if (NPC.downedBoss3)
-                return 3;
-            if (NPC.downedBoss2 || CECal.DownedPerforator || CECal.DownedHiveMind)
-                return 2;
-            if (NPC.downedBoss1 || CECal.DownedDesertScourge || NPC.downedSlimeKing)
-                return 1;
-            return 0;
-        }
+        public static int Level() => FixedLevel;
         public override void AddRecipes() {
             CreateRecipe()
                 .AddIngredient(ItemID.CopperShortsword)
                 .AddIngredient(ItemID.Feather, 2)
                 .AddIngredient(ItemID.Cloud, 8)
+                .AddIngredient<FadingRunestone>()
                 .NearShimmer()
                 .Register();
         }
@@ -316,33 +290,15 @@ namespace CalamityEntropy.Content.Items.Donator.Jy
         public AIStyle aiStyle = AIStyle.FollowOwner;
         public void NextAI() {
             AICounter = 0;
-            int attackStyle = NPC.downedMoonlord ? 2 : (Main.hardMode ? 1 : 0);
-            if (attackStyle == 0) {
-                if (aiStyle == AIStyle.CloseTarget)
-                    aiStyle = AIStyle.Swing;
-                else
-                    aiStyle = AIStyle.CloseTarget;
-            }
-            else if (attackStyle == 1) {
-                if (aiStyle == AIStyle.Dash)
-                    aiStyle = AIStyle.Spin;
-                else if (aiStyle == AIStyle.CloseTarget)
-                    aiStyle = AIStyle.Swing;
-                else if (aiStyle == AIStyle.Swing)
-                    aiStyle = AIStyle.Dash;
-                else
-                    aiStyle = AIStyle.CloseTarget;
-            }
-            else {
-                if (aiStyle == AIStyle.MultiSwing)
-                    aiStyle = AIStyle.Dash;
-                else if (aiStyle == AIStyle.CloseTarget)
-                    aiStyle = AIStyle.MultiSwing;
-                else if (aiStyle == AIStyle.Dash)
-                    aiStyle = AIStyle.Spin;
-                else
-                    aiStyle = AIStyle.CloseTarget;
-            }
+            //招式不再随进度解锁,固定用原月后满档的四段轮换
+            if (aiStyle == AIStyle.MultiSwing)
+                aiStyle = AIStyle.Dash;
+            else if (aiStyle == AIStyle.CloseTarget)
+                aiStyle = AIStyle.MultiSwing;
+            else if (aiStyle == AIStyle.Dash)
+                aiStyle = AIStyle.Spin;
+            else
+                aiStyle = AIStyle.CloseTarget;
         }
         public float csAlpha = 0;
         public int num1 = 1;

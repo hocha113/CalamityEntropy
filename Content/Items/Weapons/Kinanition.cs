@@ -21,8 +21,10 @@ namespace CalamityEntropy.Content.Items.Weapons
         public override bool RangedPrefix() {
             return true;
         }
+        /// <summary>右键雷电之矛的伤害倍率</summary>
+        public const int SpearDamageMult = 3;
         public override void SetDefaults() {
-            Item.damage = 14;
+            Item.damage = 26;
             Item.DamageType = DamageClass.Ranged;
             Item.width = 36;
             Item.height = 110;
@@ -69,7 +71,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             if (player.altFunctionUse == 2) {
                 CEUtils.PlaySound("flashback", 1.2f, position, 8, 0.4f);
                 type = ModContent.ProjectileType<LightningSpear>();
-                Projectile.NewProjectile(source, position, velocity * 3, type, damage * 6, knockback, player.whoAmI);
+                Projectile.NewProjectile(source, position, velocity * 3, type, damage * SpearDamageMult, knockback, player.whoAmI);
             }
             else {
                 SoundEngine.PlaySound(Item.UseSound);
@@ -101,20 +103,10 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
 
         public override void AddRecipes() {
-            if (CECal.CalChainReady(CEID.Item_Barinade, CEID.Item_Barinautical, CEID.Item_Lumenyl, CEID.Item_LifeAlloy)) {
-                CreateRecipe().
-                AddIngredient(CEID.Item_Barinade, 1).
-                AddIngredient(CEID.Item_Barinautical, 1).
-                AddIngredient(CEID.Item_Lumenyl, 20).
-                AddIngredient(CEID.Item_LifeAlloy, 5).
-                AddTile(TileID.MythrilAnvil).
-                Register();
-                return;
-            }
             CreateRecipe()
-                .AddIngredient(ItemID.HallowedRepeater)
-                .AddIngredient(ItemID.ChlorophyteShotbow)
-                .AddIngredient(ItemID.ShroomiteBar, 15)
+                .AddIngredient(ItemID.TitaniumRepeater)
+                .AddIngredient(ItemID.AdamantiteRepeater)
+                .AddIngredient(ItemID.ShroomiteBar, 10)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }
@@ -122,7 +114,8 @@ namespace CalamityEntropy.Content.Items.Weapons
     public class KinanitionSpawn : ModProjectile
     {
         public override void SetDefaults() {
-            Projectile.FriendlySetDefaults(DamageClass.Ranged, false, 3);
+            //水弹命中一次即消散
+            Projectile.FriendlySetDefaults(DamageClass.Ranged, false, 1);
             Projectile.width = Projectile.height = 46;
         }
         public override string Texture => "CalamityEntropy/Assets/Extra/Glow";

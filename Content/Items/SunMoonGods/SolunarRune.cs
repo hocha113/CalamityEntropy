@@ -49,9 +49,10 @@ namespace CalamityEntropy.Content.Items.SunMoonGods
 
         public override void AddRecipes() {
             CreateRecipe()
-                .AddIngredient<DimBearing>(5)
-                .AddIngredient(ItemID.SoulofLight, 5)
-                .AddIngredient(ItemID.SoulofNight, 5)
+                .AddIngredient<DimBearing>(8)
+                .AddIngredient<BlazingSunlight>(15)
+                .AddIngredient<WraithSoulEssence>(15)
+                .AddIngredient(ItemID.LunarBar, 5)
                 .AddTile(TileID.LunarCraftingStation)
                 .Register();
         }

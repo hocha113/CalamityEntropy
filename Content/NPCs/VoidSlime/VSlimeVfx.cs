@@ -1,4 +1,4 @@
-using CalamityEntropy.Content.Particles.CalamityPorts;
+﻿using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault.PRT;
 using System;
 using Terraria;
@@ -73,7 +73,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         /// <summary>天幕上的极光跟着拍点亮一下</summary>
         public static void SkyFlash(float strength) => Skies.VSlimeSkyDrive.PushFlash(strength);
 
-        /// <summary>向四周辸散的尘点</summary>
+        /// <summary>向四周迸散的尘点</summary>
         public static void Scatter(Vector2 pos, int dustType, int count, float minSpeed, float maxSpeed, float scale = 1f) {
             if (Main.dedServ) {
                 return;

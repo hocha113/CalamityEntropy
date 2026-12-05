@@ -6,36 +6,40 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
 {
-    /// <summary>写入 ai[3],0~9 演出与连接段,10 起是招式</summary>
+    /// <summary>写入 ai[3],0~9 演出与连接段,10 起是招式,招式对应原版光之女皇的 ai[0]</summary>
     public enum SunStateIndex
     {
         /// <summary>日出登场</summary>
         Entrance = 0,
-        /// <summary>选招连接段</summary>
+        /// <summary>选招连接段,原版 case 1</summary>
         Hub = 1,
-        /// <summary>转阶段,66% 与 33% 各一次</summary>
+        /// <summary>转二阶段,55%</summary>
         PhaseShift = 2,
+        /// <summary>转三阶段,15%:静止、金光遮蔽、限制圈展开</summary>
+        Ascend = 3,
         /// <summary>死亡演出</summary>
         Death = 4,
         /// <summary>脱战离场</summary>
         Despawn = 5,
 
-        /// <summary>金乌齐飞:一串先散开再回头追击的太阳神鸟</summary>
-        BirdFlock = 10,
-        /// <summary>曜日冲:沿冻结的航道横冲,二阶段起连冲并撒火羽</summary>
-        SolarDash = 11,
-        /// <summary>日冕之舞:以本体为心的多波旋转光芒</summary>
-        CoronaDance = 12,
-        /// <summary>日矛·追猎:环绕玩家逐支锁向的长枪</summary>
-        LanceHunt = 13,
-        /// <summary>日珥绽放:沿固定圆弧展开的火带花瓣</summary>
-        FlareBloom = 14,
-        /// <summary>日矛·天罗:成排平行长枪从各方向扫过</summary>
+        /// <summary>凤凰:替原版七彩矢 case 2,扇形放出后回头追击</summary>
+        Phoenix = 10,
+        /// <summary>猛冲:原版 case 8 / 9,无预警线,偏离水平线不超过 24°</summary>
+        Dash = 11,
+        /// <summary>太阳舞:原版 case 6,三波旋转光柱,大小 ×1.3</summary>
+        SunDance = 12,
+        /// <summary>空灵长枪一:原版 case 4,环绕玩家逐支预判</summary>
+        Lance = 13,
+        /// <summary>永恒彩虹:原版 case 5,19 道螺旋火带</summary>
+        Rainbow = 14,
+        /// <summary>空灵长枪二:原版 case 7,六排长枪墙</summary>
         LanceWall = 15,
-        /// <summary>坠日:头顶蓄出日球砸向锁定落点</summary>
-        Sunfall = 16,
-        /// <summary>炎阳天轮:四道光芒持续旋转并向外撒火羽环</summary>
-        SolarStorm = 17,
+        /// <summary>凤凰环:替原版二阶段七彩矢螺旋 case 12</summary>
+        PhoenixRing = 16,
+        /// <summary>追身长枪:原版二阶段 case 11,从玩家身后按速度预判</summary>
+        LanceChase = 17,
+        /// <summary>超速长枪:三阶段起手与每 10 手一次,18 排金雾长枪墙</summary>
+        Overdrive = 18,
     }
 
     /// <summary>
@@ -85,6 +89,19 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
         /// <summary>本帧 Timer 刚越过 beat</summary>
         protected bool At(int beat) => lastTimer < beat && Timer >= beat;
 
+        /// <summary>本帧越过了 [from, to) 里某个 from + k × interval 的拍,返回 k,没有返回 -1</summary>
+        protected int Every(int from, int to, int interval) {
+            if (interval <= 0) {
+                return -1;
+            }
+            for (int beat = from; beat < to; beat += interval) {
+                if (lastTimer < beat && Timer >= beat) {
+                    return (beat - from) / interval;
+                }
+            }
+            return -1;
+        }
+
         protected static IVaultState<SunStateContext> EndAttack(SunStateContext ctx) => new SunHubState();
 
         /// <summary>服务端生成敌对弹幕,伤害传普通档基值,客户端返回 -1</summary>
@@ -105,16 +122,19 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
             ctx.SlowRadius = slowRadius;
         }
 
-        protected static void HoldAt(SunStateContext ctx, Vector2 offset, float stiffness = 0.12f, float lerp = 0.3f, float maxSpeed = 30f) {
-            ctx.Mode = SunMoveMode.HoldRelative;
-            ctx.HoldOffset = offset;
-            ctx.Stiffness = stiffness;
-            ctx.Accel = lerp;
-            ctx.MoveSpeed = maxSpeed;
-        }
-
         protected static void Direct(SunStateContext ctx) {
             ctx.Mode = SunMoveMode.Direct;
+        }
+
+        /// <summary>原版招内跟随:离目标点超过 40 才按 SimpleFlyMovement 追,倍率照原版各招</summary>
+        protected static void Follow(SunStateContext ctx, Vector2 offset, float speedMult = 1f, float accelMult = 1f) {
+            Direct(ctx);
+            NPC npc = ctx.Npc;
+            Vector2 dest = ctx.Target.Center + offset;
+            if (npc.Distance(dest) > SunDirector.FollowGate) {
+                npc.SimpleFlyMovement(npc.DirectionTo(dest).SafeNormalize(Vector2.Zero) * SunDirector.FollowSpeed * speedMult,
+                    SunDirector.FollowAccel * accelMult);
+            }
         }
 
         /// <summary>施法手臂帧:起收各 5 帧过渡帧,中间是平举帧,区间外垂手</summary>

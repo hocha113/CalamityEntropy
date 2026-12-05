@@ -1,4 +1,4 @@
-using CalamityEntropy.Content.NPCs.SandseaDragon;
+﻿using CalamityEntropy.Content.NPCs.SandseaDragon;
 using InnoVault;
 using Terraria;
 using Terraria.ID;

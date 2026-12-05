@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Fractal
             Item.DamageType = DamageClass.Melee;
             Item.width = 60;
             Item.height = 40;
-            Item.useTime = Item.useAnimation = 26;
+            Item.useTime = Item.useAnimation = 28;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.knockBack = 6;
             Item.value = Item.buyPrice(gold: 60);
@@ -155,7 +155,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Fractal
 
         public bool playHitSound = true;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            target.AddBuff(ModContent.BuffType<CrushDepth>(), 400);
             if (playHitSound) {
                 playHitSound = false;
                 CEUtils.PlaySound("sf_hit", 1, Projectile.Center, volume: CEUtils.WeapSound);

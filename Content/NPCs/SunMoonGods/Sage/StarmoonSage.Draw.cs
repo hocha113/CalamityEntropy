@@ -8,12 +8,11 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
 {
     /// <summary>
-    /// 绘制:星遁落点 → 航道与扇面预告 → 月轮 → 残影 → 骨架本体 → 星辉叠层 → 环身星符 → 嘴前星印 → 死亡星芒
+    /// 绘制:月轮 → 残影 → 骨架本体 → 星辉叠层 → 嘴前星印 → 死亡星芒
     /// 本体是骨架件,走默认批次;残影和星辉用透明度为 0 的染色在默认批次里叠加,骨架渲染器画完带状件会把批次还原成 AlphaBlend
     /// </summary>
     public partial class StarmoonSage
     {
-        private const string MarkTexture = "CalamityEntropy/Content/Items/Armor/Starmoon/StarmoonMark";
         private const float CrestRadius = 150f;
         private const int CrestSegments = 48;
         private const int GhostLifeTicks = 14;
@@ -39,31 +38,24 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             if (NPC.IsABestiaryIconDummy || Context == null) {
                 return false;
             }
-            float shown = Alpha * blinkAlpha;
+            float shown = Alpha;
+            if (shown <= 0.01f) {
+                return false;
+            }
             float time = Main.GlobalTimeWrappedHourly;
             //抖动只是绘制偏移,用时间算而不掷骰,暂停时画面不跳
             Vector2 shake = new Vector2(MathF.Sin(time * 97f), MathF.Cos(time * 71f)) * (5f * Context.ShakeStrength);
             Vector2 center = NPC.Center + shake;
             Vector2 facing = NPC.rotation.ToRotationVector2();
 
-            GodDraw.BeginAdditive();
-            if (Context.BlinkTimer > 0) {
-                DrawBlinkMarker(time);
-            }
-            if (Context.LaneStrength > 0.01f) {
-                DrawLane(time);
-            }
-            if (Context.FanLanes > 0 && Context.FanStrength > 0.01f) {
-                //扇面起点按锁定角算,和星魂的出生点是同一个点,不跟着还在转的头晃
-                DrawFan(center + Context.LockedAngle.ToRotationVector2() * SageDirector.MuzzleDistance);
-            }
-            float crest = CrestGlow * blinkAlpha;
+            float crest = CrestGlow * shown;
             if (crest > 0.01f || Context.CrestPulse > 0.01f) {
-                DrawCrest(center, crest, Context.CrestPulse * blinkAlpha, time);
+                GodDraw.BeginAdditive();
+                DrawCrest(center, crest, Context.CrestPulse * shown, time);
+                GodDraw.End();
             }
-            GodDraw.End();
 
-            if (RigReady && shown > 0.01f) {
+            if (RigReady) {
                 Rig2DDrawContext world = Rig2DDrawContext.World();
                 world.ViewOffset -= shake;
                 DrawGhosts(spriteBatch, world, shown);
@@ -72,24 +64,23 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
                     Rig2DRenderer.DrawAll(spriteBatch, rig, world.Flat(Overlay(SageVfx.StarBlue, BodyGlow * shown)).WithRibbonBlend(PureAdditive));
                 }
             }
-            if (Context.RingSlots > Context.RingFired && shown > 0.01f) {
-                DrawOrbitRunes(center, shown);
-            }
 
-            GodDraw.BeginAdditive();
-            if (Context.RingSlots > Context.RingFired && shown > 0.01f) {
-                DrawOrbitGlow(center, shown, time);
+            bool sigil = CastGlow > 0.02f;
+            bool stars = Context.DeathStars > 0.01f;
+            bool ring = RigReady && ringBone >= 0 && crest > 0.01f;
+            if (sigil || stars || ring) {
+                GodDraw.BeginAdditive();
+                if (ring) {
+                    GodDraw.Centered(GodDraw.Glow, rig.Bones[ringBone].Pos + shake, GodDraw.Add(SageVfx.StarBlue, 0.45f * crest), 0f, 0.9f);
+                }
+                if (sigil) {
+                    DrawSigil(center + facing * SageDirector.MuzzleDistance, CastGlow * shown, time);
+                }
+                if (stars) {
+                    DrawDeathStars(center, Context.DeathStars, time);
+                }
+                GodDraw.End();
             }
-            if (RigReady && ringBone >= 0 && crest > 0.01f) {
-                GodDraw.Centered(GodDraw.Glow, rig.Bones[ringBone].Pos + shake, GodDraw.Add(SageVfx.StarBlue, 0.45f * crest * shown), 0f, 0.9f);
-            }
-            if (CastGlow > 0.02f) {
-                DrawSigil(center + facing * SageDirector.MuzzleDistance, CastGlow * shown, time);
-            }
-            if (Context.DeathStars > 0.01f) {
-                DrawDeathStars(center, Context.DeathStars, time);
-            }
-            GodDraw.End();
             return false;
         }
 
@@ -110,14 +101,12 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         }
 
         #region 发光层(调用前须在加法批次里)
-        /// <summary>
-        /// 月轮:开口朝前的一弯光弧,两端收尖成月牙;阶段越高弧越长,三阶段合成满月的整环
-        /// </summary>
+        /// <summary>月轮:开口朝前的一弯光弧,两端收尖成月牙;二阶段合成整环</summary>
         private void DrawCrest(Vector2 center, float glow, float pulse, float time) {
             int phase = Phase;
             float arc = SageDirector.CrestArc(phase);
             bool full = arc >= MathHelper.TwoPi - 0.01f;
-            float radius = CrestRadius * (1f + 0.08f * (phase - 1) + 0.08f * pulse);
+            float radius = CrestRadius * (1f + 0.12f * (phase - 1) + 0.08f * pulse);
             float start = NPC.rotation + MathHelper.Pi - arc * 0.5f;
             for (int i = 0; i <= CrestSegments; i++) {
                 crestPoints[i] = center + (start + arc * i / CrestSegments).ToRotationVector2() * radius;
@@ -137,60 +126,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             if (pulse > 0.01f) {
                 GodDraw.Centered(GodDraw.Flash, center, GodDraw.Add(SageVfx.StarWhite, pulse), time, 0.6f + 0.8f * pulse);
                 GodDraw.Centered(GodDraw.Star, center, GodDraw.Add(SageVfx.StarBlue, pulse), 0f, 0.5f + 0.9f * pulse);
-            }
-        }
-
-        /// <summary>星遁落点:收缩的环加一颗慢慢变亮的四芒星,从星遁第一帧就在</summary>
-        private void DrawBlinkMarker(float time) {
-            float p = 1f - Context.BlinkTimer / (float)SageDirector.BlinkDuration;
-            Vector2 at = Context.AnchorPos;
-            GodDraw.Centered(GodDraw.BloomRing, at, GodDraw.Add(SageVfx.StarBlue, 0.5f + 0.5f * p), 0f, GodDraw.RingScale(MathHelper.Lerp(90f, 34f, p)));
-            GodDraw.Centered(GodDraw.Star, at, GodDraw.Add(SageVfx.StarWhite, 0.4f + 0.6f * p), time * 0.8f, 0.25f + 0.25f * p);
-            GodDraw.Centered(GodDraw.Glow, at, GodDraw.Add(SageVfx.StarViolet, 0.5f * p), 0f, 1.2f);
-        }
-
-        /// <summary>冲刺航道:底光带、两条边线标出实际扫过的宽度、中线和朝冲刺方向跑的光段</summary>
-        private void DrawLane(float time) {
-            float strength = Context.LaneStrength;
-            Vector2 start = Context.LaneStart;
-            Vector2 dir = Context.LaneDir;
-            float length = Context.LaneLength;
-            Vector2 end = start + dir * length;
-            float half = SageDirector.ChargeLaneWidth * 0.5f;
-            Vector2 edge = dir.RotatedBy(MathHelper.PiOver2) * half;
-
-            GodDraw.Line(start, end, half * 1.25f, GodDraw.Add(SageVfx.StarViolet, 0.18f * strength), 0.1f);
-            GodDraw.Line(start + edge, end + edge, 1.5f, GodDraw.Add(SageVfx.StarBlue, 0.6f * strength), 0.1f);
-            GodDraw.Line(start - edge, end - edge, 1.5f, GodDraw.Add(SageVfx.StarBlue, 0.6f * strength), 0.1f);
-            GodDraw.Line(start, end, 3f, GodDraw.Add(SageVfx.MoonSilver, 0.8f * strength), 0.06f);
-
-            const float Gap = 220f;
-            const float Dash = 90f;
-            for (float d = time * 900f % Gap; d < length - Dash; d += Gap) {
-                Vector2 from = start + dir * d;
-                GodDraw.Line(from, from + dir * Dash, 4f, GodDraw.Add(SageVfx.StarWhite, 0.7f * strength), 0.35f);
-            }
-        }
-
-        /// <summary>星流扇的航线:每道一条中线,外加一条和摆幅等宽的淡光带</summary>
-        private void DrawFan(Vector2 muzzle) {
-            int lanes = Context.FanLanes;
-            float strength = Context.FanStrength;
-            for (int i = 0; i < lanes; i++) {
-                float angle = Context.LockedAngle + (i - (lanes - 1) * 0.5f) * SageDirector.TorrentLaneSpread;
-                Vector2 end = muzzle + angle.ToRotationVector2() * SageDirector.TorrentLaneLength;
-                GodDraw.Line(muzzle, end, SageDirector.TorrentWeaveAmplitude + 14f, GodDraw.Add(SageVfx.StarViolet, 0.14f * strength), 0.08f);
-                GodDraw.Line(muzzle, end, 2.5f, GodDraw.Add(SageVfx.StarBlue, 0.7f * strength), 0.06f);
-            }
-        }
-
-        private void DrawOrbitGlow(Vector2 center, float shown, float time) {
-            int slots = Context.RingSlots;
-            for (int i = Context.RingFired; i < slots; i++) {
-                Vector2 pos = center + (Context.RingAngle + MathHelper.TwoPi * i / slots).ToRotationVector2() * SageDirector.RingSlotRadius;
-                float glow = (0.5f + 0.5f * RingGlow) * shown;
-                GodDraw.Centered(GodDraw.Glow, pos, GodDraw.Add(SageVfx.StarBlue, 0.6f * glow), 0f, 0.42f);
-                GodDraw.Centered(GodDraw.ThinStar, pos, GodDraw.Add(SageVfx.StarWhite, 0.8f * glow), time * 1.5f + i, 0.26f);
             }
         }
 
@@ -224,16 +159,5 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             }
         }
         #endregion
-
-        /// <summary>环身星符的像素本体,走默认批次,尖端朝外</summary>
-        private void DrawOrbitRunes(Vector2 center, float shown) {
-            Texture2D mark = CEUtils.RequestTex(MarkTexture);
-            int slots = Context.RingSlots;
-            for (int i = Context.RingFired; i < slots; i++) {
-                float angle = Context.RingAngle + MathHelper.TwoPi * i / slots;
-                Vector2 pos = center + angle.ToRotationVector2() * SageDirector.RingSlotRadius;
-                Main.spriteBatch.Draw(mark, pos - Main.screenPosition, null, Color.White * shown, angle + MathHelper.PiOver2, mark.Size() / 2f, 1.3f, SpriteEffects.None, 0f);
-            }
-        }
     }
 }

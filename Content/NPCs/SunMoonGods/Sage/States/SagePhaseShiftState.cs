@@ -1,5 +1,5 @@
 ﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core;
-using CalamityEntropy.Content.Projectiles.SunMoonGods;
+using CalamityEntropy.Content.Projectiles.SunMoonGods.Sage;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
@@ -7,8 +7,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
     /// <summary>
-    /// 转阶段:清掉自己的弹幕,收翼聚星,爆闪拍切阶段并把轮换序号归零,全程不可受伤
-    /// 月轮和天上的月亮跟着盈一档,新阶段第一手就是表头的签名招
+    /// 50% 血转二阶段:清掉自己的弹幕,收翼聚星,爆闪拍切阶段,月轮合成整环,全程不可受伤
+    /// 先知转阶段不停手也不归零序号,这里只插一段 100 帧的演出,之后轮换接着原来的槽位走
     /// </summary>
     [VaultState((int)SageStateIndex.PhaseShift, typeof(SageStateContext))]
     public class SagePhaseShiftState : SageStateBase
@@ -19,8 +19,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 
         public override void OnEnter(SageStateContext ctx) {
             base.OnEnter(ctx);
-            ctx.BlinkTimer = 0;
-            GodHostileProjectile.ClearAll(GodKind.Moon);
+            SageProjectiles.ClearAll();
         }
 
         protected override IVaultState<SageStateContext> Run(SageStateContext ctx) {
@@ -50,9 +49,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             }
             if (At(burst)) {
                 if (IsServer) {
-                    ctx.Phase = Math.Min(ctx.Phase + 1, 3);
-                    ctx.AttackIndex = 0;
-                    GodHostileProjectile.ClearAll(GodKind.Moon);
+                    ctx.Phase = 2;
+                    SageProjectiles.ClearAll();
                     MarkNetUpdate(ctx);
                 }
                 ctx.CrestPulse = 1f;

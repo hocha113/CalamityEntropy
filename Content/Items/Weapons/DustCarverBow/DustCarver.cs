@@ -32,10 +32,14 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
             Item.QuickDrawItemWithBloomToWorld(spriteBatch, Color.Red, ref scale, rotation);
             return false;
         }
-        /// <summary>装灾厄走 3.33 的 16 段细档阶梯,无灾厄保持 4.0 常数 6 级</summary>
+        /// <summary>无灾厄时不成长,固定取终灾后(15 级)的面板</summary>
+        public const int SoloLevel = 15;
+        /// <summary>无灾厄时一切进度门都视为已解锁</summary>
+        public static bool FixedStats => !CERef.Has;
+        /// <summary>装灾厄走 3.33 的 16 段细档阶梯,无灾厄固定 SoloLevel</summary>
         public static int GetLevel() {
-            if (!CERef.Has) {
-                return 6;
+            if (FixedStats) {
+                return SoloLevel;
             }
             int Level = 0;
             bool flag = true;
@@ -68,7 +72,30 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
         public override bool CanConsumeAmmo(Item ammo, Player player) {
             return false;
         }
+        /// <summary>无灾厄时整段换成不带等级与解锁条件的说明</summary>
+        private void ReplaceWithSoloTooltip(List<TooltipLine> tooltips) {
+            int insertAt = tooltips.FindIndex(t => t.Mod == "Terraria" && t.Name.StartsWith("Tooltip"));
+            tooltips.RemoveAll(t => t.Mod == "Terraria" && t.Name.StartsWith("Tooltip"));
+            if (insertAt < 0) {
+                insertAt = tooltips.Count;
+            }
+            string[] lines = Mod.GetLocalization("DustCarverSolo").Value.Replace("\r\n", "\n").Split('\n');
+            int offset = 0;
+            foreach (string raw in lines) {
+                string line = raw.Trim();
+                if (line.Length == 0) {
+                    continue;
+                }
+                tooltips.Insert(insertAt + offset, new TooltipLine(Mod, "SoloTooltip" + offset, line));
+                offset++;
+            }
+            tooltips.Add(new TooltipLine(Mod, "Lore", Language.GetOrRegister("Mods.CalamityEntropy.LegendaryAbility.DCarverDia16").Value) { OverrideColor = Color.Crimson });
+        }
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
+            if (FixedStats) {
+                ReplaceWithSoloTooltip(tooltips);
+                return;
+            }
             string Get(string path) {
                 return Mod.GetLocalization($"LegendaryAbility.{path}").Value;
             }
@@ -347,7 +374,7 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
                 }
             }
             if (active) {
-                if (Main.hardMode) {
+                if (Main.hardMode || DustCarver.FixedStats) {
                     SpikeTimer--;
                     if (SpikeTimer <= 10 && SpikeTimer % 2 == 0) {
                         if (Main.myPlayer == Projectile.owner) {
@@ -365,7 +392,7 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
                         SpikeTimer = 32 - dc.LevelNow;
                     }
                 }
-                if (NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3) {
+                if ((NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3) || DustCarver.FixedStats) {
                     if (BoltTimer-- == 1) {
                         if (Main.myPlayer == Projectile.owner) {
                             int type = ModContent.ProjectileType<CarverBolt>();
@@ -510,7 +537,7 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
                 if (oldPos.Count > 24)
                     oldPos.RemoveAt(oldPos.Count - 1);
 
-                if (NPC.downedBoss3 && HomingRange > 0) {
+                if ((NPC.downedBoss3 || DustCarver.FixedStats) && HomingRange > 0) {
                     Homing = float.Lerp(Homing, 12, 0.01f);
                     NPC target = CEUtils.FindTarget_HomingProj(projectile, projectile.Center, HomingRange, (npc) => (projectile.localNPCImmunity[npc] == 0) && CEUtils.GetAngleBetweenVectors(projectile.velocity, (npc.ToNPC().Center - projectile.Center)) < MathHelper.ToRadians(112));
 

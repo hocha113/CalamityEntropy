@@ -23,17 +23,25 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public int PendingState { get; set; } = -1;
         /// <summary>本招从玩家的哪一侧出手,±1</summary>
         public int SideDir { get; set; } = 1;
-        /// <summary>出手前锁死的点:跳跃的落点、盘旋的圆心</summary>
+        /// <summary>出手前锁死的点:盘旋圆心、预告起点等,含义见各状态类注释</summary>
         public Vector2 LockedPoint { get; set; }
-        /// <summary>出手前锁死的初速:跳跃与破沙的弹道</summary>
+        /// <summary>第二个锁死的点,含义见各状态类注释</summary>
+        public Vector2 LockedPoint2 { get; set; }
+        /// <summary>出手前锁死的初速:跳跃的弹道</summary>
         public Vector2 LockedVelocity { get; set; }
-        /// <summary>出手前锁死的角度:冲刺与俯冲的航向、盘旋的起始角</summary>
+        /// <summary>出手前锁死的角度:冲刺航向等</summary>
         public float LockedAngle { get; set; }
+        /// <summary>多拍招式的子阶段,权威端推进</summary>
+        public int Combo { get; set; }
+        /// <summary>当前子阶段开始时的 Timer,子阶段内的拍点都按 Timer - BeatMark 算</summary>
+        public int BeatMark { get; set; }
+        /// <summary>权威端掷好的种子,表现用的确定性随机从这里派生</summary>
+        public int RollSeed { get; set; }
         /// <summary>竞技场中线的世界 X</summary>
         public float ArenaCenterX { get; set; }
         /// <summary>竞技场沙面的世界 Y</summary>
         public float ArenaFloorY { get; set; }
-        /// <summary>边界旋风到中线的距离,三阶段逐帧收窄</summary>
+        /// <summary>边界旋风到中线的距离</summary>
         public float ArenaHalfWidth { get; set; } = SandseaDirector.ArenaHalfWidth;
         /// <summary>死亡演出已开始,CheckDead 拦住真死</summary>
         public bool Dying { get; set; }
@@ -53,23 +61,26 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public float HoldMaxSpeed { get; set; } = 26f;
         /// <summary>身体轨迹所在参考系的速度,悬停跟随玩家时让整条身体一起平移</summary>
         public Vector2 FrameVelocity { get; set; }
-        /// <summary>本帧叠在自身速度上的牵连速度:在随玩家平移的参考系里操舵时用,下一帧操舵前要先扣掉</summary>
+        /// <summary>本帧叠在自身速度上的牵连速度,下一帧操舵前要先扣掉</summary>
         public Vector2 Carry { get; set; }
-        /// <summary>上一帧的牵连速度</summary>
         public Vector2 CarryPrev { get; private set; }
-        /// <summary>本帧整条身体只是随头平移(自己写速度的跟随),速度方向与朝向无关</summary>
+        /// <summary>本帧整条身体只是随头平移,速度方向与朝向无关</summary>
         public bool RigidFollow { get; set; }
-        /// <summary>上一帧在悬停或平移跟随:这时航向要取头的朝向,不能取速度方向,否则头会倒着轧过自己的脖子</summary>
+        /// <summary>上一帧在悬停或平移跟随:这时航向取头的朝向,否则头会倒着轧过自己的脖子</summary>
         public bool Held { get; private set; }
+        /// <summary>本帧不受入沙保速约束(死亡、眩晕这类本来就要停下的拍)</summary>
+        public bool FreeBrake { get; set; }
         #endregion
 
         #region 声明:判定
         /// <summary>接触伤害开关,演出态关掉</summary>
         public bool ContactActive { get; set; } = true;
         public bool Invulnerable { get; set; }
+        /// <summary>本帧减伤,NaN 时用基础值</summary>
+        public float DamageReductionDeclared { get; set; } = float.NaN;
         /// <summary>从尾部数起已经炸掉的节数,死亡演出用</summary>
         public int SegmentsGone { get; set; }
-        /// <summary>随冲沙鲨是否还贴在队形位上,松开后它们沿锁定航向自己飞</summary>
+        /// <summary>随冲沙鲨是否还贴在队形位上</summary>
         public bool EscortHold { get; set; }
         #endregion
 
@@ -80,29 +91,25 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public float Effort { get; set; } = 1f;
         /// <summary>弓身 -1..1,正值朝背侧弯</summary>
         public float Curl { get; set; }
+        /// <summary>仰头角,正值朝背侧仰、负值垂头,弧度,只是绘制偏移</summary>
+        public float HeadTilt { get; set; }
         /// <summary>叠在阶段常态上的背鳍辉光 0..1</summary>
         public float GlowBoost { get; set; }
-        /// <summary>眼部蓝光脉冲 0..1,自衰减</summary>
+        /// <summary>眼部闪光 0..1,自衰减</summary>
         public float EyeFlash { get; set; }
-        /// <summary>冲刺前半身的黄色屏障 0..1</summary>
-        public float Barrier { get; set; }
+        /// <summary>眼部闪光的颜色,随闪光一起衰减完才复位</summary>
+        public Color EyeTint { get; set; } = SandseaVfx.FinGlow;
+        /// <summary>整条龙的外描边,强度为 0 不画</summary>
+        public Color OutlineColor { get; set; }
+        public float OutlineStrength { get; set; }
+        /// <summary>眼冒金星</summary>
+        public bool Stunned { get; set; }
         /// <summary>透明度声明,NaN 时宿主拉回 1</summary>
         public float AlphaDeclared { get; set; } = float.NaN;
         /// <summary>全身抖动 0..1,只是绘制偏移,自衰减</summary>
         public float ShakeStrength { get; set; }
         /// <summary>白色粒子喷涌强度 0..1</summary>
         public float WhiteBurst { get; set; }
-        /// <summary>直线航道预告,LaneStrength 为 0 不画</summary>
-        public Vector2 LaneStart { get; set; }
-        public Vector2 LaneDir { get; set; }
-        public float LaneLength { get; set; }
-        public float LaneHalfWidth { get; set; }
-        public float LaneStrength { get; set; }
-        /// <summary>抛物线弹道预告,ArcStrength 为 0 不画</summary>
-        public Vector2 ArcStart { get; set; }
-        public Vector2 ArcVelocity { get; set; }
-        public float ArcGravity { get; set; }
-        public float ArcStrength { get; set; }
         /// <summary>破沙预兆的沙面喷涌点,OmenStrength 为 0 不喷</summary>
         public Vector2 OmenPos { get; set; }
         public float OmenStrength { get; set; }
@@ -120,26 +127,30 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
             HoldLerp = 0.3f;
             HoldMaxSpeed = 26f;
             FrameVelocity = Vector2.Zero;
+            FreeBrake = false;
 
             ContactActive = true;
             Invulnerable = false;
+            DamageReductionDeclared = float.NaN;
             SegmentsGone = 0;
             EscortHold = false;
 
             JawOpen = 0f;
             Effort = 1f;
             Curl = 0f;
+            HeadTilt = 0f;
             GlowBoost = 0f;
-            Barrier = 0f;
+            OutlineStrength = 0f;
+            Stunned = false;
             AlphaDeclared = float.NaN;
             WhiteBurst = 0f;
-            LaneStrength = 0f;
-            ArcStrength = 0f;
             OmenStrength = 0f;
 
+            //眼光的颜色跟着这一闪走完,闪完才回到背鳍的青蓝
             EyeFlash *= 0.9f;
             if (EyeFlash < 0.02f) {
                 EyeFlash = 0f;
+                EyeTint = SandseaVfx.FinGlow;
             }
             ShakeStrength *= 0.84f;
             if (ShakeStrength < 0.02f) {

@@ -29,6 +29,8 @@ namespace CalamityEntropy.Content.Items.Weapons
             Item.shootSpeed = 16f;
             Item.ArmorPenetration = 100;
             Item.autoReuse = true;
+            //挥砍弹首帧读这个值
+            Item.scale = 0.68f;
         }
 
         public float charge = 0;

@@ -31,7 +31,6 @@ namespace CalamityEntropy.Content.Items.SunMoonGods
                 return null;
             }
             power.StarmoonUsed = true;
-            player.UseHealthMaxIncreasingItem(SunMoonPowerPlayer.LifeBonus);
             player.UseManaMaxIncreasingItem(SunMoonPowerPlayer.ManaBonus);
             return true;
         }

@@ -31,6 +31,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             int nova = SunDirector.DeathNovaFrame;
             npc.life = Math.Max(1, npc.life);
             ctx.Invulnerable = true;
+            ctx.NoContact = true;
             Direct(ctx);
             npc.velocity *= 0.9f;
 

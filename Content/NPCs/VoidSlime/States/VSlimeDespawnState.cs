@@ -1,14 +1,11 @@
-using CalamityEntropy.Content.NPCs.VoidSlime.Core;
+﻿using CalamityEntropy.Content.NPCs.VoidSlime.Core;
 using CalamityEntropy.Content.Projectiles.VoidSlime;
 using InnoVault.StateMachines;
 using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
-    /// <summary>
-    /// 脱战:目标死亡或超出 250 格,本体上升淡出,天幕和引力场一起退场
-    /// 淡出完之前目标回来就按形态回到对应的起点接着打
-    /// </summary>
+    /// <summary>脱战:清场,缩进星门向上游走并淡出,目标回来就回连接段接着打</summary>
     [VaultState((int)VSlimeStateIndex.Despawn, typeof(VSlimeStateContext))]
     public class VSlimeDespawnState : VSlimeStateBase
     {
@@ -18,38 +15,28 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 
         public override void OnEnter(VSlimeStateContext ctx) {
             base.OnEnter(ctx);
-            ctx.BlinkTimer = 0;
             VSlimeHostileProjectile.ClearAll();
         }
 
         protected override IVaultState<VSlimeStateContext> Run(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
-            if (ctx.TargetValid) {
-                return Resume(ctx);
+            //归墟期间不走这里,它自己数脱战
+            if (ctx.TargetValid && IsServer) {
+                return new VSlimeHubState();
             }
             ctx.NoContact = true;
-            ctx.Invulnerable = true;
-            ctx.ArenaFollow = false;
             Direct(ctx);
-            npc.velocity.X *= 0.95f;
-            npc.velocity.Y = MathHelper.Lerp(npc.velocity.Y, -9f, 0.04f);
+            npc.velocity.Y -= 0.35f;
+            npc.velocity *= 0.97f;
             float fade = 1f - VSlimeDirector.Progress(Timer, 30, VSlimeDirector.NoTargetDespawnFrames - 30);
             ctx.AlphaDeclared = fade;
-            ctx.SkyIntensity *= fade;
-            ctx.Shape = ctx.Phase <= VSlimeForm.Pale ? VSlimeShape.Slime : VSlimeShape.Orb;
+            ctx.SkyIntensity = fade;
+            ctx.Squash = -0.2f;
             if (Timer > VSlimeDirector.NoTargetDespawnFrames && IsServer) {
                 npc.active = false;
                 npc.netUpdate = true;
             }
             return null;
-        }
-
-        /// <summary>死兆星阶段没有连接段,从主序星重新演起</summary>
-        private static IVaultState<VSlimeStateContext> Resume(VSlimeStateContext ctx) {
-            if (ctx.Phase >= VSlimeForm.DeathStar) {
-                return new VSlimeMainSequenceState();
-            }
-            return EndAttack(ctx);
         }
     }
 }

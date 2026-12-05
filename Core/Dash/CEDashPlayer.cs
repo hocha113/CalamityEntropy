@@ -132,8 +132,9 @@ namespace CalamityEntropy.Core.Dash
             }
             if (!State.Effect.ExternalMotion) {
                 ApplyVelocity();
-                //dashDelay=-1 只给读原版字段的系统,下一帧原版归零
-                Player.dashDelay = -1;
+                //dashDelay=-1 只给读原版字段的系统,下一帧原版归零;让路的冲刺不写,免得别的冲刺系统误判自己在冲
+                if (!State.Effect.YieldsToOtherDashes)
+                    Player.dashDelay = -1;
                 if (State.Effect.HitsEnemies)
                     SweepHits();
             }
@@ -500,6 +501,9 @@ namespace CalamityEntropy.Core.Dash
         private void ApplyVelocity() {
             float speed = State.CurrentSpeed;
             if (State.Horizontal) {
+                //让路的冲刺只往上补,别的冲刺或跑速已经更快就不压
+                if (State.Effect.YieldsToOtherDashes)
+                    speed = Math.Max(speed, Player.velocity.X * State.Direction.X);
                 Player.velocity.X = State.Direction.X * speed;
                 if (State.Effect.DampVertical && !Player.controlJump)
                     Player.velocity.Y *= VerticalDampingPerFrame();

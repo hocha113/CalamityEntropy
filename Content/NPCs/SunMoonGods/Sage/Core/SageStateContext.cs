@@ -1,4 +1,5 @@
-﻿using CalamityEntropy.Core.AI;
+﻿using CalamityEntropy.Content.NPCs.Prophet.Core;
+using CalamityEntropy.Core.AI;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
 {
@@ -9,8 +10,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         Hold,
         /// <summary>朝目标点飞,带减速带</summary>
         HoverTo,
-        /// <summary>与目标保持相对静止</summary>
-        HoldRelative,
         /// <summary>状态自己写速度</summary>
         Direct,
     }
@@ -29,23 +28,24 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
     /// <summary>事实字段要过线,声明每帧清回默认,漏声明就回到无害值</summary>
     public class SageStateContext : CEBossStateContext
     {
+        public SageStateContext() {
+            //照搬先知:序号初值 -1,第一次选招自增后落在 0 号槽
+            AttackIndex = ProphetDirector.AttackIndexStart;
+        }
+
         public StarmoonSage Owner { get; set; }
 
         #region 事实:过线
-        /// <summary>连接段开头选定的下一招,-1 为无</summary>
-        public int PendingState { get; set; } = -1;
-        /// <summary>侧向 ±1,每手翻转</summary>
-        public int SideDir { get; set; } = 1;
-        /// <summary>星遁落点</summary>
-        public Vector2 AnchorPos { get; set; }
-        /// <summary>出手前锁死的角度,冲刺航向和扇面中线都存这里</summary>
+        /// <summary>冲刺类招式锁定的航向,锁向那一拍当场过线</summary>
         public float LockedAngle { get; set; }
-        /// <summary>整招的基准方位,起手时定一次,之后各拍按它推算</summary>
-        public float BaseAngle { get; set; }
-        /// <summary>大于 0 正在星遁</summary>
-        public int BlinkTimer { get; set; }
-        public int NoContactTimer { get; set; }
-        /// <summary>死亡演出已开始,CheckDead 拦住真死</summary>
+        /// <summary>权威端每次瞬移加一,客户端据此认成瞬移而不是失步</summary>
+        public int TeleportSeq { get; set; }
+        public Vector2 TeleportPos { get; set; }
+        /// <summary>尾杀已开始,CheckDead 拦住真死,随后的死亡演出才真正结算</summary>
+        public bool InFinale { get; set; }
+        /// <summary>尾杀可见区的圆心,涌雾期间跟着玩家,涌满后钉死</summary>
+        public Vector2 FinaleCenter { get; set; }
+        /// <summary>死亡演出已开始</summary>
         public bool Dying { get; set; }
         public bool DeathFinished { get; set; }
         #endregion
@@ -56,8 +56,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         public float MoveSpeed { get; set; }
         public float Accel { get; set; } = 0.1f;
         public float SlowRadius { get; set; } = 120f;
-        public Vector2 HoldOffset { get; set; }
-        public float Stiffness { get; set; } = 0.12f;
         public SageFaceMode Face { get; set; }
         public float FaceAngle { get; set; }
         #endregion
@@ -83,24 +81,12 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         public float AlphaDeclared { get; set; } = float.NaN;
         /// <summary>全身抖动 0..1,只是绘制偏移,自衰减</summary>
         public float ShakeStrength { get; set; }
-        /// <summary>冲刺航道预告,LaneStrength 为 0 不画</summary>
-        public Vector2 LaneStart { get; set; }
-        public Vector2 LaneDir { get; set; }
-        public float LaneLength { get; set; }
-        public float LaneStrength { get; set; }
-        /// <summary>星流扇的航线预告:道数和强度,中线读 LockedAngle</summary>
-        public int FanLanes { get; set; }
-        public float FanStrength { get; set; }
-        /// <summary>星环:总槽数和已经打出去的颗数,剩下的由宿主画在身周</summary>
-        public int RingSlots { get; set; }
-        public int RingFired { get; set; }
-        /// <summary>0 号槽当前的方位角,状态按它生成星符,宿主按它画</summary>
-        public float RingAngle { get; set; }
-        public float RingGlow { get; set; }
         /// <summary>死亡演出从体内迸出的星芒强度 0..1</summary>
         public float DeathStars { get; set; }
         /// <summary>天幕存在强度 0..1,出场和退场由状态编排</summary>
         public float SkyIntensity { get; set; } = 1f;
+        /// <summary>尾杀白雾浓度 0..1,由尾杀状态按 Timer 推出,各端一致</summary>
+        public float FogStrength { get; set; }
         #endregion
 
         public override void BeginFrameDefaults() {
@@ -109,7 +95,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
             MoveSpeed = 0f;
             Accel = 0.1f;
             SlowRadius = 120f;
-            Stiffness = 0.12f;
             Face = SageFaceMode.Target;
 
             ContactWindow = false;
@@ -120,14 +105,9 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
             BodyGlow = 0f;
             CastGlow = 0f;
             AlphaDeclared = float.NaN;
-            LaneStrength = 0f;
-            FanLanes = 0;
-            FanStrength = 0f;
-            RingSlots = 0;
-            RingFired = 0;
-            RingGlow = 0f;
             DeathStars = 0f;
             SkyIntensity = 1f;
+            FogStrength = 0f;
 
             CrestPulse *= 0.9f;
             if (CrestPulse < 0.02f) {

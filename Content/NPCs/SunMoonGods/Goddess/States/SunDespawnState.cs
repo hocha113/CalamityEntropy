@@ -25,6 +25,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 return new SunHubState();
             }
             Direct(ctx);
+            ctx.NoContact = true;
             npc.velocity.Y -= 0.35f;
             npc.velocity *= 0.97f;
             float fade = 1f - SunDirector.Progress(Timer, 30, SunDirector.NoTargetDespawnFrames - 30);

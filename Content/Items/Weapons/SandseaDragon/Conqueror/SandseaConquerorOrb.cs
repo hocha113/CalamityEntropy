@@ -16,9 +16,9 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
     /// </summary>
     public class SandseaConquerorOrb : ModProjectile
     {
-        public const float DamageMult = 0.5f;           //伤害占面板的比例,策划原文
-        public const float Speed = 12f;                 //轴向速度,像素/帧
-        private const int Life = 54;                    //寿命,帧,射程约 648 像素
+        public const float DamageMult = 1f;             //伤害占面板的比例,11.30 由 50% 提到 100%
+        public const float Speed = 24f;                 //轴向速度,像素/帧,11.30 翻倍
+        private const int Life = 81;                    //寿命,帧,射程约 1944 像素,11.30 射程翻三倍
         private const int MaxHits = 4;                  //穿透 3 次即可命中 4 次,策划原文
         private const int HitCooldown = 30;             //局部无敌帧,策划原文
         private const float PierceDecay = 0.8f;         //每命中一次伤害乘 0.8,策划原文 20% 衰减

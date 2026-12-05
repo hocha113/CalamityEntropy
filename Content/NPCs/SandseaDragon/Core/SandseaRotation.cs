@@ -3,16 +3,21 @@ using InnoVault.StateMachines;
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
 {
     /// <summary>
-    /// 策划定死的顺序 C A C B C D,一二阶段同表,没有随机也没有替补
-    /// 转阶段时序号归零,三阶段不走表
-    /// 只权威端调
+    /// 策划定死的顺序 1 2 1 3 1 4:一阶段一张表,二、三阶段共用一张表,没有随机也没有替补
+    /// 转阶段时序号归零;只权威端调
     /// </summary>
     public static class SandseaRotation
     {
-        private static readonly SandseaStateIndex[] Table =
+        private static readonly SandseaStateIndex[] Phase1 =
         {
-            SandseaStateIndex.LeapChase, SandseaStateIndex.LeapDash, SandseaStateIndex.LeapChase,
-            SandseaStateIndex.SharkBarrage, SandseaStateIndex.LeapChase, SandseaStateIndex.BeetleBombs,
+            SandseaStateIndex.SandLeap, SandseaStateIndex.TwisterPincer, SandseaStateIndex.SandLeap,
+            SandseaStateIndex.SharkWall, SandseaStateIndex.SandLeap, SandseaStateIndex.Thunderstorm,
+        };
+
+        private static readonly SandseaStateIndex[] Phase2 =
+        {
+            SandseaStateIndex.TripleDash, SandseaStateIndex.SpiritCurse, SandseaStateIndex.TripleDash,
+            SandseaStateIndex.StormOrb, SandseaStateIndex.TripleDash, SandseaStateIndex.Thunderstorm,
         };
 
         public static SandseaStateBase Create(SandseaStateIndex state)
@@ -20,9 +25,10 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
 
         /// <summary>取表里当前一格并推进序号</summary>
         public static SandseaStateIndex Pick(SandseaStateContext ctx) {
-            int slot = ((ctx.AttackIndex % Table.Length) + Table.Length) % Table.Length;
-            ctx.AttackIndex = (slot + 1) % Table.Length;
-            return Table[slot];
+            SandseaStateIndex[] table = ctx.Phase >= 2 ? Phase2 : Phase1;
+            int slot = ((ctx.AttackIndex % table.Length) + table.Length) % table.Length;
+            ctx.AttackIndex = (slot + 1) % table.Length;
+            return table[slot];
         }
     }
 }

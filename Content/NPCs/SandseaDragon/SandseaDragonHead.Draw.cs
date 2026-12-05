@@ -1,18 +1,18 @@
+﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
+using CalamityEntropy.Core.Graphics;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
 using Terraria;
-using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon
 {
     /// <summary>
     /// 表现层,纯本地:整条身体由头部按尾到头的顺序集中绘制,走物块之后的那一层,埋进沙里的部分被物块挡住
-    /// 航道与弹道预告画在物块之上,由 SandseaOverlaySystem 调 DrawOverlay
-    /// 抖动只是绘制偏移,判定盒不动
+    /// 轮廓垫在身体下面,眼光与眩晕金星画在身体上面;抖动只是绘制偏移,判定盒不动
     /// </summary>
     public partial class SandseaDragonHead
     {
@@ -24,7 +24,23 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
         private static Asset<Texture2D>[] pieceTex;
         private static Asset<Texture2D>[] glowTex;
         private static Asset<Texture2D> jawTex;
+
+        /// <summary>金星的颜色、个数由 Director 定;绕转椭圆的半轴与离头顶的高度</summary>
+        private static readonly Color StunGold = new Color(255, 226, 96);
+        private static readonly Vector2 StunOrbit = new Vector2(48f, 14f);
+        private const float StunHeight = 64f;
+        /// <summary>每颗金星身后的尾迹点数与角距</summary>
+        private const int StunTrail = 3;
+        private const float StunTrailStep = 0.2f;
+        /// <summary>轮廓外环与内环的不透明度</summary>
+        private const float OutlineOuterAlpha = 0.4f;
+        private const float OutlineInnerAlpha = 0.85f;
+
         private bool tailWasBuried;
+        private bool wasBuried;
+        private bool buriedKnown;
+        /// <summary>大喷溅的冷却帧,纯本地</summary>
+        private int breachCooldown;
 
         private static void EnsureTextures() {
             if (pieceTex != null) {
@@ -59,11 +75,21 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             //头与尾尖穿过沙面时各溅一次
             bool buried = SandseaTerrain.Buried(NPC.Center);
             bool tailBuried = SandseaTerrain.Buried(Joints[SandseaDirector.SegmentCount]);
+            if (breachCooldown > 0) {
+                breachCooldown--;
+            }
             if (buriedKnown && Alpha > 0.3f) {
+                //贴着沙面游时头会在沙面上下反复穿,冷却内只放小沙花,不连环炸沙
                 if (buried != wasBuried) {
-                    SandseaVfx.SandBurst(NPC.Center, 2.2f, NPC.velocity * 0.25f);
-                    SandseaVfx.BreachSound(NPC.Center);
-                    SandseaVfx.Shake(NPC.Center, 3f, 1600f);
+                    if (breachCooldown <= 0) {
+                        SandseaVfx.SandBurst(NPC.Center, 2.2f, NPC.velocity * 0.25f);
+                        SandseaVfx.BreachSound(NPC.Center);
+                        SandseaVfx.Shake(NPC.Center, 3f, 1600f);
+                        breachCooldown = SandseaDirector.BreachCooldown;
+                    }
+                    else {
+                        SandseaVfx.SandBurst(NPC.Center, 0.5f, NPC.velocity * 0.2f);
+                    }
                 }
                 if (tailBuried != tailWasBuried) {
                     SandseaVfx.SandBurst(Joints[SandseaDirector.SegmentCount], 1.2f, NPC.velocity * 0.15f);
@@ -122,11 +148,17 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             EnsureTextures();
             Vector2 shake = Context.ShakeStrength > 0f ? Main.rand.NextVector2Circular(1f, 1f) * (7f * Context.ShakeStrength) : Vector2.Zero;
             int visible = SandseaDirector.SegmentCount - Context.SegmentsGone;
+            if (Outline > 0.01f && visible > 0) {
+                DrawOutline(spriteBatch, screenPos, shake, visible);
+            }
             for (int seg = visible - 1; seg >= 0; seg--) {
                 DrawSegment(spriteBatch, screenPos, seg, shake);
             }
             if (visible > 0) {
-                DrawHeadLights(screenPos, shake);
+                DrawHeadLights(shake);
+                if (StunShown > 0.02f) {
+                    DrawStunStars(shake);
+                }
             }
             return false;
         }
@@ -145,23 +177,36 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             return Color.Lerp(light, Color.White, 0.18f * exposed) * Alpha;
         }
 
+        /// <summary>一节贴图的落点、旋转、原点与翻转,本体与轮廓共用</summary>
+        private void SegmentPose(int seg, Vector2 shake, Vector2 screenPos, out Vector2 pos, out float rotation, out Vector2 origin, out SpriteEffects effects) {
+            Texture2D tex = pieceTex[seg].Value;
+            rotation = SegmentDrawRotation(seg, out bool flip);
+            Vector2 front = SandseaDirector.JointFront[seg];
+            origin = flip ? new Vector2(tex.Width - front.X, front.Y) : front;
+            effects = flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+            pos = (seg == 0 ? HeadAnchor : Joints[seg]) + shake - screenPos;
+        }
+
+        /// <summary>下颌的落点,闭合时与原图逐像素一致</summary>
+        private void JawPose(Vector2 shake, Vector2 screenPos, float rotation, SpriteEffects effects, out Vector2 pos, out float jawRotation, out Vector2 origin) {
+            Texture2D jaw = jawTex.Value;
+            Vector2 hinge = SandseaDirector.JawHinge;
+            bool flip = effects == SpriteEffects.FlipHorizontally;
+            origin = flip ? new Vector2(jaw.Width - hinge.X, hinge.Y) : hinge;
+            jawRotation = rotation + JawOpen * SandseaDirector.JawMaxOpen * (flip ? 1f : -1f);
+            pos = SegmentPoint(0, hinge) + shake - screenPos;
+        }
+
         private void DrawSegment(SpriteBatch spriteBatch, Vector2 screenPos, int seg, Vector2 shake) {
             Texture2D tex = pieceTex[seg].Value;
-            float rotation = SegmentDrawRotation(seg, out bool flip);
-            Vector2 front = SandseaDirector.JointFront[seg];
-            Vector2 origin = flip ? new Vector2(tex.Width - front.X, front.Y) : front;
-            SpriteEffects effects = flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            Vector2 pos = Joints[seg] + shake - screenPos;
+            SegmentPose(seg, shake, screenPos, out Vector2 pos, out float rotation, out Vector2 origin, out SpriteEffects effects);
             float exposed = SegmentExposed(seg);
             Color color = SegmentLight(seg, exposed);
 
             if (seg == 0) {
-                //下颌压在头骨下面,绕转轴张合,闭合时与原图逐像素一致
-                Texture2D jaw = jawTex.Value;
-                Vector2 hinge = SandseaDirector.JawHinge;
-                Vector2 jawOrigin = flip ? new Vector2(jaw.Width - hinge.X, hinge.Y) : hinge;
-                float open = JawOpen * SandseaDirector.JawMaxOpen * (flip ? 1f : -1f);
-                spriteBatch.Draw(jaw, SegmentPoint(0, hinge) + shake - screenPos, null, color, rotation + open, jawOrigin, NPC.scale, effects, 0f);
+                //下颌压在头骨下面,绕转轴张合
+                JawPose(shake, screenPos, rotation, effects, out Vector2 jawPos, out float jawRotation, out Vector2 jawOrigin);
+                spriteBatch.Draw(jawTex.Value, jawPos, null, color, jawRotation, jawOrigin, NPC.scale, effects, 0f);
             }
 
             spriteBatch.Draw(tex, pos, null, color, rotation, origin, NPC.scale, effects, 0f);
@@ -180,125 +225,114 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
                 flash.A = 0;
                 spriteBatch.Draw(tex, pos, null, flash, rotation, origin, NPC.scale, effects, 0f);
             }
-
-            //冲刺屏障:前半身蔽一层薄薄的黄光
-            if (Barrier > 0.02f && seg <= 1 && exposed > 0f) {
-                Color shell = SandseaVfx.Forbidden * (0.4f * Barrier * Alpha * exposed);
-                shell.A = 0;
-                spriteBatch.Draw(tex, pos, null, shell, rotation, origin, NPC.scale, effects, 0f);
-            }
         }
 
-        /// <summary>眼部蓝光与冲刺屏障的弧光,都是光,进加法批次</summary>
-        private void DrawHeadLights(Vector2 screenPos, Vector2 shake) {
-            float eye = Math.Max(Context.EyeFlash, Glow * 0.35f) * Alpha;
-            if (eye <= 0.02f && Barrier <= 0.02f) {
+        /// <summary>
+        /// 整条龙的柔和外描边:VDRimHalo 把每节贴图涂成描边色的实心剪影,在屏幕空间绕圈错开叠画,本体压在上面只留外圈
+        /// 外环 OutlineTaps 抽、半径 OutlineRadius 淡,内环 OutlineInnerTaps 抽、半径 OutlineInnerRadius 实;着色器缺失就不画
+        /// </summary>
+        private void DrawOutline(SpriteBatch spriteBatch, Vector2 screenPos, Vector2 shake, int visible) {
+            Effect halo = CEEffectAssets.VDRimHalo?.Value;
+            if (halo == null) {
                 return;
             }
-            //头埋在物块里时不画光,理由同 SegmentExposed
-            if (SandseaTerrain.Buried(Joints[0])) {
-                return;
-            }
-            if (Barrier > 0.02f) {
-                //纯加法的黄在亮天空上会被冲成白,先垫两道带 alpha 的实色弧,屏障才读得出是黄的
-                Vector2 shield = Joints[0] + shake;
-                float facing = SegmentAngles[0];
-                GodDraw.BeginStraightAlpha();
-                GodDraw.RingStrip(TextureAssets.MagicPixel.Value, shield, 128f, 4f, GodDraw.Straight(SandseaVfx.Forbidden, 0.8f * Barrier * Alpha), facing - 1.05f, 2.1f, 28);
-                GodDraw.RingStrip(TextureAssets.MagicPixel.Value, shield, 116f, 2f, GodDraw.Straight(new Color(255, 150, 40), 0.6f * Barrier * Alpha), facing - 0.85f, 1.7f, 24);
-                GodDraw.End();
-            }
-            GodDraw.BeginAdditive();
-            if (eye > 0.02f) {
-                Vector2 eyePos = EyeWorld + shake;
-                GodDraw.Centered(GodDraw.Glow, eyePos, GodDraw.Add(SandseaVfx.FinGlow, 0.9f * eye), 0f, 0.16f + 0.5f * Context.EyeFlash);
-                if (Context.EyeFlash > 0.05f) {
-                    GodDraw.Centered(GodDraw.ThinStar, eyePos, GodDraw.Add(Color.White, Context.EyeFlash), 0f, new Vector2(1.6f, 0.5f) * (0.3f + 0.7f * Context.EyeFlash));
-                    GodDraw.Centered(GodDraw.ThinStar, eyePos, GodDraw.Add(SandseaVfx.FinGlow, Context.EyeFlash), MathHelper.PiOver2, new Vector2(1.1f, 0.4f) * (0.3f + 0.7f * Context.EyeFlash));
+            float strength = MathHelper.Clamp(Outline, 0f, 1f) * Alpha;
+            float pulse = 0.9f + 0.1f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5f);
+            spriteBatch.EnterShaderRegion(BlendState.AlphaBlend, halo);
+            GraphicsDevice gd = Main.instance.GraphicsDevice;
+            gd.Textures[1] = CEExtraAssets.TurbulentNoise ?? CEUtils.getExtraTex("TurbulentNoise");
+            gd.SamplerStates[1] = SamplerState.LinearWrap;
+            for (int ring = 0; ring < 2; ring++) {
+                bool outer = ring == 0;
+                int taps = outer ? SandseaDirector.OutlineTaps : SandseaDirector.OutlineInnerTaps;
+                float radius = outer ? SandseaDirector.OutlineRadius : SandseaDirector.OutlineInnerRadius;
+                float opacity = (outer ? OutlineOuterAlpha : OutlineInnerAlpha) * strength * pulse;
+                for (int seg = visible - 1; seg >= 0; seg--) {
+                    if (SegmentExposed(seg) <= 0f) {
+                        continue;
+                    }
+                    Texture2D tex = pieceTex[seg].Value;
+                    SegmentPose(seg, shake, screenPos, out Vector2 pos, out float rotation, out Vector2 origin, out SpriteEffects effects);
+                    ApplySilhouette(halo, tex, OutlineColor, opacity);
+                    for (int i = 0; i < taps; i++) {
+                        Vector2 off = (MathHelper.TwoPi * (i + (outer ? 0.5f : 0f)) / taps).ToRotationVector2() * radius;
+                        spriteBatch.Draw(tex, pos + off, null, Color.White, rotation, origin, NPC.scale, effects, 0f);
+                    }
+                    if (seg == 0) {
+                        JawPose(shake, screenPos, rotation, effects, out Vector2 jawPos, out float jawRotation, out Vector2 jawOrigin);
+                        ApplySilhouette(halo, jawTex.Value, OutlineColor, opacity);
+                        for (int i = 0; i < taps; i++) {
+                            Vector2 off = (MathHelper.TwoPi * (i + (outer ? 0.5f : 0f)) / taps).ToRotationVector2() * radius;
+                            spriteBatch.Draw(jawTex.Value, jawPos + off, null, Color.White, jawRotation, jawOrigin, NPC.scale, effects, 0f);
+                        }
+                    }
                 }
             }
-            if (Barrier > 0.02f) {
-                Vector2 center = Joints[0] + shake;
-                float angle = SegmentAngles[0];
-                float flicker = 0.85f + 0.15f * MathF.Sin(Main.GlobalTimeWrappedHourly * 30f);
-                GodDraw.RingStrip(GodDraw.SoftLine, center, 128f, 10f, GodDraw.Add(SandseaVfx.Forbidden, 0.9f * Barrier * flicker), angle - 1.05f, 2.1f, 28);
-                GodDraw.RingStrip(GodDraw.SoftLine, center, 112f, 6f, GodDraw.Add(SandseaVfx.SandLight, 0.5f * Barrier), angle - 0.8f, 1.6f, 24);
-                GodDraw.Centered(GodDraw.Glow, center + angle.ToRotationVector2() * 96f, GodDraw.Add(SandseaVfx.Forbidden, 0.35f * Barrier), angle, new Vector2(0.5f, 1.1f));
+            spriteBatch.ExitShaderRegion();
+            gd.Textures[1] = null;
+        }
+
+        /// <summary>VDRimHalo 当纯色剪影用:关掉侵蚀、热色与闪光,只留颜色乘 alpha</summary>
+        private static void ApplySilhouette(Effect halo, Texture2D tex, Color color, float opacity) {
+            halo.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly);
+            halo.Parameters["uOpacity"]?.SetValue(opacity);
+            halo.Parameters["uColor"]?.SetValue(color.ToVector3());
+            halo.Parameters["uHotColor"]?.SetValue(color.ToVector3());
+            halo.Parameters["uHeat"]?.SetValue(0f);
+            halo.Parameters["uFlash"]?.SetValue(0f);
+            halo.Parameters["uErode"]?.SetValue(0f);
+            halo.Parameters["uNoiseScroll"]?.SetValue(Vector2.Zero);
+            halo.Parameters["uRadialScroll"]?.SetValue(0f);
+            halo.Parameters["uRadialMix"]?.SetValue(0f);
+            halo.Parameters["uFrameCenter"]?.SetValue(new Vector2(0.5f));
+            halo.Parameters["uImageSize"]?.SetValue(tex.Size());
+            halo.CurrentTechnique.Passes[0].Apply();
+        }
+
+        /// <summary>眼部闪光,是光,进加法批次;头埋在物块里时不画</summary>
+        private void DrawHeadLights(Vector2 shake) {
+            float eye = Math.Max(Context.EyeFlash, Glow * 0.35f) * Alpha;
+            if (eye <= 0.02f || SandseaTerrain.Buried(Joints[0])) {
+                return;
+            }
+            Color tint = Context.EyeTint;
+            GodDraw.BeginAdditive();
+            Vector2 eyePos = EyeWorld + shake;
+            GodDraw.Centered(GodDraw.Glow, eyePos, GodDraw.Add(tint, 0.9f * eye), 0f, 0.16f + 0.5f * Context.EyeFlash);
+            if (Context.EyeFlash > 0.05f) {
+                GodDraw.Centered(GodDraw.ThinStar, eyePos, GodDraw.Add(Color.White, Context.EyeFlash), 0f, new Vector2(1.6f, 0.5f) * (0.3f + 0.7f * Context.EyeFlash));
+                GodDraw.Centered(GodDraw.ThinStar, eyePos, GodDraw.Add(tint, Context.EyeFlash), MathHelper.PiOver2, new Vector2(1.1f, 0.4f) * (0.3f + 0.7f * Context.EyeFlash));
             }
             GodDraw.End();
         }
-        #endregion
 
-        #region 预告层(物块之上)
-        /// <summary>航道与弹道预告,用带 alpha 的橙红实色画,亮沙地和亮天空上都看得见</summary>
-        internal void DrawOverlay(SpriteBatch spriteBatch) {
-            if (Context == null) {
-                return;
-            }
-            Texture2D pixel = TextureAssets.MagicPixel.Value;
-            Rectangle one = new Rectangle(0, 0, 1, 1);
-            Color warn = new Color(255, 96, 40);
-
-            if (Context.LaneStrength > 0.01f) {
-                float s = MathHelper.Clamp(Context.LaneStrength, 0f, 1f);
-                Vector2 dir = Context.LaneDir.SafeNormalize(Vector2.UnitX);
-                Vector2 normal = new Vector2(-dir.Y, dir.X);
-                float rotation = dir.ToRotation();
-                Vector2 start = Context.LaneStart - Main.screenPosition;
-                float half = Context.LaneHalfWidth;
-                //淡底加两条向前滚动的虚线边
-                spriteBatch.Draw(pixel, start, one, warn * (0.12f * s), rotation, new Vector2(0f, 0.5f), new Vector2(Context.LaneLength, half * 2f), SpriteEffects.None, 0f);
-                const float Dash = 34f;
-                const float Gap = 22f;
-                float scroll = Main.GlobalTimeWrappedHourly * 220f % (Dash + Gap);
-                for (float d = scroll - Dash; d < Context.LaneLength; d += Dash + Gap) {
-                    float from = Math.Max(d, 0f);
-                    float to = Math.Min(d + Dash, Context.LaneLength);
-                    if (to <= from) {
-                        continue;
+        /// <summary>
+        /// 眼冒金星:几颗金星在头顶的斜椭圆上绕转,转到前面的大而亮、转到后面的小而暗,各拖一条短尾迹
+        /// 星体用真 alpha 的白星贴图染金,亮沙地上也读得出;外加一层很淡的加法辉光
+        /// </summary>
+        private void DrawStunStars(Vector2 shake) {
+            Texture2D star = GodDraw.StarSolid;
+            Texture2D glow = GodDraw.Glow;
+            Vector2 crown = Joints[0] + shake + new Vector2(0f, -StunHeight);
+            float shown = StunShown * Alpha;
+            for (int k = 0; k < SandseaDirector.StunStars; k++) {
+                float angle = StunPhase + k * MathHelper.TwoPi / SandseaDirector.StunStars;
+                for (int j = StunTrail; j >= 0; j--) {
+                    float a = angle - j * StunTrailStep;
+                    float depth = MathF.Sin(a) * 0.5f + 0.5f;
+                    Vector2 pos = crown + new Vector2(MathF.Cos(a) * StunOrbit.X, MathF.Sin(a) * StunOrbit.Y);
+                    float fade = (1f - j / (float)(StunTrail + 1)) * shown * (0.45f + 0.55f * depth);
+                    //白星贴图 326 像素,前面的星约 36 像素、后面的约 21 像素
+                    float scale = (0.065f + 0.045f * depth) * (j == 0 ? 1f : 0.75f);
+                    Main.EntitySpriteDraw(star, pos - Main.screenPosition, null, StunGold * fade, a * 1.5f, star.Size() / 2f, scale, SpriteEffects.None, 0);
+                    if (j == 0) {
+                        Color halo = StunGold * (0.4f * fade);
+                        halo.A = 0;
+                        Main.EntitySpriteDraw(glow, pos - Main.screenPosition, null, halo, 0f, glow.Size() / 2f, 0.12f + 0.06f * depth, SpriteEffects.None, 0);
                     }
-                    float fade = 1f - from / Context.LaneLength * 0.7f;
-                    Color c = warn * (0.85f * s * fade);
-                    for (int side = -1; side <= 1; side += 2) {
-                        spriteBatch.Draw(pixel, start + dir * from + normal * (half * side), one, c, rotation, new Vector2(0f, 0.5f), new Vector2(to - from, 4f), SpriteEffects.None, 0f);
-                    }
-                }
-            }
-
-            if (Context.ArcStrength > 0.01f) {
-                float s = MathHelper.Clamp(Context.ArcStrength, 0f, 1f);
-                Vector2 v = Context.ArcVelocity;
-                float g = Context.ArcGravity;
-                //落回起点高度以下一截就停
-                for (int t = 4; t < 220; t += 4) {
-                    Vector2 p = Context.ArcStart + v * t + new Vector2(0f, 0.5f * g * t * t);
-                    if (p.Y > Context.ArcStart.Y + 120f) {
-                        break;
-                    }
-                    Vector2 tangent = v + new Vector2(0f, g * t);
-                    float fade = 1f - t / 220f * 0.6f;
-                    spriteBatch.Draw(pixel, p - Main.screenPosition, one, warn * (0.8f * s * fade), tangent.ToRotation(), new Vector2(0.5f, 0.5f), new Vector2(14f, 5f), SpriteEffects.None, 0f);
                 }
             }
         }
         #endregion
-    }
-
-    /// <summary>物块画完后补画沙海冥龙的预告层</summary>
-    public class SandseaOverlaySystem : ModSystem
-    {
-        public override void PostDrawTiles() {
-            int type = ModContent.NPCType<SandseaDragonHead>();
-            if (!NPC.AnyNPCs(type)) {
-                return;
-            }
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
-            foreach (NPC npc in Main.ActiveNPCs) {
-                if (npc.type == type && npc.ModNPC is SandseaDragonHead head) {
-                    head.DrawOverlay(Main.spriteBatch);
-                }
-            }
-            Main.spriteBatch.End();
-        }
     }
 }

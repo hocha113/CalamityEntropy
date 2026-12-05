@@ -1,7 +1,9 @@
 ﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Sage;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Fx;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using System;
 using Terraria;
 using Terraria.ModLoader;
@@ -21,9 +23,9 @@ namespace CalamityEntropy.Content.Skies
     }
 
     /// <summary>
-    /// 星月贤者的天幕:深海军蓝渐变底、缓慢漂移的星云、闪烁的星点,上方一轮月亮随阶段从新月盈成满月
-    /// 跨 0 切片,画在调用方背景矩阵空间;可见强度 = opacity × GodSkyDrive.Moon.Intensity
-    /// 月相是亮盘上叠一块底色暗盘,暗盘随阶段移开
+    /// 星月贤者的天幕:深海军蓝渐变底、缓慢漂移的星云、闪烁的星点,上方一轮月全食
+    /// 月亮由 SageEclipse 着色器画:暗铜红月面带临边昏暗与月海,一侧边缘透出橙光,盘外一圈长短不一的细日冕丝
+    /// 跨 0 切片,画在调用方背景矩阵空间;可见强度 = opacity × GodSkyDrive.Moon.Intensity;尾杀时星空随白雾浓度渐隐
     /// </summary>
     public class StarmoonSky : CESkyBase
     {
@@ -32,6 +34,10 @@ namespace CalamityEntropy.Content.Skies
         private const int GradientBands = 40;
         private const int StarCount = 90;
         private const float TileTintAmount = 0.25f;
+        /// <summary>月半径按屏高折算</summary>
+        private const float MoonRadius = 0.085f;
+        /// <summary>垫在月亮后面的暗红大气晕</summary>
+        private static readonly Color EclipseGlow = new(120, 32, 20);
 
         private struct Star
         {
@@ -43,6 +49,8 @@ namespace CalamityEntropy.Content.Skies
 
         private Star[] stars;
         private int counter;
+        private Asset<Effect> eclipse;
+        private Asset<Texture2D> noise;
 
         private static GodSkyDrive Drive => GodSkyDrive.Moon;
         private float Visible => opacity * Drive.Intensity;
@@ -84,9 +92,10 @@ namespace CalamityEntropy.Content.Skies
             EnsureStars();
             float w = Main.screenWidth;
             float h = Main.screenHeight;
-            float late = MathHelper.Clamp((Drive.Phase - 1f) * 0.5f, 0f, 1f);
+            float late = MathHelper.Clamp(Drive.Phase - 1f, 0f, 1f);
             float flash = Drive.Flash;
             float time = counter / 60f;
+            float fog = SageFogFx.Strength;
             Vector2 camera = CESkyDrawing.RealScreenPosition - Drive.OriginWorldPos;
 
             CESkyDrawing.BeginCallerSpace(sb, BlendState.AlphaBlend, SamplerState.LinearClamp);
@@ -99,41 +108,54 @@ namespace CalamityEntropy.Content.Skies
             }
 
             CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearWrap);
-            DrawNebula(sb, w, h, vis, late, time, camera);
-            DrawStars(sb, w, h, vis, time, camera);
+            DrawNebula(sb, w, h, vis * (1f - 0.6f * fog), late, time, camera);
+            DrawStars(sb, w, h, vis * (1f - fog), time, camera);
 
             //月亮位置只给一点视差
             Vector2 drift = camera * -0.012f;
             drift.X = MathHelper.Clamp(drift.X, -w * 0.12f, w * 0.12f);
             drift.Y = MathHelper.Clamp(drift.Y, -h * 0.05f, h * 0.05f);
             Vector2 moon = new Vector2(w * 0.5f, h * 0.18f) + drift;
-            float radius = h * 0.075f * (1f + 0.25f * late) * (1f + 0.06f * flash);
-            Blit(sb, GodDraw.Glow, moon, GodDraw.Add(SageVfx.StarBlue, (0.22f + 0.2f * late + 0.3f * flash) * vis), 0f, new Vector2(radius * 8f));
-            Blit(sb, GodDraw.Disc, moon, GodDraw.Add(SageVfx.MoonSilver, 0.85f * vis), 0f, new Vector2(radius * 2f));
-            Blit(sb, GodDraw.SoftLight, moon, GodDraw.Add(SageVfx.StarWhite, 0.35f * vis), 0f, new Vector2(radius * 2.2f));
+            float radius = h * MoonRadius * (1f + 0.04f * flash);
+            Blit(sb, GodDraw.Glow, moon, GodDraw.Add(EclipseGlow, (0.18f + 0.08f * late + 0.25f * flash) * vis), 0f, new Vector2(radius * 7f));
+            DrawEclipse(sb, moon, radius, vis, late, flash, time);
 
-            //暗盘:阶段 1 盖住大半成新月,阶段 3 完全移开成满月
-            float cover = MathHelper.Lerp(0.5f, 2.2f, late);
-            if (cover < 2.05f) {
-                CESkyDrawing.BeginCallerSpace(sb, BlendState.AlphaBlend, SamplerState.LinearClamp);
-                Vector2 shadow = moon + new Vector2(-0.82f, -0.57f) * (radius * cover);
-                Color dark = Color.Lerp(SageVfx.SkyTop, horizon, 0.06f);
-                Blit(sb, GodDraw.Disc, shadow, dark * vis, 0f, new Vector2(radius * 2.06f));
-                CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearWrap);
-            }
-
-            //满月的光环和光芒
-            if (late > 0.6f) {
-                float full = (late - 0.6f) / 0.4f;
-                Blit(sb, GodDraw.BloomRing, moon, GodDraw.Add(SageVfx.MoonSilver, 0.5f * full * vis), 0f, new Vector2(radius * 3f / GodDraw.BloomRingVisible));
-                Blit(sb, GodDraw.Flash, moon, GodDraw.Add(SageVfx.StarBlue, 0.3f * full * vis), time * 0.02f, new Vector2(radius * 7f));
-            }
             if (flash > 0.01f) {
-                Blit(sb, GodDraw.Flash, moon, GodDraw.Add(SageVfx.StarWhite, 0.7f * flash * vis), -time * 0.03f, new Vector2(radius * 8f));
+                CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearClamp);
                 sb.Draw(CEUtils.pixelTex, CESkyDrawing.CallerFullscreen, GodDraw.Add(SageVfx.StarBlue, 0.1f * flash * vis));
             }
             CESkyDrawing.RestoreCallerBatch(sb);
         }
+
+        /// <summary>
+        /// 月全食一笔画完:方块边长是 5 个月半径,噪声绑 s1,画完把槽位还回去再重开调用方批次
+        /// 调用方空间被 Zoom 预除过,月半径的真实像素要乘回背景矩阵的缩放,抗锯齿宽度按它算
+        /// </summary>
+        private void DrawEclipse(SpriteBatch sb, Vector2 moon, float radius, float vis, float late, float flash, float time) {
+            eclipse ??= ModContent.Request<Effect>("CalamityEntropy/Assets/Effects/SageEclipse", AssetRequestMode.ImmediateLoad);
+            noise ??= ModContent.Request<Texture2D>("CalamityEntropy/Content/NPCs/SunMoonGods/Sage/Fx/SageFogNoise", AssetRequestMode.ImmediateLoad);
+            Effect fx = eclipse.Value;
+            if (fx == null || !noise.IsLoaded) {
+                return;
+            }
+            float pixels = radius * Main.BackgroundViewMatrix.Zoom.Y;
+            float spin = time * 0.012f;
+            fx.Parameters["uSpin"]?.SetValue(new Vector4(MathF.Cos(spin), MathF.Sin(spin), Frac(time * 0.0035f), Frac(time * 0.0021f)));
+            fx.Parameters["uLook"]?.SetValue(new Vector4(Math.Max(1f, pixels / 1.5f), 0.85f + 0.35f * late, flash, 1f + 0.2f * flash));
+
+            GraphicsDevice gd = Main.instance.GraphicsDevice;
+            sb.End();
+            gd.Textures[1] = noise.Value;
+            gd.SamplerStates[1] = SamplerState.LinearWrap;
+            sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, Main.Rasterizer, fx, CESkyDrawing.BackgroundMatrix());
+            fx.CurrentTechnique.Passes[0].Apply();
+            sb.Draw(CEUtils.pixelTex, moon, null, Color.White * vis, 0f, new Vector2(0.5f), radius * 5f, SpriteEffects.None, 0f);
+            sb.End();
+            gd.Textures[1] = null;
+            CESkyDrawing.OpenCallerBatch(sb);
+        }
+
+        private static float Frac(float v) => v - MathF.Floor(v);
 
         /// <summary>星云铺满屏并按相机做慢视差,采样器是 Wrap,源矩形越界自动续接</summary>
         private static void DrawNebula(SpriteBatch sb, float w, float h, float vis, float late, float time, Vector2 camera) {
@@ -145,6 +167,9 @@ namespace CalamityEntropy.Content.Skies
         }
 
         private void DrawStars(SpriteBatch sb, float w, float h, float vis, float time, Vector2 camera) {
+            if (vis <= 0.004f) {
+                return;
+            }
             Texture2D dot = GodDraw.SoftLight;
             Texture2D cross = GodDraw.Star;
             //整片星点按相机慢漂,越界绕回另一侧

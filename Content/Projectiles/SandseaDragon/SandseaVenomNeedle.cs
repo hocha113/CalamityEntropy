@@ -1,27 +1,35 @@
-using CalamityEntropy.Content.NPCs.SandseaDragon;
+﻿using CalamityEntropy.Content.NPCs.SandseaDragon;
 using CalamityEntropy.Content.NPCs.SandseaDragon.Core;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 {
     /// <summary>
-    /// 毒针:出生时就锁定方向,先悬停蓄势 20 帧,再沿锁定方向从慢到快直飞,碰物块消失,不追踪
-    /// 初速度的方向就是飞行方向;localAI[0] 存活帧,localAI[2] 是否已经飞到过空处
+    /// 毒牙,两种飞法共用一个弹体,出生时就锁定方向,不追踪,命中造成酸性毒液
+    /// ai[0] = ModeFan 入沙散射:立刻飞出,从 6.5 加速到 15;ai[0] = ModeTrail 末冲沿途留下:先悬停蓄势 20 帧,再从 1.6 加速到 15
+    /// 初速度的方向就是飞行方向;碰物块消失,但生在沙里时先让它飞出来再认物块;localAI[0] 存活帧,localAI[2] 是否已经飞到过空处
     /// 贴图尖端朝右上,绘制旋转补 45 度
     /// </summary>
     public class SandseaVenomNeedle : SandseaHostileProjectile
     {
+        public const float ModeFan = 0f;
+        public const float ModeTrail = 1f;
+
         public override int DebuffType => BuffID.Venom;
-        public override int DebuffTime => SandseaDirector.VenomFrames;
+        public override int DebuffTime => SandseaDirector.FangVenomFrames;
         public override int DefaultTimeLeft => SandseaDirector.NeedleLife;
 
+        private bool TrailMode => Projectile.ai[0] == ModeTrail;
         private float Age => Projectile.localAI[0];
-        private bool Charging => Age <= SandseaDirector.NeedleChargeFrames;
+        private int ChargeFrames => TrailMode ? SandseaDirector.NeedleChargeFrames : 0;
+        private bool Charging => Age <= ChargeFrames;
+        private float Accel => TrailMode ? SandseaDirector.NeedleAccel : SandseaDirector.FangAccel;
+        private float MaxSpeed => TrailMode ? SandseaDirector.NeedleMaxSpeed : SandseaDirector.FangMaxSpeed;
+        private int Life => TrailMode ? SandseaDirector.NeedleLife : SandseaDirector.FangLife;
 
         public override void SetStaticDefaults() {
             ProjectileID.Sets.TrailCacheLength[Type] = 8;
@@ -39,7 +47,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             //timeLeft 不过线,首帧各端自己定
             if (Projectile.localAI[1] == 0f) {
                 Projectile.localAI[1] = 1f;
-                Projectile.timeLeft = SandseaDirector.NeedleLife;
+                Projectile.timeLeft = Life;
                 SandseaVfx.Sound(SoundID.Item17 with { Volume = 0.7f, PitchVariance = 0.2f, MaxInstances = 6 }, Projectile.Center);
             }
             Projectile.localAI[0]++;
@@ -47,10 +55,9 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             Projectile.Opacity = MathHelper.Clamp(Age / 10f, 0f, 1f) * MathHelper.Clamp(Projectile.timeLeft / 12f, 0f, 1f);
 
             if (!Charging) {
-                if (Projectile.velocity.Length() < SandseaDirector.NeedleMaxSpeed) {
-                    Projectile.velocity *= SandseaDirector.NeedleAccel;
+                if (Projectile.velocity.Length() < MaxSpeed) {
+                    Projectile.velocity *= Accel;
                 }
-                //末冲贴着地面时针会生在沙里,先让它飞出来,之后再认物块
                 bool buried = SandseaTerrain.Buried(Projectile.Center);
                 if (!buried) {
                     Projectile.localAI[2] = 1f;

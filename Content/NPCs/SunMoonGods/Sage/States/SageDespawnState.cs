@@ -1,5 +1,5 @@
 ﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core;
-using CalamityEntropy.Content.Projectiles.SunMoonGods;
+using CalamityEntropy.Content.Projectiles.SunMoonGods.Sage;
 using InnoVault.StateMachines;
 using Terraria;
 
@@ -15,8 +15,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 
         public override void OnEnter(SageStateContext ctx) {
             base.OnEnter(ctx);
-            ctx.BlinkTimer = 0;
-            GodHostileProjectile.ClearAll(GodKind.Moon);
+            SageProjectiles.ClearAll();
         }
 
         protected override IVaultState<SageStateContext> Run(SageStateContext ctx) {

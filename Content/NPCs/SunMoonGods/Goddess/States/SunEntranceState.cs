@@ -21,6 +21,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             NPC npc = ctx.Npc;
             int burst = SunDirector.EntranceBurstFrame;
             ctx.Invulnerable = true;
+            ctx.NoContact = true;
             Direct(ctx);
 
             if (Timer < burst) {

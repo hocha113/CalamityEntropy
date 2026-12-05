@@ -207,7 +207,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Fractal
             }
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            target.AddBuff(ModContent.BuffType<ElementalMix>(), 400);
+            target.AddBuff(BuffID.Daybreak, 300);
             if (playHitSound || Projectile.ai[0] == 0) {
                 playHitSound = false;
                 CEUtils.PlaySound("sf_hit", 1, Projectile.Center, volume: CEUtils.WeapSound);

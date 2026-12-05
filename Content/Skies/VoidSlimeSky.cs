@@ -21,7 +21,7 @@ namespace CalamityEntropy.Content.Skies
 
         /// <summary>存在强度 0..1,和天空件的淡入包络相乘成可见强度</summary>
         public static float Intensity { get; private set; }
-        /// <summary>压黑程度 0..1,死兆星阶段拉满,极光随它燄灭</summary>
+        /// <summary>压黑程度 0..1,尾杀拉满,极光随它熄灭</summary>
         public static float Darkness { get; private set; }
         /// <summary>拍点闪光 0..1,自衰减</summary>
         public static float Flash { get; private set; }
@@ -116,9 +116,9 @@ namespace CalamityEntropy.Content.Skies
     }
 
     /// <summary>
-    /// 虚空史莱姆的天幕:太阳消失,深空渐变底、闪烁的星点和偏紫的极光,死兆星阶段整片压黑
+    /// 虚空史莱姆的天幕:太阳消失,深空渐变底上铺紫色星云与一条斜贯的银河(亮带、暗尘带、密集小星),再加闪烁的星点和偏紫的极光
+    /// 尾杀时整片压黑、极光熄灭,让星系成为全场最亮的东西;时间静止由宿主在各端钉住
     /// 跨 0 切片,画在调用方背景矩阵空间;可见强度 = opacity × VSlimeSkyDrive.Intensity
-    /// 苍白形态不开天幕,破壳拍起由状态声明的强度驱动
     /// </summary>
     public class VoidSlimeSky : CESkyBase
     {
@@ -191,12 +191,74 @@ namespace CalamityEntropy.Content.Skies
             }
 
             CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearWrap);
+            DrawNebula(sb, w, h, vis * (1f - 0.75f * dark), time, camera);
+            DrawGalaxyBand(sb, w, h, vis * (1f - 0.6f * dark), time, camera, false);
+            CESkyDrawing.BeginCallerSpace(sb, BlendState.AlphaBlend, SamplerState.LinearClamp);
+            DrawGalaxyBand(sb, w, h, vis * (1f - 0.6f * dark), time, camera, true);
+            CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearWrap);
             DrawStars(sb, w, h, vis * (1f - 0.5f * dark), time, camera);
             DrawAurora(sb, w, h, vis * (1f - dark), time);
             if (flash > 0.01f) {
                 sb.Draw(CEUtils.pixelTex, CESkyDrawing.CallerFullscreen, GodDraw.Add(VSlimeVfx.AuroraViolet, 0.12f * flash * vis));
             }
             CESkyDrawing.RestoreCallerBatch(sb);
+        }
+
+        /// <summary>紫色星云铺满屏,按相机做慢视差,采样器是 Wrap,源矩形越界自动续接</summary>
+        private static void DrawNebula(SpriteBatch sb, float w, float h, float vis, float time, Vector2 camera) {
+            Texture2D nebula = CEUtils.getExtraTex("planetarium_blue_base");
+            float scale = Math.Max(w / nebula.Width, h / nebula.Height) * 1.25f;
+            Vector2 scroll = camera * 0.015f + new Vector2(time * 2f, time * 0.6f);
+            Rectangle source = new Rectangle((int)(scroll.X / scale), (int)(scroll.Y / scale), (int)(w / scale) + 2, (int)(h / scale) + 2);
+            sb.Draw(nebula, Vector2.Zero, source, GodDraw.Add(new Color(170, 96, 255), 0.42f * vis), 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+        }
+
+        /// <summary>
+        /// 银河:一条斜贯天幕的光带,两层柔光叠出宽带与亮芯,带上密集的小星;dust 为真时改画压在光带中线上的暗尘带(真 alpha)
+        /// 星点位置用固定种子,沿带的法向按高斯堆在中线附近
+        /// </summary>
+        private void DrawGalaxyBand(SpriteBatch sb, float w, float h, float vis, float time, Vector2 camera, bool dust) {
+            if (vis <= 0.01f) {
+                return;
+            }
+            Texture2D glow = GodDraw.Glow;
+            Vector2 shift = camera * 0.006f;
+            shift.X = MathHelper.Clamp(shift.X, -w * 0.08f, w * 0.08f);
+            shift.Y = MathHelper.Clamp(shift.Y, -h * 0.05f, h * 0.05f);
+            Vector2 mid = new Vector2(w * 0.5f, h * 0.42f) - shift;
+            float angle = -0.42f;
+            float length = (w + h) * 1.3f;
+            if (dust) {
+                Blit(sb, glow, mid + new Vector2(0f, h * 0.012f), new Color(8, 2, 18) * (0.55f * vis), angle, new Vector2(length * 0.85f, h * 0.05f));
+                return;
+            }
+            Blit(sb, glow, mid, GodDraw.Add(new Color(150, 80, 230), 0.32f * vis), angle, new Vector2(length, h * 0.42f));
+            Blit(sb, glow, mid, GodDraw.Add(new Color(236, 196, 255), 0.22f * vis), angle, new Vector2(length * 0.9f, h * 0.12f));
+            EnsureBandStars();
+            Texture2D dot = GodDraw.SoftLight;
+            Vector2 along = angle.ToRotationVector2();
+            Vector2 across = along.RotatedBy(MathHelper.PiOver2);
+            for (int i = 0; i < bandStars.Length; i++) {
+                Vector2 s = bandStars[i];
+                Vector2 pos = mid + along * (s.X * length * 0.5f) + across * (s.Y * h * 0.14f);
+                float twinkle = 0.55f + 0.45f * MathF.Sin(time * 1.7f + i * 2.3f);
+                Blit(sb, dot, pos, GodDraw.Add(Color.Lerp(VSlimeVfx.Lavender, Color.White, (i % 5) / 4f), 0.5f * twinkle * vis), 0f, new Vector2(h * 0.0045f * (0.6f + (i % 3) * 0.35f)));
+            }
+        }
+
+        private Vector2[] bandStars;
+
+        private void EnsureBandStars() {
+            if (bandStars != null) {
+                return;
+            }
+            UnifiedRandom random = new UnifiedRandom(20261205);
+            bandStars = new Vector2[220];
+            for (int i = 0; i < bandStars.Length; i++) {
+                //两个均匀数相加近似高斯,星点堆在中线附近
+                float spread = (random.NextFloat() + random.NextFloat() - 1f) * 1.2f;
+                bandStars[i] = new Vector2(random.NextFloat(-1f, 1f), spread);
+            }
         }
 
         private void DrawStars(SpriteBatch sb, float w, float h, float vis, float time, Vector2 camera) {

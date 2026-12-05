@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
     {
         public override string Texture => "CalamityEntropy/Content/Projectiles/SandseaDragon/SandseaVenomNeedle";
 
-        public const float DamageMult = 0.7f;           //伤害占面板的比例,策划原文
+        public const float DamageMult = 0.35f;          //伤害占面板的比例,11.30 由 70% 降到 35%
         private const int VenomFrames = 300;            //酸性毒液 5 秒,策划原文
         private const float Knockback = 0f;             //四面合击不带击退,免得把目标推来推去
         private const int VolleySize = 4;               //一组四发,策划原文

@@ -60,7 +60,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
 
             ghostClock++;
             float speed = NPC.velocity.Length();
-            if (rig.Built && Context.BlinkTimer <= 0) {
+            if (rig.Built) {
                 Rig2DPoseTrail.Snapshot snapshot = poseTrail.Capture(rig, Utils.GetLerpValue(14f, 30f, speed, true));
                 if (snapshot != null && snapshot.Extra.Length > 0) {
                     snapshot.Extra[0] = ghostClock;

@@ -1,5 +1,5 @@
 ﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core;
-using CalamityEntropy.Content.Projectiles.SunMoonGods;
+using CalamityEntropy.Content.Projectiles.SunMoonGods.Sage;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
@@ -7,8 +7,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
     /// <summary>
-    /// 死亡演出:体内的星逐颗点亮炸开,十字星芒越拉越长,星爆拍整个散成星尘,散尽后走 StrikeInstantKill
-    /// 联机靠击杀包把真死带到各端
+    /// 死亡演出:尾杀收尾时本体已落在可见区中心,体内的星逐颗点亮炸开,十字星芒越拉越长,星爆拍整个散成星尘,散尽后走 StrikeInstantKill
+    /// 掉落在本体位置结算,也就是可见区中心;联机靠击杀包把真死带到各端
     /// </summary>
     [VaultState((int)SageStateIndex.Death, typeof(SageStateContext))]
     public class SageDeathState : SageStateBase
@@ -20,8 +20,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
         public override void OnEnter(SageStateContext ctx) {
             base.OnEnter(ctx);
             ctx.Dying = true;
-            ctx.BlinkTimer = 0;
-            GodHostileProjectile.ClearAll(GodKind.Moon);
+            SageProjectiles.ClearAll();
             SageVfx.Cue("prophet_death", ctx.Npc.Center, 1.1f);
         }
 

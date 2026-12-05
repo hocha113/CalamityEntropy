@@ -50,6 +50,9 @@ namespace CalamityEntropy.Content.Items
             itemLoot.Add(new CommonDrop(ModContent.ItemType<MatterDissociationSpear>(), 5, 1, 1, 3));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<VoidElectricField>(), 5, 1, 1, 3));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<VoidDroneRemote>(), 5, 1, 1, 3));
+            //宝藏袋只在专家及以上出现,通行证在袋里即是专家以上 100%
+            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<Tools.Aftermath.ElectronicPass>()));
+            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<Accessories.Aftermath.OmniEmblem>(), 2));
         }
     }
 }

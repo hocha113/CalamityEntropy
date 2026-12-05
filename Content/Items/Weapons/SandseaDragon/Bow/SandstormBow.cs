@@ -12,10 +12,10 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
     /// </summary>
     public class SandstormBow : ModItem
     {
-        public const int BaseDamage = 55;               //面板,木箭全中每次 2×1.5 + 4×0.8 = 6.2 倍,约 790/秒
-        public const int UseFrames = 26;                //使用间隔,帧
+        public const int BaseDamage = 100;              //面板,木箭全中每次 2×1.5 + 4×0.4 = 4.6 倍,约 690/秒
+        public const int UseFrames = 40;                //使用间隔,帧
         public const float BaseKnockback = 3f;
-        public const float ShootSpeed = 9f;             //弓自身弹速,像素每帧,弹药弹速另加
+        public const float ShootSpeed = 20f;            //弓自身弹速,像素每帧,弹药弹速另加
         public const int SellGold = 8;                  //售价,金币,策划原文
         public const int ArrowsPerShot = 2;             //每次射出的箭数,策划原文
         public const float ArrowPairOffset = 5f;        //普通箭离瞄准轴的距离,像素

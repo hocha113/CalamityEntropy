@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Common;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.Items.Potions.Stellar;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
@@ -124,18 +125,19 @@ namespace CalamityEntropy.Content.Projectiles
             EGlobalNPC.RemoveAllTags(target);
             Main.player[Projectile.owner].MinionAttackTargetNPC = target.whoAmI;
             if (ownerItem != null && ownerItem.ModItem is BaseWhipItem bw) {
+                int tagTime = bw.TagTime + StellarPotionPlayer.TagBonus(Main.player[Projectile.owner]);
                 bool flag = true;
                 foreach (var tp in target.GetGlobalNPC<WhipDebuffNPC>().Tags) {
                     if (tp.ItemFullName.Equals(ownerItem.ModItem.FullName)) {
                         flag = false;
-                        if (tp.TimeLeft < bw.TagTime) {
-                            tp.TimeLeft = bw.TagTime;
+                        if (tp.TimeLeft < tagTime) {
+                            tp.TimeLeft = tagTime;
                         }
                         return;
                     }
                 }
                 if (flag) {
-                    target.GetGlobalNPC<WhipDebuffNPC>().Tags.Add(new WhipTag(ownerItem.ModItem.FullName, bw.TagTime, bw.TagDamage, bw.TagDamageMult, bw.TagCritChance, getTagEffectName));
+                    target.GetGlobalNPC<WhipDebuffNPC>().Tags.Add(new WhipTag(ownerItem.ModItem.FullName, tagTime, bw.TagDamage, bw.TagDamageMult, bw.TagCritChance, getTagEffectName));
                 }
             }
         }

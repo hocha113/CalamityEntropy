@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
     {
         public const float HomingRadius = 144f;         //追踪半径,像素,策划 9 格,量到目标碰撞箱的最近点
         private const float HomingTurnRate = 0.05f;     //每次更新最多转过的弧度,8.4 像素/帧时转弯半径约 168 像素
-        public const float TwisterDamageRatio = 0.8f;   //沙龙卷伤害占面板的比例,策划 80%
+        public const float TwisterDamageRatio = 0.4f;   //沙龙卷伤害占面板的比例,11.30 由 80% 降到 40%
         public const float TwisterKnockback = 12f;      //沙龙卷击退,策划原文
         private const float TwisterSpawnOffset = 6f;    //两道龙卷离命中点的横向距离,像素
         private const int Lifetime = 240;               //存活的更新次数,约飞 2000 像素

@@ -99,7 +99,9 @@ namespace CalamityEntropy.Content.Items.Weapons
                     if (Charge > 20) {
                         foreach (NPC npc in targetNpcs) {
                             if (npc.active) {
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), topPos, Vector2.Zero, ModContent.ProjectileType<TeslaLightningRed>(), Projectile.damage, 0, Projectile.owner, npc.Center.X, npc.Center.Y).ToProj().DamageType = Projectile.DamageType; ;
+                                if (Projectile.owner == Main.myPlayer) {
+                                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), topPos, Vector2.Zero, ModContent.ProjectileType<TeslaLightningRed>(), Projectile.damage, 0, Projectile.owner, npc.Center.X, npc.Center.Y).ToProj().DamageType = Projectile.DamageType;
+                                }
                                 for (int i = 0; i < 8; i++) {
                                     PRTLoader.NewParticle<PRT_AltSpark>(npc.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(16, 24), new Color(240, 240, 255), Main.rand.NextFloat(0.9f, 2)).Configure(false, Main.rand.Next(6, 10));
                                 }
@@ -126,7 +128,7 @@ namespace CalamityEntropy.Content.Items.Weapons
                 player.itemAnimation = player.itemTime = 36;
                 if (RPulseAlpha > 0.3f && Helding && targetNpcs.Count < (player.AzafureEnhance() ? 12 : 6)) {
                     foreach (var npc in Main.ActiveNPCs) {
-                        if (!npc.friendly && CEUtils.getDistance(npc.Center, topPos) < AttackR / 2 && !targetNpcs.Contains(npc)) {
+                        if (!npc.friendly && !npc.dontTakeDamage && npc.CanBeChasedBy(Projectile) && CEUtils.getDistance(npc.Center, topPos) < AttackR / 2 && !targetNpcs.Contains(npc)) {
                             targetNpcs.Add(npc);
                         }
                     }

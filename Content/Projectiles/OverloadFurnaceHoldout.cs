@@ -30,7 +30,7 @@ namespace CalamityEntropy.Content.Projectiles
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
         }
-        int maxTime;
+        int maxTime = 60;
         public float eRotSpeed = 0;
         public int EAnmTime = -1;
         public LoopSound chargeSnd = null;
@@ -44,8 +44,9 @@ namespace CalamityEntropy.Content.Projectiles
                     chargeSnd.instance.Volume = 0;
                     chargeSnd.play();
                 }
-                chargeSnd.setVolume_Dist(Projectile.Center, 100, 700, (Projectile.ai[0] / maxTime) * 0.46f);
-                chargeSnd.instance.Pitch = Projectile.ai[0] / maxTime;
+                float chargeRatio = Math.Clamp(Projectile.ai[0] / maxTime, 0f, 1f);
+                chargeSnd.setVolume_Dist(Projectile.Center, 100, 700, chargeRatio * 0.46f);
+                chargeSnd.instance.Pitch = chargeRatio;
                 if (EAnmTime == -1) {
                     chargeSnd.timeleft = 3;
                 }

@@ -1668,15 +1668,6 @@ namespace CalamityEntropy.Common
                     Player.lifeRegen = 0;
                     lifeRegenPerSec = 0;
                 }
-                //脱离灾厄:伤害类遍历表收敛为原版+自有类(原灾厄17类)
-                List<DamageClass> dmgClasses = new List<DamageClass>() { DamageClass.Generic, DamageClass.Default, DamageClass.Melee, DamageClass.MeleeNoSpeed, DamageClass.Ranged, DamageClass.Magic, DamageClass.Summon, DamageClass.SummonMeleeSpeed, DamageClass.Throwing, ModContent.GetInstance<Content.DamageClasses.NoDRMelee>(), ModContent.GetInstance<NoneTypeDamageClass>() };
-                for (int i = 0; i < dmgClasses.Count; i++) {
-                    DamageClass dc = dmgClasses[i];
-                    if (Player.GetDamage(dc).Additive > 1) {
-                        float tv = (float)Math.Pow(Player.GetDamage(dc).Additive, 0.85f);
-                        Player.GetDamage(dc) -= (Player.GetDamage(dc).Additive - tv);
-                    }
-                }
             }
             Player.statDefense += (int)temporaryArmor;
             HitTCounter--;

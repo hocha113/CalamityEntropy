@@ -100,8 +100,8 @@ namespace CalamityEntropy.Content.NPCs.FriendFinderNPC
                     Vector2 leftVelocity = NPC.velocity.RotatedBy(-angularTurnSpeed);
                     Vector2 rightVelocity = NPC.velocity.RotatedBy(angularTurnSpeed);
                     // 原灾厄 AngleBetween 扩展就地展开为等价夹角计算
-                    float leftAngleGap = (float)Math.Acos(Vector2.Dot(leftVelocity.SafeNormalize(Vector2.Zero), idealVelocity.SafeNormalize(Vector2.Zero)));
-                    float rightAngleGap = (float)Math.Acos(Vector2.Dot(rightVelocity.SafeNormalize(Vector2.Zero), idealVelocity.SafeNormalize(Vector2.Zero)));
+                    float leftAngleGap = (float)Math.Acos(Math.Clamp(Vector2.Dot(leftVelocity.SafeNormalize(Vector2.Zero), idealVelocity.SafeNormalize(Vector2.Zero)), -1f, 1f));
+                    float rightAngleGap = (float)Math.Acos(Math.Clamp(Vector2.Dot(rightVelocity.SafeNormalize(Vector2.Zero), idealVelocity.SafeNormalize(Vector2.Zero)), -1f, 1f));
                     if (leftAngleGap < rightAngleGap)
                         NPC.velocity = leftVelocity;
                     else

@@ -95,7 +95,9 @@ namespace CalamityEntropy.Content.Items.Weapons.ElectrocauteryWand
                         Projectile.Kill();
                         return;
                     }
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Projectile.rotation.ToRotationVector2() * 60, Projectile.velocity * (0.3f + 0.7f * Charge), ModContent.ProjectileType<AzafureElectrocauteryWandBomb>(), (int)(Projectile.damage * Charge), Projectile.knockBack * Charge, Projectile.owner, 0, 0, Charge);
+                    if (Projectile.owner == Main.myPlayer) {
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Projectile.rotation.ToRotationVector2() * 60, Projectile.velocity * (0.3f + 0.7f * Charge), ModContent.ProjectileType<AzafureElectrocauteryWandBomb>(), (int)(Projectile.damage * Charge), Projectile.knockBack * Charge, Projectile.owner, 0, 0, Charge);
+                    }
                     for (int i = 0; i < (int)(20 * Charge); i++)
                         //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                         PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + CEUtils.randomPointInCircle(4) + (Projectile.velocity.X > 0 ? new Vector2(80, 8) : new Vector2(80, -8)).RotatedBy(Projectile.rotation), CEUtils.randomPointInCircle(6), Color.Lerp(Color.Yellow, Color.White, 0.5f), Main.rand.NextFloat(0.12f, 0.36f)).Configure(0.6f, 22, 0.006f, true);
@@ -176,7 +178,7 @@ namespace CalamityEntropy.Content.Items.Weapons.ElectrocauteryWand
                     }
                     if (target.Count < 8 && PulseAlpha > 0.16f) {
                         foreach (var npc in Main.ActiveNPCs) {
-                            if (!npc.friendly && !npc.dontTakeDamage & npc.CanBeChasedBy(Projectile)) {
+                            if (!npc.friendly && !npc.dontTakeDamage && npc.CanBeChasedBy(Projectile)) {
                                 if (!target.Contains(npc) && CEUtils.getDistance(npc.Center, Projectile.Center) < PulseScale / 2) {
                                     target.Add(npc);
                                 }
@@ -190,7 +192,9 @@ namespace CalamityEntropy.Content.Items.Weapons.ElectrocauteryWand
                     PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, Color.Firebrick, 0.06f).Configure(2.6f, 16);
                     foreach (var npc in target) {
                         if (npc.active) {
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center + new Vector2(0, -1200), Vector2.Zero, ModContent.ProjectileType<TeslaLightningRed>(), Projectile.damage, 0, Projectile.owner, npc.Center.X, npc.Center.Y).ToProj().DamageType = Projectile.DamageType; ;
+                            if (Projectile.owner == Main.myPlayer) {
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center + new Vector2(0, -1200), Vector2.Zero, ModContent.ProjectileType<TeslaLightningRed>(), Projectile.damage, 0, Projectile.owner, npc.Center.X, npc.Center.Y).ToProj().DamageType = Projectile.DamageType;
+                            }
                             for (int i = 0; i < 12; i++) {
                                 PRTLoader.NewParticle<PRT_AltSpark>(npc.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(32, 46), new Color(255, 160, 165), Main.rand.NextFloat(0.9f, 2)).Configure(false, Main.rand.Next(6, 10));
                             }

@@ -1011,17 +1011,15 @@ namespace CalamityEntropy
             return TextureAssets.Npc[npc.type].Value;
         }
         public static float GetAngleBetweenVectors(Vector2 vector1, Vector2 vector2) {
-            float dotProduct = Vector2.Dot(vector1, vector2);
-
             float magnitude1 = vector1.Length();
             float magnitude2 = vector2.Length();
+            if (magnitude1 <= 0f || magnitude2 <= 0f) {
+                return 0f;
+            }
 
-            float cosTheta = dotProduct / (magnitude1 * magnitude2);
-
-            float angleInRadians = (float)Math.Acos(cosTheta);
-
-
-            return angleInRadians;
+            float dotProduct = Vector2.Dot(vector1, vector2);
+            float cosTheta = Math.Clamp(dotProduct / (magnitude1 * magnitude2), -1f, 1f);
+            return (float)Math.Acos(cosTheta);
         }
         public static Vector2 GetSymmetryPoint(this Vector2 point, Vector2 linePoint1, Vector2 linePoint2) {
             Vector2 lineVector = linePoint2 - linePoint1;

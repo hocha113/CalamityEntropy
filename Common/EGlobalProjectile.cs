@@ -880,8 +880,11 @@ namespace CalamityEntropy.Common
             }
         }
         public static float GetEventideDamageMultiplier(float radian, float maxR, float maxDmgMul) {
-            if (radian >= maxR) {
+            if (float.IsNaN(radian) || radian >= maxR) {
                 return 1f;
+            }
+            if (radian < 0f) {
+                radian = 0f;
             }
 
             float ratio = radian / maxR;

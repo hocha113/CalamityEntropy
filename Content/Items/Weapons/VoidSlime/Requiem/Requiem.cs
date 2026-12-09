@@ -9,7 +9,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
 {
     public class Requiem : ModItem
     {
-        public const int BaseDamage = 120;          //五发一轮共 7.5 倍单发,10 发/秒,配约 +17 的弹药 (120 + 17) × 15 ≈ 2050/秒
+        public const int BaseDamage = 225;          //对齐 T10 虚空史莱姆远程档
         public const int UseTime = 6;               //帧/发
         public const float AmmoSaveChance = 0.5f;
         public const float SpreadMinDegrees = 1f;   //度,每发随机偏左或偏右

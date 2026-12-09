@@ -10,8 +10,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
     public class SatelliteStaff : ModItem
     {
         #region 调参旋钮
-        //面板伤害、使用时间(帧)、法力、击退;10只时约2180/秒,另加烈日灼烧(任务文件)
-        public const int BaseDamage = 90;
+        //面板伤害、使用时间(帧)、法力、击退;对齐 T10 虚空史莱姆召唤档
+        public const int BaseDamage = 400;
         public const int UseFrames = 36;
         public const int ManaCost = 10;
         public const float Knockback = 2f;

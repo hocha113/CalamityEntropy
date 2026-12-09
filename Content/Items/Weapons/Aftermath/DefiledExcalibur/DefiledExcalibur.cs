@@ -21,7 +21,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.DefiledExcalibur
         public const int BeatsPerCycle = 5;           //第五拍旋斩
         public const int ComboResetFrames = 60;       //停手满 1 秒回到第一拍
         public const float SpinTimeMult = 1.4f;
-        private const int BaseDamage = 160;
+        private const int BaseDamage = 235;
         private const int UseFrames = 20;
         private const float BaseKnockback = 6f;
         private const int SpriteSize = 78;

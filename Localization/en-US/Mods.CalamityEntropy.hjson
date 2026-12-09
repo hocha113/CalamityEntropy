@@ -843,8 +843,8 @@ Items: {
 		DisplayName: Entropic Faquir Cuisses
 		Tooltip:
 			'''
-			10% increased attack damage
-			10% increased critical strike chance
+			14% increased attack damage
+			12% increased critical strike chance
 			20% increased movement speed
 			'''
 	}
@@ -853,9 +853,8 @@ Items: {
 		DisplayName: Entropic Faquir Breastplate
 		Tooltip:
 			'''
-			10% increased attack damage
-			5% increased critical stirke chance
-			Increases armor penetration by 5
+			16% increased attack damage
+			8% increased critical strike chance
 			'''
 	}
 

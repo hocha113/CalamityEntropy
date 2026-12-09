@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ChurchDefender
 {
     public class ChurchDefender : ModItem
     {
-        public const int BaseDamage = 160;          //任务面板
+        public const int BaseDamage = 360;          //对齐 T7 余波远程档
         public const int UseFrames = 30;            //帧/发,每秒2发
         public const float ShootSpeed = 14f;        //像素/帧
         public const float Knockback = 4f;

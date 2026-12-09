@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
     public class DimNova : ModItem
     {
         //面板伤害、击退
-        public const int BaseDamage = 140;
+        public const int BaseDamage = 250;
         private const float BaseKnockback = 6f;
         //投掷间隔(帧)
         private const int UseFrames = 40;

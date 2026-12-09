@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StellarFury
     public class StellarFury : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 230;              //任务建议
+        public const int BaseDamage = 520;              //对齐 T10 虚空史莱姆魔法档
         public const int UseTime = 20;                  //帧,任务建议
         public const int ManaCost = 12;                 //任务建议
         public const float Knockback = 4f;

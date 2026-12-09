@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.FoamPounder
 {
     public class FoamPounder : ModItem
     {
-        public const int BaseDamage = 55;           //任务面板
+        public const int BaseDamage = 125;          //对齐 T7 余波魔法档
         public const int UseFrames = 6;             //帧/发,每秒10发
         public const int ManaCost = 3;
         public const float ShootSpeed = 15f;        //像素/帧

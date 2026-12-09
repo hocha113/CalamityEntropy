@@ -20,7 +20,7 @@ namespace CalamityEntropy.Content.Items.Weapons
         public override void SetDefaults() {
             Item.width = 234;
             Item.height = 70;
-            Item.damage = 680;
+            Item.damage = 780;
             Item.DamageType = DamageClass.Ranged;
             Item.useTime = 42;
             Item.reuseDelay = 10;

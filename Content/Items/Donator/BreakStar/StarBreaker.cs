@@ -61,7 +61,7 @@ namespace CalamityEntropy.Content.Items.Donator.BreakStar
         public override void SetDefaults() {
             Item.width = 256;
             Item.height = 256;
-            Item.damage = 3600;
+            Item.damage = 1450;
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.useAnimation = Item.useTime = 20;

@@ -30,7 +30,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
         public override void SetDefaults() {
             Item.width = 64;
             Item.height = 64;
-            Item.damage = 170;
+            Item.damage = 200;
             Item.DamageType = DamageClass.Melee;
             Item.useTime = UseFrames;
             Item.useAnimation = UseFrames;

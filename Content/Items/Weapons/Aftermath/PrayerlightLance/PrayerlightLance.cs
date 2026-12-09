@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
     public class PrayerlightLance : ModItem
     {
         //面板:165 × 3.75 刺/秒 × (1 + 0.75 + 0.5) ≈ 1390/秒(贴身、光枪与激光全中)
-        public const int BaseDamage = 165;
+        public const int BaseDamage = 195;
         public const int UseTime = 16;
         public const float Knockback = 5f;
         //长矛本体的局部无敌帧

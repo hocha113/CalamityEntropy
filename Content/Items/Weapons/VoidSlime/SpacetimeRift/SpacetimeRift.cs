@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
     public class SpacetimeRift : ModItem
     {
         //面板伤害、击退
-        public const int BaseDamage = 85;
+        public const int BaseDamage = 170;
         private const float BaseKnockback = 2f;
         //一轮的动作时长、相邻两支的间隔(帧)与每轮支数;日暮是 30、2、5,每秒同样 10 支
         private const int RoundFrames = 18;

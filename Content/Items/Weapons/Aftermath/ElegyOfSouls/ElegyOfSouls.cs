@@ -24,7 +24,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         public const int DomainFade = 30;
         public const float DomainSlow = 0.2f;
         public const int DomainLifeRegen = 4;          //lifeRegen 2 点合 1 生命/秒
-        private const int BaseDamage = 180;
+        private const int BaseDamage = 235;
         private const int UseFrames = 20;
         private const float BaseKnockback = 6f;
         private const int SpriteWidth = 96;

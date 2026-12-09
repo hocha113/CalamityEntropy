@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
         public const int VirusFrames = 600;            //虚空病变 10 秒,策划
         public const int HealAmount = 2;               //策划
         public const int HealCooldownFrames = 30;      //0.5 秒,策划
-        private const int BaseDamage = 140;            //协调方建议面板
+        private const int BaseDamage = 285;            //对齐 T9 虚无双子近战档
         private const float BaseKnockback = 7f;        //协调方建议
         private const int UseFrames = 20;              //同猪鲨链球,飞行中由锤头续上
         private const float ThrowSpeed = 20f;          //出手速度,像素每帧;原版 14

@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private const int ModeCount = 3;
         private const int SpriteWidth = 88;             //物品图尺寸,像素
         private const int SpriteHeight = 36;
-        private const int BaseDamage = 110;
+        private const int BaseDamage = 290;
         private const float BaseKnockback = 1f;
         private const int UseFrames = 6;                //使用时间,帧,等于喷火间隔;只影响面板攻速与持握弹幕的生成,出弹节奏在持握弹幕里
         private const int SellGold = 30;                //售价,金币

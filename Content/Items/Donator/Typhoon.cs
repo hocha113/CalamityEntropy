@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Items.Donator
         public override void SetDefaults() {
             Item.width = 136;
             Item.height = 52;
-            Item.damage = 16;
+            Item.damage = 24;
             Item.DamageType = DamageClass.Ranged;
             Item.useTime = 1;
             Item.useAnimation = 1;

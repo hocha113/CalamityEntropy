@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SorrowMirror
 {
     public class SorrowMirror : ModItem
     {
-        public const int BaseDamage = 105;          //任务面板
+        public const int BaseDamage = 195;          //对齐 T7 余波魔法档
         public const int UseFrames = 20;            //帧/次,每秒3次
         public const int ManaCost = 14;
         public const float ShootSpeed = 10f;

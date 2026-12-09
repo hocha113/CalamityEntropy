@@ -73,8 +73,9 @@ namespace CalamityEntropy.Core.Integrations
                 if (entry.SpawnItem > ItemID.None) {
                     extraInfo["spawnItems"] = entry.SpawnItem;
                 }
+                float difficulty = Compat.CWRInflation.CWRCompatBridge.OverrideBossDifficulty(entry.EntryName, entry.Difficulty);
                 bossChecklist.Call(entry.MiniBoss ? "LogMiniBoss" : "LogBoss",
-                    CalamityEntropy.Instance, entry.EntryName, entry.Difficulty, entry.Downed, entry.NpcTypes, extraInfo);
+                    CalamityEntropy.Instance, entry.EntryName, difficulty, entry.Downed, entry.NpcTypes, extraInfo);
             }
         }
 

@@ -11,7 +11,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.StarmoonShark
 {
     public class StarmoonShark : ModItem
     {
-        public const int BaseDamage = 32;           //10 次/秒 × 3 发,配 +17 的弹药约 (32 + 17) × 30 ≈ 1470/秒
+        public const int BaseDamage = 62;           //对齐 T7 余波远程档
         public const int UseTime = 6;               //帧/次
         public const int BulletsPerShot = 3;
         public const float SpreadDegrees = 2f;      //度,每发各自随机偏转的上限

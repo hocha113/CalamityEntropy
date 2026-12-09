@@ -28,7 +28,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
         public override void SetDefaults() {
             Item.width = 92;
             Item.height = 92;
-            Item.damage = 230;
+            Item.damage = 440;
             Item.DamageType = DamageClass.Melee;
             Item.useTime = 22;
             Item.useAnimation = 22;

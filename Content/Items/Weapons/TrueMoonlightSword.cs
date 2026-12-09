@@ -18,7 +18,7 @@ namespace CalamityEntropy.Content.Items.Weapons
     public class TrueMoonlightSword : ModItem
     {
         public override void SetDefaults() {
-            Item.damage = 100;
+            Item.damage = 125;
             Item.DamageType = ModContent.GetInstance<MeleeDamageClass>();
             Item.width = 48;
             Item.height = 60;

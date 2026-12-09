@@ -22,7 +22,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
         public const int UseFrames = 45;                //使用时间,帧,即脉冲星蓄满所需帧数,再乘攻速
         private const int SpriteWidth = 40;             //物品图尺寸,像素
         private const int SpriteHeight = 54;
-        private const int BaseDamage = 1200;
+        private const int BaseDamage = 3600;
         private const float BaseKnockback = 4f;
         private const int SellGold = 32;                //售价,金币
         private const int SupernovaGelCount = 10;       //配方里超新星凝胶的数量

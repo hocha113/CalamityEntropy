@@ -14,7 +14,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarDance
     {
         #region 调参旋钮
         //面板伤害、使用时间(帧)、法力、击退;每次约8倍面板,单体约2160/秒(任务文件建议值)
-        public const int BaseDamage = 90;
+        public const int BaseDamage = 195;
         public const int UseFrames = 20;
         public const int ManaCost = 14;
         public const float Knockback = 3f;

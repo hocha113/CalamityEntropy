@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.GoldbowSilvershot
     {
         private const int SpriteWidth = 34;         //物品图尺寸,像素
         private const int SpriteHeight = 86;
-        private const int BaseDamage = 120;
+        private const int BaseDamage = 380;
         private const float BaseKnockback = 3f;
         private const int UseFrames = 20;           //使用时间,帧,只用于面板攻速与生成持弓弹幕
         private const float PanelShootSpeed = 14f;  //面板射速,像素每帧,实际弹速见两种弹丸

@@ -2732,9 +2732,9 @@ namespace CalamityEntropy.Common
             if (VFHelmSummoner) {
                 // 2026-08-31 平衡案:套装仆从换为迷你虚空吞噬者(原 VoidMonster 退役)
                 if (Player.ownedProjectileCounts[ModContent.ProjectileType<MiniVoidDevourer>()] < 1) {
-                    int mvd = Projectile.NewProjectile(Player.GetSource_FromAI(), Player.Center, Vector2.Zero, ModContent.ProjectileType<MiniVoidDevourer>(), (int)(Player.GetTotalDamage(DamageClass.Summon).ApplyTo(400)), 4, Player.whoAmI);
+                    int mvd = Projectile.NewProjectile(Player.GetSource_FromAI(), Player.Center, Vector2.Zero, ModContent.ProjectileType<MiniVoidDevourer>(), (int)(Player.GetTotalDamage(DamageClass.Summon).ApplyTo(700)), 4, Player.whoAmI);
                     if (mvd >= 0 && mvd < Main.maxProjectiles) {
-                        Main.projectile[mvd].originalDamage = 400;
+                        Main.projectile[mvd].originalDamage = 700;
                     }
                 }
             }

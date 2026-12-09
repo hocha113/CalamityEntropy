@@ -17,7 +17,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.StarryNight
     {
         #region 调参旋钮
         //面板伤害:每秒 3 波,每波 2 大(200%)2 小(100%),满中每秒 18 倍面板,按 75% 命中约 1620,落在 B 档 1500~1800
-        public const int BaseDamage = 120;
+        public const int BaseDamage = 185;
         //施法间隔(帧):策划 0.33 秒
         public const int UseTime = 20;
         //魔力消耗:策划 6

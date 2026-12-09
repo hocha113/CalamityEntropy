@@ -14,7 +14,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
     public class AetherRay : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 190;          //任务建议
+        public const int BaseDamage = 440;          //对齐 T10 虚空史莱姆魔法档
         public const int UseTime = 36;              //帧,与射线判伤寿命相同才无缝
         public const int ManaCost = 10;             //任务建议约 10
         public const float Knockback = 2f;

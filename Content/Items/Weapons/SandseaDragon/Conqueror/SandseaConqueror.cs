@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
     /// </summary>
     public class SandseaConqueror : ModItem
     {
-        public const int BaseDamage = 100;      //面板,贴身每刺 100 + 2×100 + 4×35 = 440,约 1650/秒
+        public const int BaseDamage = 70;       //面板,贴身每刺 70 + 2×70 + 4×24.5 ≈ 308,平衡对齐 T4b 沙海龙档
         public const int UseFrames = 16;        //使用间隔,帧
         public const float BaseKnockback = 4f;
         public const int SellGold = 8;          //售价,金币,策划原文

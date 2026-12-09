@@ -37,7 +37,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         public override void SetDefaults() {
             Item.width = 24;
             Item.height = 48;
-            Item.damage = 210;
+            Item.damage = 740;
             Item.DamageType = DamageClass.Ranged;
             Item.useTime = 18;
             Item.useAnimation = 18;
@@ -73,7 +73,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         public override void SetDefaults() {
             Item.width = 44;
             Item.height = 44;
-            Item.damage = 480;
+            Item.damage = 1650;
             Item.DamageType = DamageClass.Magic;
             Item.mana = 12;
             Item.useTime = 24;
@@ -95,7 +95,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         public override void SetDefaults() {
             Item.width = 44;
             Item.height = 44;
-            Item.damage = 150;
+            Item.damage = 360;
             Item.DamageType = DamageClass.Summon;
             Item.sentry = true;
             Item.mana = 20;

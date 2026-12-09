@@ -27,7 +27,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Illusory
             ItemID.Sets.StaffMinionSlotsRequired[Item.type] = 2;
         }
         public override void SetDefaults() {
-            Item.damage = 200;
+            Item.damage = 300;
             Item.DamageType = DamageClass.Summon;
             Item.width = 36;
             Item.height = 50;

@@ -53,7 +53,7 @@ namespace CalamityEntropy.Content.Projectiles
                 NPC target = CEUtils.findTarget(player, Projectile, 4600);
                 if (target != null) {
                     if (Projectile.ai[0] <= -20) {
-                        Projectile.ai[0] = 80;
+                        Projectile.ai[0] = 45;
                         CEUtils.PlaySound("soulScreem", 1, Projectile.Center, volume: 0.28f);
                         for (int i = 0; i < 3; i++) {
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(0, -16), new Vector2(0, -12).RotateRandom(1.2f), ModContent.ProjectileType<SpiritLightSoul>(), Projectile.damage, Projectile.knockBack, Projectile.owner);

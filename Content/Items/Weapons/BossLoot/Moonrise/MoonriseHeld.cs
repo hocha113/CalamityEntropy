@@ -24,7 +24,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private const int ItemLockFrames = 3;           //每帧续上的 itemTime 与 itemAnimation
         private const int SheetFrames = 3;              //贴图竖排帧数,帧号等于模式
         private const int FlameInterval = 6;            //喷火间隔,帧,等于物品使用时间
-        private const int NewBallInterval = 15;         //新月的火球间隔,帧,0.25 秒
+        private const int NewBallInterval = 7;          //新月的火球间隔,帧,匹配 T8 远程输出
         private const int HalfBallInterval = 20;        //弦月的火球间隔,帧,约 0.33 秒
         private const float WhiteReach = 38f * 16f;     //白焰射程,像素,38 格,从玩家中心量到伤害判定最远处
         private const float BlueReach = 50f * 16f;      //蓝焰射程,像素,50 格

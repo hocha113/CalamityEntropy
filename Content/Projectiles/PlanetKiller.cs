@@ -55,29 +55,32 @@ namespace CalamityEntropy.Content.Projectiles
 
                 int projID = ProjectileID.Bullet;
                 float shootSpeed = FalseGun.shootSpeed;
-                int damage = Projectile.originalDamage;
+                int damage = Projectile.damage;
                 float kb = FalseGun.knockBack;
 
                 if (player.HasAmmo(FalseGun)) {
+                    FalseGun.damage = Projectile.originalDamage;
                     player.PickAmmo(FalseGun, out projID, out shootSpeed, out damage, out kb, out _, true);
                 }
                 Vector2 velocity = Projectile.SafeDirectionTo(target.Center) * shootSpeed;
 
                 int p = Projectile.NewProjectile(player.GetSource_FromAI(), Projectile.Center, velocity.RotatedByRandom(MathHelper.ToRadians(2)), projID, damage, kb, Main.myPlayer);
-                p.ToProj().usesLocalNPCImmunity = true;
-                p.ToProj().localNPCHitCooldown = 10;
+                Projectile firstShot = p.ToProj();
+                firstShot.usesLocalNPCImmunity = true;
+                firstShot.localNPCHitCooldown = 10;
+                firstShot.DamageType = Projectile.DamageType;
                 if (Main.rand.NextBool(3)) {
                     p = Projectile.NewProjectile(player.GetSource_FromAI(), Projectile.Center, velocity.RotatedByRandom(MathHelper.ToRadians(2)), projID, damage, kb, Main.myPlayer);
-                    p.ToProj().usesLocalNPCImmunity = true;
-                    p.ToProj().localNPCHitCooldown = 10;
+                    Projectile extraShot = p.ToProj();
+                    extraShot.usesLocalNPCImmunity = true;
+                    extraShot.localNPCHitCooldown = 10;
+                    extraShot.DamageType = Projectile.DamageType;
                 }
-
-                p.ToProj().DamageType = Projectile.DamageType;
             }
             if (Projectile.ai[0] % (int)(210 / (1 + Projectile.owner.ToPlayer().Entropy().WeaponBoost)) == 0) {
                 Vector2 velocity = Projectile.SafeDirectionTo(target.Center) * 12;
 
-                int p = Projectile.NewProjectile(player.GetSource_FromAI(), Projectile.Center, velocity, ModContent.ProjectileType<WohLaser>(), Projectile.originalDamage, 4, Main.myPlayer, ai2: 1);
+                int p = Projectile.NewProjectile(player.GetSource_FromAI(), Projectile.Center, velocity, ModContent.ProjectileType<WohLaser>(), Projectile.damage, 4, Main.myPlayer, ai2: 1);
                 p.ToProj().scale = 0.6f;
                 p.ToProj().DamageType = Projectile.DamageType;
                 p.ToProj().netUpdate = true;

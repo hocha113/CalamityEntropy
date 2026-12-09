@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PlunderBlaze
     {
         private const int SpriteWidth = 70;         //物品图尺寸,像素
         private const int SpriteHeight = 32;
-        private const int BaseDamage = 150;
+        private const int BaseDamage = 360;
         private const float BaseKnockback = 0.5f;
         private const int UseFrames = 6;            //使用时间,帧,等于喷射间隔,只用于面板攻速与生成持握弹幕
         private const int SellGold = 25;            //售价,金币

@@ -10,8 +10,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
     public class CelestialSlimeStaff : ModItem
     {
         #region 调参旋钮
-        //面板伤害、使用时间(帧)、法力、击退;10栏位时约2250/秒(任务文件)
-        public const int BaseDamage = 45;
+        //面板伤害、使用时间(帧)、法力、击退;对齐 T10 虚空史莱姆召唤档
+        public const int BaseDamage = 190;
         public const int UseFrames = 36;
         public const int ManaCost = 10;
         public const float Knockback = 2f;

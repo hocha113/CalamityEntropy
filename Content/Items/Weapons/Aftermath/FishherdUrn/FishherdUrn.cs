@@ -8,7 +8,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.FishherdUrn
     public class FishherdUrn : ModItem
     {
         //仆从伤害:每只每秒4口,30穿甲;对50防目标10只约10×4×(40-20×0.5)=1200每秒,NPC防御各难度都按一半抵伤
-        private const int BaseDamage = 40;
+        private const int BaseDamage = 74;
         private const int UseFrames = 30;
         private const float Knockback = 2f;
         private const int ManaCost = 10;

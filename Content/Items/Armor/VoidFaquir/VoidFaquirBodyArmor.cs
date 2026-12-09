@@ -33,13 +33,13 @@ namespace CalamityEntropy.Content.Items.Armor.VoidFaquir
             Item.width = 38;
             Item.height = 34;
             Item.value = Item.buyPrice(platinum: 2, gold: 40);
-            Item.defense = 44;
+            Item.defense = 52;
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
 
         public override void UpdateEquip(Player player) {
-            player.GetDamage(DamageClass.Generic) += 0.12f;
-            player.GetCritChance(DamageClass.Generic) += 5;
+            player.GetDamage(DamageClass.Generic) += 0.16f;
+            player.GetCritChance(DamageClass.Generic) += 8;
         }
 
         public override void AddRecipes() {

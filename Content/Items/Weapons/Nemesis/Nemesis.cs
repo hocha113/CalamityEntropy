@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         public override void SetDefaults() {
             Item.height = 154;
             Item.width = 154;
-            Item.damage = 360;
+            Item.damage = 165;
             Item.DamageType = DamageClass.Melee;
             Item.useAnimation = Item.useTime = 18;
             Item.scale = 1;

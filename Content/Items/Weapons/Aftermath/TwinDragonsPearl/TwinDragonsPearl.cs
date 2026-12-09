@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.TwinDragonsPearl
     {
         #region 调参旋钮
         //面板伤害;使用间隔(帧),即每只飞龙的间隔;每只飞龙的魔力
-        public const int BaseDamage = 190;
+        public const int BaseDamage = 330;
         public const int UseTime = 10;
         public const int ManaPerWyvern = 6;
         public const float Knockback = 3f;

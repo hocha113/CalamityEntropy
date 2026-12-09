@@ -18,7 +18,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
         public const int UseFrames = 30;                //使用时间,帧;火柱每隔这么久判定一次扣弹,火球每隔这么久发一个,都再乘攻速
         private const int SpriteWidth = 96;             //物品图尺寸,像素
         private const int SpriteHeight = 48;
-        private const int BaseDamage = 200;
+        private const int BaseDamage = 365;
         private const float BaseKnockback = 2f;
         private const int SellGold = 32;                //售价,金币
         private const float AmmoSaveChance = 0.75f;     //每次该扣凝胶时不扣的概率

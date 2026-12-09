@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
     /// </summary>
     public class SandstormBow : ModItem
     {
-        public const int BaseDamage = 100;              //面板,木箭全中每次 2×1.5 + 4×0.4 = 4.6 倍,约 690/秒
+        public const int BaseDamage = 130;              //面板,对齐 T4b 沙海龙远程档
         public const int UseFrames = 40;                //使用间隔,帧
         public const float BaseKnockback = 3f;
         public const float ShootSpeed = 20f;            //弓自身弹速,像素每帧,弹药弹速另加

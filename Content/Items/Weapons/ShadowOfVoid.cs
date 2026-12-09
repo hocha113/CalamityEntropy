@@ -10,7 +10,7 @@ namespace CalamityEntropy.Content.Items.Weapons
     public class ShadowOfVoid : ModItem
     {
         public override void SetDefaults() {
-            Item.damage = 2480;
+            Item.damage = 1550;
             Item.DamageType = DamageClass.Magic;
             Item.width = 40;
             Item.height = 50;

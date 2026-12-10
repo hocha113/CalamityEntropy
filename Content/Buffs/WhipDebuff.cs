@@ -182,7 +182,7 @@ namespace CalamityEntropy.Content.Buffs
                 }
             }
 
-            // 2026-08-31 平衡案:暗影符石(ShadowRune)召唤物护甲穿透 128→25
+            //暗影符石召唤物护甲穿透+25
             if (projectile.GetOwner().Entropy().shadowRune) {
                 modifiers.ArmorPenetration += 25;
             }
@@ -215,8 +215,7 @@ namespace CalamityEntropy.Content.Buffs
             }*/
             if (true) {
                 if (npc.HasBuff<DragonWhipDebuff>()) {
-                    // 2026-08-31 平衡案:沐生标记重做。仆从命中标记目标时每0.75秒引爆一次:
-                    // 600固定基伤的破晓爆炸(召唤伤害)+为玩家回复1生命,爆炸附加破晓减益。
+                    //沐生标记:仆从命中每45帧触发一次破晓爆炸并回复1生命
                     if (projectile.TryGetOwner(out var owner) && CECooldowns.CheckCD("VitalfeatherBurst", 45)) {
                         int burstDamage = (int)owner.GetTotalDamage(DamageClass.Summon).ApplyTo(VitalfeatherBurst.BaseDamage);
                         Projectile.NewProjectile(projectile.GetSource_FromThis(), npc.Center, Vector2.Zero, ModContent.ProjectileType<VitalfeatherBurst>(), burstDamage, 4f, projectile.owner);

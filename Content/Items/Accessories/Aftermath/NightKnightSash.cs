@@ -7,10 +7,10 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
-    /// <summary>暗夜骑士饰带(召唤师):只做策划列出的效果,不继承圣洁手环、饿鬼提灯与灰烬灵核</summary>
+    /// <summary>暗夜骑士饰带,仅生效自身属性,不继承合成材料效果</summary>
     public class NightKnightSash : ModItem
     {
-        public const int MinionSlots = 2;
+        public const int MinionSlots = 3;
         public const int LegionWillFrames = 5 * 60;
         public const int DaybreakFrames = 3 * 60;
 
@@ -66,7 +66,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
             }
         }
 
-        //a 项:被鞭子标记的目标受到的召唤伤害 ×1.1
+        //被鞭子标记的目标受到的召唤伤害 ×1.1
         public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers) {
             if (Player.HasBuff<LegionWill>() && modifiers.DamageType.CountsAsClass(DamageClass.Summon) && Tagged(target)) {
                 modifiers.FinalDamage *= LegionWill.TaggedDamageMult;
@@ -83,7 +83,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
         }
     }
 
-    /// <summary>军团的意志:用鞭子打中敌人时获得,七项见策划;标记增伤与飞行时间在 <see cref="NightKnightSashPlayer"/></summary>
+    /// <summary>军团的意志,鞭击命中获得;标记增伤与飞行时间见 <see cref="NightKnightSashPlayer"/></summary>
     public class LegionWill : ModBuff
     {
         public const float TaggedDamageMult = 1.1f;

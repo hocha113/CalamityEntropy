@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Amnesty
         public override void SetDefaults() {
             Item.width = 62;
             Item.height = 62;
-            Item.damage = 72;
+            Item.damage = 60;
             Item.noMelee = true;
             Item.useAnimation = Item.useTime = 4;
             Item.useStyle = ItemUseStyleID.Shoot;
@@ -166,7 +166,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Amnesty
             return false;
         }
         public static void DrawCircle(Vector2 center, float active, float rotation, float scale = 1) {
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied);
             List<Vector2> points = new();
             void SetPoint(float r, int step, float rot = 0, Vector2 c = default) {
@@ -332,7 +331,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Amnesty
             if (Projectile.timeLeft < 10)
                 Projectile.tileCollide = true;
             if (Projectile.localAI[2]++ == 0) {
-                //EParticle→PRT,批量Smoke的timeleftmax/Lifetime字段直赋对齐旧初始化器
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, new Color(80, 80, 255), 0.4f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 5);
                 CEUtils.PlaySound("malignShoot", Main.rand.NextFloat(1.4f, 1.8f), Projectile.Center, volume: 0.4f);
             }
@@ -356,7 +354,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Amnesty
                 }
             }
             if (trail == null) {
-                //轨迹字段设完再Configure,PRTDrawMode只能走Configure不能塞SetProperty
+                //先设轨迹字段再 Configure
                 trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, new Color(255, 255, 255), Projectile.scale);
                 trail.maxLength = 10;
                 trail.SameAlpha = true;
@@ -408,7 +406,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Amnesty
             if (Main.myPlayer == Projectile.owner && target != null) {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, (target.Center - Projectile.Center), ModContent.ProjectileType<AmnestyLaser>(), Projectile.damage, 5, Projectile.owner);
             }
-            //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
             PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, new Color(80, 80, 255), 0.8f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 12);
             PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White, 0.6f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 12);
 

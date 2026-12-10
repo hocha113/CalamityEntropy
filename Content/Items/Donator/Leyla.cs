@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Items.Donator
     public class Leyla : ModItem, IDonatorItem
     {
         public string DonatorName => "Fortun3Rod1on";
-        // 装灾厄走 3.33 成长阶梯,无灾厄保持 4.0 常数(+50% DoT)
+        //装灾厄按进度成长,无灾厄固定+50% DoT
         public static float DoTBonus => CERef.Has ? DoTDmgMult(Level()) : 0.5f;
 
         public override void SetDefaults() {
@@ -59,8 +59,7 @@ namespace CalamityEntropy.Content.Items.Donator
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            // 装灾厄整段换成灾厄时代键,无灾厄不碰,Items.Leyla.Tooltip 保持 4.0 原文。
-            // 4.0 那段是静态文案,没有占位符,所以替换只在灾厄支跑。
+            //未装灾厄时直接沿用默认静态提示词条,仅装灾厄时替换动态占位符
             if (!CERef.Has)
                 return;
             string cal = Mod.GetLocalization("LeylaCal").Value;

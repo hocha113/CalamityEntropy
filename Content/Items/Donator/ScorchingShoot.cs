@@ -62,7 +62,6 @@ namespace CalamityEntropy.Content.Items.Donator
                 float sparkScale2 = Main.rand.NextFloat(0.6f, 1.4f);
                 var sparkColor2 = Color.Lerp(Color.Goldenrod, Color.Yellow, Main.rand.NextFloat(0, 1));
 
-                //PRT_LineCal CalamityPorts,Configure签名对齐Calamity原构造
                 PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
             }
             if (HitCount > 6) {

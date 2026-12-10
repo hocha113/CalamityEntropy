@@ -37,7 +37,6 @@ namespace CalamityEntropy.Content.Items.Armor.AzafureT3
         public override void UpdateArmorSet(Player player) {
             player.setBonus = Mod.GetLocalization("AzafureSet3").Value.Replace("[KEY]", CEKeybinds.AcropolisMechTransformation.TooltipKeyHint());
             player.GetModPlayer<AcropolisArmorPlayer>().ArmorSetBonus = true;
-            // 潜行体系退役:原潜行条(上限1.2)按容量×10%换算为大招充能速度;灾厄肾上腺素抑制随 ripper 系统退役删除
             player.GetModPlayer<CEChargePlayer>().ChargeRateMult += 0.12f;
 
             player.maxMinions += 1;
@@ -222,7 +221,6 @@ namespace CalamityEntropy.Content.Items.Armor.AzafureT3
         public void SmokeParticle() {
             CEUtils.PlaySound("chainsaw_break", 1.3f, Player.Center, 6, 0.6f);
             for (int i = 0; i < 16; i++) {
-                //EMediumSmoke走AlphaBlend桶,蒸汽甲那套和Wulfrum枪口烟一样
                 PRTLoader.NewParticle<PRT_EMediumSmoke>(Player.Center + CEUtils.randomPointInCircle(12), CEUtils.randomPointInCircle(16), Color.Lerp(new Color(255, 255, 0), Color.White, (float)Main.rand.NextDouble()), Main.rand.NextFloat(1f, 2f)).Configure(1, true, PRTDrawModeEnum.AlphaBlend, CEUtils.randomRot(), 120);
             }
         }
@@ -272,7 +270,7 @@ namespace CalamityEntropy.Content.Items.Armor.AzafureT3
             }
             cannon.Update();
             harpoon.Update();
-            // 脱离灾厄:跨端鼠标坐标改自研 MouseWorld(player-api.md §1),监听开关每帧置位
+            //脱灾:跨端鼠标坐标走自有 MouseWorld,每帧置位监听开关
             Vector2 vec = Player.Entropy().MouseWorld;
             Player.Entropy().MouseWorldListener = true;
             if (SlashP != 0) {
@@ -313,7 +311,7 @@ namespace CalamityEntropy.Content.Items.Armor.AzafureT3
             Vector2 targetDirection = D.Length() > 0 ? Vector2.Normalize(D) : downDirection;
 
             float maxDeflectionAngle = MathHelper.ToRadians(68);
-            float angleToTarget = (float)Math.Atan2(targetDirection.Y, targetDirection.X) - (float)Math.PI / 2; // 相对于Y轴正方向
+            float angleToTarget = (float)Math.Atan2(targetDirection.Y, targetDirection.X) - (float)Math.PI / 2; //相对于Y轴正方向
             float deflectionAngle = MathHelper.Clamp(angleToTarget, -maxDeflectionAngle, maxDeflectionAngle);
 
             float cosAngle = (float)Math.Cos(deflectionAngle);
@@ -706,7 +704,7 @@ namespace CalamityEntropy.Content.Items.Armor.AzafureT3
                     if (DeathExplosion % 6 == 0)
                         ScreenShaker.AddShake(new ScreenShaker.ScreenShake(Vector2.Zero, Utils.Remap(Main.LocalPlayer.Center.Distance(Player.Center), 4000, 1000, 0, 12)));
 
-                    //T3自爆用ShockParticle2(Additive),跟T1 Heavy的NonPremultiplied ShockParticle不是一回事
+                    //T3自爆用ShockParticle2(Additive)
                     PRTLoader.NewParticle<PRT_ShockParticle2>(Player.Center, Vector2.Zero, Color.White, 0.1f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
                 }
                 if (DeathExplosion == 0 || DeathExplosion == 3 || DeathExplosion == 6 || DeathExplosion == 9 || DeathExplosion == 12 || DeathExplosion == 15 || DeathExplosion == 18 || DeathExplosion == 21) {
@@ -805,7 +803,7 @@ namespace CalamityEntropy.Content.Items.Armor.AzafureT3
         }
         public static void DrawDuraBar(float dura) {
             Main.spriteBatch.UseSampleState_UI(SamplerState.PointClamp);
-            // 脱离灾厄:灾厄客户端配置不可用,耐久条固定挂在原肾上腺素条默认屏幕位
+            //耐久条固定屏幕位置(百分比坐标)
             Vector2 pos = new Vector2(35.77f, 8.85f);
             pos.X = (int)(pos.X * 0.01f * Main.screenWidth);
             pos.Y = (int)(pos.Y * 0.01f * Main.screenHeight);

@@ -8,20 +8,13 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Cruiser.States
 {
-    /// <summary>
-    /// 瞄准窗用 LaserAim 计时,扫射用 ChangeCounter 计时,瞄准期间不推进 ChangeCounter
-    /// LaserAim++ &lt; 35 与自增后 &gt; 36,第 36 帧是空帧
-    /// 宿主在本状态不把 rotation 覆写成速度朝向
-    /// </summary>
+    /// <summary>虚空激光:LaserAim 计瞄准窗,ChangeCounter 计 6 轮扫射,本状态自管朝向</summary>
     [VaultState((int)CruiserStateIndex.VoidLaser, typeof(CruiserStateContext))]
     public class CruiserVoidLaserState : CruiserStateBase
     {
         public override CruiserStateIndex StateIndex => CruiserStateIndex.VoidLaser;
 
-        /// <summary>
-        /// 不能写 ChangeCounter % 46 == K,±2 收养会跨过直写速度的拍
-        /// 改成轮次单调加拍内闩锁,权威端每帧 +1 时与原等值逐帧等价
-        /// </summary>
+        //按轮次与轮内闩锁防同步跳帧漏触发
         private int cycleStarted = -1;
         private bool firedThisCycle;
         private bool brakedThisCycle;
@@ -61,7 +54,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.States
                     cycleStarted = cycle;
                     firedThisCycle = false;
                     brakedThisCycle = false;
-                    //中途加入并且已经越过本轮起拍很久时,静默跳过这一拍的演出,只认闩锁
+                    //中途加入且已越过本轮起手窗口时,静默跳过本轮演出,只认闩锁
                     if (!CuePassed(beat, 0)) {
                         if (ctx.ChangeCounter > 1) {
                             npc.rotation = (player.Center + player.velocity * u * CruiserDirector.LaserLeadFactor - npc.Center).ToRotation();
@@ -83,7 +76,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.States
                     if (!CuePassed(beat, u)) {
                         Shoot(ctx, ModContent.ProjectileType<CruiserLaser2>(), npc.Center,
                             npc.rotation.ToRotationVector2() * CruiserDirector.LaserBeamSpeed, ai0: npc.whoAmI);
-                        //冲刺是运动,各端都跑;上面的弹幕生成只在权威端
+                        //冲刺全端执行,弹幕仅服务端生成
                         npc.velocity = npc.rotation.ToRotationVector2()
                             * ((CEUtils.getDistance(npc.Center, player.Center) + CruiserDirector.LaserDashDistanceBonus)
                                 / (CruiserDirector.LaserDashDivisorBase - u));
@@ -109,7 +102,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.States
             return base.OnTimeout(ctx);
         }
 
-        /// <summary>只权威端清,客户端先归零会在等包时重新进瞄准窗</summary>
+        /// <summary>仅服务端清零,防客户端等包期间重进瞄准窗</summary>
         private static void ResetAim(CruiserStateContext ctx) {
             if (IsServer) {
                 ctx.LaserAim = 0;

@@ -20,8 +20,8 @@ namespace CalamityEntropy.Content.Items.Armor.Starmoon
         }
 
         public override void UpdateEquip(Player player) {
-            player.GetDamage(DamageClass.Ranged) += 0.1f;
-            player.GetCritChance(DamageClass.Ranged) += 10;
+            player.GetDamage(DamageClass.Ranged) += 0.12f;
+            player.GetCritChance(DamageClass.Ranged) += 12;
             player.aggro -= 900;
         }
 

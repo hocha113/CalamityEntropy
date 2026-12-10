@@ -61,7 +61,7 @@ namespace CalamityEntropy.Content.Projectiles
                     if (launch) {
                         //ImpactParticle rotation走Configure,旧PRT/EParticle Impact尾参
                         PRTLoader.NewParticle<PRT_ImpactParticle>(Projectile.Center, Vector2.Zero, Color.IndianRed, 0.18f)
-                            .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, (target.Center - Projectile.Center).ToRotation());  //ImpactParticle rotation走Configure,旧EParticle Impact尾参
+                            .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, (target.Center - Projectile.Center).ToRotation());
 
                         if (!Main.dedServ) {
                             SoundStyle sound = SoundID.NPCDeath39;

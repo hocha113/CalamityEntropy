@@ -9,7 +9,7 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin
 {
-    /// <summary>绳是 29 节 VerletStrand,阻尼 0.994,末端每帧写已同步的细胞坐标</summary>
+    /// <summary>虚无噬菌体绘制与 29 节绳索骨架</summary>
     public partial class NihilityActeriophage
     {
         private Rig2DInstance rig;
@@ -24,16 +24,9 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
         [Rig2DSolver("rope")]
         private VerletStrandSolver ropeSolver;
 
-        /// <summary>绳索在本体那一端的挂点:中心沿朝向后退 64(也就是骨架里 <c>anchor</c> 骨的位置)</summary>
         public Vector2 buttom => NPC.Center + new Vector2(0, NihilityDirector.RopeAnchorOffset).RotatedBy(NPC.rotation + MathHelper.PiOver2);
-
-        /// <summary>骨架是否可用</summary>
         public bool BodyRigReady => rig != null && rig.Bound && rig.Built;
 
-        /// <summary>
-        /// 尾迹尘。频率由 <c>localAI[0]</c> 的余弦给,所以两侧尘线会交替张合。
-        /// <c>Dust.NewDust</c> 在服务端直接返回,不吃随机数
-        /// </summary>
         public void SpawnParticle(Vector2 center) {
             Vector2 vel = (NPC.rotation + MathHelper.PiOver2).ToRotationVector2() * (float)Math.Cos(NPC.localAI[0] * 0.3f) * 16;
             Vector2 vel2 = vel * -1;
@@ -43,7 +36,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             Dust.NewDust(center, 1, 1, DustID.MagicMirror, vel2.X, vel2.Y);
         }
 
-        /// <summary>二阶段口部激光那一手要换本体贴图。读同步槽 <c>ai[3]</c>,客户端不必等本地换态</summary>
         private bool InLaserPose => Context != null && Context.Phase == 2
             && (int)NPC.ai[3] == (int)NihilityStateIndex.P2Laser;
 
@@ -60,13 +52,8 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
         }
 
         private void OnBodyRigBound(Rig2DInstance r) {
-            //逐帧写目标,无一次性配置
         }
 
-        /// <summary>
-        /// 骨架落地(各端都跑)。触须张开量 <c>erot</c> 随速度渐进饱和(纯本地推导量);
-        /// 绳的末端 = <c>Lerp(buttom, cell.Center, ropeLerp)</c>,<c>ropeLerp</c> 归零(二阶段)时绳整体停机隐藏
-        /// </summary>
         private void UpdateBodyRig() {
             EnsureBodyRig();
             if (rig == null || !rig.Bound) {
@@ -99,13 +86,12 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             bool alt = InLaserPose;
             rig.Pieces[bodyPiece].Visible = !alt;
             rig.Pieces[bodyAltPiece].Visible = alt;
-            //只画件:绳的带状件由细胞的绘制路径经 drawRope 画出,保持迁移前的压盖层次
+            //绳带交由 ChaoticCell 通过 drawRope 绘于底层
             Rig2DDrawContext ctx = Rig2DDrawContext.World().Flat(Color.White);
             Rig2DRenderer.Draw(spriteBatch, rig, in ctx);
             return false;
         }
 
-        /// <summary>两端读未加平滑的 Center,都已关掉 netOffset,带状件自己切 Immediate 再回 Deferred</summary>
         public void drawRope() {
             if (!BodyRigReady || cell == null || ropeLerp <= 0) {
                 return;

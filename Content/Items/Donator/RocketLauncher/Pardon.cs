@@ -153,7 +153,6 @@ namespace CalamityEntropy.Content.Items.Donator.RocketLauncher
             }
             if (Projectile.Distance(Main.LocalPlayer.Center) < 3200) {
                 for (int i = 0; i < 18; i++) {
-                    //PRT_Smoke timeleftmax/vd字段spawn后直赋
                     var smoke = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center + Projectile.velocity * i / 18f, CEUtils.randomPointInCircle(0.5f), new Color(0, 120, 0), Main.rand.NextFloat(0.02f, 0.03f));
                     smoke.timeleftmax = 9;
                     smoke.Lifetime = 9;

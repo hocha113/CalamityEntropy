@@ -221,7 +221,6 @@ namespace CalamityEntropy.Content.NPCs.FriendFinderNPC
 
             if (!flag && npc.velocity.Y == 0f && Math.Abs(npc.velocity.X) > 3f && ((npc.Center.X < target.Center.X && npc.velocity.X > 0f) || (npc.Center.X > target.Center.X && npc.velocity.X < 0f))) {
                 npc.velocity.Y -= bounciness;
-                // 原灾厄 DespairStone 类型特判分支对本友好 NPC 恒为假（死代码），随脱离灾厄一并删除
 
                 if (flag2) {
                     for (int k = 0; k < 5; k++) {

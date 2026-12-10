@@ -9,8 +9,7 @@ namespace CalamityEntropy.Content.Items.Accessories
 {
     public class PlagueInternalCombustionEngine : ModItem
     {
-        // 2026-08-31 平衡案重做:4防御;受击时使附近敌人遭受困惑与酸性毒液;
-        // 手持武器攻击命中时召唤穿墙瘟疫能量(0.5秒内置CD,挂点在 EModPlayer.OnHitNPC/OnHurt)。
+        //受击对附近敌人施加困惑与毒液,攻击命中触发瘟疫能量(0.5秒CD,见 EModPlayer.OnHitNPC/OnHurt)
         public const int EnergyBaseDamage = 90;
         public const float HurtDebuffRadius = 480f;
 
@@ -28,8 +27,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void AddRecipes() {
-            // 3.33 没有配方,唯一来源是瘟疫使者歌利亚的宝藏袋 1/4(已在 EGlobalItem 的灾厄宝袋段补回)。
-            // 这条是脱灾期的补偿合成,装灾厄时整条不注册,把获取方式还原成 3.33 的样子
+            //装灾厄时由瘟疫使者歌利亚宝藏袋掉落(见 EGlobalItem),无灾厄才注册配方
             if (CERef.Has) {
                 return;
             }
@@ -42,7 +40,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
     }
 
-    /// <summary>瘟疫能量:穿墙追踪的绿色能量团。</summary>
+    /// <summary>穿墙追踪的瘟疫能量弹幕</summary>
     public class PlagueEnergy : ModProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;

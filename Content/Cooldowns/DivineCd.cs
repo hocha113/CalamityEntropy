@@ -14,7 +14,6 @@ namespace CalamityEntropy.Content.Cooldowns
         public override Color CooldownStartColor => new Color(144, 84, 29);
         public override Color CooldownEndColor => Color.Khaki;
 
-        // 占位音效:原为灾厄 AscendantOff,待 sound-map 定稿复核
         public override SoundStyle? EndSound => new("CalamityEntropy/Assets/Sounds/soulshine");
     }
 }

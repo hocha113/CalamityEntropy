@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
     public class DaybreakAegis : ModItem
     {
         public const int LifeBonus = 40;
-        public const int DashDamage = 2000;             //冲撞与破晓爆炸共用,吃近战加成
+        public const int DashDamage = 1000;             //冲撞与破晓爆炸共用,吃近战加成
         public const float DashKnockback = 9f;          //原版日耀冲刺同值
         public const int DashImmuneFrames = 12;
         public const int FlareBurnFrames = 180;
@@ -24,7 +24,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
         public const int DashDuration = 30;
         public const float DashDistance = 28 * 16f;
         public const float DashCurve = 0.7f;
-        //策划「每秒只能猛冲一次」:时长加锁定正好 60 帧
+        //冲刺加锁定总计 60 帧(每秒最多冲刺一次)
         public const int DashCooldown = 60 - DashDuration;
 
         public static readonly int[] ImmuneBuffs = { BuffID.OnFire, BuffID.OnFire3, BuffID.Burning, BuffID.ShadowFlame, BuffID.CursedInferno, BuffID.Daybreak };

@@ -9,34 +9,29 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
 {
-    /// <summary>耀斑射线第一次命中时的爆炸:观感照原版破晓爆炸(953),自建弹幕,伤害类型与归属是召唤;每个敌人只吃一次</summary>
+    /// <summary>耀斑射线命中爆炸,仿原版破晓爆炸(953),召唤伤害单次命中</summary>
     public class SatelliteStaffExplosion : ModProjectile
     {
         #region 调参旋钮
-        //原版破晓爆炸贴图 5 帧,每帧 52 像素见方,每 3 帧换一帧
-        public const int Frames = 5;
-        public const int FrameSize = 52;
-        public const int FrameTicks = 3;
-        //放大倍数(判定同比例)、有判定的前几帧
-        public const float Scale = 1.4f;
-        public const int DamageTicks = 6;
-        //烈日灼烧时长(帧,3秒,策划)
-        public const int BurnFrames = 180;
-        //爆开时的火尘:数量、缩放、速度倍率;烟尘:数量、缩放、速度倍率;两者的透明度(0..255)
+        public const int Frames = 5;                    //竖排帧数
+        public const int FrameSize = 52;                //单帧(px)
+        public const int FrameTicks = 3;                //每帧停留(帧)
+        public const float Scale = 1.4f;                //判定同比例缩放
+        public const int DamageTicks = 6;               //有效伤帧
+        public const int BurnFrames = 180;              //烈日灼烧(帧,3秒)
         public const int FireDust = 14;
         public const float FireScale = 2.2f;
         public const float FireSpeed = 4f;
         public const int SmokeDust = 6;
         public const float SmokeScale = 1.5f;
         public const float SmokeSpeed = 1.4f;
-        public const int DustAlpha = 100;
-        //爆炸音效的音量、音高随机幅度与同时发声上限
+        public const int DustAlpha = 100;               //0-255
         public const float SoundVolume = 0.6f;
         public const float SoundPitchVariance = 0.2f;
         public const int SoundMaxInstances = 3;
         #endregion
 
-        //照明色;绘制色带一半 alpha,照原版爆炸半加色的画法
+        //照明色与半加色绘制色
         public static readonly Vector3 LightColor = new(0.9f, 0.8f, 0.6f);
         public static readonly Color DrawColor = new(255, 255, 255, 127);
 

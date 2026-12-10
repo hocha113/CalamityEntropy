@@ -105,7 +105,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                     Projectile.velocity.X *= 0.98f;
                 }
                 if (Projectile.ai[0] == 0)
-                    //CustomPulse贴图路径Configure现传,Texture属性填白图应付框架
                     PRTLoader.NewParticle<PRT_CrystalGlow>(Projectile.Center, Vector2.Zero, Color.OrangeRed, 0.6f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 20);
                 else
                     PRTLoader.NewParticle<PRT_CrystalGlow>(Projectile.Center, Vector2.Zero, Color.OrangeRed, 0.36f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 8);
@@ -154,7 +153,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             BounceTime = 0;
-            //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
             PRTLoader.NewParticle<PRT_CrystalGlow>(Projectile.Center + Projectile.rotation.ToRotationVector2() * 10, Vector2.Zero, Color.OrangeRed * 1.3f, 1.5f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 10);
 
             CEUtils.PlaySound("RockCrumble", Main.rand.NextFloat(2.4f, 2.8f), target.Center, 60, 0.4f);

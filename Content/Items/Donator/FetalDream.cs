@@ -33,7 +33,7 @@ namespace CalamityEntropy.Content.Items.Donator
                 .Register();
                 return;
             }
-            // 灾厄原料按 material-map.md 替换：BloodOrb→脊椎骨/腐肉双平行配方、Bloodstone→虚无碎片
+            //脱灾:无灾厄时改用脊椎骨/腐肉与虚无碎片双配方
             CreateRecipe()
                 .AddIngredient(ItemID.StoneBlock)
                 .AddIngredient(ItemID.BlackLens, 5)
@@ -127,7 +127,6 @@ namespace CalamityEntropy.Content.Items.Donator
                         Vector2 centerPoint = (player.Center + targetPos) / 2f + (targetPos - player.Center).normalize().RotatedBy(MathHelper.PiOver2) * CEUtils.getDistance(player.Center, targetPos) * 0.4f;
                         for (float i = 0; i <= 1; i += 0.1f) {
                             Vector2 pos = CEUtils.Bezier(new List<Vector2>() { player.position, centerPoint, targetPos }, i);
-                            //PRT_PlayerShadowBlack alpha spawn后赋,不开CanPool
                             var p = PRTLoader.NewParticle<PRT_PlayerShadowBlack>(pos, Vector2.Zero, Color.Black, 1);
                             p.alpha = 0.6f;
                             p.plr = player;

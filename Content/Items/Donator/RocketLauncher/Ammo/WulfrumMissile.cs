@@ -30,7 +30,7 @@ namespace CalamityEntropy.Content.Items.Donator.RocketLauncher.Ammo
                 .Register();
                 return;
             }
-            // 灾厄原料按 material-map.md 替换：WulfrumMetalScrap→铁锭（另开铅锭平行配方）
+            //脱灾:无灾厄时改用铁/铅锭双配方
             CreateRecipe(100)
                 .AddIngredient(ModContent.ItemType<OsseousRemains>())
                 .AddIngredient(ItemID.IronBar, 1)

@@ -4,10 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
 {
-    /// <summary>
-    /// 连接段:开头权威端按表选招写入 PendingState,朝新招的起手点移动
-    /// 一阶段潜在沙里巡航,在空中进入时先落回沙里,没入沙不起招;二阶段起常态在空中游弋,不再钻地
-    /// </summary>
+    /// <summary>招间衔接:服务端选招写入 PendingState 并朝起手锚点移动</summary>
     [VaultState((int)SandseaStateIndex.Hub, typeof(SandseaStateContext))]
     public class SandseaHubState : SandseaStateBase
     {
@@ -22,7 +19,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
             base.OnEnter(ctx);
             probe = null;
             probeId = -1;
-            //客户端往往晚于带 PendingState 的包,只权威端清
+            //仅服务端清零,防覆盖客户端同步包
             if (IsServer) {
                 ctx.PendingState = -1;
             }
@@ -58,7 +55,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
             return state;
         }
 
-        /// <summary>权威端选招,新招从本体当前所在的一侧起手,不从玩家脚下穿过去换边</summary>
+        /// <summary>仅服务端选招,沿本体当前一侧起手</summary>
         private void Pick(SandseaStateContext ctx) {
             ctx.SideDir = SideOfTarget(ctx);
             ctx.PendingState = (int)SandseaRotation.Pick(ctx);

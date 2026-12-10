@@ -19,8 +19,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>苍绿书签(2026-08-31 平衡案重做):命中造成3秒酸性毒液,
-    /// 持书期间每秒回复2点生命,命中时获得3秒树妖祝福。</summary>
+    /// <summary>苍绿书签,持书每秒回2生命,命中施加3秒酸性毒液并获得3秒树妖祝福</summary>
     public class SilvaBMEffect : EBookProjectileEffect
     {
         public override void BookUpdate(Projectile projectile, bool ownerClient) {

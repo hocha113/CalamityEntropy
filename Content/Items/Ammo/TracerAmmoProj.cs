@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Ammo
     {
         public override string Texture => CEUtils.WhiteTexPath;
 
-        /// <summary>每帧更新次数,策划的「射弹速度乘数」</summary>
+        /// <summary>每帧更新次数</summary>
         protected abstract int Updates { get; }
         /// <summary>收束用的帧数</summary>
         protected virtual int CollapseFrames => 10;

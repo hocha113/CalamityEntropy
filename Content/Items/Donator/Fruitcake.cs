@@ -55,7 +55,7 @@ namespace CalamityEntropy.Content.Items.Donator
             }
         }
         public static int Level() {
-            // 成长阶梯按 progression-map.md 重排：原版节点 + 自有 Boss 线
+            //按原版与自有 Boss 进度递进
             int l = 0;
             if (NPC.downedSlimeKing || NPC.downedBoss1 || NPC.downedBoss2 || CECal.DownedDesertScourge) {
                 l = 1;

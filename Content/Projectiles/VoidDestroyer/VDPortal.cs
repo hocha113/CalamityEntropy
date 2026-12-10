@@ -27,7 +27,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
         public int Mode => (int)Projectile.ai[0];
         public int TotalLife => (int)Math.Max(Projectile.ai[1], 20f);
         public float GlowMult => Projectile.ai[2] > 0f ? Projectile.ai[2] : 1f;
-        /// <summary>门所在深度(0 平面);随生成包过线</summary>
+        /// <summary>门所在深度(0 平面),随生成包同步</summary>
         public float Depth;
         float IVDDepthDrawable.DepthZ => Depth;
         public Vector2 ProjectedCenter => VDDepth.Project(Projectile.Center, Depth);
@@ -54,10 +54,10 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
 
         public override void ReceiveExtraAI(BinaryReader reader) => Depth = reader.ReadSingle();
 
-        //velocity 只当朝向用(随生成包过线),门本身不动
+        //velocity 仅作朝向同步,门体本身静止
         public override bool ShouldUpdatePosition() => false;
 
-        /// <summary>开合程度:前 25% 展开,最后 25% 收拢</summary>
+        /// <summary>开合程度:前 25% 展开,后 25% 收拢</summary>
         public float Openness() {
             float total = TotalLife;
             float age = total - Projectile.timeLeft;
@@ -67,7 +67,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
         }
 
         public override void AI() {
-            //首帧同步寿命(客户端拿到的 timeLeft 是 SetDefaults 的 60,按 ai[1] 重定)
+            //首帧按 ai[1] 重定寿命
             if (Projectile.localAI[0] == 0f) {
                 Projectile.localAI[0] = 1f;
                 Projectile.timeLeft = TotalLife;
@@ -75,7 +75,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
                     CEUtils.PlaySound("portal_emerge", (Mode == ModeDash ? 1.2f : 0.9f) * (Depth != 0f ? VDDepth.DopplerPitch(Depth) : 1f), ProjectedCenter, 4, 0.8f);
                 }
             }
-            //支援门开在地面上:短轴竖直,门面是横椭圆;冲刺门短轴指向通过方向
             if (Mode == ModeReinforce) {
                 Projectile.rotation = MathHelper.PiOver2;
             }
@@ -87,7 +86,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
                 Lighting.AddLight(Projectile.Center, VoidDestroyerNPC.VoidPurple.ToVector3() * 0.8f * Openness());
             }
             if (!Main.dedServ && Main.rand.NextBool(2)) {
-                //门缘粒子放在投影位置(粒子系统不分层),尺寸随深度缩
                 float ang = Projectile.rotation + MathHelper.PiOver2;
                 float extent = (Mode == ModeDash ? 90f : 70f) * scale;
                 Vector2 pos = ProjectedCenter + ang.ToRotationVector2() * Main.rand.NextFloat(-extent, extent) * Openness();
@@ -126,7 +124,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
         void IVDDepthDrawable.DrawDepthMarker(SpriteBatch spriteBatch) {
         }
 
-        /// <summary>门按深度做投影缩放,近处门的白环按剪影透明度压暗,避免把屏幕边缘涂成一整块白</summary>
         private void DrawPortal() {
             float size = (Mode == ModeDash ? 120f : 90f) * VDDepth.Scale(Depth);
             float glow = GlowMult * (Depth < 0f ? VDDepth.Alpha(Depth) / VDDirector.DepthNearAlphaMax : 1f);

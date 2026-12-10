@@ -14,25 +14,20 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.NPCs.VoidSlime
 {
     /// <summary>
-    /// 绘制:限制圈的显现段 → 形态本体(果冻 / 星门 / 漩涡 / 恒星 / 流星)→ 挂件(十字星环、环身彗星、爆闪)
-    /// 果冻的形变走一个各端同算的弹簧:状态声明目标形变,拍点给冲量,受击另给一点本地冲量
+    /// 分层绘制:限制圈弧/残影/形态本体/挂件
+    /// 果冻形变走各端同算弹簧(状态目标+阶段冲量+本地受击冲量)
     /// </summary>
     public partial class VoidSlime
     {
         private const string SingularityTexturePath = "CalamityEntropy/Content/NPCs/VoidSlime/VoidSlime_Singularity";
         private const string PaleTexturePath = "CalamityEntropy/Content/NPCs/VoidSlime/VoidSlime_Pale";
         private const string CometTexturePath = "CalamityEntropy/Content/NPCs/VoidSlime/CometSlime";
-        /// <summary>视界占着色器方块半边长的比例,黑盘边缘就是判定边缘</summary>
-        private const float HoleCoreFraction = 0.5f;
-        private const float StarShellFraction = 0.62f;
+        private const float HoleCoreFraction = 0.5f; //视界占着色器方块半边比例
         private const float ShapeBlendStep = 0.1f;
 
-        /// <summary>死兆星躯体的源矩形四周外扩的像素,外圈光最远取到 6 个贴图像素</summary>
-        private const int DeathStarPad = 8;
-        /// <summary>躯体常带的白光,状态的 BodyGlow 叠在上面</summary>
-        private const float DeathStarBaseGlow = 0.35f;
-        /// <summary>内侧轮廓取样 2 个贴图像素、星点网格 12 列、外圈光取样 6 个贴图像素、虹彩每秒绕轮廓 0.25 圈</summary>
-        private static readonly Vector4 DeathStarLook = new Vector4(2f, 12f, 6f, 0.25f);
+        private const int DeathStarPad = 8; //源矩形外扩(px,外圈光最远取6px)
+        private const float DeathStarBaseGlow = 0.35f; //常驻白光(BodyGlow叠其上)
+        private static readonly Vector4 DeathStarLook = new Vector4(2f, 12f, 6f, 0.25f); //内轮廓px/星网列/外光px/虹彩圈每秒
 
         private static Asset<Texture2D> singularityTexture;
         private static Asset<Texture2D> paleTexture;
@@ -45,18 +40,16 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private static Texture2D DeathStarNoise
             => (deathStarNoise ??= ModContent.Request<Texture2D>("CalamityEntropy/Content/NPCs/SunMoonGods/Sage/Fx/SageFogNoise", AssetRequestMode.ImmediateLoad)).Value;
 
-        #region 本地视觉字段(由声明逐帧推导,不过线)
+        #region 本地视觉字段
         public float Alpha = 1f;
-        /// <summary>传送缩进吐出的透明度,乘在 Alpha 上</summary>
-        private float blinkAlpha = 1f;
+        private float blinkAlpha = 1f; //传送透明度(乘于Alpha)
         private float wSlime = 1f;
         private float wPortal;
         private float wVortex;
-        private float wStar;
+        private float wMiniHole;
         private float wMeteor;
         private float wHole;
-        /// <summary>弹簧形变量与速度</summary>
-        private float spring;
+        private float spring; //弹簧形变与速度
         private float springVel;
         private float visSwell;
         private float visRim;
@@ -64,22 +57,125 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private float visHalo;
         private float visPortal;
         private float visRadius;
+        private float visOutline;
+        private float visTrail;
         private int drawClock;
+        private int hitSquashCooldown; //受击压扁冷却(帧)
+        private int hitBurstTimer; //同波多段合算窗(帧)
+        private int hitAccumDecay; //零星低伤记忆(帧)
+        private int hitDamageAccum;
+        private bool hitHadCrit;
         #endregion
+
+        private const float OutlineInner = 3f; //描边内圈实色(px)
+        private const float OutlineOuter = 7f; //描边外圈加法辉光(px)
+        private const int OutlineTaps = 8;
 
         private static Texture2D SingularityTex => (singularityTexture ??= ModContent.Request<Texture2D>(SingularityTexturePath, AssetRequestMode.ImmediateLoad)).Value;
         private static Texture2D PaleTex => (paleTexture ??= ModContent.Request<Texture2D>(PaleTexturePath, AssetRequestMode.ImmediateLoad)).Value;
         internal static Texture2D CometTex => (cometTexture ??= ModContent.Request<Texture2D>(CometTexturePath, AssetRequestMode.ImmediateLoad)).Value;
 
-        /// <summary>给弹簧一个冲量,正值压扁,负值拉长;各端在同一拍上调就一致</summary>
+        /// <summary>施加弹簧冲量(正压扁负拉长,各端同帧一致)</summary>
         public void KickSpring(float impulse) {
             springVel += impulse;
+        }
+
+        /// <summary>记录本地受击(受冷却/形态/姿态门控,短窗合算多段防高频抖动)</summary>
+        private void RecordHitSquash(NPC.HitInfo hit) {
+            if (Main.dedServ || hit.Damage <= 0 || NPC.life <= 0) {
+                return;
+            }
+            if (hitSquashCooldown > 0 || !CanHitSquash(Context)) {
+                return;
+            }
+            hitDamageAccum = Math.Min(hitDamageAccum + hit.Damage, VSlimeDirector.HitSquashFullDamage * 2);
+            hitAccumDecay = VSlimeDirector.HitSquashAccumMemory;
+            if (hit.Crit) {
+                hitHadCrit = true;
+            }
+            if (hitBurstTimer <= 0 && (hitDamageAccum >= VSlimeDirector.HitSquashMinDamage || hitHadCrit)) {
+                hitBurstTimer = VSlimeDirector.HitSquashBurstFrames;
+            }
+        }
+
+        private bool CanHitSquash(VSlimeStateContext c) {
+            if (c == null || c.Invulnerable || c.Dying || c.SuppressHitSquash) {
+                return false;
+            }
+            if (c.Shape != VSlimeShape.Slime || wSlime < 0.95f) {
+                return false;
+            }
+            if (c.BlinkTimer > 0 || Alpha * blinkAlpha < 0.85f) {
+                return false;
+            }
+            if (c.TrailBoost > 0.1f || c.BodyGlow > 0.45f || c.DamageReduction > VSlimeDirector.DamageReduction + 0.01f) {
+                return false;
+            }
+            return MathF.Abs(c.Squash) <= 0.22f;
+        }
+
+        private bool IsSpringCalm(VSlimeStateContext c)
+            => MathF.Abs(spring - c.Squash) <= 0.16f && MathF.Abs(springVel) <= 0.1f;
+
+        private void ClearHitSquashBuffer() {
+            hitBurstTimer = 0;
+            hitAccumDecay = 0;
+            hitDamageAccum = 0;
+            hitHadCrit = false;
+        }
+
+        private void StepHitSquash(VSlimeStateContext c) {
+            if (hitSquashCooldown > 0) {
+                hitSquashCooldown--;
+            }
+            if (!CanHitSquash(c)) {
+                ClearHitSquashBuffer();
+                return;
+            }
+            if (hitAccumDecay > 0) {
+                hitAccumDecay--;
+                if (hitAccumDecay == 0 && hitBurstTimer <= 0) {
+                    hitDamageAccum = 0;
+                    hitHadCrit = false;
+                }
+            }
+            if (hitBurstTimer <= 0) {
+                return;
+            }
+            hitBurstTimer--;
+            if (hitBurstTimer > 0) {
+                return;
+            }
+            //技能弹簧未回稳时跳过,不叠加也不耗冷却
+            if (!IsSpringCalm(c)) {
+                ClearHitSquashBuffer();
+                return;
+            }
+            float t = MathHelper.Clamp(
+                (hitDamageAccum - VSlimeDirector.HitSquashMinDamage) / (float)Math.Max(1, VSlimeDirector.HitSquashFullDamage - VSlimeDirector.HitSquashMinDamage),
+                0f, 1f);
+            float impulse = MathHelper.Lerp(VSlimeDirector.HitSquashMinImpulse, VSlimeDirector.HitSquashMaxImpulse, MathF.Sqrt(t));
+            if (hitHadCrit) {
+                impulse += VSlimeDirector.HitSquashCritBonus;
+            }
+            if (Phase >= VSlimeForm.DeathStar) {
+                impulse *= VSlimeDirector.HitSquashDeathStarScale;
+            }
+            float speedScale = MathHelper.Lerp(1f, 0.55f, MathHelper.Clamp((NPC.velocity.Length() - 6f) / 18f, 0f, 1f));
+            impulse = Math.Min(impulse * speedScale, VSlimeDirector.HitSquashMaxImpulse + VSlimeDirector.HitSquashCritBonus);
+
+            springVel = MathHelper.Clamp(springVel + impulse, impulse * 0.85f, impulse + 0.03f);
+            hitSquashCooldown = VSlimeDirector.HitSquashCooldown;
+            ClearHitSquashBuffer();
         }
 
         private void UpdateVisualState() {
             VSlimeStateContext c = Context;
             Alpha = float.IsNaN(c.AlphaDeclared) ? MathHelper.Lerp(Alpha, 1f, 0.2f) : c.AlphaDeclared;
-            //弹簧各端都跑,输入只有状态声明和拍点冲量
+            if (!Main.dedServ) {
+                StepHitSquash(c);
+            }
+            //各端同算弹簧
             springVel += (c.Squash - spring) * VSlimeDirector.SpringStiffness;
             springVel *= 1f - VSlimeDirector.SpringDamping;
             spring = MathHelper.Clamp(spring + springVel, -0.6f, 0.7f);
@@ -90,7 +186,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             Blend(ref wSlime, c.Shape == VSlimeShape.Slime);
             Blend(ref wPortal, c.Shape == VSlimeShape.Portal);
             Blend(ref wVortex, c.Shape == VSlimeShape.Vortex);
-            Blend(ref wStar, c.Shape == VSlimeShape.Star);
+            Blend(ref wMiniHole, c.Shape == VSlimeShape.MiniHole);
             Blend(ref wMeteor, c.Shape == VSlimeShape.Meteor);
             Blend(ref wHole, c.Shape == VSlimeShape.Hole);
             visSwell = MathHelper.Lerp(visSwell, c.Swell, 0.3f);
@@ -98,6 +194,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             visGlow = MathHelper.Lerp(visGlow, c.BodyGlow, 0.25f);
             visHalo = MathHelper.Lerp(visHalo, c.Halo, 0.08f);
             visPortal = MathHelper.Lerp(visPortal, c.PortalOpen, 0.2f);
+            visOutline = MathHelper.Lerp(visOutline, c.Outline, 0.25f);
+            visTrail = MathHelper.Lerp(visTrail, c.TrailBoost, 0.3f);
             if (c.FormRadius > 0f) {
                 visRadius = c.FormRadius;
             }
@@ -106,7 +204,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             if (c.SkyIntensity > 0f) {
                 VSlimeSkyDrive.Report(c.SkyIntensity, c.SkyDarkness, NPC.Center);
             }
-            //开场镜头只接管落点附近的玩家,地图另一头的人不受影响
+            //开场镜头仅接管落点附近玩家
             if (c.CameraWeight > 0f && Main.LocalPlayer.active && Main.LocalPlayer.Distance(c.LockedPoint) < VSlimeDirector.MaxFindDistance) {
                 EModPlayer cam = Main.LocalPlayer.Entropy();
                 cam.screenPos = c.CameraFocus;
@@ -125,16 +223,19 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 return true;
             }
             VSlimeStateContext c = Context;
+            if (c.Blackout > 0.01f) {
+                DrawBlackout(c.Blackout);
+            }
             DrawArenaReveal(c);
             if (c.CircleStrength > 0.01f) {
                 DrawMaelstromCircle(c);
             }
-            //尾杀的十字闪光与残核在本体隐去后照样画,放在透明度判断之前
-            if (c.CrossFlash > 0.01f || c.CoreGlow > 0.01f) {
+            //放射白光在本体隐去后仍绘制
+            if (c.RayBurst > 0.01f) {
                 DrawFinaleCore(c, NPC.Center);
             }
             float alpha = Alpha * blinkAlpha;
-            //传送期间星门仍在原地或落点,本体透明也要画门
+            //传送期间本体透明时仍画星门
             float portalAlpha = Math.Max(alpha, c.BlinkTimer > 0 ? 1f - blinkAlpha : 0f);
             Vector2 shake = new Vector2(MathF.Sin(drawClock * 1.7f), MathF.Cos(drawClock * 2.3f)) * (5f * c.ShakeStrength);
             Vector2 center = NPC.Center + shake;
@@ -143,6 +244,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
             if (alpha <= 0.01f) {
                 return false;
+            }
+            if (wSlime > 0.3f) {
+                DrawAfterimages(wSlime * alpha);
             }
             if (wMeteor > 0.01f) {
                 DrawMeteor(center, wMeteor * alpha);
@@ -153,9 +257,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             if (wHole > 0.01f) {
                 DrawUltimateHole(center, visRadius, wHole * alpha);
             }
-            if (wStar > 0.01f) {
-                //三体运动的主星偏金,两颗伴星一冷一暖
-                DrawStar(center, visRadius, 0.55f, wStar * alpha);
+            if (wMiniHole > 0.01f) {
+                DrawHole(center, visRadius, 0f, wMiniHole * alpha);
             }
             if (wPortal > 0.01f) {
                 DrawPortal(center, visPortal, wPortal * alpha);
@@ -173,12 +276,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         }
 
         #region 果冻本体
-        /// <summary>
-        /// 虚空与奇点形态:贴图按弹簧形变横向撑开纵向压扁(面积大致守恒),站姿以判定框底边为地面
-        /// 描边与白热叠层走加法,奇点形态周身常带一层白光
-        /// </summary>
+        /// <summary>虚空/奇点果冻本体(按弹簧形变,底边着地,奇点带白光)</summary>
         private void DrawJelly(SpriteBatch sb, Vector2 center, Color light, float opacity) {
-            //归墟收尾时就换成奇点的贴图,漩涡收回来的已经是奇点史莱姆
+            //归墟收尾切奇点贴图
             bool singularity = Phase >= VSlimeForm.Singularity || (Phase == VSlimeForm.Maelstrom && Context.Combo > 0);
             Texture2D tex = singularity ? SingularityTex : TextureAssets.Npc[Type].Value;
             float size = VSlimeDirector.BodyDrawScale * SizeScale * (1f + visSwell);
@@ -196,6 +296,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 GodDraw.Centered(glow, mid, GodDraw.Add(Color.White, 0.35f * visHalo * opacity), 0f, extent * 2.4f / glow.Size());
             }
             GodDraw.End();
+            DrawOutline(tex, foot, origin, scale, opacity);
 
             Color body = Color.Lerp(light, Color.White, 0.65f);
             sb.Draw(tex, foot - Main.screenPosition, null, body * opacity, 0f, origin, scale, SpriteEffects.None, 0f);
@@ -209,10 +310,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
-        /// <summary>
-        /// 死兆星:VSlimeDeathStar 着色器画躯体,珍珠白底映出星海、内侧流动的彩虹边、外圈柔和的彩虹光,白光提亮躯体但让开轮廓
-        /// 源矩形四周外扩 DeathStarPad 像素,给外圈光留地方;三层白色星环带倾斜透视,环的后半在本体之前画,前半在之后
-        /// </summary>
+        /// <summary>死兆星躯体(VSlimeDeathStar着色器+前后半三层星环)</summary>
         private void DrawDeathStar(SpriteBatch sb, Vector2 center, Color light, float opacity) {
             Texture2D tex = PaleTex;
             float size = VSlimeDirector.DeathStarDrawScale * SizeScale * (1f + visSwell);
@@ -225,6 +323,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             GodDraw.BeginAdditive();
             GodDraw.Centered(glow, center, GodDraw.Add(Color.White, (0.55f + 0.15f * MathF.Sin(time * 3f)) * opacity), 0f, tex.Width * size * 3.4f / glow.Width);
             GodDraw.End();
+            DrawOutline(tex, center, tex.Size() / 2f, scale, opacity);
             Effect fx = DeathStarFx;
             if (fx != null) {
                 GraphicsDevice gd = Main.instance.GraphicsDevice;
@@ -240,7 +339,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 gd.Textures[1] = null;
             }
             else {
-                //着色器缺失时退回贴图加白光
+                //着色器缺失回退贴图+白光
                 Vector2 origin = tex.Size() / 2f;
                 sb.Draw(tex, center - Main.screenPosition, null, Color.Lerp(light, Color.White, 0.9f) * opacity, 0f, origin, scale, SpriteEffects.None, 0f);
                 GodDraw.BeginAdditive();
@@ -252,7 +351,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
 
         private static readonly Vector2[] wakePoints = new Vector2[12];
 
-        /// <summary>死兆星移动时光环留下的彩虹尾迹:沿旧位置的宽缎带,色相沿尾巴扫过,速度越快越浓,停下就散</summary>
+        /// <summary>死兆星移动彩虹尾迹(随速度显隐)</summary>
         private void DrawRainbowWake(float opacity, float time) {
             float k = MathHelper.Clamp((NPC.velocity.Length() - 2f) / 10f, 0f, 1f) * opacity;
             if (k <= 0.01f) {
@@ -280,42 +379,193 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private const int RingHalfSegments = 24;
         private static readonly Vector2[] ringPoints = new Vector2[RingHalfSegments + 1];
 
-        /// <summary>白色星环:三层倾斜的椭圆环,环上撒星点;front 为真时只画朝向镜头的下半圈,半圈一条三角条</summary>
+        /// <summary>三层三维翻滚白色星环(按投影深度分前后半圈绘制)</summary>
         private void DrawRings(Vector2 center, float opacity, bool front, float time) {
             float[] radii = VSlimeDirector.RingRadii;
             GodDraw.BeginAdditive();
             for (int r = 0; r < radii.Length; r++) {
                 float radius = radii[r] * SizeScale;
-                float tilt = 0.32f + 0.12f * r;
-                float lean = -0.35f + 0.35f * r + 0.1f * MathF.Sin(time * 0.4f + r);
+                RingBasis(r, time, out Vector2 u, out Vector2 v, out float depth);
                 float spin = time * (0.5f - 0.18f * r) * (r % 2 == 0 ? 1f : -1f);
-                //下半圈 sin > 0 在本体前面
-                float from = front ? 0f : MathHelper.Pi;
+                float from = (depth >= 0f) == front ? 0f : MathHelper.Pi;
                 for (int i = 0; i <= RingHalfSegments; i++) {
-                    ringPoints[i] = center + RingPoint(from + MathHelper.Pi * i / RingHalfSegments, radius, tilt, lean);
+                    float a = from + MathHelper.Pi * i / RingHalfSegments;
+                    ringPoints[i] = center + (MathF.Cos(a) * u + MathF.Sin(a) * v) * radius;
                 }
                 Color line = GodDraw.Add(Color.White, (front ? 0.8f : 0.45f) * opacity);
                 GodDraw.Strip(GodDraw.SoftLine, ringPoints, _ => 2.4f, _ => line);
                 for (int s = 0; s < 6; s++) {
                     float a = spin + MathHelper.TwoPi * s / 6f + r;
-                    if (MathF.Sin(a) > 0f != front) {
+                    if (MathF.Sin(a) * depth > 0f != front) {
                         continue;
                     }
-                    Vector2 p = center + RingPoint(a, radius, tilt, lean);
+                    Vector2 p = center + (MathF.Cos(a) * u + MathF.Sin(a) * v) * radius;
                     GodDraw.Centered(GodDraw.ThinStar, p, GodDraw.Add(Color.White, opacity), time, 0.16f + 0.05f * MathF.Sin(time * 4f + s));
                 }
             }
             GodDraw.End();
         }
 
-        private static Vector2 RingPoint(float angle, float radius, float tilt, float lean) {
-            Vector2 p = new Vector2(MathF.Cos(angle) * radius, MathF.Sin(angle) * radius * tilt);
-            return p.RotatedBy(lean);
+        /// <summary>第r层星环屏幕基向量与深度sinα</summary>
+        private static void RingBasis(int r, float time, out Vector2 u, out Vector2 v, out float depth) {
+            float alpha = time * (0.55f + 0.2f * r) * (r % 2 == 0 ? 1f : -1f) + r * 1.3f;
+            float beta = r * 1.05f + 0.45f * MathF.Sin(time * 0.3f + r * 2f);
+            float ca = MathF.Cos(alpha);
+            float cb = MathF.Cos(beta);
+            float sb = MathF.Sin(beta);
+            u = new Vector2(cb, sb);
+            v = new Vector2(-ca * sb, ca * cb);
+            depth = MathF.Sin(alpha);
         }
         #endregion
 
-        #region 星门、漩涡、恒星与流星
-        /// <summary>传送门走 VSlimePortal 着色器;open 是开度 0..1,门的半径比史莱姆略大</summary>
+        #region 残影与描边
+        private static Color OutlineColor(int phase) => phase >= VSlimeForm.DeathStar ? VSlimeVfx.StarGold
+            : phase >= VSlimeForm.Singularity ? VSlimeVfx.StarIce : new Color(200, 140, 255);
+
+        /// <summary>出招前发光描边(内实色外加法剪影)</summary>
+        private void DrawOutline(Texture2D tex, Vector2 worldPos, Vector2 origin, Vector2 scale, float opacity) {
+            float k = visOutline * opacity;
+            if (k <= 0.01f) {
+                return;
+            }
+            Color color = OutlineColor(Phase);
+            float pulse = 0.85f + 0.15f * MathF.Sin(drawClock * 0.3f);
+            Effect halo = BeginSilhouette(BlendState.Additive);
+            if (halo == null) {
+                return;
+            }
+            SilhouetteTaps(halo, tex, worldPos, origin, scale, color, 0.45f * k * pulse, OutlineOuter, OutlineTaps);
+            EndSilhouette();
+            BeginSilhouette(BlendState.AlphaBlend);
+            SilhouetteTaps(halo, tex, worldPos, origin, scale, color, k, OutlineInner, OutlineTaps);
+            EndSilhouette();
+        }
+
+        /// <summary>移动残影(一阶紫加,二阶暗底+紫晕,三阶彩虹,高速附光带)</summary>
+        private void DrawAfterimages(float opacity) {
+            float speedK = MathHelper.Clamp((NPC.velocity.Length() - VSlimeDirector.AfterimageMinSpeed) / 8f, 0f, 1f);
+            float k = Math.Max(visTrail, speedK) * opacity;
+            if (k <= 0.01f) {
+                return;
+            }
+            bool deathStar = Phase >= VSlimeForm.DeathStar;
+            bool dark = !deathStar && Phase >= VSlimeForm.Singularity;
+            Texture2D tex = deathStar ? PaleTex : dark ? SingularityTex : TextureAssets.Npc[Type].Value;
+            float size = (deathStar ? VSlimeDirector.DeathStarDrawScale : VSlimeDirector.BodyDrawScale) * SizeScale;
+            Vector2 origin = deathStar ? tex.Size() / 2f : new Vector2(tex.Width / 2f, tex.Height);
+            Vector2 anchor = deathStar ? NPC.Size / 2f : new Vector2(NPC.width / 2f, NPC.height + 2f);
+            int count = NPC.oldPos.Length;
+            float time = drawClock / 60f;
+            if (visTrail > 0.05f) {
+                DrawTrailStreak(Phase, visTrail * opacity, time);
+            }
+            Effect halo = BeginSilhouette(dark ? BlendState.AlphaBlend : BlendState.Additive);
+            if (halo == null) {
+                return;
+            }
+            for (int pass = 0; pass < (dark ? 2 : 1); pass++) {
+                if (pass == 1) {
+                    EndSilhouette();
+                    BeginSilhouette(BlendState.Additive);
+                }
+                for (int i = count - 1; i >= 1; i--) {
+                    if (NPC.oldPos[i] == Vector2.Zero) {
+                        continue;
+                    }
+                    float t = 1f - i / (float)count;
+                    Vector2 pos = NPC.oldPos[i] + anchor;
+                    Vector2 scale = new Vector2(size * (0.85f + 0.15f * t));
+                    if (!dark) {
+                        Color color = deathStar ? Main.hslToRgb((i * 0.11f + time * 0.5f) % 1f, 1f, 0.62f) : VSlimeVfx.VoidBright;
+                        SilhouetteTaps(halo, tex, pos, origin, scale, color, 0.42f * t * k, 0f, 1);
+                    }
+                    else if (pass == 0) {
+                        SilhouetteTaps(halo, tex, pos, origin, scale, new Color(14, 6, 28), 0.55f * t * k, 0f, 1);
+                    }
+                    else {
+                        SilhouetteTaps(halo, tex, pos, origin, scale, VSlimeVfx.Lavender, 0.14f * t * k, 2f, 4);
+                    }
+                }
+            }
+            EndSilhouette();
+        }
+
+        private static readonly Vector2[] streakPoints = new Vector2[12];
+
+        /// <summary>高速下砸渐细光带</summary>
+        private void DrawTrailStreak(int phase, float k, float time) {
+            int n = 0;
+            streakPoints[n++] = NPC.Center;
+            for (int i = 0; i < NPC.oldPos.Length && n < streakPoints.Length; i++) {
+                if (NPC.oldPos[i] == Vector2.Zero) {
+                    break;
+                }
+                streakPoints[n++] = NPC.oldPos[i] + NPC.Size / 2f;
+            }
+            if (n < 3) {
+                return;
+            }
+            ArraySegment<Vector2> points = new ArraySegment<Vector2>(streakPoints, 0, n);
+            float width = NPC.width * 0.42f;
+            Color outer = phase >= VSlimeForm.DeathStar ? Main.hslToRgb(time * 0.4f % 1f, 1f, 0.62f) : OutlineColor(phase);
+            GodDraw.BeginAdditive();
+            GodDraw.Strip(GodDraw.SoftLine, points, t => width * (1f - t), t => GodDraw.Add(outer, 0.75f * k * (1f - t)));
+            GodDraw.Strip(GodDraw.SoftLine, points, t => width * 0.3f * (1f - t), t => GodDraw.Add(Color.White, 0.7f * k * (1f - t)));
+            GodDraw.End();
+        }
+
+        /// <summary>开启VDRimHalo批次(着色器缺失返回null)</summary>
+        private static Effect BeginSilhouette(BlendState blend) {
+            Effect halo = CEEffectAssets.VDRimHalo?.Value;
+            if (halo == null) {
+                return null;
+            }
+            Main.spriteBatch.EnterShaderRegion(blend, halo);
+            GraphicsDevice gd = Main.instance.GraphicsDevice;
+            gd.Textures[1] = CEUtils.getExtraTex("TurbulentNoise");
+            gd.SamplerStates[1] = SamplerState.LinearWrap;
+            return halo;
+        }
+
+        private static void EndSilhouette() {
+            Main.spriteBatch.ExitShaderRegion();
+            Main.instance.GraphicsDevice.Textures[1] = null;
+        }
+
+        /// <summary>纯色剪影绕圈偏移叠画(taps=1画原位)</summary>
+        private static void SilhouetteTaps(Effect halo, Texture2D tex, Vector2 worldPos, Vector2 origin, Vector2 scale, Color color, float opacity, float radius, int taps) {
+            if (opacity <= 0.01f) {
+                return;
+            }
+            ApplySilhouette(halo, tex, color, opacity);
+            Vector2 screen = worldPos - Main.screenPosition;
+            for (int i = 0; i < taps; i++) {
+                Vector2 off = taps > 1 ? (MathHelper.TwoPi * i / taps).ToRotationVector2() * radius : Vector2.Zero;
+                Main.spriteBatch.Draw(tex, screen + off, null, Color.White, 0f, origin, scale, SpriteEffects.None, 0f);
+            }
+        }
+
+        /// <summary>配置VDRimHalo为纯色剪影</summary>
+        private static void ApplySilhouette(Effect halo, Texture2D tex, Color color, float opacity) {
+            halo.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly);
+            halo.Parameters["uOpacity"]?.SetValue(opacity);
+            halo.Parameters["uColor"]?.SetValue(color.ToVector3());
+            halo.Parameters["uHotColor"]?.SetValue(color.ToVector3());
+            halo.Parameters["uHeat"]?.SetValue(0f);
+            halo.Parameters["uFlash"]?.SetValue(0f);
+            halo.Parameters["uErode"]?.SetValue(0f);
+            halo.Parameters["uNoiseScroll"]?.SetValue(Vector2.Zero);
+            halo.Parameters["uRadialScroll"]?.SetValue(0f);
+            halo.Parameters["uRadialMix"]?.SetValue(0f);
+            halo.Parameters["uFrameCenter"]?.SetValue(new Vector2(0.5f));
+            halo.Parameters["uImageSize"]?.SetValue(tex.Size());
+            halo.CurrentTechnique.Passes[0].Apply();
+        }
+        #endregion
+
+        #region 星门、漩涡、黑洞与流星
+        /// <summary>星门绘制(VSlimePortal,open为0..1开度)</summary>
         private void DrawPortal(Vector2 center, float open, float opacity) {
             if (open <= 0.01f || opacity <= 0.01f) {
                 return;
@@ -324,7 +574,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             VSlimePortalDraw.Draw(center, radius, opacity, drawClock / 60f);
         }
 
-        /// <summary>归墟:黑色吸积盘旋流,视界是真遮挡;外圈压一层暗紫的雾,透镜交给屏幕扭曲</summary>
+        /// <summary>归墟黑色吸积盘漩涡与外圈暗紫雾</summary>
         private static void DrawVortex(Vector2 center, float radius, float opacity) {
             if (radius <= 1f) {
                 return;
@@ -341,20 +591,34 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private const int RippleSegments = 72;
         private static readonly Vector2[] ripplePoints = new Vector2[RippleSegments + 1];
 
-        /// <summary>
-        /// 终极黑洞:白色吸积盘旋流、视界亮线,视界外一圈圈像水一样往外溢的波纹;死兆星缩成视界中心的一点白光
-        /// 波纹的半径沿圆周按两层正弦起伏,向外推开时变淡;透镜扭曲由状态上报给屏幕滤镜
-        /// </summary>
+        private static readonly Color HoleMagenta = new(200, 40, 140);
+        private static readonly Color HoleWhiteGold = new(255, 240, 200);
+        private const int HoleRingSegments = 96;
+
+        /// <summary>终极黑洞(外晕/熔橙环/VDSingularity抗锯齿视界/白金细缘与波纹)</summary>
         private void DrawUltimateHole(Vector2 center, float radius, float opacity) {
             if (radius <= 2f) {
                 return;
             }
-            DrawHole(center, radius, 1f, opacity);
             float time = drawClock;
+            Texture2D glow = GodDraw.Glow;
+            float spin = time * 0.01f;
             GodDraw.BeginAdditive();
+            GodDraw.Centered(glow, center, GodDraw.Add(HoleMagenta, 0.55f * opacity), 0f, radius * 5.6f / glow.Width);
+            GodDraw.Centered(glow, center, GodDraw.Add(VSlimeVfx.HoleRed, 0.6f * opacity), 0f, radius * 3.4f / glow.Width);
+            GodDraw.Centered(glow, center, GodDraw.Add(VSlimeVfx.HoleEmber, 0.55f * opacity), 0f, radius * 2.5f / glow.Width);
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.16f, radius * 0.16f, GodDraw.Add(VSlimeVfx.HoleRed, 0.7f * opacity), spin, MathHelper.TwoPi, HoleRingSegments);
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.06f, radius * 0.08f, GodDraw.Add(VSlimeVfx.HoleEmber, 0.9f * opacity), -spin, MathHelper.TwoPi, HoleRingSegments);
+            GodDraw.End();
+
+            //VDSingularity逐像素抗锯齿黑视界与旋流盘
+            DrawSwirl(center, radius / HoleCoreFraction, HoleCoreFraction, VSlimeVfx.HoleEmber, HoleWhiteGold, 1.4f, opacity);
+
+            GodDraw.BeginAdditive();
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.008f, Math.Max(2.5f, radius * 0.016f), GodDraw.Add(HoleWhiteGold, opacity), 0f, MathHelper.TwoPi, HoleRingSegments);
             for (int k = 0; k < RippleCount; k++) {
                 float phase = (time + k * RipplePeriod / (float)RippleCount) % RipplePeriod / RipplePeriod;
-                float r = radius * (1.02f + 0.55f * phase);
+                float r = radius * (1.05f + 0.55f * phase);
                 float fade = (1f - phase) * (1f - phase) * VSlimeDirector.Progress((int)(phase * 100f), 0, 8);
                 float wobble = radius * 0.025f * (1f + phase);
                 for (int i = 0; i <= RippleSegments; i++) {
@@ -362,16 +626,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                     float rr = r + wobble * (MathF.Sin(a * 5f + time * 0.05f + k) + 0.6f * MathF.Sin(a * 9f - time * 0.07f));
                     ripplePoints[i] = center + a.ToRotationVector2() * rr;
                 }
-                Color ring = GodDraw.Add(Color.Lerp(Color.White, VSlimeVfx.Lavender, phase), 0.75f * fade * opacity);
+                Color ring = GodDraw.Add(Color.Lerp(HoleWhiteGold, VSlimeVfx.HoleEmber, phase), 0.75f * fade * opacity);
                 float half = 3f + 5f * (1f - phase);
                 GodDraw.Strip(GodDraw.SoftLine, ripplePoints, _ => half, _ => ring);
             }
-            GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(Color.White, 0.6f * opacity), 0f, 0.35f);
-            GodDraw.Centered(GodDraw.ThinStar, center, GodDraw.Add(Color.White, opacity), time * 0.02f, 0.5f);
             GodDraw.End();
         }
 
-        /// <summary>开场的流星:白热的彗头拖一条紫到白的长尾,尾巴沿旧位置画</summary>
+        /// <summary>开场流星彗头与长尾</summary>
         private void DrawMeteor(Vector2 center, float opacity) {
             Texture2D glow = GodDraw.Glow;
             GodDraw.BeginAdditive();
@@ -390,7 +652,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             GodDraw.End();
         }
 
-        /// <summary>旋流盘走 VDSingularity,预乘输出配 AlphaBlend,黑盘是真遮挡;着色器缺失时退回环加黑盘</summary>
+        /// <summary>VDSingularity旋流盘(AlphaBlend预乘,缺失退回黑盘)</summary>
         internal static void DrawSwirl(Vector2 center, float half, float coreFraction, Color disk, Color hot, float spin, float opacity) {
             Effect shader = CEEffectAssets.VDSingularity?.Value;
             if (shader == null) {
@@ -418,7 +680,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             gd.Textures[1] = null;
         }
 
-        /// <summary>黑洞:暗色外晕、旋流盘与视界亮线;tint 0 紫 1 白</summary>
+        /// <summary>黑洞绘制(tint 0紫1白)</summary>
         internal static void DrawHole(Vector2 center, float radius, float tint, float opacity) {
             if (radius <= 1f) {
                 return;
@@ -430,75 +692,31 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             GodDraw.Centered(glow, center, GodDraw.Add(VSlimeVfx.VoidDeep, 0.8f * opacity), 0f, radius * 5.4f / glow.Width);
             GodDraw.End();
             DrawSwirl(center, radius / HoleCoreFraction, HoleCoreFraction, disk, hot, 1.4f, opacity);
-            //视界边缘再描一圈亮线,判定边界一眼可读
+            //视界边缘亮线标示判定边界
             GodDraw.BeginAdditive();
             GodDraw.RingStrip(GodDraw.SoftLine, center, radius, Math.Max(3f, radius * 0.035f), GodDraw.Add(hot, 0.85f * opacity), 0f, MathHelper.TwoPi, 64);
             GodDraw.End();
         }
 
-        /// <summary>恒星走 VDPlasmaOrb,色温 0 蓝白 1 金</summary>
-        internal void DrawStar(Vector2 center, float radius, float heat, float opacity) {
-            DrawStarBody(center, radius, heat, opacity, drawClock);
-        }
-
-        internal static void DrawStarBody(Vector2 center, float radius, float heat, float opacity, int clock) {
-            if (radius <= 1f) {
-                return;
-            }
-            float warm = MathHelper.Clamp(heat, 0f, 1f);
-            Color main = Color.Lerp(new Color(200, 220, 255), new Color(255, 200, 90), warm);
-            Color core = Color.Lerp(Color.White, new Color(255, 246, 214), warm);
-            Color deep = Color.Lerp(VSlimeVfx.StarDeepBlue, new Color(150, 70, 20), warm);
-            float beat = 0.9f + 0.1f * MathF.Sin(clock * 0.07f);
-            Texture2D glow = GodDraw.Glow;
-            Texture2D flare = GodDraw.Star;
-
-            GodDraw.BeginAdditive();
-            GodDraw.Centered(glow, center, GodDraw.Add(main, 0.75f * opacity * beat), 0f, radius * 4.8f / glow.Width);
-            GodDraw.Centered(flare, center, GodDraw.Add(core, 0.6f * opacity), clock * 0.004f, radius * 5.2f / flare.Width);
-            GodDraw.End();
-
-            Effect shader = CEEffectAssets.VDPlasmaOrb?.Value;
-            if (shader == null) {
-                Texture2D disc = GodDraw.Disc;
-                Main.spriteBatch.Draw(disc, center - Main.screenPosition, null, main * opacity, 0f, disc.Size() / 2f, radius * 2f / disc.Width, SpriteEffects.None, 0f);
-                return;
-            }
-            Texture2D quad = CEUtils.getExtraTex("white");
-            GraphicsDevice gd = Main.instance.GraphicsDevice;
-            Main.spriteBatch.EnterShaderRegion(BlendState.AlphaBlend, shader);
-            gd.Textures[1] = CEUtils.getExtraTex("SwirlNoise");
-            gd.SamplerStates[1] = SamplerState.LinearWrap;
-            gd.Textures[2] = CEUtils.getExtraTex("GradientNoise");
-            gd.SamplerStates[2] = SamplerState.LinearWrap;
-            shader.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly);
-            shader.Parameters["uCharge"]?.SetValue(0.75f);
-            shader.Parameters["uOpacity"]?.SetValue(opacity);
-            shader.Parameters["uRadius"]?.SetValue(StarShellFraction);
-            shader.Parameters["uSeed"]?.SetValue(0.37f);
-            shader.Parameters["uColorMain"]?.SetValue(main.ToVector3());
-            shader.Parameters["uColorCore"]?.SetValue(core.ToVector3());
-            shader.Parameters["uColorDeep"]?.SetValue(deep.ToVector3());
-            shader.CurrentTechnique.Passes[0].Apply();
-            Main.spriteBatch.Draw(quad, center - Main.screenPosition, null, Color.White, 0f, quad.Size() / 2f, radius / StarShellFraction * 2f / quad.Width, SpriteEffects.None, 0f);
-            Main.spriteBatch.ExitShaderRegion();
-            gd.Textures[1] = null;
-            gd.Textures[2] = null;
-        }
         #endregion
 
         #region 挂件
-        /// <summary>奇点形态头顶的白色十字星环、环身的彗星史莱姆、拍点爆闪</summary>
+        /// <summary>奇点星环、环身彗星、预警线与爆闪挂件</summary>
         private void DrawAttachments(VSlimeStateContext c, Vector2 center, float alpha) {
             bool halo = visHalo > 0.01f && Phase < VSlimeForm.DeathStar && wSlime > 0.3f;
-            if (!halo && c.OrbitComets <= 0 && c.Pulse <= 0.01f && c.Prism <= 0.01f && c.MarkerStrength <= 0.01f) {
+            if (!halo && c.OrbitComets <= 0 && c.Pulse <= 0.01f && c.FanStrength <= 0.01f && c.MarkerStrength <= 0.01f && c.DashLine <= 0.01f) {
                 return;
             }
             float time = drawClock / 60f;
-            if (c.Prism > 0.01f || c.MarkerStrength > 0.01f) {
+            if (c.FanStrength > 0.01f || c.MarkerStrength > 0.01f || c.DashLine > 0.01f) {
                 GodDraw.BeginAdditive();
-                if (c.Prism > 0.01f) {
-                    DrawPrism(center, c.Prism * alpha, time);
+                if (c.FanStrength > 0.01f) {
+                    DrawFan(center, c.FanAngle, c.FanCount, c.FanStrength * alpha);
+                }
+                if (c.DashLine > 0.01f) {
+                    float flicker = 0.75f + 0.25f * MathF.Sin(time * 22f);
+                    GodDraw.Line(c.LockedPoint, c.LockedPoint2, 8f + 6f * c.DashLine, GodDraw.Add(VSlimeVfx.VoidBright, 0.75f * c.DashLine * flicker), 0.08f);
+                    GodDraw.Line(c.LockedPoint, c.LockedPoint2, 2f, GodDraw.Add(Color.White, 0.85f * c.DashLine), 0.08f);
                 }
                 if (c.MarkerStrength > 0.01f) {
                     DrawMarker(c.MarkerPos, c.MarkerStrength, time);
@@ -521,7 +739,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
             GodDraw.BeginAdditive();
             if (halo) {
-                //白色十字星环:头顶一圈扁环,环上一枚十字星,周身一层白光
+                //奇点头顶白色十字星环
                 float k = visHalo * alpha;
                 Vector2 top = new Vector2(center.X, NPC.Top.Y - 54f * SizeScale + 4f * MathF.Sin(time * 3f));
                 float ring = GodDraw.RingScale(70f * SizeScale);
@@ -536,22 +754,18 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             GodDraw.End();
         }
 
-        /// <summary>彩虹激光起点的棱镜星环:一圈八枚色相各异的星芒绕着转,外面一道亮环,调用前须在加法批次里</summary>
-        private static void DrawPrism(Vector2 center, float k, float time) {
-            const int points = 8;
-            float radius = 70f * SizeScale;
-            for (int i = 0; i < points; i++) {
-                float a = time * 1.6f + MathHelper.TwoPi * i / points;
-                Color hue = Main.hslToRgb((i / (float)points + time * 0.2f) % 1f, 1f, 0.62f);
-                Vector2 pos = center + a.ToRotationVector2() * radius;
-                GodDraw.Centered(GodDraw.Glow, pos, GodDraw.Add(hue, 0.5f * k), 0f, 0.16f);
-                GodDraw.Centered(GodDraw.ThinStar, pos, GodDraw.Add(hue, k), a, 0.26f);
+        /// <summary>星辰利箭扇形预警线(须在加法批次内调用)</summary>
+        private static void DrawFan(Vector2 center, float angle, int count, float k) {
+            for (int i = 0; i < count; i++) {
+                Vector2 dir = (angle + MathHelper.TwoPi * i / count).ToRotationVector2();
+                Vector2 from = center + dir * (60f * SizeScale);
+                Vector2 to = center + dir * VSlimeDirector.ArrowLineLength;
+                GodDraw.Line(from, to, 3f + 4f * k, GodDraw.Add(VSlimeVfx.VoidBright, 0.8f * k), 0.06f);
+                GodDraw.Line(from, to, 1.2f, GodDraw.Add(Color.White, 0.9f * k), 0.06f);
             }
-            GodDraw.Centered(GodDraw.BloomRing, center, GodDraw.Add(Color.White, 0.6f * k), time, GodDraw.RingScale(radius));
-            GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(Color.White, 0.5f * k), 0f, 0.6f * SizeScale);
         }
 
-        /// <summary>重力大跳的落点:一圈向内收的环加一枚十字星,调用前须在加法批次里</summary>
+        /// <summary>重力大跳落点标记(须在加法批次内调用)</summary>
         private static void DrawMarker(Vector2 at, float k, float time) {
             float shrink = 1f - 0.4f * k;
             float blink = 0.75f + 0.25f * MathF.Sin(time * 18f);
@@ -560,47 +774,49 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             GodDraw.Centered(GodDraw.ThinStar, at, GodDraw.Add(Color.White, k), 0f, 0.4f * SizeScale);
         }
 
-        /// <summary>十字闪光一臂的最长长度与最粗半宽,像素</summary>
-        private const float CrossReach = 1800f;
-        private const float CrossHalfWidth = 38f;
+        private const int DeathRays = 28; //放射光芒道数
+        private const float DeathRayReach = 1500f; //最长长度(px)
+        private const int DeathGlints = 8; //微芒数
+        private static readonly Vector2[] rayPoints = new Vector2[2];
 
-        /// <summary>
-        /// 尾杀:白色十字闪光(一横一竖两道细长的光,先猛地张开再变细褪去,中心一枚大十字星)与残核(白芯、淡紫外晕、慢转的星芒)
-        /// 残核收缩成微芒时 CoreGlow 越过 1,多出来的部分把中心那枚细长十字星拉亮拉长
-        /// </summary>
+        private static float Hash(int i) {
+            float v = MathF.Sin(i * 12.9898f) * 43758.547f;
+            return v - MathF.Floor(v);
+        }
+
+        /// <summary>尾杀全屏黑幕(放大两倍覆盖镜头缩放)</summary>
+        private static void DrawBlackout(float k) {
+            Rectangle area = new Rectangle(-Main.screenWidth / 2, -Main.screenHeight / 2, Main.screenWidth * 2, Main.screenHeight * 2);
+            Main.spriteBatch.Draw(CEUtils.pixelTex, area, Color.Black * k);
+        }
+
+        /// <summary>尾杀放射白光(哈希稳定光芒+菱核+微芒,本体隐去仍绘)</summary>
         private void DrawFinaleCore(VSlimeStateContext c, Vector2 center) {
+            float k = c.RayBurst;
+            float open = GodDraw.EaseOut(k);
             float time = drawClock / 60f;
             GodDraw.BeginAdditive();
-            if (c.CrossFlash > 0.01f) {
-                float k = c.CrossFlash;
-                float open = GodDraw.EaseOut(Math.Min(1f, (1f - k) * 4f + 0.25f));
-                float reach = CrossReach * open;
-                for (int arm = 0; arm < 2; arm++) {
-                    Vector2 dir = arm == 0 ? Vector2.UnitX : Vector2.UnitY;
-                    GodDraw.Line(center - dir * reach, center + dir * reach, CrossHalfWidth * k, GodDraw.Add(Color.White, 0.8f * k), 0.45f);
-                    GodDraw.Line(center - dir * reach * 0.8f, center + dir * reach * 0.8f, CrossHalfWidth * 0.3f * k, GodDraw.Add(Color.White, k), 0.45f);
-                }
-                GodDraw.Centered(GodDraw.ThinStar, center, GodDraw.Add(Color.White, k), 0f, 4.5f * k);
-                GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(Color.White, 0.9f * k), 0f, 3.5f * k);
+            GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(Color.White, 0.8f * k), 0f, 1.2f + 3.8f * open);
+            for (int i = 0; i < DeathRays; i++) {
+                float angle = MathHelper.TwoPi * (i + 0.5f * Hash(i + 50)) / DeathRays + time * 0.05f;
+                float reach = DeathRayReach * (0.3f + 0.7f * Hash(i)) * open;
+                float width = (4f + 10f * Hash(i + 100)) * (0.6f + 0.4f * k);
+                rayPoints[0] = center;
+                rayPoints[1] = center + angle.ToRotationVector2() * reach;
+                GodDraw.Strip(GodDraw.SoftLine, rayPoints, t => width * (1f - t), t => GodDraw.Add(Color.White, k * (1f - 0.8f * t)));
             }
-            if (c.CoreGlow > 0.01f) {
-                float g = Math.Min(c.CoreGlow, 1f);
-                float glint = MathHelper.Clamp(c.CoreGlow - 1f, 0f, 1f);
-                float s = c.CoreSize;
-                float beat = 1f + 0.08f * MathF.Sin(time * 9f);
-                GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(VSlimeVfx.Lavender, 0.35f * g), 0f, 2.2f * s);
-                GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(Color.White, 0.65f * g), 0f, 1.1f * s * beat);
-                GodDraw.Centered(GodDraw.Star, center, GodDraw.Add(Color.White, g), time * 0.4f, 0.9f * s * beat);
-                GodDraw.Centered(GodDraw.ThinStar, center, GodDraw.Add(Color.White, Math.Min(1f, 0.55f + glint)), 0f, new Vector2(0.7f, 1.5f) * (0.45f + 1.3f * glint));
-                if (c.Pulse > 0.01f) {
-                    Texture2D flash = GodDraw.Flash;
-                    GodDraw.Centered(flash, center, GodDraw.Add(Color.White, c.Pulse * g), 0f, (160f + 260f * c.Pulse) * s / flash.Width);
-                }
+            GodDraw.Centered(GodDraw.ThinStar, center, GodDraw.Add(Color.White, k), 0f, new Vector2(1.1f, 2.6f) * (0.5f + 0.9f * open));
+            GodDraw.Centered(GodDraw.ThinStar, center, GodDraw.Add(Color.White, k), MathHelper.PiOver2, new Vector2(0.8f, 1.7f) * (0.5f + 0.9f * open));
+            for (int i = 0; i < DeathGlints; i++) {
+                float a = MathHelper.TwoPi * Hash(i + 200);
+                float r = 220f + 520f * Hash(i + 300);
+                float twinkle = 0.5f + 0.5f * MathF.Sin(time * 6f + i * 1.9f);
+                GodDraw.Centered(GodDraw.ThinStar, center + a.ToRotationVector2() * r * open, GodDraw.Add(Color.White, k * twinkle), 0f, 0.25f);
             }
             GodDraw.End();
         }
 
-        /// <summary>环身第 i 只彗星的相对位置,按状态 Timer 转,权威端扔出时用同一个算式定出生点</summary>
+        /// <summary>环身第i只彗星相对偏移(按Timer旋转,与服务端出弹一致)</summary>
         public static Vector2 CometOrbitOffset(int index, int timer) {
             float angle = MathHelper.TwoPi * index / VSlimeDirector.CometCount + timer * 0.06f;
             float wobble = 1f + 0.08f * MathF.Sin(timer * 0.1f + index);

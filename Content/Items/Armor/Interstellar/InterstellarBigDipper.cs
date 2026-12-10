@@ -29,7 +29,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
     }
 
     /// <summary>
-    /// 北斗星座与北斗星域:星座竖在拥有者身后;拥有者造成召唤伤害后以他为中心展开半径 40 格的领域,每秒一跳打领域里生命上限超过 20 的敌人
+    /// 北斗星座与北斗星域:星座竖在拥有者身后;拥有者造成召唤伤害后以他为中心展开半径 50 格的领域,每秒一跳打领域里生命上限超过 20 的敌人
     /// ai[0] 是领域剩余帧数,拥有者每帧从 <see cref="InterstellarArmorPlayer.DomainTimer"/> 写入,开启或别的端估值落后 <see cref="SyncSlack"/> 帧才补发,别的端在两次同步之间自己倒数
     /// 伤害只在跳点那一帧打开(localAI[0] 为 1),本地无敌 <see cref="HitCooldown"/> 帧挡住同一跳里的重复判定
     /// </summary>
@@ -47,11 +47,11 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
         private static Asset<Texture2D> flareTex;
 
         #region 调参旋钮
-        public const float DomainRadius = 40 * 16f;
+        public const float DomainRadius = 50 * 16f;
         public const int TickInterval = 60;
         public const int ExpandFrames = 24;
         public const int CollapseFrames = 22;
-        public const int BaseDamage = 300;
+        public const int BaseDamage = 750;
         public const float SummonShare = 0.5f;          //召唤加成只吃一半
         public const int MinLifeMax = 20;               //生命上限超过这个才打
         public const int HitCooldown = 55;
@@ -232,7 +232,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
             return true;
         }
 
-        //40 格的常驻光环,PvP 里不打玩家
+        //50 格的常驻光环,PvP 里不打玩家
         public override bool CanHitPvp(Player target) => false;
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => targetHitbox.Distance(Projectile.Center) <= DomainRadius;

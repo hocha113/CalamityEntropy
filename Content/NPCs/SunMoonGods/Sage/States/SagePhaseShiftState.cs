@@ -7,8 +7,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
     /// <summary>
-    /// 50% 血转二阶段:清掉自己的弹幕,收翼聚星,爆闪拍切阶段,月轮合成整环,全程不可受伤
-    /// 先知转阶段不停手也不归零序号,这里只插一段 100 帧的演出,之后轮换接着原来的槽位走
+    /// 60% 血转二阶段、20% 血转三阶段:清掉自己的弹幕,收翼聚星,爆闪拍切到下一阶段,全程不可受伤
+    /// 转二阶段照先知不归零序号,轮换接着原来的槽位走;转三阶段把序号拨回 -1,第一招是尖刺回旋
     /// </summary>
     [VaultState((int)SageStateIndex.PhaseShift, typeof(SageStateContext))]
     public class SagePhaseShiftState : SageStateBase
@@ -49,7 +49,10 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             }
             if (At(burst)) {
                 if (IsServer) {
-                    ctx.Phase = 2;
+                    ctx.Phase = Math.Min(ctx.Phase + 1, 3);
+                    if (ctx.Phase >= 3) {
+                        ctx.AttackIndex = -1;
+                    }
                     SageProjectiles.ClearAll();
                     MarkNetUpdate(ctx);
                 }

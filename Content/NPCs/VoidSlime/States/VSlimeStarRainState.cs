@@ -9,15 +9,13 @@ using Terraria.Utilities;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 辉星坠落:史莱姆缩进星门,星门跟在玩家头顶 20 格;门左右各 80 格(含正下方)每隔一段放一排彩色辉星,原地凝出后加速坠落
-    /// 一排里相邻辉星的间距与初速都随机;一阶段每 50 帧一排共 6 排,二阶段每 40 帧一排共 8 排,并且每秒从屏幕外拉一道瞄准玩家的预警线,0.3 秒后沿线射一发星云箭矢
-    /// 星门形态没有接触伤害
+    /// 辉星坠落:化无接触伤星门悬顶25格,每60帧在左右80格内排布坠落辉星(6/8排)
+    /// 二阶段每150帧附加一道偏水平18度时空裂隙
     /// </summary>
     [VaultState((int)VSlimeStateIndex.StarRain, typeof(VSlimeStateContext))]
     public class VSlimeStarRainState : VSlimeStateBase
     {
-        /// <summary>最后一排放出后再等这么久收门,让它落完</summary>
-        private const int Tail = 70;
+        private const int Tail = 70; //末排后收门延时(帧)
         private const int CloseFrames = 20;
 
         public override VSlimeStateIndex StateIndex => VSlimeStateIndex.StarRain;
@@ -33,7 +31,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             NPC npc = ctx.Npc;
             int form = ctx.Phase;
             int rows = VSlimeDirector.RainRows(form);
-            int interval = VSlimeDirector.RainInterval(form);
+            int interval = VSlimeDirector.RainInterval;
             int morph = VSlimeDirector.PortalMorph;
             int lastRow = morph + (rows - 1) * interval;
             int end = lastRow + Tail;
@@ -45,19 +43,16 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             if (row >= 0) {
                 SpawnRow(ctx, row);
             }
-            if (form >= VSlimeForm.Singularity && Timer >= morph && Timer < lastRow + interval) {
-                int shot = Every(morph, VSlimeDirector.RainArrowInterval, (lastRow + interval - morph) / VSlimeDirector.RainArrowInterval + 1);
-                if (shot >= 0) {
-                    WarnArrow(ctx, shot);
+            if (form >= VSlimeForm.Singularity && Timer >= morph && Timer < lastRow) {
+                int rift = Every(morph, VSlimeDirector.RainRiftInterval, (lastRow - morph) / VSlimeDirector.RainRiftInterval + 1);
+                if (rift >= 0) {
+                    WarnRift(ctx, rift);
                 }
             }
             return Timer >= end ? EndAttack(ctx) : null;
         }
 
-        /// <summary>
-        /// 缩进星门与吐出来:前半段身体收窄拉长、整体缩小,后半段换成星门张开;收门时倒着来
-        /// 其余招式也走这一套,门开着时没有接触伤害
-        /// </summary>
+        /// <summary>缩进星门与吐出过渡(门开时无接触伤)</summary>
         internal static void PortalForm(VSlimeStateContext ctx, int timer, int morph, int end, int close) {
             float open = VSlimeDirector.EaseOut(VSlimeDirector.Progress(timer, morph / 2, morph - morph / 2));
             float shut = VSlimeDirector.Progress(timer, end - close, close);
@@ -70,10 +65,11 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 ctx.Swell = -0.35f * squeeze;
             }
             ctx.NoContact = portal || timer < morph;
+            ctx.SuppressHitSquash = true;
             ctx.RimGlow = 0.6f;
         }
 
-        /// <summary>一排辉星:从门的左边 80 格一路排到右边 80 格,间距与初速随机;整排闪一下作预告</summary>
+        /// <summary>左右80格内随机间距生成一排辉星</summary>
         private static void SpawnRow(VSlimeStateContext ctx, int row) {
             NPC npc = ctx.Npc;
             ctx.Pulse = 0.5f;
@@ -92,16 +88,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
         }
 
-        /// <summary>二阶段:从屏幕外随机方向拉一道对准玩家的预警线,0.3 秒后射出星云箭矢</summary>
-        private static void WarnArrow(VSlimeStateContext ctx, int shot) {
+        /// <summary>二阶段附加偏水平18度时空裂隙</summary>
+        private static void WarnRift(VSlimeStateContext ctx, int rift) {
             if (!IsServer) {
                 return;
             }
-            UnifiedRandom rng = Rng(ctx, 100 + shot);
-            Vector2 target = ctx.Target.Center;
-            Vector2 from = target + rng.NextFloat(MathHelper.TwoPi).ToRotationVector2() * VSlimeDirector.RainArrowDistance;
-            Vector2 vel = (target - from).SafeNormalize(Vector2.UnitY) * VSlimeDirector.RainArrowSpeed;
-            Shoot<VSlimeNebulaArrow>(ctx, from, vel, VSlimeDirector.DmgNebulaArrow, VSlimeDirector.RainArrowWarn);
+            UnifiedRandom rng = Rng(ctx, 100 + rift);
+            float angle = rng.NextBool() ? VSlimeDirector.RainRiftTilt : -VSlimeDirector.RainRiftTilt;
+            Shoot<VSlimeSpacetimeRift>(ctx, ctx.Target.Center, Vector2.Zero, VSlimeDirector.DmgRift, angle, VSlimeDirector.RiftWarn, VSlimeDirector.RiftOpen);
         }
     }
 }

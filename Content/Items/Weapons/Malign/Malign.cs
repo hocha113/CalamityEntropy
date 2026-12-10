@@ -179,7 +179,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Malign
         public override void AI() {
             if (Projectile.localAI[2]++ == 0) {
                 for (float i = 0; i <= 1; i += 0.005f) {
-                    //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                     var hs = PRTLoader.NewParticle<PRT_HeavenfallStar2>(Projectile.Center + Projectile.velocity * i, Vector2.Zero, new Color(255, 40, 255), CEUtils.CustomLerp2(1 - i) * 0.7f + 0.1f);
                     hs.drawScale = new Vector2(0.2f, 1f);
                     hs.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, Projectile.velocity.ToRotation(), 16);
@@ -215,7 +214,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Malign
         }
         public override void AI() {
             if (Projectile.localAI[2]++ == 0) {
-                //旧对象初始化器拆成字段直赋+Configure,顺序别反
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center + Projectile.velocity, Vector2.Zero, new Color(255, 190, 255), 0.4f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 5);
                 CEUtils.PlaySound("malignShoot", Main.rand.NextFloat(0.8f, 1.4f), Projectile.Center, volume: 0.68f);
             }
@@ -225,7 +223,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Malign
                 }
             }
             if (trail == null) {
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                 trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, new Color(255, 100, 255), 1.2f);
                 trail.maxLength = 12;
                 trail.SameAlpha = true;

@@ -15,11 +15,11 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.SandnadoFriendly;
 
-        public const int Lifetime = 300;                //存在帧数,策划 5 秒
+        public const int Lifetime = 300;                //存在时长(帧)
         private const int TimeLeftSlack = Lifetime * 2; //寿命看 ai[1],timeLeft 只留余量
         private const int FormFrames = 12;              //淡入成形的帧数,期间不判定
         private const int FadeFrames = 40;              //末尾淡出的帧数,期间不判定
-        private const float StartSpeed = 2.4f;          //起步横向速度,像素每帧,11.30 起三项速度都翻三倍
+        private const float StartSpeed = 2.4f;          //起步横向速度(px/帧)
         private const float Acceleration = 0.09f;       //横向加速度,像素每帧平方
         private const float MaxSpeed = 27f;             //横向速度上限,像素每帧
         private const int MaxHits = 10;                 //总命中次数上限,打满即散

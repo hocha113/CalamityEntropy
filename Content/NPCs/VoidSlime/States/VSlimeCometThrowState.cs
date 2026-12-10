@@ -7,10 +7,7 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
-    /// <summary>
-    /// 彗星史莱姆:一记弧线跳到玩家身旁转入飞行,周身凝出 10 只旋转的彗星史莱姆,3 秒内一只一只扔向玩家
-    /// 环身彗星的位置由状态 Timer 推出,绘制和权威端定出生点用的是同一个算式;扔出去的彗星打着转、微弱追踪,飞满 70 格或贴到玩家就炸出一圈辉星
-    /// </summary>
+    /// <summary>彗星史莱姆:弧线跳至玩家身旁后3秒内逐只扔出10只环身彗星(位置按Timer各端同算)</summary>
     [VaultState((int)VSlimeStateIndex.CometThrow, typeof(VSlimeStateContext))]
     public class VSlimeCometThrowState : VSlimeStateBase
     {
@@ -18,8 +15,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
         private const int SummonEnd = Leap + VSlimeDirector.CometSummonFrames;
         private static int ThrowInterval => VSlimeDirector.CometThrowFrames / VSlimeDirector.CometCount;
         private static int End => SummonEnd + VSlimeDirector.CometThrowFrames + 40;
-        /// <summary>落脚点在玩家侧边 24 格、头顶 10 格</summary>
-        private static readonly Vector2 Perch = new(24f * VSlimeDirector.Tile, -10f * VSlimeDirector.Tile);
+        private static readonly Vector2 Perch = new(24f * VSlimeDirector.Tile, -10f * VSlimeDirector.Tile); //玩家侧24格上10格(px)
 
         public override VSlimeStateIndex StateIndex => VSlimeStateIndex.CometThrow;
 
@@ -32,7 +28,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
 
             if (Timer < Leap) {
-                //弧线跳:控制点抬高 260,身体先拉长后团起
+                //弧线跳
                 float p = VSlimeDirector.Progress(Timer, 0, Leap);
                 Vector2 control = (ctx.LeapFrom + ctx.LockedPoint) * 0.5f - new Vector2(0f, 260f);
                 float u = 1f - p;
@@ -40,6 +36,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 Direct(ctx);
                 npc.velocity = pos - npc.Center;
                 ctx.Squash = -0.35f * MathF.Sin(p * MathHelper.Pi);
+                ctx.SuppressHitSquash = true;
             }
             else {
                 Hover(ctx, VSlimeDirector.ClampToArena(ctx, ctx.Target.Center + new Vector2(ctx.SideDir * Perch.X, Perch.Y)), 13f, 0.07f, 140f);
@@ -68,7 +65,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return Timer >= End ? EndAttack(ctx) : null;
         }
 
-        /// <summary>扔出第 index 只:从它此刻在环上的位置出发,朝玩家</summary>
+        /// <summary>从当前环上位置朝玩家扔出第index只</summary>
         private void Throw(VSlimeStateContext ctx, int index) {
             NPC npc = ctx.Npc;
             ctx.Owner.KickSpring(0.12f);

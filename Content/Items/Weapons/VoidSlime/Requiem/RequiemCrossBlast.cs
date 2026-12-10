@@ -44,6 +44,16 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public const float LongArmBoost = 1.6f;     //十字架下臂更长,火花飞得更远
         public const int ArmSparkLife = 16;         //帧
         public const float LightStrength = 1.4f;
+        //破防:带重力四散的甲片、第二道更大的紫色冲击环、离得近时屏幕闪一下
+        public const int ShardCount = 12;
+        public const float ShardSpeedMin = 4f;
+        public const float ShardSpeedMax = 10f;
+        public const int ShardLife = 36;
+        public const float BreakRingEnd = 2.2f;
+        public const int BreakRingLife = 24;
+        public const float BreakFlash = 0.12f;
+        public const float BreakFlashRange = 1600f;
+        public static readonly Color BreakViolet = new(150, 80, 230);
 
         public override void SetDefaults() {
             Projectile.width = HitboxSize;
@@ -88,6 +98,15 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
                     Color col = Color.Lerp(RequiemVfx.Gold, RequiemVfx.GoldWhite, Main.rand.NextFloat());
                     PRTLoader.NewParticle<PRT_GlowSparkCal>(c, v, col, Main.rand.NextFloat(RequiemVfx.SparkScaleMin, RequiemVfx.SparkScaleMax)).Configure(false, ArmSparkLife, RequiemVfx.SparkSquash, true);
                 }
+            }
+            PRTLoader.NewParticle<PRT_PulseRing>(c, Vector2.Zero, BreakViolet, RingStart).Configure(BreakRingEnd, BreakRingLife);
+            for (int i = 0; i < ShardCount; i++) {
+                Vector2 v = Main.rand.NextVector2Unit() * Main.rand.NextFloat(ShardSpeedMin, ShardSpeedMax) - Vector2.UnitY * 3f;
+                Color col = Main.rand.NextBool() ? RequiemVfx.Silver : RequiemVfx.GoldDeep;
+                PRTLoader.NewParticle<PRT_SparkCal>(c, v, col, Main.rand.NextFloat(0.8f, 1.3f)).Configure(true, ShardLife);
+            }
+            if (Main.LocalPlayer.Distance(c) < BreakFlashRange) {
+                CalamityEntropy.FlashEffectStrength = Math.Max(CalamityEntropy.FlashEffectStrength, BreakFlash);
             }
         }
 

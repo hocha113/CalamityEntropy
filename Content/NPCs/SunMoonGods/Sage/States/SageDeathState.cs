@@ -7,8 +7,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
     /// <summary>
-    /// 死亡演出:尾杀收尾时本体已落在可见区中心,体内的星逐颗点亮炸开,十字星芒越拉越长,星爆拍整个散成星尘,散尽后走 StrikeInstantKill
-    /// 掉落在本体位置结算,也就是可见区中心;联机靠击杀包把真死带到各端
+    /// 死亡演出:血量归零当场开始,隐身中被打死也先现身;体内的星逐颗点亮炸开,十字星芒越拉越长,星爆拍整个散成星尘,散尽后走 StrikeInstantKill
+    /// 掉落在本体位置结算;联机靠击杀包把真死带到各端
     /// </summary>
     [VaultState((int)SageStateIndex.Death, typeof(SageStateContext))]
     public class SageDeathState : SageStateBase

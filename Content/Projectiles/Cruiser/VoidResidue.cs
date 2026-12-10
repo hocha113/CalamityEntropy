@@ -1,4 +1,5 @@
 ﻿using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.Particles;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
@@ -17,7 +18,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
 
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
         }
         public override void SetDefaults() {
             Projectile.width = 38;
@@ -37,7 +38,6 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
                 Projectile.Opacity -= 0.05f;
             }
             for (int i = 0; i < 2; i++) {
-                //PRT_Void字段直赋对齐旧VoidParticles,Opacity/ad/multShrink Configure管不了
                 var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center, CEUtils.randomPointInCircle(3), Color.White, 1f);
                 p.Opacity = 0.3f * Main.rand.NextFloat();
             }

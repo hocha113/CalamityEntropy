@@ -99,7 +99,6 @@ namespace CalamityEntropy.Content.NPCs.FriendFinderNPC
                     idealVelocity = NPC.SafeDirectionTo(Target.Center);
                     Vector2 leftVelocity = NPC.velocity.RotatedBy(-angularTurnSpeed);
                     Vector2 rightVelocity = NPC.velocity.RotatedBy(angularTurnSpeed);
-                    // 原灾厄 AngleBetween 扩展就地展开为等价夹角计算
                     float leftAngleGap = (float)Math.Acos(Math.Clamp(Vector2.Dot(leftVelocity.SafeNormalize(Vector2.Zero), idealVelocity.SafeNormalize(Vector2.Zero)), -1f, 1f));
                     float rightAngleGap = (float)Math.Acos(Math.Clamp(Vector2.Dot(rightVelocity.SafeNormalize(Vector2.Zero), idealVelocity.SafeNormalize(Vector2.Zero)), -1f, 1f));
                     if (leftAngleGap < rightAngleGap)
@@ -131,8 +130,6 @@ namespace CalamityEntropy.Content.NPCs.FriendFinderNPC
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot) {
-            // 硫磺鳞按材料表换鲨鱼鳍（原灾厄 DropHelper.Add 扩展改原版掉落规则等价写法）；
-            // SkyfinBombers 灾厄成品掉落词条按处置表删除
             npcLoot.Add(ItemDropRule.Common(ItemID.SharkFin, 2, 1, 3));
         }
 

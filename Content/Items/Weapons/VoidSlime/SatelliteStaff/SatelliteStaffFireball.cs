@@ -12,39 +12,30 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
 {
-    /// <summary>烈日火球:快速、轻微追踪、不穿透;ai[0] 目标 NPC 下标</summary>
+    /// <summary>烈日火球,微追踪不穿透,ai[0]目标NPC下标</summary>
     public class SatelliteStaffFireball : ModProjectile
     {
         #region 调参旋钮
-        //判定边长(像素)、寿命(更新次数)
-        public const int Size = 14;
-        public const int Lifetime = 180;
-        //追踪转向系数(只转向,不改速度)
-        public const float HomingLerp = 0.06f;
-        //拖尾:记录的旧位置数、头部半宽(像素);光晕直径(像素)
+        public const int Size = 14;                     //px
+        public const int Lifetime = 180;                //更新
+        public const float HomingLerp = 0.06f;          //仅转向不变速
         public const int TrailLength = 10;
-        public const float TrailHalfWidth = 7f;
-        public const float GlowDiameter = 40f;
-        //烈日灼烧时长(帧,3秒,策划)
-        public const int BurnFrames = 180;
-        //照明强度;拖尾强度;光晕强度
+        public const float TrailHalfWidth = 7f;         //px
+        public const float GlowDiameter = 40f;          //px
+        public const int BurnFrames = 180;              //烈日灼烧(帧,3秒)
         public const float LightStrength = 0.7f;
         public const float TrailOpacity = 0.8f;
         public const float GlowOpacity = 0.6f;
-        //飞行中的火尘:每次更新 1/N 的几率、向后飘的速度比例、缩放
-        public const int DustChance = 4;
+        public const int DustChance = 4;                //每更新1/N
         public const float DustDrift = 0.2f;
         public const float DustScale = 1.3f;
-        //消失时:闪烁的缩放、寿命(帧)、光晕缩放;火星数、速度(像素/帧)、缩放
         public const float KillSparkleScale = 0.5f;
-        public const int KillSparkleLife = 12;
+        public const int KillSparkleLife = 12;          //帧
         public const float KillSparkleBloom = 1.2f;
         public const int KillDust = 6;
-        public const float KillDustSpeed = 3f;
-        //火星继承火球速度的比例(顺着飞行方向溅开,不是四散)
-        public const float KillDustInherit = 0.3f;
+        public const float KillDustSpeed = 3f;          //px/帧
+        public const float KillDustInherit = 0.3f;      //顺飞行方向继承速度
         public const float KillDustScale = 1.5f;
-        //出手音效的音量、音高随机幅度、同时发声上限
         public const float SoundVolume = 0.4f;
         public const float SoundPitchVariance = 0.2f;
         public const int SoundMaxInstances = 4;

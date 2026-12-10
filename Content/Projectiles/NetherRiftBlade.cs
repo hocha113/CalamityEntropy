@@ -157,7 +157,6 @@ namespace CalamityEntropy.Content.Projectiles
                         Projectile.localAI[1] = 1;
                         Projectile.netUpdate = true;
                         foreach (var pt in p) {
-                            //TrailSparkParticle跟TrailParticle成对spawn,旧trail+spark一套
                             PRTLoader.NewParticle<PRT_TrailSparkParticle>(pt, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(-8, 8), Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
 
                         }
@@ -171,7 +170,6 @@ namespace CalamityEntropy.Content.Projectiles
                         Projectile.localAI[1] = 1;
                         Projectile.netUpdate = true;
                         foreach (var pt in p) {
-                            //TrailSparkParticle跟TrailParticle成对spawn,旧trail+spark一套
                             PRTLoader.NewParticle<PRT_TrailSparkParticle>(pt, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(-8, 8), Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
 
                         }

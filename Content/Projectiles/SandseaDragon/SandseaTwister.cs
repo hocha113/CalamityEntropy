@@ -70,7 +70,8 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
                 Vector2 foot = new Vector2(Projectile.ai[1], baseY);
                 Vector2 merge = foot - new Vector2(0f, SandseaDirector.TwisterRingHeight);
                 SandseaVfx.SandBurst(foot, 1.6f);
-                if (Projectile.owner == Main.myPlayer) {
+                //FTW 种子相撞散射沙弹
+                if (Main.getGoodWorld && Projectile.owner == Main.myPlayer) {
                     for (int i = 0; i < SandseaDirector.TwisterRingBlasts; i++) {
                         Vector2 velocity = (MathHelper.TwoPi * i / SandseaDirector.TwisterRingBlasts).ToRotationVector2() * SandseaDirector.TwisterRingSpeed;
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), merge, velocity, ModContent.ProjectileType<SandseaSandBlast>(),

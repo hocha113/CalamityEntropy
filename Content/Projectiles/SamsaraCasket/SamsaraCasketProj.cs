@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Projectiles.SamsaraCasket
 {
     public class SamsaraCasketProj : ModProjectile
     {
-        //棺体前后层(a/c 按等级 0~6)与剑格(b0~b5)贴图数组,加载期就位,PreDraw 不再拼接路径逐帧请求
+        //VaultLoaden 棺体前后层(a0-6/c0-6)与剑格(b0-5)贴图
         [VaultLoaden("CalamityEntropy/Content/Projectiles/SamsaraCasket/a", 0, 7, AssetMode = AssetMode.TextureValueArray)]
         internal static Texture2D[] BackFrames;
         [VaultLoaden("CalamityEntropy/Content/Projectiles/SamsaraCasket/c", 0, 7, AssetMode = AssetMode.TextureValueArray)]
@@ -29,7 +29,7 @@ namespace CalamityEntropy.Content.Projectiles.SamsaraCasket
         public override void SetDefaults() {
             Projectile.width = 10;
             Projectile.height = 10;
-            // 2026-08-31 平衡案:视界之键重做为8栏召唤武器,棺体按仆从记账
+            //棺体占用仆从栏位
             Projectile.DamageType = DamageClass.Summon;
             Projectile.minion = true;
             Projectile.minionSlots = HorizonssKey.MinionSlotCost;

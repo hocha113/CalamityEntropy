@@ -8,20 +8,17 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
-    /// <summary>
-    /// 先知 6 号符文光球:闪到玩家周围,在身周布一圈绕身旋转的符文,符文转 100 帧后锁向射出;二阶段连布三圈,每圈九个
-    /// 符文绕着本体转,最后一圈射出之前本招不收,免得下一招的瞬移把还没射出的符文一起带走
-    /// </summary>
+    /// <summary>预判符文弹(一阶段3圈各6个、二阶段4圈各9个,绕身100帧后预判射出)</summary>
     [VaultState((int)SageStateIndex.RuneOrb, typeof(SageStateContext))]
     public class SageRuneOrbState : SageKitState
     {
-        /// <summary>符文绕身 100 帧后射出,与 ProphetRune 的计数一致</summary>
-        private const int RuneOrbitFrames = 100;
+        private const int RuneOrbitFrames = 100; //帧,绕身时长
+        private static readonly int[] RingBeats = { ProphetDirector.OrbRingBeatA, ProphetDirector.OrbRingBeatB, ProphetDirector.OrbRingBeatC, SageDirector.OrbRingBeatD };
 
         public override SageStateIndex StateIndex => SageStateIndex.RuneOrb;
         protected override int Duration => ProphetDirector.DurationFor(ProphetStateIndex.RuneOrb);
-        protected override int TailFrom(SageStateContext ctx)
-            => (ctx.Phase > 1 ? ProphetDirector.OrbRingBeatC : ProphetDirector.OrbRingBeatA) - RuneOrbitFrames;
+        private static int Rings(int phase) => phase > 1 ? SageDirector.OrbRingsP2 : SageDirector.OrbRingsP1;
+        protected override int TailFrom(SageStateContext ctx) => RingBeats[Rings(ctx.Phase) - 1] - RuneOrbitFrames;
 
         protected override void Attack(SageStateContext ctx) {
             NPC npc = ctx.Npc;
@@ -31,11 +28,11 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             if (OnCd(ProphetDirector.OrbBlinkBeat)) {
                 Teleport(ctx, target.Center + CEUtils.randomRot().ToRotationVector2() * ProphetDirector.OrbBlinkRadius);
             }
-            if (OnCd(ProphetDirector.OrbRingBeatA)) {
-                SpawnRing(ctx);
-            }
-            if (phase > 1 && (OnCd(ProphetDirector.OrbRingBeatB) || OnCd(ProphetDirector.OrbRingBeatC))) {
-                SpawnRing(ctx);
+            int rings = Rings(phase);
+            for (int i = 0; i < rings; i++) {
+                if (OnCd(RingBeats[i])) {
+                    SpawnRing(ctx);
+                }
             }
 
             ctx.Face = SageFaceMode.Velocity;
@@ -44,7 +41,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             npc.velocity *= ProphetDirector.OrbDrag;
         }
 
-        /// <summary>一圈锚点:每个锚点两枚星芒加一枚静止符文,符文的贴图变体是掷骰,只在权威端</summary>
+        /// <summary>生成一圈火花与静止符文(仅服务端随机变体)</summary>
         private static void SpawnRing(SageStateContext ctx) {
             NPC npc = ctx.Npc;
             CrystalCue(npc);

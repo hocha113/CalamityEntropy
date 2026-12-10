@@ -32,9 +32,8 @@ namespace CalamityEntropy.Content.Projectiles
         public float ap = 0;
         public override void AI() {
             for (int i = 0; i < 10; i++) {
-                //PRT_Void字段直赋对齐旧VoidParticles,Opacity/ad/multShrink Configure管不了
                 var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center - Projectile.velocity * (i * 0.1f), Vector2.Zero, Color.White, 1f);
-                p.Opacity = 0.14f;  //Opacity旧初始化器字段,Configure管不了
+                p.Opacity = 0.14f;
             }
 
             NPC target = Projectile.FindTargetWithinRange(900, false);

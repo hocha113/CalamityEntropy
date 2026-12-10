@@ -9,7 +9,7 @@ namespace CalamityEntropy.Content.Items.Accessories
     public class WorshipRelic : ModItem
     {
         public static int ArrowDamage = 150;
-        // 内置冷却 0.5 秒(rogue-weapons.md §三)
+        //内置冷却(帧,0.5秒)
         public const int ArrowCooldown = 30;
         public const float BonusDamage = 0.05f;
         public const int BonusCrit = 5;
@@ -21,7 +21,6 @@ namespace CalamityEntropy.Content.Items.Accessories
             Item.accessory = true;
         }
         public override void UpdateAccessory(Player player, bool hideVisual) {
-            // 新效果:命中概率天降圣光箭(潜行体系退役,原潜行字段写入移除)
             player.GetModPlayer<WorshipRelicPlayer>().equipped = true;
             player.GetDamage(DamageClass.Generic) += BonusDamage;
             player.GetCritChance(DamageClass.Generic) += BonusCrit;
@@ -45,7 +44,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
     }
 
-    /// <summary>崇拜圣物触发器:命中时 1/2 概率天降圣光箭,内置冷却 0.5 秒。</summary>
+    /// <summary>崇拜圣物触发器,命中50%概率天降圣光箭(0.5秒内置CD)</summary>
     public class WorshipRelicPlayer : ModPlayer
     {
         public bool equipped;
@@ -62,7 +61,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone) {
-            // 圣光箭自身命中不再触发,避免连锁
+            //圣光箭自身命中不再触发,防连锁
             if (proj.ModProjectile is SolarArrow)
                 return;
             TryCallArrow(target);

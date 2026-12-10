@@ -29,7 +29,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
         /// <summary>翻到本模组页后皮的入场演出时长(秒)</summary>
         private const float SettleTime = 0.45f;
 
-        //==================== 帧态 ====================
+        //帧态
 
         /// <summary>当前选中的本模组条目(null = 原版页 / 未开书)</summary>
         private static CEBossLogEntry active;
@@ -87,7 +87,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
             CalamityEntropy.Instance.Logger.Warn($"CEBossLogHook: 绘制异常,整本书接管停用: {e}");
         }
 
-        //==================== BossLogUI.Draw ====================
+        //BossLogUI.Draw
 
         private static void OnLogDraw(OrigDraw orig, object self, SpriteBatch sb) {
             if (!Armed) {
@@ -166,7 +166,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
             }
         }
 
-        //==================== LogPanel.Draw ====================
+        //LogPanel.Draw
 
         private static void OnPanelDraw(OrigDraw orig, object self, SpriteBatch sb) {
             if (!Armed || active == null || self is not UIElement panel) {

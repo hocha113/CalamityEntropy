@@ -68,7 +68,6 @@ namespace CalamityEntropy.Content.Items.Books
         }
         public void Explode() {
             CEUtils.PlaySound("blackholeEnd", Main.rand.NextFloat(1.2f, 1.6f), Projectile.Center, volume: 0.4f);
-            //CustomPulse贴图路径现传,CalamityPorts走PRTPathTextures,三层爆炸+Shine是旧版粒子系统原样
             PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, new Color(255, 80, 80), 0.02f).Configure("CalamityEntropy/Assets/Particles/SoftRoundExplosion", Vector2.One, 0, 0.02f, 0.1f, 16);
             PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, new Color(255, 80, 80), 0.02f).Configure("CalamityEntropy/Assets/Particles/SoftRoundExplosion", Vector2.One, 0, 0.02f, 0.09f, 16);
             PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, new Color(255, 80, 80), 0.02f).Configure("CalamityEntropy/Assets/Particles/SoftRoundExplosion", Vector2.One, 0, 0.02f, 0.08f, 16);

@@ -16,8 +16,8 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 {
     /// <summary>
-    /// 首召占 BaseSlots,在场时再用占 1 栏并加 StackBonus,不会多召一架
-    /// 空栏不够时,遥控器先换掉别的召唤物;这里不走原版献祭,原版按 3 栏腾出空位,会把叠了层的自己换掉
+    /// 首召占 BaseSlots,再用加1栏并叠 StackBonus
+    /// 手动替出其他召唤物,避免原版献祭误杀自身
     /// </summary>
     public class VoidDroneRemote : ModItem
     {
@@ -52,10 +52,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 
         private static float SlotsNeeded(Projectile drone) => drone != null ? drone.minionSlots + 1f : BaseSlots;
 
-        /// <summary>
-        /// 首召要召唤上限装得下 3 栏,叠层要装得下现有栏位再加 1;空位不够在 Shoot 里腾。
-        /// 右键是原版的召唤物指定目标(altFunctionUse == 2,不会走到 Shoot),栏位满了也要能用
-        /// </summary>
+        /// <summary>右键指定目标不受栏位限制,左键校验上限是否够本次所需栏位</summary>
         public override bool CanUseItem(Player player) {
             if (player.altFunctionUse == 2) {
                 return true;
@@ -68,7 +65,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             Projectile drone = ProjectionDrone.FindProjectile(player.whoAmI);
             FreeSlots(player, drone, SlotsNeeded(drone));
             if (drone != null) {
-                //叠层的音效与闪光由无人机看到 ai[0] 变大后在各端自己放
+                //叠层音效与闪光由各端检测 ai[0] 增长后本地播放
                 drone.ai[0] += 1f;
                 drone.ai[1] = Item.damage;
                 drone.netUpdate = true;
@@ -79,7 +76,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             return false;
         }
 
-        /// <summary>别的召唤物按占位从小到大被换掉,直到其余占位加 need 不超过上限;星尘龙这类多节召唤物整条跳过,拆一节会把它拆散</summary>
+        /// <summary>按占位从小到大清掉其他召唤物(跳过星尘龙等多节体)</summary>
         private static void FreeSlots(Player player, Projectile drone, float need) {
             List<Projectile> others = new List<Projectile>();
             float used = 0f;
@@ -112,7 +109,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         public override int ProjType => ModContent.ProjectileType<ProjectionDrone>();
     }
 
-    /// <summary>召唤上限掉了(卸饰品、换套装、药水到期)时,赶在弹幕更新之前替无人机减层:原版超栏判定在弹幕 AI 之前,会把整架无人机直接杀掉</summary>
+    /// <summary>上限降低时在弹幕更新前减层,防原版超栏直接杀掉无人机</summary>
     public class ProjectionDronePlayer : ModPlayer
     {
         public override void PostUpdate() {
@@ -123,13 +120,13 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
     }
 
     /// <summary>
-    /// ai[0] 叠层,ai[1] 召唤时的物品基础伤害,同步后各端推栏位和 originalDamage
-    /// 射击和投影只在拥有者端生成,闪光由弹幕各端回调
+    /// ai[0] 叠层,ai[1] 召唤时基础伤害,同步后各端推栏位与 originalDamage
+    /// 攻击仅拥有者端生成,吊舱闪光由弹幕各端回调
     /// </summary>
     public class ProjectionDrone : ModProjectile
     {
         public const float HoverHeight = 92f;
-        /// <summary>玩家每帧位移里直接带走的比例,剩下的由弹簧追</summary>
+        /// <summary>每帧直接跟随玩家位移的比例,余量由弹簧追齐</summary>
         public const float CarryRatio = 0.85f;
         public const int AppearFrames = 16;
         public const int ShotInterval = 30;
@@ -146,14 +143,14 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         public static readonly Color GlowColor = new Color(220, 120, 255);
         public static readonly Color PipColor = new Color(167, 232, 252);
 
-        //贴图锚点(134×72,像素坐标):机身中心、底部投影口、两侧吊舱
+        //贴图锚点(134×72 px):机身中心、底部投影口、两侧吊舱
         public static readonly Vector2 Pivot = new Vector2(67f, 36f);
         public static readonly Vector2 Aperture = new Vector2(67f, 70f);
         public static readonly Vector2[] Pods = { new Vector2(24f, 49f), new Vector2(110f, 49f) };
-        /// <summary>机翼上 6 盏青色叠层灯,按点亮顺序排(由内向外、左右交替)</summary>
+        /// <summary>机翼6盏叠层灯锚点(由内向外、左右交替)</summary>
         public static readonly Vector2[] Pips = { new(31f, 21f), new(103f, 21f), new(27f, 21f), new(107f, 21f), new(23f, 21f), new(111f, 21f) };
 
-        //发光层(贴图里的灯),加载期由 VaultLoaden 赋值,仅绘制路径读取
+        //VaultLoaden 发光层贴图
         [VaultLoaden("CalamityEntropy/Content/Items/Weapons/VoidDestroyer/ProjectionDrone_Glow")]
         internal static Asset<Texture2D> GlowMask;
 
@@ -181,7 +178,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         public int Stacks => Math.Max(0, (int)Projectile.ai[0]);
         public int BaseDamage => (int)Projectile.ai[1];
         public float DamageMult => 1f + VoidDroneRemote.StackBonus * Stacks;
-        /// <summary>当前锁定的敌怪索引(-1 无);全息体丢了目标时拿它接着打</summary>
+        /// <summary>当前锁定目标索引(-1无),供全息体换目标</summary>
         public int CurrentTarget => targetIndex;
         public Vector2 ApertureWorld => AnchorWorld(Aperture);
 
@@ -219,7 +216,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             return null;
         }
 
-        /// <summary>带缓存的查找:cache 是调用方存的弹幕索引,失效才重新扫</summary>
+        /// <summary>带索引缓存查找无人机,失效时重扫</summary>
         public static ProjectionDrone Find(int owner, ref int cache) {
             if (cache >= 0 && cache < Main.maxProjectiles) {
                 Projectile p = Main.projectile[cache];
@@ -232,7 +229,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             return found?.ModProjectile as ProjectionDrone;
         }
 
-        /// <summary>召唤上限装不下「其余召唤物 + 3 + 叠层」时减层,并立刻改掉本帧栏位(超栏判定就在接下来的弹幕更新里)</summary>
+        /// <summary>上限不足时减层并立刻改栏位,防弹幕更新阶段超栏消失</summary>
         public static void ShedStacks(Player player) {
             Projectile drone = FindProjectile(player.whoAmI);
             if (drone == null || drone.ModProjectile is not ProjectionDrone d || d.Stacks <= 0) {
@@ -252,7 +249,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             }
         }
 
-        /// <summary>贴图内一点的世界坐标(不碰贴图,服务端也能算);朝左时水平镜像</summary>
+        /// <summary>贴图像素点转世界坐标(服务端可用,朝左镜像)</summary>
         public Vector2 AnchorWorld(Vector2 texPoint) {
             Vector2 d = texPoint - Pivot;
             if (facing < 0) {
@@ -261,7 +258,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             return Projectile.Center + d.RotatedBy(tilt);
         }
 
-        /// <summary>吊舱射出一发(子弹首帧在各端回调):吊舱闪光,机身挨一下后坐</summary>
+        /// <summary>子弹首帧各端回调:吊舱闪光与机身后坐</summary>
         public void OnShot(int pod, Vector2 dir) {
             pod = Math.Clamp(pod, 0, 1);
             podFlash[pod] = 1f;
@@ -269,7 +266,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             tiltVel -= dir.X * 0.035f;
         }
 
-        /// <summary>全息体显形期间每帧回调:投影口亮起,颜色跟着被投的东西走</summary>
+        /// <summary>全息体显形期间每帧回调,点亮投影口</summary>
         public void OnProject(Color color) {
             projectFlash = 1f;
             projectColor = color;
@@ -296,7 +293,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             else {
                 facing = player.direction;
             }
-            //机身倾斜:跟水平运动走的弹簧,射击后坐往里加冲量
+            //机身倾角弹簧(随水平速度与射击后坐)
             float want = MathHelper.Clamp(motionX * 0.03f, -0.32f, 0.32f);
             tiltVel += (want - tilt) * 0.14f;
             tiltVel *= 0.78f;
@@ -317,7 +314,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             }
         }
 
-        /// <summary>出场与叠层的反馈:各端看到 ai[0] 变大就放,不依赖使用物品的那一端</summary>
+        /// <summary>各端检测 ai[0] 变化播放出场与叠层特效</summary>
         private void StackFeedback() {
             int s = Stacks;
             if (lastStacks < 0) {
@@ -365,7 +362,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             motionX = carry.X * CarryRatio + Projectile.velocity.X;
         }
 
-        /// <summary>锁定:玩家指定的目标优先,其次沿用当前目标,丢了才找离玩家最近的</summary>
+        /// <summary>目标优先级:玩家指定 > 当前目标 > 最近目标</summary>
         private NPC PickTarget(Player player) {
             if (player.HasMinionAttackTargetNPC) {
                 NPC forced = Main.npc[player.MinionAttackTargetNPC];
@@ -395,7 +392,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             return targetIndex >= 0 ? Main.npc[targetIndex] : null;
         }
 
-        /// <summary>拥有者端的节拍:吊舱交替射击,投影口按各自间隔投出全息体(没目标时计时停住,接敌时不会一股脑全放)</summary>
+        /// <summary>拥有者端攻击计时(无目标暂停,防接敌瞬间齐发)</summary>
         private void RunAttacks(Player player, NPC target) {
             IEntitySource src = Projectile.GetSource_FromThis();
             Vector2 aperture = ApertureWorld;
@@ -450,12 +447,12 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             float appear = MathHelper.Clamp(age / (float)AppearFrames, 0f, 1f);
 
             if (appear < 1f) {
-                //出场:先是一层全息扫描影,机身随后实体化
+                //出场全息扫描过渡到实体机身
                 VDHologramDraw.Draw(tex, Projectile.Center - Main.screenPosition, null, GlowColor, 1f - appear, tilt, body.Origin, 1f, body.Effects);
             }
             body.Draw(lightColor * appear);
             body.Draw(GlowMask.Value, Color.White * appear);
-            //没点亮的叠层灯改回暗色(发光层里 6 盏灯默认全亮)
+            //未点亮的叠层灯压暗覆盖
             Color off = new Color(lightColor.R / 4, lightColor.G / 4, lightColor.B / 4) * appear;
             for (int i = Math.Min(Stacks, Pips.Length); i < Pips.Length; i++) {
                 body.DrawPart(tex, PipRect(i), off);
@@ -473,13 +470,13 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
                     VDWeaponFx.Glow(at, Color.White * (0.7f * podFlash[p]), 4f + 3f * podFlash[p]);
                 }
             }
-            //投影口:常亮一点,投影时爆亮成被投物的颜色
+            //投影口常亮微光,投影时转为目标色
             Vector2 ap = body.ToWorld(Aperture);
             float pulse = 0.25f + 0.08f * MathF.Sin(age * 0.12f);
             Color apColor = Color.Lerp(GlowColor, projectColor, projectFlash);
             VDWeaponFx.Glow(ap, apColor * ((pulse + 0.6f * projectFlash) * appear), 10f + 14f * projectFlash);
             VDWeaponFx.Glow(ap, Color.White * (0.5f * projectFlash * appear), 4f + 4f * projectFlash);
-            //叠层超过 6 盏灯就只能靠这层机身晕看出来
+            //超6层后叠加机身光晕提示
             float aura = MathHelper.Clamp(Stacks * 0.06f, 0f, 0.36f);
             if (aura > 0.01f) {
                 body.Draw(tex, GlowColor * (aura * (0.75f + 0.25f * MathF.Sin(age * 0.07f)) * appear));
@@ -489,10 +486,10 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         }
     }
 
-    /// <summary>吊舱子弹:两次更新、恒速微追踪(只追 ai[0] 那个目标,丢了就直飞);首帧通知无人机闪对应吊舱(ai[1])</summary>
+    /// <summary>吊舱弹(2x更新,微追踪 ai[0],首帧回调 ai[1] 吊舱闪光)</summary>
     public class ProjectionDroneShot : ModProjectile
     {
-        /// <summary>每次更新的速度(两次更新,每帧 30px)</summary>
+        /// <summary>单次更新速度(每帧30px)</summary>
         public const float Speed = 15f;
         public const float TurnRate = 0.045f;
         public const int TrailLength = 6;
@@ -578,8 +575,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
     }
 
     /// <summary>
-    /// 全息生物公共部分:ai[0] 目标敌怪,ai[1] 槽位 / 侧向,ai[2] 为 1 表示拥有者已判定收尾(丢了目标且换不到),各端看到就开始渐隐。
-    /// 显形的 <see cref="MaterializeFrames"/> 帧里无人机投影口亮着,一道投影光锥从投影口打到本体上
+    /// 全息体基类:ai[0] 目标,ai[1] 槽位/侧向,ai[2]=1 表示拥有者判定渐隐
+    /// 显形期(<see cref="MaterializeFrames"/> 帧)点亮投影口并绘光锥
     /// </summary>
     public abstract class ProjectionHoloBase : ModProjectile
     {
@@ -592,7 +589,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 
         public int Age => (int)Projectile.localAI[0];
         protected bool Fading => Projectile.ai[2] == 1f;
-        /// <summary>光锥是否还打在本体上(闪现走了的就不再画)</summary>
+        /// <summary>是否绘制投影光锥</summary>
         protected virtual bool ConeVisible => true;
 
         private int droneCache = -1;
@@ -614,7 +611,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             ProjectileID.Sets.DrawScreenCheckFluff[Type] = 900;
         }
 
-        /// <summary>AI 开头调用:计龄;显形期间点亮投影口;拥有者判了收尾就压寿命</summary>
+        /// <summary>AI 开头调用:计龄、点亮投影口、渐隐期压低 timeLeft</summary>
         protected void Tick() {
             Projectile.localAI[0]++;
             if (Age <= MaterializeFrames) {
@@ -626,8 +623,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         }
 
         /// <summary>
-        /// 取目标:目标没了时,允许换目标的由拥有者换成无人机当前目标或最近的敌怪并同步;换不到就由拥有者判收尾。
-        /// 远端在拥有者的决定到达前只返回 null、原地待着,不自己收尾(寿命不同步,自己收尾会和拥有者对不上)
+        /// 维持目标:失效时拥有者按需换目标并同步,无目标则置 ai[2]=1 渐隐
+        /// 远端在同步到达前仅返回 null,不自行收尾
         /// </summary>
         protected NPC KeepTarget(bool allowRetarget) {
             NPC t = Target;
@@ -673,7 +670,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             return best;
         }
 
-        /// <summary>显形位置:投影口斜下方、朝目标那一侧(side ±1),避开玩家头顶</summary>
+        /// <summary>投影口斜下方显形点(side ±1 偏向目标侧)</summary>
         protected Vector2 AppearPoint(float side, Vector2 offset) {
             ProjectionDrone d = Drone;
             Vector2 ap = d != null ? d.ApertureWorld : Projectile.Center;
@@ -690,10 +687,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             return peak * Math.Min(fadeIn, fadeOut);
         }
 
-        /// <summary>
-        /// 显形期间从投影口打到本体的光锥:投影口一端细、成像一端宽到 imageWidth;本体离投影口越远越淡(140px 起淡、400px 消失),
-        /// 本体闪走或飞走时光锥自己收掉,不会拉成一道打向目标、像在造成伤害的长光柱。进出批次保持 Deferred/AlphaBlend
-        /// </summary>
+        /// <summary>绘投影口到本体的光锥(距140-400px衰减,进出保持 AlphaBlend)</summary>
         protected void DrawProjectionCone(float imageWidth) {
             if (Age > MaterializeFrames + ConeTail || !ConeVisible) {
                 return;
@@ -721,25 +715,22 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         }
     }
 
-    /// <summary>
-    /// 运动是龄期的纯函数,目标位置各端同步,落地那 3 帧判定
-    /// 同时在场的几只按 ai[1] 左右错开
-    /// </summary>
+    /// <summary>巨龟全息:运动为龄期纯函数,落地3帧判定,多只按 ai[1] 水平错开</summary>
     public class ProjectionTortoise : ProjectionHoloBase
     {
         public const int AppearFrames = 12;
         public const int Bounces = 5;
         public const float Gravity = 2.3f;
-        /// <summary>首落高度与 4 次回弹的顶点高度(像素)</summary>
+        /// <summary>首落与4次回弹顶点高度(px)</summary>
         public static readonly float[] Heights = { 150f, 120f, 96f, 78f, 62f };
-        /// <summary>与渐隐同长,第 5 次落地后整体淡出不会先跳暗一档</summary>
+        /// <summary>与渐隐同长,末次落地后平滑淡出</summary>
         public const int VanishFrames = FadeFrames;
         public const int ContactFrames = 3;
         public const float HitRadius = 32f;
-        /// <summary>壳心停在目标顶部上方的距离:壳底压住头顶</summary>
+        /// <summary>壳心高于目标顶边距离(px)</summary>
         public const float RestAbove = 16f;
         public const float Scale = 1.25f;
-        /// <summary>槽位的水平错位(乘目标宽度相关的展开量),相邻两只落在两侧</summary>
+        /// <summary>同场多只的水平错位系数</summary>
         public static readonly float[] SlotOffsets = { -1f, 0.35f, -0.35f, 1f };
 
         private static float[] segStart;
@@ -760,7 +751,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         private readonly Vector2[] ghosts = new Vector2[3];
         private int ghostCount;
 
-        /// <summary>弹跳段起点(帧,从闪现那一刻算):第 0 段首落,之后每段一次回弹;第 k 段末尾是第 k+1 次落地</summary>
+        /// <summary>各弹跳段起始帧(从闪现起算)</summary>
         private static float[] SegStart {
             get {
                 if (segStart == null) {
@@ -780,7 +771,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 
         public static int BounceFrames => (int)MathF.Ceiling(SegStart[Bounces]);
 
-        /// <summary>闪现后 t 帧时壳离落地点的高度,与已落地次数</summary>
+        /// <summary>闪现后 t 帧的离地高度与已落地次数</summary>
         private static float HeightAt(float t, out int landed) {
             float[] s = SegStart;
             for (int i = 0; i < Bounces; i++) {
@@ -846,7 +837,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             ghostCount = Math.Min(ghostCount + 1, ghosts.Length);
 
             if (!blinked) {
-                //显形:投影口斜下方原地快转、由小长大
+                //投影口斜下方旋转长大
                 Projectile.Center = AppearPoint(side, new Vector2(58f, 30f));
                 spin += 0.5f * side;
                 Projectile.rotation = spin;
@@ -917,7 +908,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             Texture2D tex = TextureAssets.Npc[NPCID.GiantTortoise].Value;
             int frames = Math.Max(1, Main.npcFrameCount[NPCID.GiantTortoise]);
             int frameH = tex.Height / frames;
-            //缩壳:显形前段走原版缩壳帧 5→6,之后一直是闭壳帧 7
+            //缩壳帧5→6过渡到闭壳帧7
             int frame = Math.Min(Age < 4 ? 5 : Age < 8 ? 6 : 7, frames - 1);
             Rectangle src = new Rectangle(0, frame * frameH, tex.Width, frameH);
             Vector2 origin = new Vector2(tex.Width / 2f, frameH / 2f);
@@ -935,7 +926,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             VDWeaponFx.End();
 
             VDHologramDraw.Begin();
-            //落得快时拖两道残影
+            //高速下落残影
             if (blinked && ghostCount > 1 && Vector2.DistanceSquared(ghosts[0], ghosts[1]) > 100f) {
                 for (int i = 1; i < ghostCount; i++) {
                     VDHologramDraw.DrawPart(tex, ghosts[i] - Main.screenPosition, src, HoloColor, opacity * (0.28f - i * 0.08f), Projectile.rotation - side * i * 0.3f, origin, scale, fx);
@@ -947,7 +938,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         }
     }
 
-    /// <summary>ai[1] 是四个站位之一;本体无判定,目标没了由拥有者换</summary>
+    /// <summary>红恶魔全息:ai[1] 为站位索引,本体无伤,拥有者换目标</summary>
     public class ProjectionRedDevil : ProjectionHoloBase
     {
         public const int Life = 240;
@@ -955,9 +946,9 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         public const int ThrowInterval = 45;
         public const int FirstThrow = 28;
         public const int WindUp = 12;
-        /// <summary>每次更新的速度(两次更新,每帧 48px)</summary>
+        /// <summary>单次更新速度(每帧48px)</summary>
         public const float TridentSpeed = 24f;
-        /// <summary>四个站位(相对目标中心,大目标按体型外扩):上左、上右、平左、平右</summary>
+        /// <summary>4个相对目标站位(随体型外扩)</summary>
         public static readonly Vector2[] Slots = { new(-150f, -120f), new(150f, -120f), new(-230f, -10f), new(230f, -10f) };
 
         public override int MaterializeFrames => AppearFrames;
@@ -1016,7 +1007,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             if (Math.Abs(dx) > 8f) {
                 facing = Math.Sign(dx);
             }
-            //出手节拍:离下一投还剩几帧,最后 WindUp 帧蓄力
+            //距下次投掷的蓄力进度
             int k = Age - FirstThrow;
             int untilThrow = k < 0 ? -k : (ThrowInterval - k % ThrowInterval) % ThrowInterval;
             windup = untilThrow <= WindUp && !Fading ? 1f - untilThrow / (float)WindUp : 0f;
@@ -1061,7 +1052,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             int frameH = tex.Height / frames;
             Rectangle src = new Rectangle(0, Age / 5 % frames * frameH, tex.Width, frameH);
             Vector2 origin = new Vector2(tex.Width / 2f, frameH / 2f);
-            //原版贴图朝左,面朝右时翻转
+            //原版贴图朝左,朝右水平翻转
             SpriteEffects fx = facing > 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
             float rot = -facing * 0.25f * windup * windup + facing * 0.012f * lurch;
 
@@ -1075,7 +1066,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             VDWeaponFx.End();
 
             VDHologramDraw.Begin();
-            //疾飞时拖残影
+            //疾飞残影
             if (ghostCount > 1 && Vector2.DistanceSquared(ghosts[0], ghosts[1]) > 64f) {
                 for (int i = 1; i < ghostCount; i++) {
                     VDHologramDraw.DrawPart(tex, ghosts[i] - Main.screenPosition, src, HoloColor, opacity * (0.3f - i * 0.07f), rot, origin, 1f, fx);
@@ -1087,7 +1078,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         }
     }
 
-    /// <summary>全息三叉戟(召唤):红恶魔掷出,两次更新直飞,一道红色曳光;命中或飞完在各端碎成全息碎片</summary>
+    /// <summary>红恶魔投出的全息三叉戟(2x更新直飞)</summary>
     public class ProjectionTrident : ModProjectile
     {
         public const int TrailLength = 8;
@@ -1119,7 +1110,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 
         public override void AI() {
             Projectile.localAI[0]++;
-            //原版邪恶三叉戟贴图尖端朝右上
+            //原版贴图尖端朝右上
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver4;
             if (Age % 2 == 1) {
                 for (int i = TrailLength - 1; i > 0; i--) {
@@ -1169,22 +1160,21 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
     }
 
     /// <summary>
-    /// 节距按原版 42px 折算,朝左水平翻转,腿不翻到背上
-    /// 任一已出镜的节都算命中,每目标 10 帧一次
-    /// 拥有者每 30 帧同步头部位置和速度
+    /// 白龙全息:按原版42px折算节距,已出镜节均判定(每目标10帧CD)
+    /// 朝左水平翻转,拥有者每30帧同步头部位置与速度
     /// </summary>
     public class ProjectionWyvern : ProjectionHoloBase
     {
         public const int Life = 300;
         public const float BodyScale = 0.75f;
-        /// <summary>原版白龙节距 42px(NPC.cs 蠕虫跟随里 type 87~92 写死),按缩放折算</summary>
+        /// <summary>按原版白龙42px节距折算</summary>
         public const float SegmentSpacing = 42f * BodyScale;
         public const float Speed = 21f;
         public const float ChargeTurn = 0.055f;
         public const float ReturnTurn = 0.17f;
         public const int OvershootFrames = 14;
         public const float HitRadius = 15f;
-        /// <summary>原版节序(NPC.cs 白龙头生成身体的循环):头、身、腿、六节身、腿、两节身、身 2、身 3、尾</summary>
+        /// <summary>原版白龙15节贴图序列(头→身/腿→尾)</summary>
         public static readonly int[] SegmentTypes = {
             NPCID.WyvernHead, NPCID.WyvernBody, NPCID.WyvernLegs,
             NPCID.WyvernBody, NPCID.WyvernBody, NPCID.WyvernBody, NPCID.WyvernBody, NPCID.WyvernBody, NPCID.WyvernBody,
@@ -1197,7 +1187,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         private Vector2[] segments;
         private bool[] emerged;
         private Vector2 spawnPoint;
-        /// <summary>0 冲撞,1 越过后直飞,2 掉头</summary>
+        /// <summary>0冲撞,1越过直飞,2掉头</summary>
         private int mode;
         private int modeTimer;
         private float speedMult = 0.6f;
@@ -1243,8 +1233,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
                 Projectile.netUpdate = true;
             }
 
-            //蠕虫跟随:头用本帧移动后的位置。还没出镜的节留在无人机当前的投影口里,前一节离投影口超过节距才把它拉出来;
-            //出镜后同原版,钉在前一节后方定长处
+            //未出镜节留在投影口,前一节拉出超节距后逐节出镜并定长跟随
             ProjectionDrone drone = Drone;
             if (drone != null) {
                 spawnPoint = drone.ApertureWorld;
@@ -1355,7 +1344,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
                 Main.instance.LoadNPC(SegmentTypes[i]);
             }
             VDHologramDraw.Begin();
-            //尾先画,头压在最上面
+            //从尾到头绘制
             for (int i = segments.Length - 1; i >= 0; i--) {
                 if (!emerged[i]) {
                     continue;

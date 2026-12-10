@@ -82,7 +82,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 float sparkScale2 = 0.5f * (0.6f + (1 - p));
                 Color sparkColor2 = Color.Lerp(new Color(102, 209, 224), new Color(15, 42, 77), p);
                 if (Main.rand.NextBool()) {
-                    //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
                     PRTLoader.NewParticle<PRT_AltSpark>(target.Center + sparkVelocity2, sparkVelocity2, sparkColor2, sparkScale2 * (1.4f)).Configure(false, (int)(sparkLifetime2 * (1.2f)));
                 }
                 else {

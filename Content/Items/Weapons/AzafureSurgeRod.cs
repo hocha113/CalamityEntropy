@@ -132,13 +132,11 @@ namespace CalamityEntropy.Content.Items.Weapons
                     if (npc != null) {
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), stick != null ? stick.Center : Projectile.Center, Vector2.Zero, ModContent.ProjectileType<TeslaLightningRed>(), Projectile.damage, 0, Projectile.owner, npc.Center.X, npc.Center.Y, (Projectile.IsEmpowered() ? 1 : 0)).ToProj().DamageType = Projectile.DamageType;
                         for (int i = 0; i < 8; i++) {
-                            //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                             PRTLoader.NewParticle<PRT_AltSpark>(npc.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(4, 12), (Projectile.IsEmpowered() ? Color.Red : Color.White), Main.rand.NextFloat(0.9f, 1.4f)).Configure(false, 60);
                         }
                     }
                     for (int i = 0; i < 16; i++) {
                         Vector2 velocity = ((MathHelper.TwoPi * i / 16f) - (MathHelper.Pi / 16f)).ToRotationVector2() * 12f;
-                        //CritSparkCal CalamityPorts,Configure参数顺序跟AltSpark那套不一样
                         PRTLoader.NewParticle<PRT_CritSparkCal>(stick != null ? stick.Center : Projectile.Center, velocity, (Projectile.IsEmpowered() ? Color.DarkRed : Color.White), 0.8f).Configure((Projectile.IsEmpowered() ? Color.DarkRed : Color.White), 30, 0.1f, 3f, Main.rand.NextFloat(0f, 0.01f));
                     }
                     if (Projectile.GetOwner().AzafureEnhance()) {

@@ -8,10 +8,10 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.Constellation
 {
-    //ai[0] 目标 NPC 索引, -1 为无; 主人端选目标并同步, 运动照搬原版夜光(931): 先漂移后平滑追踪
+    //ai[0]目标NPC索引(-1为无),主人端选目标同步,先漂移后追踪
     public class ConstellationStar : ModProjectile
     {
-        //时间单位为更新(extraUpdates 1, 每帧 2 次), 距离单位 px, 速度单位 px/更新
+        //单位:更新(2次/帧),px,px/更新
         public const int Life = 240;
         public const int DriftEnd = 180;
         public const int HomeFloor = 30;

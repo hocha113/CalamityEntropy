@@ -18,9 +18,8 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.NPCs.VoidSlime
 {
     /// <summary>
-    /// 虚空史莱姆,星冕召出的深空史莱姆,InnoVault 状态机宿主;一个 NPC 走完虚空史莱姆、史莱姆归墟、奇点史莱姆、死兆星四种形态
-    /// 状态号写 ai[3],形态写 ai[2];状态只写声明,宿主统一落地运动、判定、限制圈和表现
-    /// 转移、弹幕、锁向只在权威端,计时和事实随 SendExtraAI 过线;它不受重力也不碰物块,"站在空气上"就是停在声明的高度
+    /// 虚空史莱姆宿主(虚空/归墟/奇点/死兆星四形态,ai[3]状态号,ai[2]形态号)
+    /// 转移/弹幕/锁向仅服务端执行,计时与同步字段随SendExtraAI同步
     /// </summary>
     [AutoloadBossHead]
     public partial class VoidSlime : ModNPC
@@ -32,17 +31,16 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
         private int musicSlot;
-        /// <summary>开打时各端记下的时刻,存活期间每帧钉回去</summary>
-        private double frozenTime = -1;
+        private double frozenTime = -1; //开打时刻,存活期间每帧锁回
         private bool frozenDay;
         private static int headSingularity = -1;
         private static int headDeathStar = -1;
 
         public VSlimeStateIndex CurrentStateIndex => (VSlimeStateIndex)(int)NPC.ai[3];
         public int Phase => Context?.Phase ?? Math.Max(1, (int)NPC.ai[2]);
-        /// <summary>当前状态的 Timer,绘制按它算环绕物的相位,和权威端生成弹幕用的是同一个钟</summary>
+        /// <summary>当前状态Timer(与服务端出弹共用时钟)</summary>
         public int StateTimer => stateMachine?.CurrentState is VSlimeStateBase state ? state.Timer : 0;
-        /// <summary>ftw 里整体缩到彩虹史莱姆那么大</summary>
+        /// <summary>ftw缩放(约彩虹史莱姆大小)</summary>
         public static float SizeScale => Main.getGoodWorld ? VSlimeDirector.FtwScale : 1f;
 
         #region 定义
@@ -57,7 +55,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPCID.Sets.MustAlwaysDraw[NPC.type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //下砸、传送和对撞都在 30px/f 以上,原版 netOffset 平滑会叠成锯齿
+            //高速下砸/传送/对撞下禁用原版netOffset防抖动
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
             NPCID.Sets.TrailCacheLength[Type] = 10;
             NPCID.Sets.TrailingMode[Type] = 3;
@@ -100,7 +98,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPC.DeathSound = null;
             NPC.value = 0f;
             if (!Main.dedServ) {
-                //专属曲还没入库时先借巡游者的曲子,文件放进 Assets/Sounds/Music/VoidSlimeBoss 就自动切过去
+                //无专属曲时回退巡游者BGM
                 musicSlot = MusicLoader.MusicExists(Mod, "Assets/Sounds/Music/VoidSlimeBoss")
                     ? MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/VoidSlimeBoss")
                     : MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/CruiserBoss");
@@ -108,7 +106,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
-        /// <summary>血量与接触伤害三档都不是 1 / 2 / 3 倍,按难度覆写;多人加成照原版的 balance 与 bossAdjustment 另乘</summary>
+        /// <summary>按难度覆写血量与接触伤(多人另乘原版倍率)</summary>
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment) {
             if (Main.GameModeInfo.IsJourneyMode) {
                 return;
@@ -118,7 +116,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPC.damage = ScaledContact();
         }
 
-        /// <summary>本体三档接触伤害,ftw 另乘原版对敌人伤害的加成比例</summary>
+        /// <summary>三档接触伤(ftw另乘原版敌怪伤害倍率)</summary>
         private static int ScaledContact() {
             int contact = Main.masterMode ? VSlimeDirector.ContactMaster : Main.expertMode ? VSlimeDirector.ContactExpert : VSlimeDirector.ContactNormal;
             return (int)Math.Round(contact * FtwFactor());
@@ -134,7 +132,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
 
         public override void OnSpawn(IEntitySource source) {
             EnsureContext();
-            //召唤物走 SpawnOnPlayer,把流星的起点挪到召唤者斜上方的高空
+            //SpawnOnPlayer召唤时将流星起点移至召唤者斜上方高空
             if (source is EntitySource_BossSpawn bossSpawn && bossSpawn.Target is Player summoner) {
                 NPC.target = summoner.whoAmI;
                 Context.SideDir = Main.rand.NextBool() ? 1 : -1;
@@ -156,7 +154,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
 
         public override bool CheckActive() => false;
 
-        /// <summary>归墟、奇点、死兆星各有自己的名字,ftw 的死兆星叫宇宙之卵;尾杀结算时换回本名,击败公告报的是虚空史莱姆</summary>
+        /// <summary>按形态切名(ftw死兆星为宇宙之卵,结算恢复本名)</summary>
         public override void ModifyTypeName(ref string typeName) {
             if (Context != null && Context.DeathFinished) {
                 return;
@@ -192,11 +190,13 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         #endregion
 
         #region 承伤与判定
+        /// <summary>常态20%减伤(末日恐惧/最终闪光期间50%)</summary>
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) {
-            modifiers.FinalDamage *= 1f - VSlimeDirector.DamageReduction;
+            float reduction = Context?.DamageReduction ?? VSlimeDirector.DamageReduction;
+            modifiers.FinalDamage *= 1f - reduction;
         }
 
-        /// <summary>死兆星的受击判定是半径 6 格的圆,弹幕按判定框与圆相交来认;判定框本身是外接方框,近战照方框算</summary>
+        /// <summary>死兆星弹幕受击按半径6格圆判定(近战按外接框)</summary>
         public override bool? CanBeHitByProjectile(Projectile projectile) {
             if (Phase >= VSlimeForm.DeathStar && !CircleHits(NPC.Center, VSlimeDirector.DeathStarHitRadius * SizeScale, projectile.Hitbox)) {
                 return false;
@@ -213,7 +213,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             target.AddDebuffFixed(ModContent.BuffType<VoidFire>(), VSlimeDirector.VoidFireFrames);
         }
 
-        /// <summary>演出、传送、落地宽限和状态声明 NoContact 期间一律没有接触伤害</summary>
+        /// <summary>过场/传送/宽限与NoContact期间无接触伤害</summary>
         public bool ContactDamageActive() {
             if (Context == null || Context.Dying || Context.NoContact || Context.BlinkTimer > 0 || Context.NoContactTimer > 0) {
                 return false;
@@ -224,10 +224,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             return Alpha * blinkAlpha > 0.5f;
         }
 
-        /// <summary>
-        /// 接触判定的形状和倍率:状态声明了圆形判定就按圆算,否则用略收窄的本体框
-        /// 声明了 ContactBase 的(归墟漩涡等)按弹幕倍率换算:基础伤害 × 2 × 难度倍率,再除以本体当前的接触伤害得到乘数
-        /// </summary>
+        /// <summary>接触形状(圆形或收窄本体框)与ContactBase弹幕倍率换算</summary>
         public override bool ModifyCollisionData(Rectangle victimHitbox, ref int immunityCooldownSlot, ref MultipliableFloat damageMultiplier, ref Rectangle npcHitbox) {
             if (Context == null) {
                 return true;
@@ -240,7 +237,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 npcHitbox = CircleHits(NPC.Center, Context.HazardRadius, victimHitbox) ? victimHitbox : Rectangle.Empty;
             }
             else {
-                //史莱姆贴图四角是圆的,判定框左右各收 14,上沿收 12
+                //圆角贴图内收(左右14px,上沿12px)
                 int sx = (int)(14 * SizeScale);
                 int sy = (int)(12 * SizeScale);
                 npcHitbox = new Rectangle(npcHitbox.X + sx, npcHitbox.Y + sy, Math.Max(2, npcHitbox.Width - sx * 2), Math.Max(2, npcHitbox.Height - sy));
@@ -255,26 +252,16 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             return Vector2.DistanceSquared(center, nearest) <= radius * radius;
         }
 
-        /// <summary>
-        /// 基础伤害转成弹幕 damage 字段,难度倍率由原版命中结算乘
-        /// ftw 世界本体接触伤害多乘 (倍率 + 1) / 倍率,弹幕补同一比例
-        /// </summary>
+        /// <summary>基础伤害转弹幕damage(ftw补齐同比例加成)</summary>
         public static int ProjDamage(int baseDamage) => Math.Max(1, (int)Math.Round(baseDamage * FtwFactor()));
 
         public override void HitEffect(NPC.HitInfo hit) {
-            if (Main.dedServ) {
-                return;
-            }
-            //受击时果冻抖一下,强度按伤害占比,纯表现
-            KickSpring(MathHelper.Clamp(hit.Damage / (float)Math.Max(1, NPC.lifeMax) * 900f, 0.05f, 0.28f));
+            RecordHitSquash(hit);
         }
         #endregion
 
         #region 死亡
-        /// <summary>
-        /// 尾杀没放完一律锁在 1 血:一阶段与二阶段的转阶段线在血量归零之前就会触发;死兆星归零时进尾杀
-        /// 客户端计时可能落后几帧,留容差免得收到击杀包时把自己救活
-        /// </summary>
+        /// <summary>尾杀结束前锁1血(死兆星归零转入尾杀)</summary>
         public override bool CheckDead() {
             EnsureContext();
             if (Context.DeathFinished) {
@@ -323,7 +310,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             stateMachine = new NpcStateMachine<VSlimeStateContext>(Context);
             CEBossHost.HookStateSwapAdoption(netMotion, stateMachine);
 
-            //中途加入的客户端从 ai[3] 恢复当前状态
+            //中途加入客户端按ai[3]恢复状态
             IVaultState<VSlimeStateContext> initial = null;
             if (VaultUtils.isClient) {
                 initial = VaultStateRegistry<VSlimeStateContext>.Create((int)NPC.ai[3]);
@@ -383,7 +370,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
-        /// <summary>存活期间时间静止:各端记下开打时的时刻,每帧钉回去</summary>
+        /// <summary>存活期间各端锁住开打时刻</summary>
         private void FreezeTime() {
             if (frozenTime < 0) {
                 frozenTime = Main.time;
@@ -400,7 +387,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             targetPlayer = Main.player[NPC.target];
         }
 
-        /// <summary>全局转移只在权威端:尾杀、脱战、两次转阶段,演出态不打断</summary>
+        /// <summary>仅服务端全局转移(尾杀/脱战/转阶段,过场不打断)</summary>
         private void EvaluateGlobalTransitions() {
             if (VaultUtils.isClient || stateMachine?.CurrentState == null) {
                 return;
@@ -429,7 +416,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         #endregion
 
         #region 运动落地
-        /// <summary>把状态声明的运动模式落到速度上,未声明一律指数刹停</summary>
+        /// <summary>执行状态声明的运动模式(默认指数刹停)</summary>
         private void ApplyDeclaredMovement() {
             switch (Context.Mode) {
                 case VSlimeMoveMode.HoverTo: {
@@ -456,10 +443,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
-        /// <summary>
-        /// 绕玩家画弧:以玩家为圆心,本体的方位角每帧最多朝目标方位转 OrbitTurn,半径朝目标半径收拢
-        /// 由此得到这一帧想去的点,速度朝它带惯性地追;玩家无效时退回直飞
-        /// </summary>
+        /// <summary>绕玩家画弧飞向MoveTarget(玩家无效时直飞)</summary>
         private void ApplyOrbit() {
             Vector2 dest = Context.MoveTarget;
             if (!Context.TargetValid) {
@@ -474,7 +458,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             float turn = MathHelper.Clamp(MathHelper.WrapAngle(to.ToRotation() - fromAngle), -VSlimeDirector.OrbitTurn, VSlimeDirector.OrbitTurn);
             float radius = MathHelper.Lerp(from.Length(), to.Length(), 0.08f);
             Vector2 step = pivot + (fromAngle + turn).ToRotationVector2() * radius;
-            //离目标近了就直接收进去,不在终点附近来回绕
+            //近目标直接收拢
             if (Vector2.Distance(NPC.Center, dest) < 90f) {
                 step = Vector2.Lerp(step, dest, 0.5f);
             }
@@ -485,7 +469,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPC.velocity = Vector2.Lerp(NPC.velocity, want, 0.16f);
         }
 
-        /// <summary>受击判定框朝状态声明的边长逐帧靠近,中心不动;死兆星换成半径 6 格圆的外接方框</summary>
+        /// <summary>逐帧逼近目标判定框(死兆星为6格圆外接框)</summary>
         private void UpdateHitbox() {
             Vector2 target = Context.HitboxTarget;
             if (target == Vector2.Zero) {
@@ -510,7 +494,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         #endregion
 
         #region 传送
-        /// <summary>只权威端调:落点先亮星门,本体缩进虚空;过半换位,从星门里吐出来;落地后一段时间没有接触伤害</summary>
+        /// <summary>仅服务端调用:缩进星门,过半换位吐出(落地短时无接触伤)</summary>
         public void StartBlink(Vector2 destination) {
             Context.AnchorPos = destination;
             Context.BlinkTimer = VSlimeDirector.TeleportOut + VSlimeDirector.TeleportIn;
@@ -527,7 +511,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPC.velocity = Vector2.Zero;
             int inFrames = VSlimeDirector.TeleportIn;
             if (Context.BlinkTimer <= inFrames) {
-                //后半段幂等地钉在落点上,收包晚一帧也不会漏掉换位
+                //后半段幂等定位,防晚包漏换位
                 if (NPC.Center != Context.AnchorPos) {
                     NPC.Center = Context.AnchorPos;
                     netMotion.ForgetPrediction();
@@ -540,7 +524,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
-        /// <summary>本体不可见时的直接换位,只在权威端调,位置随包过线</summary>
+        /// <summary>仅服务端调用:本体隐身时直接换位并同步</summary>
         public void Teleport(Vector2 center) {
             CEBossHost.PlaceEntity(NPC, center, netMotion);
             NPC.velocity = Vector2.Zero;
@@ -558,7 +542,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         #endregion
 
         #region 同步
-        /// <summary>包是定长的,不按条件省略字段</summary>
+        /// <summary>定长同步包,不按条件省略字段</summary>
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -618,7 +602,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             Context.Dying = reader.ReadBoolean();
             Context.DeathFinished = reader.ReadBoolean();
 
-            //传送计时带容差收养,硬对齐会让换位拍被跳过或重放
+            //带容差收养传送计时,防换位帧跳过或重放
             int previous = Context.BlinkTimer;
             Context.BlinkTimer = CEBossNetMotion.AdoptTimer(Context.BlinkTimer, packetBlink);
             if (previous <= 0 && Context.BlinkTimer > VSlimeDirector.TeleportIn) {

@@ -42,7 +42,7 @@ namespace CalamityEntropy.Content.Items.Donator.Ratziel
             Item.Entropy().Legend = true;
         }
         public static int MaxShield(int lv) => 10 + lv * 4;
-        /// <summary>装灾厄走 3.33 的 10 档阶梯,无灾厄保持 4.0 常数 10</summary>
+        /// <summary>装灾厄走10档进度阶梯,无灾厄固定10级</summary>
         public static int Level() {
             if (!CERef.Has) {
                 return 10;
@@ -127,7 +127,6 @@ namespace CalamityEntropy.Content.Items.Donator.Ratziel
                     .Register();
                 return;
             }
-            // 2026-08-31 平衡案:时期移至月后,配方=魔法书+5星尘碎片+5夜明锭
             CreateRecipe()
                 .AddIngredient(ItemID.SpellTome)
                 .AddIngredient(ItemID.FragmentStardust, 5)

@@ -102,7 +102,7 @@ namespace CalamityEntropy.Content.Items.Weapons.GrassSword
                     .Register();
                 return;
             }
-            // 2026-08-31 平衡案:时期移至月后,配方=草剑+种子弯刀+10夜明锭
+            //无灾厄月后替代配方
             CreateRecipe()
                 .AddIngredient(ItemID.BladeofGrass)
                 .AddIngredient(ItemID.Seedler)
@@ -111,7 +111,7 @@ namespace CalamityEntropy.Content.Items.Weapons.GrassSword
                 .Register();
 
         }
-        /// <summary>装灾厄走 3.33 的 15 段细档阶梯,无灾厄保持 4.0 常数 10 级</summary>
+        /// <summary>装灾厄按灾厄进度15档成长,无灾厄固定10级</summary>
         public static int GetLevel() {
             if (!CERef.Has) {
                 return 10;
@@ -242,7 +242,7 @@ namespace CalamityEntropy.Content.Items.Weapons.GrassSword
             }
         }
 
-        /// <summary>等级行只在装灾厄时给:无灾厄 GetLevel 恒等于 10,写成"10 / 15"只会误导</summary>
+        /// <summary>仅装灾厄时插入等级行(无灾厄固定10级)</summary>
         private void InsertLevelLine(List<TooltipLine> tooltips) {
             if (!CERef.Has) {
                 return;
@@ -312,7 +312,6 @@ namespace CalamityEntropy.Content.Items.Weapons.GrassSword
             Color impactColor = Color.LightGreen;
             float impactParticleScale = Main.rand.NextFloat(1.4f, 1.6f);
 
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             PRTLoader.NewParticle<PRT_SparkleCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.75f, target.height * 0.75f), Vector2.Zero, impactColor, impactParticleScale).Configure(Color.LawnGreen, 8, 0, 2.5f);
 
 
@@ -512,13 +511,11 @@ namespace CalamityEntropy.Content.Items.Weapons.GrassSword
             Color sparkColor2 = Color.Lerp(Color.Green, Color.LightGreen, Main.rand.NextFloat());
             Vector2 pos = Projectile.Center + Projectile.rotation.ToRotationVector2() * 116 * scale * Projectile.scale * rScale;
             if (Main.rand.NextBool()) {
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 PRTLoader.NewParticle<PRT_AltSpark>(pos, sparkVelocity2 * (1f), sparkColor2, sparkScale2 * (1.4f)).Configure(false, (int)(sparkLifetime2 * (1.2f)));
             }
             else {
                 PRTLoader.NewParticle<PRT_LineCal>(pos, sparkVelocity2, Main.rand.NextBool() ? Color.LightGreen : Color.LimeGreen, sparkScale2 * (Projectile.frame == 7 ? 1.4f : 1f)).Configure(false, (int)(sparkLifetime2));
             }
-            //旧spawnNew第5参是Scale不是Opacity,0.1~0.2这个小值得走NewParticle第4参,Configure首参对齐旧a=1
             var p = PRTLoader.NewParticle<PRT_GlowLightParticle>(Projectile.Center + Projectile.rotation.ToRotationVector2() * 100 * scale * Projectile.scale * rScale * Main.rand.NextFloat(0.25f, 1), sparkVelocity2 * 0.2f, Color.LawnGreen, Main.rand.NextFloat(0.1f, 0.2f) * scale * Projectile.scale);
             p.lightColor = Color.LightGreen * 0.5f;
             p.HideTime = 16;

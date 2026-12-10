@@ -94,8 +94,10 @@ namespace CalamityEntropy.Common.VanillaTweaks
                 .Register();
 
             Recipe.Create(ItemID.LongRainbowTrailWings)
+                .AddIngredient(ItemID.GravityGlobe)
                 .AddIngredient<SupernovaGel>(5)
                 .AddTile<GalaxySolidifierTile>()
+                .DisableDecraft()
                 .Register();
         }
 

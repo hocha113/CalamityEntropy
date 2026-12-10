@@ -34,7 +34,6 @@ namespace CalamityEntropy.Content.Projectiles
                 }
             }
 
-            //HeavySmokeCal Configure是Calamity原构造顺序,跟EParticle统一尾参不是一回事
             PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center, Projectile.rotation.ToRotationVector2() * -20 + Projectile.velocity, Main.DiscoColor, Main.rand.NextFloat(0.3f, 0.5f)).Configure(1f, 18, 0.012f, true, 0.01f, true);
 
             Projectile.velocity *= 0.95f;
@@ -46,7 +45,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnKill(int timeLeft) {
             base.OnKill(timeLeft);
             float r = CEUtils.randomRot();
-            //AbyssalLine带lifetime的Configure是CalamityPorts签名
             var __prt = PRTLoader.NewParticle<PRT_AbyssalLine>(Projectile.Center, Vector2.Zero, Color.LightBlue, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, r);
             __prt.lx = 1.4f;
             __prt.xadd = 0.6f;

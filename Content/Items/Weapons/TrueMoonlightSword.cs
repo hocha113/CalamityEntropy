@@ -92,7 +92,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 ScreenShaker.AddShake(new ScreenShaker.NoDirQuickShake(8));
             }
             for (int i = 0; i < 16; i++) {
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(target.Center, Projectile.velocity.normalize().RotatedByRandom(0.46f) * Main.rand.NextFloat(16, 30), Color.LightSeaGreen * 1.6f, Projectile.scale * 0.06f).Configure(false, 14, new Vector2(0.3f, 1), false, false);
             }
             for (int i = 0; i < 24; i++)
@@ -359,7 +358,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             return false;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            //AbyssalLine/Abyssal有的走CEAbyssScreen RT合成,Configure只管常规参数
             var line1 = PRTLoader.NewParticle<PRT_AbyssalLine>(target.Center, Vector2.Zero, new Color(220, 220, 255), 1f);
             line1.xadd = 0.8f;
             line1.lx = 1.4f;
@@ -372,7 +370,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             line2.spawnColor = new Color(212, 255, 212);
             line2.endColor = Color.DarkBlue;
             line2.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
-            //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
             var line3 = PRTLoader.NewParticle<PRT_AbyssalLine>(target.Center, Vector2.Zero, new Color(220, 255, 220), 1f);
             line3.xadd = 0.8f;
             line3.lx = 1.4f;

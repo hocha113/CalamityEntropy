@@ -463,7 +463,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 dust.fadeIn = 2f;
             }
             float r = CEUtils.randomRot();
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             var slash = PRTLoader.NewParticle<PRT_DOracleSlash>(target.Center - r.ToRotationVector2() * 120, Vector2.Zero, new Color(140, 100, 255), Main.rand.NextFloat(250, 280));
             slash.centerColor = Color.White;
             slash.widthMult = 1.2f;

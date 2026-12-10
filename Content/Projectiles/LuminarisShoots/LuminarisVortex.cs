@@ -41,8 +41,7 @@ namespace CalamityEntropy.Content.Projectiles.LuminarisShoots
             int sparkLifetime2 = Main.rand.Next(28, 40);
             float sparkScale2 = Main.rand.NextFloat(0.6f, 1.6f);
             Color sparkColor2 = Color.Lerp(Color.SkyBlue, Color.Purple, Main.rand.NextFloat(0, 1));
-            //PRT_LineCal Configure(false,lifetime)对齐Calamity LineParticle
-            PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));  //这粒跟 AltSpark 成对出现时,寿命和速度系数沿用旧代码
+            PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
 
         }
         public override bool PreDraw(ref Color lightColor) {

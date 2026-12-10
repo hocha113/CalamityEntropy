@@ -192,7 +192,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.velocity *= 0.95f;
             Projectile.rotation = Projectile.velocity.ToRotation();
             if (trail == null) {
-                //maxLength/Lifetime/ShouldDraw Configure前先赋,对齐旧TrailParticle字段
                 trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, Color.Orange, 0.8f);
                 trail.maxLength = 18;
                 trail.Lifetime = 12;

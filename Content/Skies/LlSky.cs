@@ -4,7 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Skies
 {
-    /// <summary>次元透镜彩蛋天空(基座迁移版):把桌面壁纸等比铺满天幕,跨 0 切片一次绘制,盖掉原版视差背景。</summary>
+    /// <summary>次元透镜彩蛋天空:桌面壁纸等比铺满天幕,覆盖原版视差背景</summary>
     public class LlSky : CESkyBase
     {
         protected override float FadeInStep => 0.025f;

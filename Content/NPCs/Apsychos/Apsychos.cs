@@ -20,10 +20,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Apsychos
 {
-    /// <summary>
-    /// 状态号写入 ai[3],阶段写入 ai[2],只有权威端转移状态
-    /// 计时和朝向随 SendExtraAI 过线,弹幕只在权威端生成
-    /// </summary>
+    /// <summary>Apsychos 主控:状态号写入 ai[3],阶段写入 ai[2],服务端切状态与生成弹幕</summary>
     [AutoloadBossHead]
     public partial class Apsychos : ModNPC
     {
@@ -34,14 +31,12 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
         private Player targetPlayer;
         private bool spawnFlag = true;
         private int deactiveCount = ApsychosDirector.DeactiveFrames;
-        /// <summary>脱战中:不推进状态机,计时保持 0,重新接战时从接近起跑</summary>
         private bool disengaging;
 
         public int TailNPCIndex = -1;
         public NPC tail;
-        //尾巴骨架(Rigs2D 实例与句柄)在 ApsychosTailRig.cs;骨节坐标读 TailSegCenter(i)
 
-        /// <summary>虚拟骨节。本体的尾巴已迁到 Rigs2D,不再用它;盔甲尾(SmolderingHelmet)用 <c>using static</c> 取这个类型,不能挪走</summary>
+        /// <summary>尾骨节点数据结构(供 SmolderingHelmet 等外部引用)</summary>
         public class TailSeg
         {
             public Vector2 Center = Vector2.Zero;
@@ -63,7 +58,7 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
             };
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //Dash 稳态远超 10 px/f,原版 netOffset 会让头和尾巴分家;关掉后纠偏器接管
+            //高速冲刺禁用原版联机平滑,防止头尾错位
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
 
@@ -178,7 +173,7 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
             UpdateContextFacts();
             EvaluateGlobalTransitions();
             Context.BeginFrameDefaults();
-            //脱战也要走 Update:客户端靠这里的 NetSync 收到权威端切回接近。状态体本身见 RequiresTarget,没目标不跑
+            //脱战期仍调用 Update 以收状态同步包
             stateMachine.Update();
             if (disengaging) {
                 if (stateMachine.CurrentState is CEBossStateBase<ApsychosStateContext> state) {
@@ -214,7 +209,7 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
             Context.TargetDistance = Context.TargetValid ? NPC.Distance(targetPlayer.Center) : 0f;
         }
 
-        /// <summary>脱战只在这里处理。转阶段不打断当前招,等收招时由轮换表接走(对齐原 SetAIStyle)</summary>
+        //脱战处理;转阶段在收招轮换时触发,不打断当前招式
         private void EvaluateGlobalTransitions() {
             if (Context.TargetValid) {
                 deactiveCount = ApsychosDirector.DeactiveFrames;
@@ -253,7 +248,6 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
             Context.TailStyle = ApsychosTailStyle.Follow;
         }
 
-        /// <summary>原 AttackPlayer 末尾三个 Flag 的结算:状态没关掉衰减开关就把对应量拉回去</summary>
         private void SettleDeclarations() {
             if (disengaging) {
                 return;
@@ -295,16 +289,9 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
         }
 
         #region 同步
-        /// <summary>
-        /// 定长块的字节数契约:计时 3×int + 朝向 2×float + 三个标量 3×float + 三个 int = 44。
-        /// 两端共用同一个常量,改了一侧忘了改另一侧,哪侧跑偏哪侧自己在 DEBUG 下报出来
-        /// </summary>
         private const int ExtraAIBytes = 44;
 
-        /// <summary>
-        /// 定长块,顺序固定。累加量(朝向)写在计时之后,不改 CEBossNetMotion 的线格式。
-        /// 字节数是编译期常量,不能按运行时条件决定写不写某个字段
-        /// </summary>
+        //定长 44 字节同步:计时、头尾朝向、状态标量与尾尖索引
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             CEBossNetDiag.BeginWrite(nameof(Apsychos), writer);
@@ -341,8 +328,7 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
 
             NPC.rotation = reader.ReadSingle();
             float tailRot = reader.ReadSingle();
-            //三个槽都是帧计数,整段跨度远大于 ±2 容差:Num1 在四个状态里分别走到 17 / 6 / 50 / 60,
-            //Num2 与 Num3 在甩尾里走到 95 / 268。判据与逐槽实测见 CEBossNetAdopt 的守则
+            //Num1/Num2/Num3 均作帧计数按容差同步
             Context.Num1 = CEBossNetAdopt.AdoptFrameCounter(Context.Num1, reader.ReadSingle());
             Context.Num2 = CEBossNetAdopt.AdoptFrameCounter(Context.Num2, reader.ReadSingle());
             Context.Num3 = CEBossNetAdopt.AdoptFrameCounter(Context.Num3, reader.ReadSingle());
@@ -355,8 +341,6 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
                     tail.rotation = tailRot;
                 }
             }
-            //失步诊断不写在这里,此刻 Timer 还没被动过,和 localTimer 比恒假
-            //探针在 CEBossStateBase.AdoptNetTiming
             CEBossNetDiag.EndRead(nameof(Apsychos), reader, ExtraAIBytes);
         }
         #endregion

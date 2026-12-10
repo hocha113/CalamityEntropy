@@ -127,7 +127,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Bait
                     PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, Color.Lerp(new Color(100, 60, 255), new Color(160, 160, 255), (i / 5f)), scale * 0.005f).Configure("CalamityEntropy/Assets/Extra/ShatteredExplosion", Vector2.One, r, scale * 0.005f, scale * 0.06f, 12 + i * 2, PRTDrawModeEnum.AdditiveBlend, 1);
                 }
                 for (int i = 0; i < 40; i++) {
-                    //PRT_Void字段直赋对齐旧VoidParticles,Opacity/vd spawn后赋
                     var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center, CEUtils.randomPointInCircle(14), Color.White, 1f);
                     p.Opacity = Main.rand.NextFloat(0.8f, 1.2f);
                     p.shape = 4;

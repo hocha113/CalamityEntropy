@@ -11,33 +11,31 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
 {
-    /// <summary>
-    /// 月上梢头的持握弹幕,由物品的 Shoot 在拥有者端生成。按住时按模式喷火焰、发火球,松手即收起
-    /// 出弹间隔与扣弹计时记在 MoonrisePlayer 的冷却里;贴图三帧依次是新月、弦月、满月,储月球显示当前月相
-    /// ai[0] 模式,生成时写入;localAI[0] 已举枪帧数
-    /// 各端按同一计时推进姿态与特效;开火与收起只由拥有者裁决
-    /// </summary>
+    /// <summary>月上梢头持握弹幕,按月相喷焰/发火球,开火与收起仅主人端裁决</summary>
+    //ai[0]月相模式(0新/1弦/2满),localAI[0]举枪帧数
     public class MoonriseHeld : ModProjectile
     {
-        public const int AmmoCheckFrames = 30;          //每隔多少帧尝试扣一次凝胶,同原版喷火器一次使用 30 帧只扣一次
-        private const int KeepAliveFrames = 3;          //每帧续上的 timeLeft,消失只由拥有者裁决
-        private const int ItemLockFrames = 3;           //每帧续上的 itemTime 与 itemAnimation
-        private const int SheetFrames = 3;              //贴图竖排帧数,帧号等于模式
-        private const int FlameInterval = 6;            //喷火间隔,帧,等于物品使用时间
-        private const int NewBallInterval = 7;          //新月的火球间隔,帧,匹配 T8 远程输出
-        private const int HalfBallInterval = 20;        //弦月的火球间隔,帧,约 0.33 秒
-        private const float WhiteReach = 38f * 16f;     //白焰射程,像素,38 格,从玩家中心量到伤害判定最远处
-        private const float BlueReach = 50f * 16f;      //蓝焰射程,像素,50 格
-        private const float FlameSpread = 0.04f;        //火焰出膛方向的随机偏转上限,弧度
-        private const float FlameSpeedJitter = 0.04f;   //火焰初速的随机浮动比例
-        private const float BallSpread = 0.1f;          //火球出膛方向的随机偏转上限,弧度
-        private const float FlameRecoil = 1.2f;         //每团火焰的枪身后坐,像素
-        private const float BallRecoil = 2.5f;          //每个火球的枪身后坐,像素
-        private const float RecoilDecay = 0.7f;         //后坐每帧保留的比例
-        private const float HoldForward = 8f;           //握把顶端离玩家中心的距离,像素
-        private const float HoldDropY = 2f;             //握把顶端相对玩家中心的下沉,像素
-        //以下是在 MoonriseHeld.png 单帧(102×58,枪口朝 +X)上量出的像素坐标,除绘制原点外都相对握把顶端
-        private const float GripX = 35f;                //握把顶端,绘制原点,也是手的落点
+        public const int AmmoCheckFrames = 30;          //扣凝胶间隔(帧)
+        private const int KeepAliveFrames = 3;          //每帧续命(帧),消失由主人端裁决
+        private const int ItemLockFrames = 3;
+        private const int SheetFrames = 3;              //竖排帧数(帧号=模式)
+        private const int FlameInterval = 6;            //喷火间隔(帧)
+        private const int NewBallInterval = 7;          //新月火球间隔(帧)
+        private const int HalfBallInterval = 20;        //弦月火球间隔(帧)
+        private const float ReachMult = 1.33f;          //射程倍率
+        private const float WhiteReach = 38f * 16f * ReachMult;     //白焰射程(px,约50.5格)
+        private const float BlueReach = 50f * 16f * ReachMult;      //蓝焰射程(px,约66.5格)
+        private const float NewBallSpeedMult = 2f;      //新月火球速度倍率
+        private const float FlameSpread = 0.04f;        //rad
+        private const float FlameSpeedJitter = 0.04f;
+        private const float BallSpread = 0.1f;          //rad
+        private const float FlameRecoil = 1.2f;         //px
+        private const float BallRecoil = 2.5f;          //px
+        private const float RecoilDecay = 0.7f;
+        private const float HoldForward = 8f;           //握把前移(px)
+        private const float HoldDropY = 2f;             //握把下沉(px)
+        //单帧(102x58,枪口+X)像素坐标,除Grip外均相对握把顶端
+        private const float GripX = 35f;                //握把原点
         private const float GripY = 42f;
         private const float MuzzleX = 63f;              //狼口出口
         private const float MuzzleY = -8f;
@@ -45,44 +43,44 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private const float PilotY = -8f;
         private const float OrbX = 39f;                 //储月球中心
         private const float OrbY = -34f;
-        private const float ForegripX = 23f;            //前托,后手托在这里
+        private const float ForegripX = 23f;            //前托
         private const float ForegripY = 2f;
-        //以下取自原版 Player.GetBackHandPosition 与 GetFrontHandPosition,同劫掠怒焰的持握弹幕
-        private const float BackShoulderX = 6f;         //后肩相对绘制中心,像素,朝向为正
-        private const float FrontShoulderX = -4f;       //前肩相对绘制中心,像素
+        //肩部相对绘制中心偏移(px)
+        private const float BackShoulderX = 6f;
+        private const float FrontShoulderX = -4f;
         private const float ShoulderY = -2f;
-        //特效
-        private const float OrbGlowSize = 40f;          //储月球光晕直径,像素
-        private const float OrbPulse = 0.08f;           //储月球光晕起伏幅度,比例
-        private const float OrbPulseSpeed = 3f;         //储月球光晕起伏角频率,弧度每秒
-        private const float PilotGlowSize = 12f;        //膛口长明火光晕直径,像素
+        //特效与音效
+        private const float OrbGlowSize = 40f;          //px
+        private const float OrbPulse = 0.08f;
+        private const float OrbPulseSpeed = 3f;         //rad/秒
+        private const float PilotGlowSize = 12f;        //px
         private const float PilotGlowOpacity = 0.7f;
-        private const float PilotFlicker = 0.25f;       //长明火闪烁幅度,比例
-        private const float PilotFlickerSpeed = 54f;    //长明火闪烁角频率,弧度每秒
-        private const float MuzzleGlowSize = 34f;       //枪口火光直径,像素
-        private const float MuzzleFlashDecay = 0.75f;   //枪口火光每帧保留的比例
-        private const float MinVisibleOpacity = 0.01f;  //低于此不透明度的火光不再画
-        private const int EndPuffs = 3;                 //收枪时枪口冒出的烟团数
-        private const float EndPuffSpeed = 1.5f;        //烟团初速上限,像素每帧
-        private const float EndPuffScaleMin = 0.3f;     //烟团缩放
+        private const float PilotFlicker = 0.25f;
+        private const float PilotFlickerSpeed = 54f;    //rad/秒
+        private const float MuzzleGlowSize = 34f;       //px
+        private const float MuzzleFlashDecay = 0.75f;
+        private const float MinVisibleOpacity = 0.01f;
+        private const int EndPuffs = 3;
+        private const float EndPuffSpeed = 1.5f;        //px/帧
+        private const float EndPuffScaleMin = 0.3f;
         private const float EndPuffScaleMax = 0.5f;
-        private const int EndPuffLifetime = 36;         //烟团寿命,帧
-        private const float EndPuffOpacity = 0.8f;      //烟团初始不透明度
-        private const int SoundInstances = 2;           //同一声音同时最多几个
-        private const float NormalPitch = 1f;           //CEUtils.PlaySound 的原调
-        private const float StartVolume = 0.55f;        //点火声音量
-        private const float EndVolume = 0.55f;          //熄火声音量
-        private static readonly float[] OrbGlowOpacity = { 0.2f, 0.4f, 0.6f };  //各模式的储月球光晕不透明度,月越满越亮
+        private const int EndPuffLifetime = 36;         //帧
+        private const float EndPuffOpacity = 0.8f;
+        private const int SoundInstances = 2;
+        private const float NormalPitch = 1f;
+        private const float StartVolume = 0.55f;
+        private const float EndVolume = 0.55f;
+        private static readonly float[] OrbGlowOpacity = { 0.2f, 0.4f, 0.6f };  //各月相储月球亮度
         private static readonly Color OrbColor = new Color(170, 204, 255);
-        private static readonly Color[] ModeColor = { new Color(170, 204, 255), new Color(223, 248, 255), new Color(88, 104, 238) };   //各模式的膛口与枪口火光: 淡蓝、白、蓝
+        private static readonly Color[] ModeColor = { new Color(170, 204, 255), new Color(223, 248, 255), new Color(88, 104, 238) };   //各模式火光色
         private static readonly Color EndSmokeColor = new Color(150, 160, 185);
 
         [VaultLoaden("CalamityEntropy/Content/Items/Weapons/BossLoot/Moonrise/MoonriseHeld_Glow")]
-        internal static Asset<Texture2D> GlowTex;       //储月球的月相,不受环境光影响
+        internal static Asset<Texture2D> GlowTex;       //储月球月相发光层
 
-        private float recoil;                           //枪身后坐,像素
-        private float muzzleFlash;                      //0-1 枪口火光
-        private int flames;                             //仅拥有者端,本次按住已喷出的火焰数,交给火焰定喷射声节奏
+        private float recoil;                           //px
+        private float muzzleFlash;                      //0-1
+        private int flames;                             //仅主人端,供火焰控制喷射声间隔
 
         private int Mode => Utils.Clamp((int)Projectile.ai[0], Moonrise.ModeNew, Moonrise.ModeFull);
         private bool SpraysFlame => Mode != Moonrise.ModeNew;
@@ -98,7 +96,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
 
         public override void AI() {
             Projectile.timeLeft = KeepAliveFrames;
-            //更新次数被外力翻倍时仍按帧推进
+            //额外更新时仍按帧推进
             if (!Projectile.FinalExtraUpdate()) {
                 return;
             }
@@ -143,7 +141,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             return !player.active || player.dead || player.CCed || player.noItems || player.HeldItem.type != ModContent.ItemType<Moonrise>();
         }
 
-        /// <summary>冷却到了就喷火焰、发火球。每次出弹都确认还有凝胶,扣弹计时到了才真的尝试扣;没凝胶了返回 false</summary>
+        /// <summary>按冷却喷焰/发火球,无凝胶返回false</summary>
         private bool Fire(Player player, Vector2 aim) {
             MoonrisePlayer modPlayer = player.GetModPlayer<MoonrisePlayer>();
             bool flame = SpraysFlame && modPlayer.FlameCooldown <= 0;
@@ -159,7 +157,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
                 modPlayer.AmmoCooldown = AmmoCheckFrames;
             }
             Vector2 muzzle = PartPosition(MuzzleX, MuzzleY);
-            //枪口被物块挡住时退回玩家中心,免得火焰生在墙里
+            //枪口卡墙时退回玩家中心
             Vector2 origin = Collision.CanHitLine(player.MountedCenter, 0, 0, muzzle, 0, 0) ? muzzle : player.MountedCenter;
             if (flame) {
                 modPlayer.FlameCooldown = FlameInterval;
@@ -174,7 +172,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
 
         private void FireFlame(Player player, Vector2 origin, Vector2 aim, int damage, float knockback) {
             bool blue = Mode == Moonrise.ModeFull;
-            //射程从玩家中心量起,扣掉出膛点到玩家中心这段再反推初速
+            //射程自玩家中心计,扣除枪口偏置反推初速
             float reach = (blue ? BlueReach : WhiteReach) - Vector2.Distance(player.Center, origin);
             float speed = MoonriseFlame.SpeedForReach(reach) * (1f + Main.rand.NextFloat(-FlameSpeedJitter, FlameSpeedJitter));
             int variant = blue ? MoonriseFlame.VariantBlue : MoonriseFlame.VariantWhite;
@@ -185,12 +183,13 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         }
 
         private void FireBall(Vector2 origin, Vector2 aim, int damage, float knockback) {
-            Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin, aim.RotatedByRandom(BallSpread) * MoonriseFireball.LaunchSpeed, ModContent.ProjectileType<MoonriseFireball>(), damage, knockback, Projectile.owner, MoonriseFireball.NoTarget);
+            float speedMult = Mode == Moonrise.ModeNew ? NewBallSpeedMult : 1f;
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin, aim.RotatedByRandom(BallSpread) * (MoonriseFireball.LaunchSpeed * speedMult), ModContent.ProjectileType<MoonriseFireball>(), damage, knockback, Projectile.owner, MoonriseFireball.NoTarget, speedMult);
             recoil += BallRecoil;
             muzzleFlash = 1f;
         }
 
-        //别的客户端看不到拥有者的冷却,按同样的间隔补上枪口火光与后坐
+        //远端按同间隔补枪口火光与后坐
         private void MirrorShots() {
             int interval = SpraysFlame ? FlameInterval : NewBallInterval;
             if (Timer % interval == 0f) {
@@ -199,7 +198,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             }
         }
 
-        //贴图上相对握把顶端的一点换到世界坐标;朝左时贴图竖直翻转,纵向偏移跟着反号
+        //局部贴图点转世界坐标(朝左时Y反号)
         private Vector2 PartPosition(float x, float y) {
             Vector2 aim = Projectile.rotation.ToRotationVector2();
             return Projectile.Center + aim * x + aim.RotatedBy(MathHelper.PiOver2) * (y * Projectile.direction);
@@ -208,7 +207,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private void Hold(Player player, Vector2 center, Vector2 aim) {
             float gravDir = player.gravDir;
             Projectile.Center = center + new Vector2(0f, HoldDropY * gravDir) + aim * (HoldForward - recoil);
-            //前手握握把,后手托凝胶罐;两臂各自指向落点,不顺着枪管伸直
+            //前手握把、后手托前托
             int dir = Projectile.direction;
             Vector2 toGrip = Projectile.Center - (center + new Vector2(FrontShoulderX * dir, ShoulderY * gravDir));
             player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, ArmRotation(toGrip, gravDir));
@@ -216,7 +215,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             player.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, ArmRotation(toForegrip, gravDir));
         }
 
-        //合成手臂的转角按正立姿态给,反重力时原版会再取反一次,所以先把纵轴翻回去
+        //反重力时翻转纵轴以抵消原版取反
         private static float ArmRotation(Vector2 direction, float gravDir) {
             return new Vector2(direction.X, direction.Y * gravDir).ToRotation() - MathHelper.PiOver2;
         }
@@ -254,7 +253,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             Main.EntitySpriteDraw(texture, position, frame, lightColor, Projectile.rotation, origin, Projectile.scale, effects);
             Main.EntitySpriteDraw(GlowTex.Value, position, frame, Color.White, Projectile.rotation, origin, Projectile.scale, effects);
 
-            //火光都用 A=0 的颜色在默认批次里叠加,不切批次
+            //A=0默认批次叠加火光
             Texture2D glow = CEExtraAssets.Glow;
             float time = Main.GlobalTimeWrappedHourly;
             float pulse = 1f + OrbPulse * MathF.Sin(time * OrbPulseSpeed);

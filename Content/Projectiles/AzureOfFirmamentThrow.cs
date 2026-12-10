@@ -59,7 +59,6 @@ namespace CalamityEntropy.Content.Projectiles
             if (Projectile.ai[0] > 10) {
                 for (float i = 0; i <= 1; i += 0.1f) {
                     Vector2 velocity1 = CEUtils.randomPointInCircle(4);
-                    //PRT_CritSparkCal Calamity crit spark,Configure Ports签名
                     PRTLoader.NewParticle<PRT_CritSparkCal>(Projectile.Center - Projectile.velocity * i + Projectile.velocity * 1.4f, velocity1, Color.White * 0.6f, 0.5f).Configure(Color.SkyBlue, 8, 0.1f, 3f, Main.rand.NextFloat(0f, 0.01f));
                 }
                 odp.Add(Projectile.Center + Projectile.rotation.ToRotationVector2() * 76);
@@ -137,7 +136,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             for (int i = 0; i < 18; i++) {
                 Vector2 velocity = ((MathHelper.TwoPi * i / 18) - (MathHelper.Pi / 16f)).ToRotationVector2() * 18f;
-                //CritSparkCal Calamity crit spark,Configure Ports签名
                 PRTLoader.NewParticle<PRT_CritSparkCal>(target.Center, velocity, Color.White, 1.4f).Configure(Color.SkyBlue, 36, 0.1f, 3f, Main.rand.NextFloat(0f, 0.01f));
             }
             SoundEngine.PlaySound(new("CalamityEntropy/Assets/Sounds/Smash", 2) { Volume = 0.5f }, Projectile.Center);

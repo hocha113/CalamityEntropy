@@ -47,22 +47,38 @@ Items: {
 
 	GelstarBlade: {
 		// DisplayName: Gelstar Blade
-		// Tooltip: Swings fling a bouncing star gel that bursts into homing starlets
+		/* Tooltip:
+			'''
+			Throws a fast cosmic scythe
+			Hitting an enemy releases several infinitely piercing phantom blades
+			''' */
 	}
 
 	OrbitBow: {
-		// DisplayName: Orbit Bow
-		// Tooltip: Every arrow is escorted by two homing starlets
+		// DisplayName: Radiant Kinetic Cannon
+		/* Tooltip:
+			'''
+			Fires a powerful cluster rocket
+			On hit, it splits into several radiant rockets
+			''' */
 	}
 
 	PulsarStaff: {
-		// DisplayName: Pulsar Staff
-		// Tooltip: Fires a gamma ray that pierces everything
+		// DisplayName: Thousand Star Staff
+		/* Tooltip:
+			'''
+			Fires a compressed star that explodes violently on impact
+			Sometimes fires a stronger blue star
+			''' */
 	}
 
 	SingularityRod: {
-		// DisplayName: Singularity Rod
-		// Tooltip: Places a small black hole sentry at the cursor that burns nearby enemies and spits homing starlets
+		// DisplayName: Main Sequence
+		/* Tooltip:
+			'''
+			Fast-forwards time to dawn and turns the sun into a sentry
+			Only one can be summoned at a time
+			''' */
 	}
 
 	LightDarkDragonDagger: {
@@ -1510,10 +1526,9 @@ Items: {
 		// DisplayName: Harmony Pact
 		/* Tooltip:
 			'''
-			12% increased magic damage and 5% increased magic critical strike chance
-			Magic attacks release homing stars
-			Halves the effect of Mana Sickness
-			Magic critical strikes restore a small amount of mana
+			Reduces magic damage by 30%
+			Magic critical strikes heal the team member with the lowest life
+			Halves the drawbacks of Mana Sickness, and dealing magic damage restores a little mana
 			'A testament to the balance of yin and yang'
 			''' */
 	}
@@ -1576,7 +1591,7 @@ Items: {
 		// DisplayName: Marksman's Heart
 		/* Tooltip:
 			'''
-			18% increased ranged damage
+			20% increased ranged damage
 			12% increased ranged critical strike chance
 			Greatly increases the velocity of ranged projectiles
 			Arrows no longer fall, and your own rockets and grenades cannot hurt you
@@ -1591,7 +1606,7 @@ Items: {
 			10% increased magic damage
 			10% increased magic critical strike chance
 			Increases max mana by 80 and the pickup range of mana stars
-			Curses the nearest enemy with the void
+			Curses the 4 nearest enemies with the void
 			Cursed enemies take more magic damage
 			''' */
 	}
@@ -1600,7 +1615,7 @@ Items: {
 		// DisplayName: Night Knight's Sash
 		/* Tooltip:
 			'''
-			Increases your max number of minions by 2
+			Increases your max number of minions by 3
 			Minion attacks inflict [cebuff:Daybreak]
 			Striking enemies with a whip grants a temporary boost
 			''' */
@@ -1639,8 +1654,8 @@ Items: {
 		// DisplayName: Interstellar Annihilator Helmet
 		/* Tooltip:
 			'''
-			24% increased ranged damage
-			18% increased ranged critical strike chance
+			26% increased ranged damage
+			20% increased ranged critical strike chance
 			25% chance not to consume ammo
 			Enemies are less likely to target you
 			''' */
@@ -2501,13 +2516,12 @@ Items: {
 		// DisplayName: Requiem
 		/* Tooltip:
 			'''
-			Alternately fires three armor-piercing rounds and two charged rounds
-			Charged rounds release a shrapnel explosion on hit and restore a small amount of life
-			Right click to consume a large amount of life and fire a Requiem armor-piercing round
-			Requiem rounds deal extremely high damage on hit while tearing apart enemy defenses
-			Firing a Requiem round leaves you [cebuff:CalamityEntropy/RequiemFracture] for 10 minutes
-			You cannot use right click while [cebuff:CalamityEntropy/RequiemFracture]
-			'Your body has reached its limit'
+			Fires dragon's breath rounds and healing pulse bolts
+			Pulse bolts heal you on hit
+			Right click to spend a large amount of life and fire a Requiem round
+			Requiem rounds deal extreme damage on hit and tear apart enemy defense
+			Firing a Requiem round inflicts [cebuff:CalamityEntropy/RequiemFracture] for 10 minutes, during which right click is unusable
+			"Your body has reached its limit"
 			''' */
 	}
 
@@ -6138,16 +6152,19 @@ Items: {
 
 	DefiledExcalibur: {
 		// DisplayName: Defiled Excalibur
-		// Tooltip: A hero's blade, corroded by the power of darkness
+		/* Tooltip:
+			'''
+			Hits restore a little life and summon a phantom void cultist that charges the target
+			'A hero's blade, corroded by the power of darkness'
+			''' */
 	}
 
 	ElegyOfSouls: {
 		// DisplayName: Elegy of Souls
 		/* Tooltip:
 			'''
-			Striking enemies conjures a soul domain
-			The soul domain weakens enemies and speeds up your life regeneration
-			The soul domain dissipates 3 seconds after you stop hitting enemies
+			Swings release homing souls
+			Every third attack throws the spinning blade, which repeatedly slashes nearby enemies and calls forth more souls
 			'A silent indictment of suffering'
 			''' */
 	}
@@ -6157,9 +6174,7 @@ Items: {
 		/* Tooltip:
 			'''
 			Hitting enemies builds up energy, and once there is enough, right click to unleash a powerful thrust
-			Summons a celestial body to assist you depending on the time of day
-			Daytime hits cause solar blasts that inflict [cebuff:CalamityEntropy/FlareBurn]
-			Nighttime hits call down lunar rays from the sky
+			Daytime hits cause solar blasts that inflict [cebuff:CalamityEntropy/FlareBurn], nighttime hits call down lunar flares from the sky
 			''' */
 	}
 
@@ -6191,17 +6206,18 @@ Items: {
 		/* Tooltip:
 			'''
 			Fires sticky bombs that detonate after a delay
+			Unattached bombs follow your cursor
 			Sticky bombs lower the defense of their target
 			Attached bombs inflict [cebuff:CalamityEntropy/FlareBurn]
 			''' */
 	}
 
 	FoamPounder: {
-		// DisplayName: Foam Pounder
+		// DisplayName: Heat Ray Gatling
 		/* Tooltip:
 			'''
-			Unleashes a bubble tsunami
-			Bubbles that hit a target briefly increase your life regeneration
+			Fires a dense stream of heat rays that explode on hit
+			'A warmonger's favorite'
 			''' */
 	}
 
@@ -6318,7 +6334,8 @@ Items: {
 		/* Tooltip:
 			'''
 			Sprays homing void cells when used
-			Direct hits restore your life
+			Left click direct hits restore your life
+			Hold right click to swing the head around you, release to throw it toward the cursor; right click attacks do not restore life
 			Head hits inflict [cebuff:CalamityEntropy/VoidVirus]
 			''' */
 	}
@@ -6338,13 +6355,8 @@ Items: {
 	}
 
 	EventHorizon: {
-		// DisplayName: Event Horizon
-		/* Tooltip:
-			'''
-			Left click to fire a black blade that causes a gravitational shock on hit
-			Right click to perform a black hole teleport and gain 15 seconds of Chaos State
-			You cannot use black hole teleportation while in Chaos State
-			''' */
+		// DisplayName: Shattered Galaxy
+		// Tooltip: Swinging calls down a shower of fire meteors at the cursor
 	}
 
 	MassPoint: {
@@ -6373,13 +6385,12 @@ Items: {
 	}
 
 	PhoenixBreath: {
-		// DisplayName: Phoenix Breath
+		// DisplayName: Phoenix's Breath
 		/* Tooltip:
 			'''
-			Left click to spray a fire pillar, right click to launch blazing fireballs
-			Your flight time is doubled while holding this weapon
-			75% chance to not consume gel
-			All attacks inflict [cebuff:CalamityEntropy/SunblazeBurn] for 3 seconds
+			Revives you upon death while held
+			Phoenix Rebirth has a 10 minute cooldown
+			"It's not time to give up yet"
 			''' */
 	}
 
@@ -6440,24 +6451,24 @@ Items: {
 		/* Tooltip:
 			'''
 			{$CommonItemTooltip.SummonTagDamage}
-			12% summon tag critical strike chance
+			15% summon tag critical strike chance
 			{$CommonItemTooltip.Whips}
 			Swinging releases purple constellations
 			''' */
 	}
 
 	StarDance: {
-		// DisplayName: Star Dance
+		// DisplayName: Three-Body Problem
 		/* Tooltip:
 			'''
-			Fires a barrage of enchanted stellar energy orbs
-			'Ever renewing, never ending'
+			Summons three chaotically orbiting small stars
+			The stars keep firing homing black hole stars
 			''' */
 	}
 
 	StellarFury: {
 		// DisplayName: Stellar Fury
-		// Tooltip: Projects a mini black hole
+		// Tooltip: Unleashes the overwhelming wrath of the heavens
 	}
 }
 
@@ -6577,37 +6588,37 @@ StarmoonRangedSetBonus:
 	'''
 /* InterstellarMeleeSetBonus:
 	'''
-	Increases life regeneration by 4 HP per second
+	Increases life regeneration by 3 HP per second
 	Melee hits release 6 homing Cosmic Darts around you, at most once every 3 seconds
 	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
-	Flash Step has a 45 second cooldown
+	Flash Step has a 40 second cooldown
 	For 5 seconds after a Flash Step, life regeneration increases by another 10 HP per second
 	''' */
 /* InterstellarRangedSetBonus:
 	'''
-	Increases life regeneration by 4 HP per second
+	Increases life regeneration by 3 HP per second
 	You leave purple nebulae behind; touching one grants you or a teammate [cebuff:CalamityEntropy/CosmicHunter]
 	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
-	Flash Step has a 45 second cooldown
+	Flash Step has a 40 second cooldown
 	For 5 seconds after a Flash Step, ranged armor penetration increases by 100
 	''' */
 /* InterstellarMagicSetBonus:
 	'''
-	Increases life regeneration by 4 HP per second
+	Increases life regeneration by 3 HP per second
 	Magic critical hits grant [cebuff:CalamityEntropy/StarPowerMax] to you and your team for 5 seconds, once every 4 seconds at most
 	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
-	Flash Step has a 45 second cooldown
+	Flash Step has a 40 second cooldown
 	For 5 seconds after a Flash Step, magic weapons cost no mana
 	''' */
 /* InterstellarSummonSetBonus:
 	'''
-	Increases life regeneration by 4 HP per second
+	Increases life regeneration by 3 HP per second
 	Increases your max number of minions by 4 and summon damage by 36%
-	The Big Dipper appears behind you; dealing summon damage unfolds its domain, 40 tiles in radius
-	The domain deals 300 base damage per second to enemies inside it
+	The Big Dipper appears behind you; dealing summon damage unfolds its domain, 50 tiles in radius
+	The domain deals 750 base damage per second to enemies inside it
 	It fades 5 seconds after you stop dealing summon damage
 	Press "[KEY]" to Flash Step toward the cursor, immune to damage while it lasts
-	Flash Step has a 45 second cooldown
+	Flash Step has a 40 second cooldown
 	For 5 seconds after a Flash Step, final damage taken is halved
 	''' */
 
@@ -6626,16 +6637,11 @@ Projectiles: {
 	// VSlimeGammaRay.DisplayName: Gamma Ray
 	// VSlimeCrossStar.DisplayName: Cross Starburst
 	// VSlimeStarLaser.DisplayName: Stellar Laser
-	// VSlimeFriendlyStarlet.DisplayName: Starlet
-	// GelstarBlob.DisplayName: Star Gel
-	// PulsarBeam.DisplayName: Gamma Ray
-	// MiniSingularity.DisplayName: Mini Singularity
 	// VoidStarSlimePet.DisplayName: Void Star Slime
 	SunbirdTotem.DisplayName: Тотем Золотого ворона
 	Sunbird.DisplayName: Солнечная птица
 	StarCrossBurst.DisplayName: Звёздный крестовый взрыв
 	// SunGoddessBird.DisplayName: Blazing Sunbird
-	// SageMeteor.DisplayName: Blue Comet
 	// LDDaggerHeld.DisplayName: Light-Dark Dragon Dagger
 	// LDKnifeLight.DisplayName: Radiant Blade
 	// LDKnifeDark.DisplayName: Umbral Blade
@@ -6910,7 +6916,6 @@ Projectiles: {
 	// MoonstarBulletProj.DisplayName: Moonstar Bullet
 	// MoonstarArrowProj.DisplayName: Moonstar Arrow
 	// DaybreakAegisBlast.DisplayName: Daybreak Blast
-	// HarmonyPactStar.DisplayName: Harmony Star
 	// InterstellarFlashStepTrail.DisplayName: Flash Step
 	// InterstellarCosmicDart.DisplayName: Cosmic Dart
 	// InterstellarStarPowerPulse.DisplayName: Star Dance
@@ -7475,22 +7480,12 @@ Projectiles: {
 	// SweetRainCloud.DisplayName: Thundercloud
 	// SweetRainDrop.DisplayName: Raindrop
 	// SandseaArenaWall.DisplayName: Forbidden Whirlwind
-	// SandseaEscortShark.DisplayName: Sand Shark
 	// SandseaMaelstrom.DisplayName: Sharknado
 	// SandseaSandBlast.DisplayName: Sand Blast
 	// SandseaTwister.DisplayName: Forbidden Twister
 	// SandseaVenomNeedle.DisplayName: Venom Fang
-	// DefiledExcaliburSwing.DisplayName: Defiled Excalibur
-	// DefiledExcaliburBeam.DisplayName: Defiled Sword Beam
-	// DefiledExcaliburOrb.DisplayName: Hallowed Gold Orb
-	// ElegyOfSoulsSlash.DisplayName: Elegy Slash
-	// ElegyOfSoulsDomain.DisplayName: Soul Domain
-	// SunAloftSwing.DisplayName: Sun Aloft
 	// SunAloftThrust.DisplayName: Sun Aloft
 	// SunAloftSolarBlast.DisplayName: Solar Blast
-	// SunAloftLunarRay.DisplayName: Lunar Ray
-	// SunAloftCelestial.DisplayName: Celestial Body
-	// SunAloftSolarLaser.DisplayName: Solar Laser
 	// ConstellationYoyo.DisplayName: Constellation
 	// ConstellationPentagram.DisplayName: Pentagram
 	// ConstellationStar.DisplayName: Constellation Star
@@ -7502,7 +7497,6 @@ Projectiles: {
 	// StarmoonSharkStarTrail.DisplayName: Starlight Trail
 	// ChurchDefenderHeld.DisplayName: Church Defender
 	// ChurchDefenderBomb.DisplayName: Sticky Bomb
-	// FoamPounderBubble.DisplayName: Bubble
 	// SorrowMirrorHeld.DisplayName: Sorrow Mirror
 	// SorrowMirrorFlare.DisplayName: Mirrored Lunar Flare
 	// SorrowMirrorTyphoon.DisplayName: Mirrored Typhoon
@@ -7527,20 +7521,16 @@ Projectiles: {
 	// PlunderBlazeFlame.DisplayName: Shadow Flame
 	// DawnlightBlade.DisplayName: Sun-Enchanted Sword
 	// DawnlightBlast.DisplayName: Solar Blast
-	// StarryNightCometLarge.DisplayName: Large Pale Blue Comet
-	// StarryNightCometSmall.DisplayName: Small Pale Orange Comet
+	// StarryNightCometLarge.DisplayName: Large Cyan Comet
+	// StarryNightCometSmall.DisplayName: Small Violet Comet
 	// NoontideRapierStab.DisplayName: Noontide Rapier
-	// NoontideRapierBolt.DisplayName: Golden Prismatic Bolt
+	// NoontideRapierBolt.DisplayName: Solar Fireball
 	// ManmadeCalamityHead.DisplayName: Manmade Calamity
 	// ManmadeCalamityCell.DisplayName: Void Cell
 	// MoonriseHeld.DisplayName: Moonrise
 	// MoonriseFlame.DisplayName: Moonfire
 	// MoonriseFireball.DisplayName: Moonlit Fireball
-	// EventHorizonSlash.DisplayName: Event Horizon
-	// EventHorizonBlade.DisplayName: Black Blade
-	// EventHorizonPulse.DisplayName: Gravitational Shock
-	// EventHorizonPhantom.DisplayName: Phantom Blade
-	// EventHorizonHole.DisplayName: Black Hole
+	// EventHorizonSlash.DisplayName: Shattered Galaxy
 	// MassPointYoyo.DisplayName: Mass Point
 	// MassPointSingularity.DisplayName: Mass Point
 	// DimNovaGrenade.DisplayName: Gel Grenade
@@ -7549,10 +7539,7 @@ Projectiles: {
 	// DimNovaBlast.DisplayName: Nova Blast
 	// SpacetimeRiftArrow.DisplayName: Rift Arrow
 	// SpacetimeRiftBlast.DisplayName: Gravity Blast
-	// PhoenixBreathHeld.DisplayName: Phoenix Breath
-	// PhoenixBreathColumn.DisplayName: Fire Pillar
-	// PhoenixBreathFireball.DisplayName: Blazing Fireball
-	// PhoenixBreathEmber.DisplayName: Fire Bolt
+	// PhoenixBreathHeld.DisplayName: Phoenix's Breath
 	// StarpiercerHeld.DisplayName: Starpiercer
 	// StarpiercerPulsar.DisplayName: High-Energy Pellet
 	// StarpiercerShockwave.DisplayName: Arc Shockwave
@@ -7574,21 +7561,11 @@ Projectiles: {
 	// AetherRayDrone.DisplayName: Laser Drone
 	// AetherRayHeld.DisplayName: Aether Ray
 	// RequiemBlackGun.DisplayName: Black Large-Caliber Pistol
-	// RequiemCharger.DisplayName: Silver Charged Round
 	// RequiemCrossBlast.DisplayName: Golden Cross
-	// RequiemPiercer.DisplayName: Golden Armor-Piercing Round
 	// RequiemRound.DisplayName: Requiem Round
-	// RequiemShrapnel.DisplayName: Shrapnel Explosion
 	// StarBlessingCluster.DisplayName: Purple Star Cluster
 	// StarBlessingConstellation.DisplayName: Purple Constellation
 	// StarBlessingProj.DisplayName: Blessing of the Stars
-	// StarDanceOrbBlue.DisplayName: Blue Energy Orb
-	// StarDanceOrbOrange.DisplayName: Orange Energy Orb
-	// StarDanceOrbRed.DisplayName: Red Energy Orb
-	// StarDanceOrbSilver.DisplayName: Silver Energy Orb
-	// StarDanceOrbYellow.DisplayName: Yellow Energy Orb
-	// StellarFuryHole.DisplayName: Mini Black Hole
-	// StellarFuryMissile.DisplayName: Black Magic Missile
 	// SunGoddessLance.DisplayName: Solar Lance
 	// SunGoddessSunDance.DisplayName: Sun Dance
 	// SunGoddessRainbow.DisplayName: Everlasting Sunbow
@@ -7607,21 +7584,60 @@ Projectiles: {
 	// SageFableEye.DisplayName: Foresee Eye
 	// SageRuneSword.DisplayName: Rune Sword
 	// SageVoidSpike.DisplayName: Void Spike
-	// SageShadow.DisplayName: Silhouette
-	// SageCrossBlast.DisplayName: White Cross
 	// VSlimeStar.DisplayName: Prismatic Star
 	// VSlimeNebulaArrow.DisplayName: Nebula Arrow
 	// VSlimeComet.DisplayName: Comet Slime
 	// VSlimeRainbowBeam.DisplayName: Rainbow Beam
-	// VSlimeRayPoint.DisplayName: Cross Spark
-	// VSlimeRainbowRay.DisplayName: Stellar Ray
 	// VSlimeSuckedSlime.DisplayName: Drawn-In Slime
-	// VSlimeCompanionStar.DisplayName: Companion Star
 	// VSlimeIonOrb.DisplayName: Dark Ion Orb
 	// VSlimeCollideHole.DisplayName: Black Hole
-	// VSlimeFinalFlash.DisplayName: Final Flash
+	// VSlimeFinalFlash.DisplayName: Black Hole Ray
 	// VSlimeGalaxy.DisplayName: Galaxy
 	// CometSlimeSword.DisplayName: White Holy Sword
+	// SunGoddessFlareBall.DisplayName: Solar Flare
+	// SunGoddessSolarOrb.DisplayName: Solar Fireball
+	// SunGoddessPrism.DisplayName: Golden Terraprisma
+	// SunGoddessDawnSword.DisplayName: Dawn's Edge
+	// SunGoddessDawnAfterimage.DisplayName: Dawn's Edge Afterimage
+	// SunGoddessJudgmentBeam.DisplayName: Solar Judgment
+	// SunGoddessOrbitOrb.DisplayName: Orbiting Solar Fireball
+	// SageSoulSpike.DisplayName: Soul Spike
+	// SageSuperSoulRay.DisplayName: Super Soul Ray
+	// VSlimeRiftGel.DisplayName: Comet Gel
+	// VSlimeSpacetimeRift.DisplayName: Spacetime Rift
+	// VSlimeAimLine.DisplayName: Maelstrom Sightline
+	// VSlimeBlackSunBeam.DisplayName: Black Sun Ray
+	// AzafureFurnaceExplosion.DisplayName: Furnace Blast
+	// MainSeqSentry.DisplayName: Main Sequence
+	// MainSeqSunOrb.DisplayName: Sun Orb
+	// MainSeqFlare.DisplayName: Solar Flare
+	// GelstarBoomerang.DisplayName: Gelstar Blade
+	// GelstarSlash.DisplayName: Black Slash
+	// GelstarPhantom.DisplayName: Phantom Blade
+	// OrbitCannonRocket.DisplayName: Radiant Cluster Rocket
+	// OrbitCannonPetal.DisplayName: Radiant Rocket
+	// ThousandStarHeld.DisplayName: Thousand Star Staff
+	// ThousandStarCore.DisplayName: Compressed Star
+	// ThousandStarBlast.DisplayName: Stellar Explosion
+	// ThousandStarFireball.DisplayName: Homing Fireball
+	// PhoenixBreathBeam.DisplayName: Phoenix Heat Ray
+	// PhoenixBreathCrow.DisplayName: Golden Crow
+	// PhoenixBreathRebirth.DisplayName: Phoenix Rebirth
+	// StarDanceHeld.DisplayName: Three-Body Problem
+	// StarDanceDarkStar.DisplayName: Black Hole Star
+	// StellarFuryHeld.DisplayName: Stellar Fury
+	// EventHorizonMeteor.DisplayName: Fire Meteor
+	// RequiemDragonRound.DisplayName: Dragon's Breath Round
+	// RequiemDragonBlast.DisplayName: Dragon's Breath Blast
+	// RequiemPulseBolt.DisplayName: White Pulse Bolt
+	// RequiemHealPulse.DisplayName: Healing Pulse
+	// FoamPounderRay.DisplayName: Heat Ray
+	// ElegyOfSoulsHeld.DisplayName: Elegy of Souls
+	// ElegyOfSoulsThrown.DisplayName: Elegy of Souls
+	// ElegyOfSoulsSoul.DisplayName: Homing Soul
+	// SunAloftSlash.DisplayName: Sun Aloft
+	// DefiledExcaliburSlash.DisplayName: Defiled Excalibur
+	// DefiledExcaliburPhantom.DisplayName: Void Cultist Phantom
 }
 
 LegendTooltip: - Легенда -
@@ -8442,9 +8458,14 @@ Buffs: {
 		// Description: Defense reduced by 30
 	}
 
-	CognitiveDisarray: {
-		// DisplayName: Cognitive Disarray
-		// Description: Losing 100 life per second inside the white fog
+	PhoenixNirvana: {
+		// DisplayName: Nirvana
+		// Description: The phoenix's revival has faded
+	}
+
+	DeepSpaceFrostbite: {
+		// DisplayName: Deep Space Frostbite
+		// Description: You feel your blood freezing
 	}
 }
 
@@ -8614,6 +8635,7 @@ NPCs: {
 	}
 
 	// VSlimeConstellation.DisplayName: Constellation
+	// SageWhiteShadow.DisplayName: White Shade
 }
 
 WyrmChatNoHome: Куда мы идем теперь?
@@ -9544,6 +9566,7 @@ MoonLordFirstKillMessage: Сила из иного мира пробуждает
 AnyFairy: Любые феи.
 Gems: Любые драгоценные камни
 Butterflies: Любая бабочка
+// PhoenixBreathCooldown: Phoenix's Breath Cooldown
 
 VSlimeDeath: {
 	// Star: "{0} became a star"
@@ -9842,7 +9865,7 @@ CWRQuest: {
 		// Objective: Defeat the Cruiser
 		/* Detail:
 			'''
-			The Void Bottle needs Nihility Fragments, so the Nihility Acteriophage comes first
+			Craft the Void Bottle from a Bottle and 5 Supernova Gel at a Galaxy Solidifier; the gel drops from the Void Slime and Comet Slimes
 			You can also place an Abyssal Altar and right click it while holding a Wyrm Tooth
 			''' */
 	}

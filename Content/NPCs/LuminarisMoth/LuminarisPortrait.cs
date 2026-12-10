@@ -7,12 +7,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.LuminarisMoth
 {
-    /// <summary>
-    /// 月华之蛾图鉴沙盒:月夜里的扑翼巡游。与战斗端同一副骨架(Luminaris.rig.json):8 帧图集本体 + 两条 Verlet 垂尾,
-    /// 本体沿 8 字飘飞、随横向速度侧倾,身后拖一条天蓝 / 白双层光尾,星芒常亮;
-    /// 每 6.5 秒一拍「月华冲刺」:沿路径加速、沿尾迹回放残影、光尾放宽;每 14 秒切一次阶段附魔色(青 ↔ 紫),切换时星屑爆散。
-    /// 本体件套战斗端同一 EnchantedPass 流光着色器,剪影模式跳过
-    /// </summary>
+    /// <summary>月华之蛾 Boss 图鉴动态肖像</summary>
     internal sealed class LuminarisPortraitActor : CEBossPortraitActor
     {
         public static LuminarisPortraitActor Instance => instance ??= new LuminarisPortraitActor();
@@ -114,7 +109,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             pos = Path(pathTime);
             Vector2 vel = pos - prevPos;
             float speed = frames > 0.001f ? vel.Length() / frames : 0f;
-            //侧倾:横向速度读作倾角(战斗端 AboveMovingTilt 同向,沙盒速度量级更小所以系数放大)
+            //横向速度转侧倾角
             float wantTilt = MathHelper.Clamp(vel.X / MathF.Max(frames, 0.001f) * 0.05f, -0.4f, 0.4f);
             tilt = MathHelper.Lerp(tilt, wantTilt, MathHelper.Clamp(0.12f * frames, 0f, 1f));
             afterImage = MathF.Max(dash, afterImage - dt * 2.5f);
@@ -179,7 +174,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             }
         }
 
-        //==================== 绘制 ====================
+        //绘制
 
         public override void Draw(SpriteBatch sb, in CEPortraitFrame frame) {
             DrawSky(sb, in frame);

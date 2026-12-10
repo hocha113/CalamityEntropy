@@ -146,7 +146,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
                 portalOut = MathF.Max(0f, portalOut - dt * 3f);
             }
 
-            //速度与倾侧:横向速度读作侧倾,残影强度按速度门控
+            //按横向速度倾斜机身并按速度控制残影强度
             Vector2 vel = shipPos - prevShipPos;
             float speed = frames > 0.001f ? vel.Length() / frames : 0f;
             float bank = MathHelper.Clamp(vel.X / MathF.Max(frames, 0.001f) * 0.035f, -0.32f, 0.32f);
@@ -217,7 +217,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        //==================== 绘制 ====================
+        //绘制
 
         public override void Draw(SpriteBatch sb, in CEPortraitFrame frame) {
             DrawSky(sb, in frame);

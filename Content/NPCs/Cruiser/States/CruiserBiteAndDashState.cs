@@ -8,11 +8,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Cruiser.States
 {
-    /// <summary>
-    /// 等咬中时 ChangeCounter 停在 0,原代码没有上限
-    /// 撞墙把计数跳到 60,跳过甩出和刀光阵
-    /// 玩家位置和速度各端都写,玩家自己的客户端那次才算数
-    /// </summary>
+    /// <summary>咬住拖拽后甩出并布刀光阵;撞墙时跳过甩出直接收尾</summary>
     [VaultState((int)CruiserStateIndex.BiteAndDash, typeof(CruiserStateContext))]
     public class CruiserBiteAndDashState : CruiserStateBase
     {
@@ -74,7 +70,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.States
                     }
                     if (!CEUtils.isAir(npc.Center + npc.rotation.ToRotationVector2() * CruiserDirector.BiteWallProbe)) {
                         ctx.ChangeCounter = CruiserDirector.BiteWallSkipTo;
-                        //撞墙不甩出:预先把甩出拍标记为已消费,复现原代码「跳到 60 后 == 20 不再成立」
+                        //撞墙直接跳过甩出与刀光阵
                         launchDone = true;
                     }
                 }
@@ -87,11 +83,10 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.States
                         next = NextAttack(ctx);
                     }
                 }
-                //中途加入已经越过甩出拍很久:静默记账,不补演出(基类 CuePassed 的标准用法)
                 if (!launchDone && CuePassed(ctx.ChangeCounter, CruiserDirector.BiteDragFrames)) {
                     launchDone = true;
                 }
-                //原代码把这一段写在 if/else 之外,所以计数正好等于 20 那一帧,绕飞与甩出会同帧执行
+                //第 20 帧与上方绕飞同帧执行甩出
                 if (!launchDone && ctx.ChangeCounter >= CruiserDirector.BiteDragFrames) {
                     launchDone = true;
                     if (CEUtils.getDistance(npc.Center + npc.rotation.ToRotationVector2() * CruiserDirector.BiteLaunchProbe,

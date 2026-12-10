@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //PlasmaExplosion,旧版粒子系统搬来,和DetailedExplosion同属脉冲爆炸类,曲线照搬
+    //脉冲爆炸粒子
     public class PRT_PlasmaExplosionCal : BasePRT
     {
         public float OriginalScale;

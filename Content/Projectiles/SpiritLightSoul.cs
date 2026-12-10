@@ -107,13 +107,11 @@ namespace CalamityEntropy.Content.Projectiles
                 Projectile.Resize(256, 256);
                 ScreenShaker.AddShake(new ScreenShaker.NoDirQuickShake(Utils.Remap(Projectile.Distance(Projectile.GetOwner().Center), 0, 1600, 1.8f, 0)));
                 for (int i = 0; i < 70; i++) {
-                    //Smoke vd/ad字段spawn后赋,旧PRT/EParticle Smoke初始化器
                     var p = PRTLoader.NewParticle<PRT_Smoke>(target.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(6, 70) * 0.3f, Color.DarkGreen, 0.12f);
                     p.Lifetime = 40;
                     p.timeleftmax = 40;
                     p.vc = 0.85f;
                     p.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0f, 40);
-                    //Smoke vd/ad字段spawn后赋,旧EParticle Smoke初始化器
                     p = PRTLoader.NewParticle<PRT_Smoke>(target.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(6, 70) * 0.3f, Color.DarkGray, 0.12f);
                     p.Lifetime = 40;
                     p.timeleftmax = 40;

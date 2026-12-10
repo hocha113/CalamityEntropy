@@ -4,10 +4,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Skies
 {
-    /// <summary>
-    /// 日月双神天幕的客户端驱动,租约模式同 VDSkyDrive:宿主每帧 Report,拍点 PushFlash,没人续租就自然衰减
-    /// 纯表现,各端看自己的状态机副本,不过线
-    /// </summary>
+    /// <summary>日月双神天幕客户端驱动,纯本地表现不同步;每帧 Report 续租,停更后衰减</summary>
     public sealed class GodSkyDrive
     {
         public static readonly GodSkyDrive Sun = new();
@@ -22,7 +19,7 @@ namespace CalamityEntropy.Content.Skies
         public float Intensity { get; private set; }
         /// <summary>平滑后的阶段 1..3</summary>
         public float Phase { get; private set; } = 1f;
-        /// <summary>拍点闪光 0..1,自衰减</summary>
+        /// <summary>瞬间闪光强度 0..1,自衰减</summary>
         public float Flash { get; private set; }
         public Vector2 BossWorldPos { get; private set; }
         /// <summary>开打第一帧的本体位置,视差按相机减它算,不用绝对世界坐标</summary>

@@ -20,7 +20,7 @@ namespace CalamityEntropy.Content.Items
         public static List<int> items;
         public override void ModifyItemLoot(Item item, ItemLoot itemLoot) {
             bool calBag = CERef.Has && CEID.Item_StarterBag > 0 && item.type == CEID.Item_StarterBag;
-            // 装灾厄后旧档熵之馈赠仍开出接口物品,避免空壳;发放仍由 OnEnterWorld 按 A9 停发
+            //装灾厄后旧档仍可开出接口物品,新档由 OnEnterWorld 跳过发放
             bool ownBag = item.ModItem is EntropyStarterBag;
             if (!calBag && !ownBag) {
                 return;

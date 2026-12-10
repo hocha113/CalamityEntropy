@@ -1,19 +1,21 @@
-﻿using CalamityEntropy.Content.Rarities;
-using Terraria;
+﻿using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Accessories
 {
+    /// <summary>噬虚魔壳:虚无双子宝藏袋 100%,专家物品</summary>
     public class NihilityShell : ModItem
     {
         public static int MaxCount = 3;
         public static float CirtDamageAddition = 0.15f;
-        public static float HurtDamageReduce = 0.15f;
+        public static float HurtDamageReduce = 0.12f;
         public override void SetDefaults() {
             Item.width = 40;
             Item.height = 40;
             Item.value = Item.buyPrice(platinum: 1, gold: 50);
-            Item.rare = ModContent.RarityType<NihilityBlue>();
+            Item.expert = true;
+            Item.rare = ItemRarityID.Expert;
             Item.accessory = true;
 
         }

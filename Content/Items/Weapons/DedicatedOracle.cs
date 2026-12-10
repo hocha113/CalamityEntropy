@@ -106,7 +106,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                     Vector2 from = lastPlrPos;
                     Vector2 to = plrPos;
                     for (float i = 0; i < 1; i += 0.05f) {
-                        //DOracleSlash旧Blend落NonPremultiplied第三桶,ShadeDash的c1/c2/TL Configure前赋
                         var slash = PRTLoader.NewParticle<PRT_SlashDarkRed>(Vector2.Lerp(from, to, i), (to - from) * 0.1f, Color.Red, Main.rand.NextFloat(0.14f, 0.16f));
                         slash.scw = 1f;
                         slash.Configure(1, true, PRTDrawModeEnum.AlphaBlend, (to - from).ToRotation(), 7);
@@ -126,7 +125,6 @@ namespace CalamityEntropy.Content.Items.Weapons
 
                     CEUtils.PlaySound("slice", Main.rand.NextFloat(0.9f, 1.2f), Projectile.Center, 16, 0.5f);
                     for (int i = 0; i < 3; i++) {
-                        //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
                         var dash = PRTLoader.NewParticle<PRT_ShadeDashParticle>(player.Center, CEUtils.randomRot().ToRotationVector2() * 12, Color.White, Main.rand.NextFloat(0.4f, 0.6f));
                         dash.TL = Main.rand.Next(80, 102);
                         dash.c1 = Color.Red;

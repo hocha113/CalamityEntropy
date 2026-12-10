@@ -40,7 +40,7 @@ namespace CalamityEntropy.Content.Items.Donator
                 .Register();
                 return;
             }
-            // 灾厄原料按 material-map.md 替换：DarkPlasma×4+RuinousSoul×2→虚无碎片（合并为×6）
+            //脱灾:无灾厄时灾厄原料换虚无碎片
             CreateRecipe()
                 .AddIngredient<VoidBar>(6)
                 .AddIngredient<NihilityFragments>(6)

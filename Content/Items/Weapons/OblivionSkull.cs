@@ -86,7 +86,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.MinionCheck<OblivionSkullBuff>();
             if (Projectile.localAI[0] == 0) {
                 for (float i = 0; i < MathHelper.TwoPi; i += MathHelper.TwoPi * 0.05f) {
-                    //dedServ时NewParticle给孤儿实例不是null,后面字段赋值照常别挡
                     PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center, i.ToRotationVector2() * 12, Color.MediumPurple, Main.rand.NextFloat(0.5f, 0.7f)).Configure(0.8f, 26, Main.rand.NextFloat(-0.1f, 0.1f), true);
                 }
             }
@@ -201,7 +200,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
         public NPC target;
         public override void AI() {
-            //dedServ时PRTLoader.NewParticle给孤儿实例,Configure照常
             if (!Main.dedServ) {
                 PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + CEUtils.randomPointInCircle(3), Vector2.Zero, Color.MediumPurple * 0.36f, Main.rand.NextFloat(0.35f, 0.4f)).Configure(0.6f, 18, Main.rand.NextFloat(-0.1f, 0.1f), true);
             }

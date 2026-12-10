@@ -249,7 +249,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             TSpeed *= 0.9f;
             if (Projectile.localAI[0] == 1) {
                 for (int i = 0; i < 6; i++) {
-                    //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                     PRTLoader.NewParticle<PRT_AltSpark>(Projectile.Center, player.velocity + Projectile.rotation.ToRotationVector2().RotatedByRandom(0.1f) * Main.rand.NextFloat(16, 28), new Color(240, 240, 255), Main.rand.NextFloat(1, 1.4f)).Configure(false, 32);
                     PRTLoader.NewParticle<PRT_AltSpark>(Projectile.Center, player.velocity + Projectile.rotation.ToRotationVector2().RotatedByRandom(0.1f) * -Main.rand.NextFloat(16, 28), new Color(240, 240, 255), Main.rand.NextFloat(1, 1.4f)).Configure(false, 32);
                 }

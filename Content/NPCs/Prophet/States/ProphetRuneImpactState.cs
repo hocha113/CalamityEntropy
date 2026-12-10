@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet.States
 {
-    /// <summary>高于 50 时 40 帧一循环,余数 20 放闪电,50 以下停在绕行窗</summary>
+    /// <summary>符文冲击(倒计时>50时每40帧余数20放闪电,否则持续绕行)</summary>
     [VaultState((int)ProphetStateIndex.RuneImpact, typeof(ProphetStateContext))]
     public class ProphetRuneImpactState : ProphetStateBase
     {
@@ -18,7 +18,6 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
             int cd = ctx.Countdown;
 
             bool orbit = true;
-            //原代码写的是 if (余数 > 20) { 空块 } else { ... };这里直接取反,语义一致
             if (cd > ProphetDirector.ImpactActiveAbove) {
                 if (cd % ProphetDirector.ImpactPeriod <= ProphetDirector.ImpactFireRemainder) {
                     orbit = false;
@@ -27,7 +26,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                         Vector2 aim = (target.Center - npc.Center).normalize();
                         float spread = phase == 1 ? ProphetDirector.ImpactSpreadP1 : ProphetDirector.ImpactSpreadP2;
                         int layers = phase == 1 ? ProphetDirector.ImpactLayersP1 : ProphetDirector.ImpactLayersP2;
-                        //判定是 <=,所以含正中那一发共 layers + 1 层
+                        //含中弹共layers+1层
                         for (int i = 0; i <= layers; i++) {
                             if (i == 0) {
                                 Shoot<ProphetLightning>(ctx, npc.Center, aim * ProphetDirector.ImpactBoltSpeed, damage, 4);

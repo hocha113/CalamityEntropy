@@ -92,9 +92,7 @@ namespace CalamityEntropy.Content.Items.Weapons
                     SoundStyle s = SoundID.DD2_BetsyFireballShot with { MaxInstances = 12 };
                     SoundEngine.PlaySound(s, Projectile.Center);
                     SoundEngine.PlaySound(s, Projectile.Center);
-                    //dedServ时PRTLoader.NewParticle给孤儿实例,Configure照常
                     PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center + Projectile.rotation.ToRotationVector2() * 12, player.velocity, Color.OrangeRed * 0.85f, 0.8f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 12);
-                    //双Shine叠色,PRTDrawMode走Configure尾参
                     PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center + Projectile.rotation.ToRotationVector2() * 12, player.velocity, Color.OrangeRed, 0.5f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 12);
                 }
             }

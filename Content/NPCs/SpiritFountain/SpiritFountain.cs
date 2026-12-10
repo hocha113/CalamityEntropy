@@ -17,10 +17,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SpiritFountain
 {
-    /// <summary>
-    /// 一根魂柱。<c>offset</c> / <c>rotation</c> / <c>alpha</c> / <c>Num</c> 参与判定(魂环的位置、
-    /// 魂乱判定线),随 <c>SendExtraAI</c> 过线;<c>trailDrawOffset</c> 与 <c>scale</c> 只喂绘制
-    /// </summary>
+    /// <summary>魂柱数据(offset/rotation/alpha/Num 随包同步,其余仅用于绘制)</summary>
     public class FountainColumn
     {
         public Vector2 offset = Vector2.Zero;
@@ -38,55 +35,46 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         }
     }
 
-    /// <summary>
-    /// 全程不写 velocity,位置只在出场首帧落一次
-    /// 柱子的四个量必须过线,只有权威端转移状态,状态号写入 ai[3],阶段写入 ai[2]
-    /// </summary>
+    /// <summary>灵泉本体(定桩不写 velocity;ai[3] 为状态号,ai[2] 为阶段)</summary>
     [AutoloadBossHead]
     public partial class SpiritFountain : ModNPC
     {
         #region 字段
         private NpcStateMachine<SpiritFountainStateContext> stateMachine;
         public SpiritFountainStateContext Context { get; private set; }
-        /// <summary>只用它的计时通道:本体不动,位置预测纠偏对它没有意义,所以从不调 BeginFrame / EndFrame</summary>
+        /// <summary>仅用计时同步(本体定桩,不跑位移预测)</summary>
         private readonly CEBossNetMotion netMotion = new();
 
         public FountainColumn column1 = new FountainColumn(0) { id = 0 };
         public FountainColumn column2 = new FountainColumn(0) { id = 1 };
 
-        /// <summary>魂环数量,按难度与世界种子在 <c>SetDefaults</c> 里算一次</summary>
         public int SpiritCount = SpiritFountainDirector.SpiritCountBase;
 
-        /// <summary>这个值每帧自减,却从来没被写成正数,大于 0 的分支到不了,原样保留,SpiritRing 还在读</summary>
+        /// <summary>清弹计时(供 SpiritRing 读取)</summary>
         public int ClearMyProjs = 0;
         #endregion
 
-        #region 对外可达面(魂环与弹幕从这里读)
-        /// <summary>当前状态号。原 <c>AIStyle ai</c> 字段现在由 ai[3] 直接推导,所以客户端不用额外过线就能读到</summary>
+        #region 对外属性
+        /// <summary>当前状态号(映射 ai[3])</summary>
         public SpiritFountainStateIndex ai => (SpiritFountainStateIndex)(int)NPC.ai[3];
 
-        /// <summary>读 BodyTimer 不是 Timer,魂环要自增前的值</summary>
+        /// <summary>状态体自增前的计时(供魂环读取)</summary>
         public int aiTimer => (stateMachine?.CurrentState as SpiritFountainStateBase)?.BodyTimer ?? 0;
 
-        /// <summary>全局帧计数,永不归零。原 <c>Counter</c></summary>
         public float Counter => Context?.GlobalCounter ?? 0f;
 
-        /// <summary>回旋段的进度量。原 <c>num1</c>,魂环拿自己的 Index 跟它比大小</summary>
+        /// <summary>回旋进度(魂环按 Index 比较)</summary>
         public float num1 => Context?.Num1 ?? 0f;
 
-        /// <summary>阶段号 1~7,映射 ai[2]。原 <c>phase</c></summary>
+        /// <summary>阶段号(1~7,映射 ai[2])</summary>
         public int phase => Context?.Phase ?? 1;
 
-        /// <summary>难度系数。原 <c>enrage</c></summary>
         public float enrage => Context?.Enrage ?? 1f;
 
-        /// <summary>转阶段演出期间魂环整体免伤。原 <c>DontTakeDmg</c></summary>
+        /// <summary>转阶段期间魂环免伤</summary>
         public bool DontTakeDmg => Context?.DontTakeDmg ?? false;
 
-        /// <summary>
-        /// 生成敌对弹幕。伤害是 <c>NPC.damage / 6</c> 的<b>整数除法</b>再乘倍率,击退 3,owner 传 -1。
-        /// 守卫留在这一处,与原代码同一位置,魂环也从这里出手
-        /// </summary>
+        /// <summary>生成敌对弹幕(伤害为 NPC.damage / 6 整数除法乘倍率,击退 3,owner -1)</summary>
         public void Shoot(int type, Vector2 pos, Vector2 velo, float damageMult = 1, float ai0 = 0, float ai1 = 0, float ai2 = 0) {
             if (Main.netMode != NetmodeID.MultiplayerClient) {
                 Projectile.NewProjectile(NPC.GetSource_FromAI(), pos, velo, type,
@@ -100,9 +88,9 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         public override void SetStaticDefaults() {
             Main.npcFrameCount[NPC.type] = 1;
             NPCID.Sets.MustAlwaysDraw[NPC.type] = true;
-            // 图鉴隐藏:原灾厄隐藏扩展的原版等价写法
+            //隐藏图鉴条目
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = new NPCID.Sets.NPCBestiaryDrawModifiers() { Hide = true };
-            //本体不动,原版平滑本来就没东西可摊;关掉是为了让本体和魂环读同一个(清零的)平滑层级
+            //定桩本体关闭原版联机平滑,与魂环保持一致
             NPCID.Sets.NoMultiplayerSmoothingByType[NPC.type] = true;
         }
 
@@ -111,7 +99,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
 
         public override void SetDefaults() {
             NPC.boss = true;
-            //状态机把状态号写在 ai[3],原版 AI 必须让位
+            //ai[3] 存状态号,停用原版 AI
             NPC.aiStyle = -1;
             NPC.width = SpiritFountainDirector.BodySize;
             NPC.height = SpiritFountainDirector.BodySize;
@@ -153,11 +141,10 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot) {
-            // 月后虚空治疗药水,数量沿用原欧米茄档 8-23;隐藏图鉴条目
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<VoidHealingPotion>(), 1, 8, 23, new HiddenDropCondition()));
         }
 
-        // 恒真但隐藏图鉴条目的条件:对应原 hideLootReport 语义
+        //恒真但不在图鉴显示的掉落条件
         private class HiddenDropCondition : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => true;
@@ -166,7 +153,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         }
 
         public override void OnKill() {
-            //NPC.SetEventFlagCleared(ref EDownedBosses.downedCruiser, -1);
         }
         #endregion
 
@@ -210,7 +196,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
 
             IVaultState<SpiritFountainStateContext> initial = null;
             if (VaultUtils.isClient) {
-                //中途加入的客户端从 ai[3] 重建当前状态,不要默认回出场演出
+                //中途加入的客户端按 ai[3] 恢复当前状态
                 initial = VaultStateRegistry<SpiritFountainStateContext>.Create((int)NPC.ai[3]);
             }
             stateMachine.SetInitialState(initial ?? new SpiritFountainSpawnAnimationState());
@@ -218,10 +204,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         #endregion
 
         #region 魂环生成
-        /// <summary>
-        /// 放出一整圈魂环。<paramref name="columnId"/> 决定它们挂在哪根柱子上(写进魂环的 ai[2])。
-        /// 只在权威端生成,并逐个补 SyncNPC——原代码就是这样写的
-        /// </summary>
+        /// <summary>在指定柱子上生成一圈魂环(仅服务端)</summary>
         public void SpawnRingSet(int columnId) {
             if (Main.netMode == NetmodeID.MultiplayerClient) {
                 return;
@@ -244,8 +227,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             }
 
             bool client = VaultUtils.isClient;
-            //本体不做速度积分,所以不进 CEBossNetMotion 的预测纠偏器,只清原版平滑:
-            //本体与魂环这样才读同一个(清零的)平滑层级,贴图不会错位
+            //定桩本体仅清空原版平滑,与魂环对齐
             CEBossHost.RunAnchoredPartFrame(NPC);
             if (client) {
                 CEBossHost.AdoptTimingAtFrameStart(netMotion, stateMachine);
@@ -261,16 +243,13 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             }
         }
 
-        /// <summary>原 AI() 开头那一段全局账,顺序逐行对齐</summary>
         private void RunPrologue() {
-            //阶段每帧按血量比例重算,是确定性推导量:血量本身走原版同步,各端同值
             Context.Phase = SpiritFountainDirector.PhaseFor(NPC);
             ClearMyProjs--;
             Context.Enrage = SpiritFountainDirector.Enrage();
             ApplyColumnSoulDisorder();
             NPC.dontTakeDamage = true;
             Context.GlobalCounter++;
-            //原代码的 aiTimer++ 在这个位置,现在由状态基类在状态体之后自增,时序等价
             column1.trailDrawOffset += Context.FountainSpeed;
             column2.trailDrawOffset += Context.FountainSpeed;
             Context.BeginFrameDefaults();
@@ -287,7 +266,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             Context.TargetValid = target != null && target.active && !target.dead;
         }
 
-        /// <summary>柱子是一条贯穿全屏的判定线,站上去就持续挂魂乱。原代码只在非专用服务端判定</summary>
+        /// <summary>双柱判定线:接触玩家持续施加魂乱(非专用服务端)</summary>
         private void ApplyColumnSoulDisorder() {
             if (Main.netMode == NetmodeID.Server) {
                 return;
@@ -307,7 +286,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             }
         }
 
-        /// <summary>双柱烟雾。90× 双柱密度很高,3200px 屏心裁剪 + 50% 随机省一半 spawn</summary>
+        /// <summary>双柱烟雾粒子(3200px 屏心裁剪)</summary>
         private void SpawnColumnParticles() {
             if (Main.dedServ) {
                 return;
@@ -344,7 +323,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             }
         }
 
-        /// <summary>阶段号超过 3 就切转阶段,不等当前招打完,同帧接着跑,换态和魂环只在权威端</summary>
+        /// <summary>阶段号超过 3 时立刻切入转阶段(仅服务端换态与生环)</summary>
         private void EvaluatePhaseTransition() {
             if (Context.Phase <= SpiritFountainDirector.PhaseTransThreshold || !Context.SpawnSpirits2) {
                 return;
@@ -356,15 +335,11 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
                 return;
             }
             SpawnRingSet(1);
-            //决策点:转阶段。ChangeState 本身会经 AiSlotNetSync 置 netUpdate,这里写出来是为了让决策显式可读
             stateMachine.ChangeState(new SpiritFountainPhaseTranse1State());
             NPC.netUpdate = true;
         }
 
-        /// <summary>
-        /// 顺序 if 不是 else if,换到更靠后同帧续跑且 aiTimer 是 0,换回更靠前等下一帧从 1 起跑
-        /// 客户端不走这条链,被动换态之后框架已经跑过一次,再续跑就是一帧双跑
-        /// </summary>
+        /// <summary>服务端按链序同帧续跑后置状态;客户端仅单步更新</summary>
         private void RunStateChain() {
             if (VaultUtils.isClient) {
                 stateMachine.Update();
@@ -388,10 +363,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             }
         }
 
-        /// <summary>
-        /// 原 AI() 末尾那一段:挂在横扫块上的摇摆清零、脱战判定、眼睛插值。
-        /// 聚魂期间原代码在这之前就 <c>return</c> 了,所以这三样都要一起跳过
-        /// </summary>
+        /// <summary>帧末收尾:摇摆重置、脱战检查与眼睛插值(聚魂期跳过)</summary>
         private void RunEpilogue() {
             if (Context.StareAtLocalPlayer) {
                 Context.StarePoint = Main.LocalPlayer.Center;
@@ -409,8 +381,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
                 || (NPC.HasValidTarget && !NPC.target.ToPlayer().Center
                         .getRectCentered(SpiritFountainDirector.DespawnPlayerBox, SpiritFountainDirector.DespawnPlayerBox)
                         .Intersects(NPC.Center.getRectCentered(SpiritFountainDirector.DespawnBoxTiles * 16, SpiritFountainDirector.DespawnBoxTiles * 16)))) {
-                //消失是世界写入:只在权威端做并立刻发包。原代码各端各自 active = false,
-                //客户端那一份会把 Boss 从自己屏幕上抹掉却没人告诉服务端
+                //脱战消失仅由服务端写入并同步
                 if (!VaultUtils.isClient) {
                     NPC.active = false;
                     NPC.netUpdate = true;
@@ -420,7 +391,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         }
 
         #region 同步
-        /// <summary>包是定长的,不能按条件省略字段,本体的 rotation 没被写过,要过线的是柱子的 rotation</summary>
+        /// <summary>定长同步包(含双柱状态与状态机计时)</summary>
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -477,8 +448,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             Context.MAmp = reader.ReadSingle();
 
             Context.GlobalCounter = CEBossNetAdopt.AdoptFrameCounter(Context.GlobalCounter, reader.ReadSingle());
-            //回旋进度不走容差:它整段只涨到 1.66,±2 的帧计数口径等于永远不纠正,
-            //而魂环脱柱与否直接读它,必须认权威端
+            //回旋进度范围小(0~1.66),不走帧容差直接采用服务端值
             Context.Num1 = reader.ReadSingle();
             Context.GatheringAnimation = CEBossNetAdopt.AdoptFrameCounter(Context.GatheringAnimation, reader.ReadInt32());
             Context.SpawnSpirits = reader.ReadBoolean();

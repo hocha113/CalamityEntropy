@@ -63,10 +63,11 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             MountData.flightTimeMax = 120;
             MountData.fatigueMax = 0;
 
+            //帧高 48 同原版史莱姆坐骑:原版绘制时源矩形减 2 像素,yOffset 11 让底边与原版一样压进地面 2 像素
             MountData.totalFrames = 2;
-            MountData.playerYOffsets = new int[] { 16, 14 };
+            MountData.playerYOffsets = new int[] { 17, 15 };
             MountData.xOffset = 0;
-            MountData.yOffset = 10;
+            MountData.yOffset = 11;
             MountData.playerHeadOffset = 22;
             MountData.bodyFrame = 3;
 

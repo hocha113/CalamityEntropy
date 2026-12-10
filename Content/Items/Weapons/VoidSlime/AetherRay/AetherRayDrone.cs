@@ -11,61 +11,58 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
 {
-    /// <summary>
-    /// 以太射线的浮游炮,HoldItem 在使用中生成,一人一架,不占召唤栏,不接触伤害;收起武器 2 秒后消失
-    /// ai[0] 目标 NPC 序号,-1 为无,拥有者每 10 帧补找最近的,换了才同步;开火请求只在拥有者端,由物品 Shoot 置位
-    /// 过载时停火飞回身边,光带接到枪顶能量仓;每帧逻辑只在最后一次更新跑,位移自己做
-    /// </summary>
+    /// <summary>以太射线浮游炮,不占召唤栏且无接触伤,收起武器2秒后消失,过载时回身边供能</summary>
+    //ai[0]目标NPC(-1无,主人端同步);每帧仅在最后一次更新执行逻辑
     public class AetherRayDrone : ModProjectile
     {
         #region 调参旋钮
-        public const int NoTarget = -1;                 //ai[0] 无目标
-        public const float TargetRange = 1600f;         //像素,策划 100 格,从玩家量
+        public const int NoTarget = -1;                 //ai[0]无目标
+        public const float TargetRange = 1600f;         //索敌半径(px,100格,自玩家计)
         public const int RetargetInterval = 10;         //帧
-        public const float HoverDistance = 180f;        //像素,悬停点离目标边缘,朝玩家一侧
-        public const float HoverLift = 60f;             //像素,悬停点上抬
-        public const float IdleBack = 34f;              //像素,无目标时在肩后
+        public const float HoverDistance = 180f;        //目标边缘悬停距(px)
+        public const float HoverLift = 60f;             //悬停上抬(px)
+        public const float IdleBack = 34f;              //待机肩后偏移(px)
         public const float IdleLift = 40f;
-        public const float OverloadBack = 22f;          //像素,过载时贴在身边
+        public const float OverloadBack = 22f;          //过载贴身偏移(px)
         public const float OverloadLift = 54f;
-        public const float FollowRate = 0.14f;          //每帧向停位靠拢的比例
-        public const float MaxStep = 30f;               //像素每帧
-        public const float SnapDistance = 2400f;        //像素,离太远直接闪回
-        public const float BobAmplitude = 4f;           //像素,悬浮起伏
-        public const float BobRate = 2.6f;              //弧度每秒
-        public const float TurnRate = 0.3f;             //弧度每帧
-        public const int LingerFrames = 120;            //帧,策划不再手持约 2 秒后消失
-        public const int FadeFrames = 20;               //帧,消失前淡出
+        public const float FollowRate = 0.14f;
+        public const float MaxStep = 30f;               //px/帧
+        public const float SnapDistance = 2400f;        //闪回阈值(px)
+        public const float BobAmplitude = 4f;           //悬浮起伏(px)
+        public const float BobRate = 2.6f;              //rad/秒
+        public const float TurnRate = 0.3f;             //rad/帧
+        public const int LingerFrames = 120;            //收起留存(帧,2秒)
+        public const int FadeFrames = 20;               //淡出(帧)
         public const int KeepAliveFrames = 3;
-        public const int HitboxSize = 24;               //像素
-        public const float OverloadBlendRate = 0.15f;   //过载外观每帧趋近比例
+        public const int HitboxSize = 24;               //px
+        public const float OverloadBlendRate = 0.15f;
         public const float MinVisible = 0.01f;
-        //以下在 AetherRayDrone.png(30×26,镜头朝 +X)上量得,相对贴图中心
-        public const float MuzzleForward = 13f;         //镜头前缘,激光弹从这里出
+        //相对贴图中心(30x26,镜头+X)
+        public const float MuzzleForward = 13f;         //镜头前缘
         public const float LensX = 7f;
         public const float LensY = 1f;
         public const float ThrusterX = -14f;
         public const float ThrusterY = 0f;
         //供能光带
-        public const float RibbonHalfWidth = 5f;        //像素
-        public const float RibbonCoreRatio = 0.4f;      //白芯相对半宽
-        public const float RibbonWave = 6f;             //像素,摆幅
-        public const float RibbonWaveLength = 70f;      //像素
-        public const float RibbonFlow = 9f;             //弧度每秒
-        public const float RibbonSpacing = 8f;          //像素,折线点距
+        public const float RibbonHalfWidth = 5f;        //px
+        public const float RibbonCoreRatio = 0.4f;
+        public const float RibbonWave = 6f;             //摆幅(px)
+        public const float RibbonWaveLength = 70f;      //px
+        public const float RibbonFlow = 9f;             //rad/秒
+        public const float RibbonSpacing = 8f;          //折线点距(px)
         public const float RibbonIntensity = 0.9f;
-        public const float RibbonHueSpan = 1f;          //光带从头到尾跨过的色相圈数
+        public const float RibbonHueSpan = 1f;          //色相圈数
         //绘制与粒子
-        public const float BodySelfLight = 0.35f;       //机身至少保留的亮度比例
-        public const float LensGlowSize = 24f;          //像素
+        public const float BodySelfLight = 0.35f;
+        public const float LensGlowSize = 24f;          //px
         public const float LensGlowIdle = 0.5f;
-        public const float FlashDecay = 0.8f;           //开火闪光每帧保留
-        public const float FlashGrow = 0.8f;            //开火时镜头光晕放大比例
-        public const float ThrusterGlowSize = 18f;      //像素
+        public const float FlashDecay = 0.8f;
+        public const float FlashGrow = 0.8f;
+        public const float ThrusterGlowSize = 18f;      //px
         public const float ThrusterGlowOpacity = 0.6f;
         public const float LightStrength = 0.4f;
         public const int ThrusterMoteInterval = 6;      //帧
-        public const float ThrusterMoteSpeed = 1.5f;    //像素每帧
+        public const float ThrusterMoteSpeed = 1.5f;    //px/帧
         public const float ThrusterMoteMinScale = 0.15f;
         public const float ThrusterMoteMaxScale = 0.25f;
         public const int ThrusterMoteLife = 16;         //帧
@@ -97,7 +94,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             return null;
         }
 
-        /// <summary>物品 Shoot 调用,朋友盒同帧多调一次也只打一发</summary>
+        /// <summary>由物品Shoot置位,同帧多调仅发一发</summary>
         public static void RequestShot(int owner) {
             AetherRayDrone drone = Find(owner);
             if (drone != null) {
@@ -105,7 +102,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             }
         }
 
-        /// <summary>激光弹在各端首次更新时调用,别的客户端也看得到镜头闪光</summary>
+        /// <summary>激光弹各端首更新回调,驱动镜头闪光</summary>
         public static void OnBoltFired(int owner) {
             AetherRayDrone drone = Find(owner);
             if (drone != null) {
@@ -225,7 +222,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             Item item = player.HeldItem;
             float travel = Projectile.Distance(target.Center) / (AetherRayBolt.Speed * AetherRayBolt.UpdatesPerFrame);
             Vector2 dir = (target.Center + target.velocity * travel - Projectile.Center).SafeNormalize(Vector2.UnitX * player.direction);
-            //激光弹从这里继承暴击,开火前刷成当前武器暴击
+            //刷新当前武器暴击供激光弹继承
             Projectile.CritChance = player.GetWeaponCrit(item);
             Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + dir * MuzzleForward, dir * AetherRayBolt.Speed,
                 ModContent.ProjectileType<AetherRayBolt>(), player.GetWeaponDamage(item), player.GetWeaponKnockback(item), Projectile.owner);
@@ -275,7 +272,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             return false;
         }
 
-        //两端钉住、中段摆动的彩虹光带,外层色相沿线流动,里层白芯
+        //两端固定的摆动彩虹光带与白芯
         private static void DrawRibbon(Vector2 from, Vector2 to, float opacity) {
             Vector2 delta = to - from;
             float length = delta.Length();

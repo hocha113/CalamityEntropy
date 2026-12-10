@@ -51,8 +51,7 @@ namespace CalamityEntropy.Content.Projectiles
             CEUtils.PlaySound("DevourerDeathImpact", Main.rand.NextFloat(0.8f, 1f), Projectile.Center, 8, volume: 0.32f);
             CalamityEntropy.Instance.screenShakeAmp = 5;
             for (int i = 0; i < 3; i++) {
-                //AbyssalLine旧版粒子系统 spawn,现走BasePRT,参数照抄
-                PRTLoader.NewParticle<PRT_AbyssalLine>(target.Center, Vector2.Zero, Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());  //AbyssalLine带lifetime的Configure是CalamityPorts签名
+                PRTLoader.NewParticle<PRT_AbyssalLine>(target.Center, Vector2.Zero, Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
             }
             if (Projectile.owner.ToPlayer().HeldItem.ModItem is Xytheron xr) {
                 if (addcharge > 0) {

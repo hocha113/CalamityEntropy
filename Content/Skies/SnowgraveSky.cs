@@ -17,7 +17,7 @@ namespace CalamityEntropy.Content.Skies
         }
     }
 
-    /// <summary>雪葬白幕(基座迁移版):双层渐变罩,跨 0 切片一次绘制,连原版视差背景一起漂白。</summary>
+    /// <summary>雪葬白幕:双层渐变罩,漂白原版视差背景</summary>
     public class SnowgraveSky : CESkyBase
     {
         //整屏渐变贴图,加载期由 VaultLoaden 赋值,绘制里不再走 getExtraTex
@@ -35,7 +35,6 @@ namespace CalamityEntropy.Content.Skies
 
         protected override void DrawFront(SpriteBatch spriteBatch) {
             Texture2D tex = whiteFadeTex.Value;
-            //旧实现没有门控,每帧按切片数(约 4 到 13 次)叠到接近饱和,单次绘制按旧实现的观感把透明度调高
             Color c1 = new Color(180, 200, 255, (int)(255 * opacity));
             Color c2 = new Color(50, 50, 255, (int)(255 * opacity * 0.8f));
             Rectangle full = CESkyDrawing.CallerFullscreen;

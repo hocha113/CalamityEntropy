@@ -7,10 +7,7 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
-    /// <summary>
-    /// 永恒彩虹,对应原版 case 5:悬在玩家头顶 350,右手一次放出 19 道火带,初速 12.8,逐渐偏转成外扩的螺旋
-    /// 原版 13 发、初速 8;角速度不变,螺旋半径随速度一起放大 60%;尾等照原版 30 - num17 乘节奏倍率
-    /// </summary>
+    /// <summary>永恒彩虹(悬于玩家头顶350px放出16道外扩螺旋火带,前30帧虚影无伤)</summary>
     [VaultState((int)SunStateIndex.Rainbow, typeof(SunStateContext))]
     public class SunRainbowState : SunStateBase
     {
@@ -42,7 +39,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                         float t = k / (float)count;
                         Vector2 dir = Vector2.UnitY.RotatedBy(MathHelper.PiOver2 + MathHelper.TwoPi * t + baseAngle);
                         Vector2 pos = hand + dir.RotatedBy(-MathHelper.PiOver2) * SunDirector.RainbowSideOffset;
-                        Shoot<SunGoddessRainbow>(ctx, pos, dir * SunDirector.RainbowSpeed, SunDirector.DmgProj, 0f, t);
+                        Shoot<SunGoddessRainbow>(ctx, pos, dir * SunDirector.RainbowSpeed, SunDirector.DmgRainbow, 0f, t);
                     }
                 }
             }

@@ -24,19 +24,13 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 {
     /// <summary>
-    /// 虚空驱逐舰主控:月后 T2 Boss,InnoVault 状态机宿主。
-    /// 状态只写声明(<see cref="VDStateContext"/>),宿主按固定顺序落地:目标校验 → 全局转移(权威端)→
-    /// 清声明 → 状态机 → 运动落地/闪现 → 判定窗 → 限制圈 → 视觉推导。
-    /// 联机契约:转移只在权威端(状态号走 ai[3],阶段走 ai[2]),各端本地跑同一状态机做表现;
-    /// 状态计时与服务端掷骰事实随 SendExtraAI 原子过线,客户端带容差收养(<see cref="CEBossNetMotion"/>);
-    /// 弹幕只在权威端生成,粒子/音效/震屏/滤镜全走 !dedServ。
-    /// 数值全部在 <see cref="VDDirector"/>,轮换与防复读在 <see cref="VDRotation"/>,绘制在 VoidDestroyer.Draw.cs
+    /// 虚空驱逐舰主控,状态机宿主,按状态声明依次驱动移动、判定、限制圈与视觉
+    /// 服务端切状态并经 ai[2]/ai[3] 和 SendExtraAI 同步,客户端按本地状态机同步表现
     /// </summary>
     [AutoloadBossHead]
     public partial class VoidDestroyer : ModNPC
     {
         #region 资源与字段
-        //贴图由 VaultLoaden 反射赋值,= null 只为压掉 CS0649
         [VaultLoaden("CalamityEntropy/Content/NPCs/VoidDestroyer/VoidDestroyerP2")]
         private static Asset<Texture2D> p2Tex = null;
         [VaultLoaden("CalamityEntropy/Content/NPCs/VoidDestroyer/VoidDestroyerTransform")]
@@ -44,27 +38,23 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         [VaultLoaden("CalamityEntropy/Content/NPCs/VoidDestroyer/EnergyWing")]
         private static Asset<Texture2D> wingTex = null;
 
-        /// <summary>对外配色入口(弹幕沿用)</summary>
         public static Color VoidPurple => VDVfx.VoidPurple;
 
         private NpcStateMachine<VDStateContext> stateMachine;
-        /// <summary>状态上下文:声明总线 + 事实。弹幕只读它的表现通道</summary>
         public VDStateContext Context { get; private set; }
         private Player targetPlayer;
-        /// <summary>联机运动:客户端位置纠偏 + 状态计时收养</summary>
         private readonly CEBossNetMotion netMotion = new();
 
-        #region 本地视觉字段(由同步状态逐帧推导,不过线)
+        #region 本地视觉字段
         public float Alpha = 1f;
         public float DrawScale = 1f;
-        /// <summary>纵深平滑值(Z:0 平面,+ 远,- 近;数学见 <see cref="VDDepth"/>),追踪 Context.Depth 的声明</summary>
+        /// <summary>纵深平滑值(0 平面,+ 远,- 近)</summary>
         public float Depth;
-        /// <summary>闪现期间状态不跑、声明回落 0,这里持住上一帧的深度声明,免得闪现中途本体先缩回平面再弹回去</summary>
+        //闪现期间保留上一帧深度声明,避免本体缩回平面
         private float heldDepth;
-        /// <summary>限制圈圆心:只在本体处于判定带内时跟随,退入深处时(世界坐标为表观位置飞得很远)钉住不动</summary>
+        //仅在判定带内跟随本体,退入深处时固定
         private Vector2 arenaCenter;
         private bool arenaCenterSet;
-        /// <summary>本帧所在绘制层(DrawBehind 里按深度判定)</summary>
         private VDDepthLayer drawLayer = VDDepthLayer.Plane;
         public float WingAlpha;
         public float WingExpand;
@@ -72,21 +62,13 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         public float ShieldAlpha;
         public float CoreGlow;
         public Color CoreColor = VDVfx.VoidPurple;
-        /// <summary>描边强度平滑值 0..1:底噪 / 蓄力声明 / CoreGlow 折算三者取大后追踪,只管亮度</summary>
         public float RimGlow;
-        /// <summary>描边活跃度平滑值 0..1:蓄力声明与 CoreGlow 折算取大,不含底噪;热色、侵蚀、外扩半径看它</summary>
         public float RimActive;
-        /// <summary>描边爆闪持有量:出手帧收到脉冲置 1,之后快衰减</summary>
         public float RimFlash;
-        /// <summary>描边压暗平滑值 0..1:静默拍把底噪一起压掉,爆闪不受影响</summary>
         public float RimSuppress;
-        /// <summary>极坐标噪声层的累计径向位移(逸散为正、塌缩为负),wrap 在 [0,1),逐帧累加所以换风格只改流向不跳图样</summary>
         public float RimRadialScroll;
-        /// <summary>直角噪声层的累计平移(常态漂移 + 拖尾时沿速度反向),各分量 wrap 在 [0,1)</summary>
         public Vector2 RimDirScroll;
-        /// <summary>描边当前色,向 Context.RimColorTarget 过渡</summary>
         public Color RimColor = VDVfx.VoidPurple;
-        /// <summary>描边蓄力热色,向 VDDirector.RimHeatColorFor 过渡(换招不硬切)</summary>
         public Color RimHotColor = VDDirector.RimHeatRed;
         #endregion
 
@@ -95,13 +77,11 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         public bool Dying => Context != null && Context.Dying;
         public int Phase => Context?.Phase ?? Math.Max(1, (int)NPC.ai[2]);
         public Vector2 AnchorPos => Context?.AnchorPos ?? NPC.Center;
-        /// <summary>核心世界坐标(弹幕出手点,平面坐标;深度弹幕从这里出发时带本体的 Z)</summary>
+        /// <summary>核心平面世界坐标(弹幕出手点)</summary>
         public Vector2 CorePos => NPC.Center + CoreOffset.RotatedBy(NPC.rotation) * DrawScale;
-        /// <summary>本体当前声明的深度(gameplay 判据用声明值,不用平滑值)</summary>
+        /// <summary>本体当前声明深度(判定用)</summary>
         public float DeclaredDepth => Context?.Depth ?? 0f;
-        /// <summary>本体是否在判定带内(可被打、可接触)</summary>
         public bool OnPlane => VDDepth.InHitBand(DeclaredDepth);
-        /// <summary>限制圈圆心(退入深处时钉住)</summary>
         public Vector2 ArenaCenter => arenaCenterSet ? arenaCenter : NPC.Center;
         public bool InCinematic => CurrentStateIndex is VDStateIndex.Entrance or VDStateIndex.Transform
             or VDStateIndex.ShieldUp or VDStateIndex.Death or VDStateIndex.Despawn;
@@ -114,10 +94,8 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             NPCID.Sets.BossBestiaryPriority.Add(Type);
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
-            //冲刺 40px/f,原版 netOffset 平滑只会让它在联机里抽搐;关掉后 netOffset 每帧被原版清零,
-            //本类借它做纯绘制层的抖动偏移(CEBossNetMotion.DrawShake)
+            //高速冲刺禁用原版联机平滑,改借 netOffset 做纯绘制抖动
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
-            //残影用原版 oldPos 缓存
             NPCID.Sets.TrailCacheLength[Type] = 10;
             NPCID.Sets.TrailingMode[Type] = 3;
             NPCID.Sets.NPCBestiaryDrawModifiers value = new NPCID.Sets.NPCBestiaryDrawModifiers() {
@@ -164,7 +142,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 
         public override void OnSpawn(IEntitySource source) {
             EnsureContext();
-            //召唤物走 SpawnOnPlayer,把本体挪到召唤者头顶,出场传送门就开在这里
+            //挪到召唤者头顶 420px 开出场门
             if (source is EntitySource_BossSpawn bossSpawn && bossSpawn.Target is Player summoner) {
                 NPC.target = summoner.whoAmI;
                 Context.AnchorPos = summoner.Center + new Vector2(0, -420);
@@ -207,10 +185,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             target.AddDebuffFixed(ModContent.BuffType<VoidFire>(), 180);
         }
 
-        /// <summary>
-        /// 普通档基值 → 弹幕 damage 字段。命中时原版再乘 EnemyDamageMultiplier(普通 1 / 专家 2 / 大师 3),字段里不能先带难度;
-        /// FTW 世界本体接触伤害多乘 (倍率 + 1) / 倍率,弹幕补同一比例(旅途模式倍率由原版命中结算自己取)
-        /// </summary>
+        /// <summary>普通档基值转弹幕 damage,FTW 世界补齐与本体接触伤一致的倍率</summary>
         public int ProjDamage(int normalBase) {
             float mult = 1f;
             if (Main.getGoodWorld && !Main.GameModeInfo.IsJourneyMode) {
@@ -220,7 +195,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return Math.Max(1, (int)Math.Round(normalBase * mult));
         }
 
-        /// <summary>接触伤害窗:演出/闪现/落地宽限/半透明/不在判定带(退入深处或掠过镜头)时一律关,其余由状态声明</summary>
         public bool ContactDamageActive() {
             if (Context == null || Context.Dying || InCinematic || Context.BlinkTimer > 0 || Context.NoContactTimer > 0) {
                 return false;
@@ -231,7 +205,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return Context.ContactWindow;
         }
 
-        /// <summary>带外(退入深处 / 掠过镜头)不画原版悬停血条:它会画在未投影的世界坐标上</summary>
+        //带外隐藏悬停血条,避免画在未投影坐标上
         public override bool? DrawHealthBar(byte hbPosition, ref float scale, ref Vector2 position) {
             if (!OnPlane) {
                 return false;
@@ -251,7 +225,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 
             LeadingConditionRule normalOnly = new LeadingConditionRule(new Conditions.NotExpert());
             normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<DimBearing>(), 1, 15, 25));
-            //四件武器各 80%,沿用虚无双子的普通模式掉率写法
+            //四件武器各 80% 掉率
             normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<VoidMK2>(), 5, 1, 1, 4));
             normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<MatterDissociationSpear>(), 5, 1, 1, 4));
             normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<VoidElectricField>(), 5, 1, 1, 4));
@@ -262,7 +236,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<VoidDestroyerTrophy>(), 10));
         }
 
-        // 恒真但隐藏图鉴条目的条件(与巡游者一致)
+        //恒真但隐藏图鉴条目
         private class HiddenDropCondition : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => true;
@@ -280,7 +254,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 死亡与消失
-        /// <summary>锁血在死亡演出没放完时不能真死,一击超杀也拦回演出,客户端计时可能落后几帧,留容差免得收到击杀包时把自己救活</summary>
+        //锁血直到死亡过场结束,预留客户端计时容差防止击杀包误救活
         public override bool CheckDead() {
             EnsureContext();
             if (Context.DeathPerformanceFinished) {
@@ -320,7 +294,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             EnsureContext();
             stateMachine = new NpcStateMachine<VDStateContext>(Context);
 
-            //换态包带的是新态的计时:客户端在框架换态(新实例 OnEnter 刚清零)之后立刻收养
+            //换态后客户端立即沿用新状态同步计时
             stateMachine.OnStateChanged += (_, next, _) => {
                 if (VaultUtils.isClient && next is VDStateBase entered
                     && netMotion.TryTakeTiming(entered.StateId, out int timer, out int counter)) {
@@ -328,7 +302,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
                 }
             };
 
-            //中途加入的客户端从 ai[3] 恢复状态,回退入场
+            //中途加入客户端从 ai[3] 恢复状态
             IVaultState<VDStateContext> initial = null;
             if (VaultUtils.isClient) {
                 initial = VaultStateRegistry<VDStateContext>.Create((int)NPC.ai[3]);
@@ -346,7 +320,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 
             bool client = VaultUtils.isClient;
             if (client) {
-                //自接位置纠偏 + 同态收包的计时收养(本帧拍点从权威端的计时起算)
+                //客户端位置纠偏并应用同态同步计时
                 netMotion.BeginFrame(NPC);
                 if (stateMachine.CurrentState is VDStateBase adopting
                     && netMotion.TryTakeTiming(adopting.StateId, out int timer, out int counter)) {
@@ -365,7 +339,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             Context.BeginFrameDefaults();
             stateMachine.Update();
 
-            //闪现期间状态不推进、深度声明回落 0:持住上一帧的声明,闪现前后深度不跳
+            //闪现期间保留上一帧深度声明
             if (Context.BlinkTimer > 0 && stateMachine.CurrentState is VDStateBase cur && !cur.RunsDuringBlink) {
                 Context.Depth = heldDepth;
             }
@@ -382,7 +356,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             ApplyTilt();
 
             NPC.damage = ContactDamageActive() ? NPC.defDamage : 0;
-            //带外(退入深处 / 掠过镜头)不可攻击也不被召唤物追:画出来的位置不是世界位置,打得中反而读成穿模
+            //带外免伤且不可追击,避免视觉投影位置与判定脱节
             bool onPlane = OnPlane;
             NPC.dontTakeDamage = Context.Dying || !onPlane || InCinematic && CurrentStateIndex != VDStateIndex.ShieldUp && CurrentStateIndex != VDStateIndex.Despawn;
             NPC.chaseable = onPlane && !Context.Dying;
@@ -395,7 +369,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
                 netMotion.EndFrame(NPC);
             }
             else if (Main.GameUpdateCount % CEBossNetMotion.HeartbeatFrames == 0) {
-                //决策点(换态/闪现/出手锁向)各自 netUpdate,这里只留慢频兜底心跳
+                //慢频保底心跳同步
                 NPC.netUpdate = true;
             }
         }
@@ -415,7 +389,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
                 && NPC.Distance(targetPlayer.Center) <= VDDirector.MaxFindDistance;
         }
 
-        /// <summary>全局转移,仅权威端:死亡/脱战/转阶段;演出与连接段中不打断</summary>
+        //服务端全局转态:死亡/脱战/转阶段,过场中不打断
         private void EvaluateGlobalTransitions() {
             if (VaultUtils.isClient || stateMachine?.CurrentState == null) {
                 return;
@@ -449,7 +423,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 运动落地
-        /// <summary>把状态声明的运动模式落到速度上;未声明一律指数刹停</summary>
         private void ApplyDeclaredMovement() {
             switch (Context.Mode) {
                 case VDMoveMode.HoverTo:
@@ -474,7 +447,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>朝目标点平滑飞行:速度上限 maxSpeed,进入 slowRadius 后按距离比例减速</summary>
         private void HoverTo(Vector2 dest, float maxSpeed, float accel, float slowRadius) {
             Vector2 diff = dest - NPC.Center;
             float dist = diff.Length();
@@ -485,7 +457,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             NPC.velocity = Vector2.Lerp(NPC.velocity, desired, accel);
         }
 
-        /// <summary>与目标保持相对静止:前馈目标速度,再按偏差回位</summary>
         private void HoldRelative(Vector2 offset, float stiffness, float lerp, float maxSpeed) {
             Vector2 desiredPos = targetPlayer.Center + offset;
             Vector2 want = targetPlayer.velocity + (desiredPos - NPC.Center) * stiffness;
@@ -504,7 +475,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 切技闪现
-        /// <summary>开始闪现时锚点就是落点,前半段淡出,过半时换位,后半段淡入,落地后一段时间没有接触伤害,演出粒子放在投影位置</summary>
+        /// <summary>闪现到 destination:前半淡出、过半换位、后半淡入并附带无接触宽限</summary>
         public void StartBlink(Vector2 destination) {
             Context.AnchorPos = destination;
             Context.BlinkTimer = VDDirector.BlinkDuration;
@@ -520,7 +491,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>把深度视觉值直接钉到某个 Z(演出起手用:出场从 Z 6 开始,不能从平面缩过去)</summary>
+        /// <summary>立即把深度对齐到 z</summary>
         public void SnapDepth(float z) {
             Depth = z;
             heldDepth = z;
@@ -534,7 +505,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             NPC.velocity = Vector2.Zero;
             int half = VDDirector.BlinkDuration / 2;
             if (Context.BlinkTimer <= half) {
-                //后半段幂等地钉在锚点上,收包晚一帧也不会漏掉换位
+                //后半段幂等对齐锚点,防收包晚一帧漏换位
                 if (Context.BlinkTimer == half && !Main.dedServ) {
                     Vector2 shown = VDDepth.Project(Context.AnchorPos, Depth);
                     VDVfx.Sound("vbapear", 1f, shown, 3);
@@ -554,10 +525,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 限制圈
-        /// <summary>
-        /// 半径 80 格,圆心随本体,但只在本体处于判定带内时跟随:退入深处时本体的世界坐标是为表观位置算出来的、可能飞得很远,
-        /// 圈心跟过去会把玩家拉走。全端同算(声明深度与位置都是同步量),只处理本地玩家:玩家速度归其自身客户端所有,服务端不碰
-        /// </summary>
+        //80 格限制圈仅在判定带内跟随本体,各客户端只拉本地玩家
         private void UpdateArena() {
             if (!arenaCenterSet) {
                 arenaCenter = NPC.Center;
@@ -590,7 +558,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         }
         #endregion
 
-        #region 视觉推导(全端同算,不过线)
+        #region 视觉推导
         private void UpdateVisualState() {
             if (Context.BlinkTimer <= 0) {
                 if (!float.IsNaN(Context.AlphaDeclared)) {
@@ -613,8 +581,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             CoreColor = Color.Lerp(CoreColor, Context.CoreColorTarget, 0.06f);
             CoreGlow = Context.CoreGlow;
 
-            //描边:活跃度 = 蓄力声明与 CoreGlow 折算取大(所有招的起势/出手都在推 CoreGlow,不声明 RimCharge 的招也自动涨落),
-            //热色/侵蚀/外扩半径只看它;亮度再与随阶段抬高、慢呼吸的常态底噪取大。爆闪脉冲由宿主持有快衰减;配色向目标色过渡
             float active = MathHelper.Clamp(Math.Max(Context.RimCharge, CoreGlow * VDDirector.RimFromCoreGlow), 0f, 1f);
             RimActive = MathHelper.Lerp(RimActive, active, VDDirector.RimTrack);
             float breath = 1f + VDDirector.RimBreathAmp * MathF.Sin(Main.GlobalTimeWrappedHourly * VDDirector.RimBreathSpeed + NPC.whoAmI);
@@ -632,8 +598,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
                 return;
             }
 
-            //描边噪声流向按风格逐帧累加(纯绘制量):逸散向外、塌缩向内;拖尾时直角层再沿速度反向(贴图局部空间)流。
-            //累计量 wrap 在 [0,1),着色器里是 frac 前的纯平移,整数部分不可见,图样连续
+            //描边噪声按风格累加并折回 [0,1),保持换风格时图样连续
             VDRimStyle rimStyle = VDDirector.RimStyleFor(CurrentStateIndex);
             float radialStep = rimStyle == VDRimStyle.Collapse ? -VDDirector.RimCollapseInSpeed : VDDirector.RimRadialSpeed;
             RimRadialScroll = Wrap01(RimRadialScroll + radialStep / 60f);
@@ -643,17 +608,16 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
             RimDirScroll = new Vector2(Wrap01(RimDirScroll.X + dirStep.X / 60f), Wrap01(RimDirScroll.Y + dirStep.Y / 60f));
 
-            //天幕按状态编排存在强度,出场跟着门进来,死亡跟着门离开,撤离时收完,投影后的本体位置作为网格亮化中心,核心亮度跟着出招变化
             VDSkyDrive.Report(SkyIntensity(), Context.Phase, VDDepth.Project(NPC.Center, Depth), CoreGlow);
 
-            //抖动只走绘制层:原版把 NPC 画在 position + netOffset,NoMultiplayerSmoothing 让它每帧被清零
+            //绘制层抖动
             if (Context.ShakeStrength > 0.02f) {
                 CEBossNetMotion.DrawShake(NPC, new Vector2(
                     MathF.Sin(Main.GlobalTimeWrappedHourly * 61f + NPC.whoAmI),
                     MathF.Cos(Main.GlobalTimeWrappedHourly * 47f + NPC.whoAmI * 1.7f)) * (5f * Context.ShakeStrength));
             }
 
-            //二阶段底部火焰喷吐的粒子层(锥形光在 Draw 里)
+            //二阶段底部火焰粒子
             if (WingAlpha > 0.5f && Alpha > 0.5f && Main.GameUpdateCount % 2 == 0) {
                 Vector2 pos = NPC.Center + new Vector2(Main.rand.NextFloat(-28f, 28f), 34f) * DrawScale;
                 Vector2 vel = new Vector2(Main.rand.NextFloat(-0.6f, 0.6f), Main.rand.NextFloat(2.5f, 5.5f)) + NPC.velocity * 0.3f;
@@ -664,13 +628,9 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>把累计位移折回 [0,1):喂给着色器 frac 之前的纯平移量,整数部分本来就不可见</summary>
         private static float Wrap01(float v) => v - MathF.Floor(v);
 
-        /// <summary>
-        /// 天幕存在强度在出场时跟着门从 0 涨到 1,用 90 帧,门开到一半时天空先暗,死亡从门开始缩入起跟着本体从 1 降到 0,撤离按线性收完,其余保持满值
-        /// 三个演出态的 Timer 从进入起连续计,不换拍,可直接当区间进度
-        /// </summary>
+        //天幕强度:出场 90 帧渐入,死亡/撤离渐出,其余满值
         private float SkyIntensity() {
             if (stateMachine?.CurrentState is not VDStateBase state) {
                 return 1f;
@@ -687,7 +647,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>出场演出的相机聚焦:状态声明焦点与力度,宿主只在本地玩家够近时写入 EModPlayer</summary>
         private void FocusCamera() {
             if (Main.dedServ || float.IsNaN(Context.CameraFocus.X) || Context.CameraShift <= 0f) {
                 return;
@@ -703,7 +662,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 同步
-        /// <summary>权威端:当前状态计时与全部裁决/掷骰事实随位置速度原子过线</summary>
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -742,7 +700,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             writer.Write(NPC.dontTakeDamage);
         }
 
-        /// <summary>客户端收包:position/velocity/ai 已是服务端值,据计时差纠偏,计时留给收养,再读事实</summary>
         public override void ReceiveExtraAI(BinaryReader reader) {
             EnsureContext();
             int localStateId = -1;
@@ -778,16 +735,15 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             Context.ImpactFrameUsed = reader.ReadBoolean();
             NPC.dontTakeDamage = reader.ReadBoolean();
 
-            //闪现计时带容差收养(硬对齐会让 BlinkTimer == half 的换位拍被跳过或重放)
+            //闪现计时带容差同步,防跳过或重放换位帧
             int prev = Context.BlinkTimer;
             Context.BlinkTimer = CEBossNetMotion.AdoptTimer(Context.BlinkTimer, packetBlink);
-            //闪现是服务端发起的,客户端在这里补放旧位置的消失演出(此时包里的位置还是旧位置)
+            //客户端补放旧位置消失特效
             if (prev <= 0 && Context.BlinkTimer > VDDirector.BlinkDuration / 2 && !Main.dedServ) {
                 Vector2 shown = ProjectedCenter;
                 VDVfx.Sound("vbdisapear", 1f, shown, 3);
                 VDVfx.BlinkBurst(shown);
             }
-            //快速移动的实体不吃原版平滑,收包后的位置就是最终位置
             NPC.netOffset = Vector2.Zero;
         }
         #endregion

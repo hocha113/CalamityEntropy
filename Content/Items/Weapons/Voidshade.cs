@@ -72,7 +72,7 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
 
         public override void AddRecipes() {
-            //脱离灾厄:灾厄Voidstone按material-map换黑曜石
+            //脱灾:无灾厄时用黑曜石替代 Voidstone
             CreateRecipe().AddIngredient(ItemID.BreakerBlade).AddCalOrOwn(CEID.Item_Voidstone, ItemID.Obsidian, 12).AddTile(TileID.Anvils).Register();
         }
     }

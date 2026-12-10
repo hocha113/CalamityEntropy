@@ -47,22 +47,38 @@ Items: {
 
 	GelstarBlade: {
 		DisplayName: 凝星刃
-		Tooltip: 挥砍时甩出会弹跳的星胶，星胶消散时辸出追踪的辉星
+		Tooltip:
+			'''
+			扔出一把高速飞行的宇宙镰刀
+			命中目标时会产生数个无限穿透的幻影刀刃
+			'''
 	}
 
 	OrbitBow: {
-		DisplayName: 环轨弓
-		Tooltip: 每支箭都有两颗辉星伴飞，辉星会追踪敌人
+		DisplayName: 辉光动能炮
+		Tooltip:
+			'''
+			发射一枚强大的集束火箭
+			命中后分裂成多发辉光火箭
+			'''
 	}
 
 	PulsarStaff: {
-		DisplayName: 脉冲星杖
-		Tooltip: 射出一道穿透一切的伽马射线
+		DisplayName: 千星杖
+		Tooltip:
+			'''
+			发射压缩恒星，在命中时引发大爆炸
+			有几率发射伤害更高的蓝色恒星
+			'''
 	}
 
 	SingularityRod: {
-		DisplayName: 奇点杖
-		Tooltip: 在光标处放置一个小黑洞哨兵，它灼烧靠近的敌人并吐出追踪的辉星
+		DisplayName: 主序星
+		Tooltip:
+			'''
+			使用时将时间快进至清晨，并将太阳化作哨兵
+			最多只能召唤一次
+			'''
 	}
 
 	LightDarkDragonDagger: {
@@ -1509,7 +1525,7 @@ Items: {
 			'''
 			暴击伤害增加15%
 			暴击时概率获得一块能量甲壳
-			每块能量甲壳能抵挡你受到伤害的15%一次
+			每块能量甲壳能抵挡你受到伤害的12%一次
 			最多同时拥有3块能量甲壳
 			“那虚空中不可名状的寄生生物身体的一部分”
 			'''
@@ -1718,10 +1734,9 @@ Items: {
 		DisplayName: 调和契约
 		Tooltip:
 			'''
-			增加12%魔法伤害和5%魔法暴击率
-			魔法攻击产生追踪星辰
-			减半魔力病的效果
-			使用魔法武器暴击目标时恢复少量魔力值
+			降低30%魔法伤害
+			魔法暴击会治疗团队中生命值最低的成员
+			减半魔力病的负面效果，造成魔法伤害时恢复少量魔力值
 			“阴阳平衡的见证”
 			'''
 	}
@@ -1784,7 +1799,7 @@ Items: {
 		DisplayName: 神射手之心
 		Tooltip:
 			'''
-			远程伤害提升18%
+			远程伤害提升20%
 			远程暴击率提升12%
 			大幅提升远程射弹的飞行速度
 			箭矢不再下坠，自己的火箭与榴弹不会炸伤自己
@@ -1799,7 +1814,7 @@ Items: {
 			魔法伤害提升10%
 			魔法暴击率增加10%
 			最大魔力值增加80并扩大魔力星的拾取范围
-			对距离最近的敌人施加来自虚空的诅咒
+			对距离最近的4个敌人施加来自虚空的诅咒
 			被诅咒的敌人受到更多的魔法伤害
 			'''
 	}
@@ -1808,7 +1823,7 @@ Items: {
 		DisplayName: 暗夜骑士饰带
 		Tooltip:
 			'''
-			最大仆从数量增加2个
+			最大仆从数量增加3个
 			召唤物攻击时造成[cebuff:Daybreak]减益
 			用鞭子攻击敌人为你提供临时的增幅
 			'''
@@ -1847,8 +1862,8 @@ Items: {
 		DisplayName: 星际抹杀者头盔
 		Tooltip:
 			'''
-			远程伤害增加24%
-			远程暴击率增加18%
+			远程伤害增加26%
+			远程暴击率增加20%
 			有25%的几率不消耗弹药
 			敌人不容易瞄准你
 			'''
@@ -2808,15 +2823,14 @@ Items: {
 	}
 
 	Requiem: {
-		DisplayName: 安息
+		DisplayName: 安魂曲
 		Tooltip:
 			'''
-			交替发射三发穿甲弹和两发充能弹
-			充能弹在命中时释放弹片爆炸并恢复少量生命值
+			发射龙息弹和脉冲治疗弹
+			脉冲弹在命中时会治疗你
 			右键点击消耗大量生命值发射一发安息穿甲弹
 			安息弹在命中时造成极高的伤害，同时撕裂敌人的防御
-			发射安息弹会让你[cebuff:CalamityEntropy/RequiemFracture]10分钟
-			[cebuff:CalamityEntropy/RequiemFracture]期间无法使用右键
+			发射安息弹会让你[cebuff:CalamityEntropy/RequiemFracture]10分钟，期间无法使用右键
 			“你的身体已达极限”
 			'''
 	}
@@ -5078,7 +5092,7 @@ Items: {
 		DisplayName: 星月轻盔
 		Tooltip:
 			'''
-			增加10%远程伤害和10%远程暴击率
+			增加12%远程伤害和12%远程暴击率
 			敌人更不容易瞄准你
 			'''
 	}
@@ -6534,16 +6548,19 @@ Items: {
 
 	DefiledExcalibur: {
 		DisplayName: 玷污圣剑
-		Tooltip: 被黑暗力量侵蚀的勇士配剑
+		Tooltip:
+			'''
+			命中时恢复少量生命，并召出虚空邪教徒的幻影冲向目标
+			“被黑暗力量侵蚀的勇士配剑”
+			'''
 	}
 
 	ElegyOfSouls: {
 		DisplayName: 魂之挽歌
 		Tooltip:
 			'''
-			击中目标时施展灵魂领域
-			灵魂领域会削弱敌怪并加速你的生命再生速度
-			不攻击目标时，灵魂领域会在3秒后消散
+			挥砍时释放追踪灵魂
+			第三次攻击掷出旋转剑刃，连续斩击附近的目标并唤出更多灵魂
 			“对苦难的无声控诉”
 			'''
 	}
@@ -6553,8 +6570,7 @@ Items: {
 		Tooltip:
 			'''
 			命中敌人积攒能量，能量足够时可以右键发射一道强力刺击
-			根据时间召唤天体辅助攻击
-			白天命中引发日耀爆炸并施加[cebuff:CalamityEntropy/FlareBurn]，夜晚命中从天降下月耀射线
+			白天命中引发日耀爆炸并施加[cebuff:CalamityEntropy/FlareBurn]，夜晚命中从天降下月耀
 			'''
 	}
 
@@ -6582,21 +6598,22 @@ Items: {
 	}
 
 	ChurchDefender: {
-		DisplayName: 教庭捍卫者
+		DisplayName: 教廷捍卫者
 		Tooltip:
 			'''
 			发射能延时爆炸的粘性炸弹
+			未附着的炸弹会追随光标
 			粘性炸弹会降低目标的防御力
 			粘性炸弹附着期间持续施加[cebuff:CalamityEntropy/FlareBurn]
 			'''
 	}
 
 	FoamPounder: {
-		DisplayName: 泡沫重击枪
+		DisplayName: 热射线重机枪
 		Tooltip:
 			'''
-			释放泡泡海啸
-			泡泡命中目标时会短暂提高你的生命再生速度
+			发射密集的热射线，命中时产生爆炸
+			“战斗狂的最爱”
 			'''
 	}
 
@@ -6713,7 +6730,8 @@ Items: {
 		Tooltip:
 			'''
 			使用时喷出追踪虚空细胞
-			直接命中目标会恢复你的生命值
+			左键直接命中目标会恢复你的生命值
+			按住右键在身边甩动锤头，松开后朝光标掷出，右键攻击不会恢复生命值
 			锤头命中施加[cebuff:CalamityEntropy/VoidVirus]
 			'''
 	}
@@ -6733,13 +6751,8 @@ Items: {
 	}
 
 	EventHorizon: {
-		DisplayName: 视界
-		Tooltip:
-			'''
-			左键发射黑剑，命中目标时造成一次引力冲击
-			右键进行黑洞传送并获得15秒的混沌状态
-			处于混沌状态时你无法使用黑洞传送
-			'''
+		DisplayName: 破碎星河
+		Tooltip: 挥舞时向光标位置降下一阵火流星
 	}
 
 	MassPoint: {
@@ -6768,13 +6781,12 @@ Items: {
 	}
 
 	PhoenixBreath: {
-		DisplayName: 凤凰吐息
+		DisplayName: 凤凰之息
 		Tooltip:
 			'''
-			左键喷射火柱，右键发射烈焰火球
-			手持该武器时你的飞行时间翻倍
-			75%的概率不消耗凝胶
-			所有攻击造成3秒的[cebuff:CalamityEntropy/SunblazeBurn]减益
+			手持该武器时能让你在死亡时复活
+			凤凰涅槃效果有10分钟的冷却时间
+			“还没到放弃的时候”
 			'''
 	}
 
@@ -6835,24 +6847,24 @@ Items: {
 		Tooltip:
 			'''
 			{$CommonItemTooltip.SummonTagDamage}
-			12%召唤标记暴击率
+			15%召唤标记暴击率
 			{$CommonItemTooltip.Whips}
 			挥鞭时释放紫色星宿
 			'''
 	}
 
 	StarDance: {
-		DisplayName: 星舞
+		DisplayName: 三体问题
 		Tooltip:
 			'''
-			发射大量注魔的星体能量球
-			“生生不息”
+			召唤三颗混乱运动的小恒星
+			小恒星会不断发射追踪的黑洞星
 			'''
 	}
 
 	StellarFury: {
 		DisplayName: 星之怒
-		Tooltip: 投射出一个迷你黑洞
+		Tooltip: 释放天体的滔天怒火
 	}
 }
 
@@ -6968,36 +6980,36 @@ StarmoonRangedSetBonus:
 	'''
 InterstellarMeleeSetBonus:
 	'''
-	生命再生速度提高4点/秒
+	生命再生速度提高3点/秒
 	近战攻击命中敌人时向四周放出6枚追踪敌人的宇宙光镖，每3秒最多一次
 	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
-	闪星步有45秒冷却
+	闪星步有40秒冷却
 	闪星步结束后的5秒内，生命再生速度再提高10点/秒
 	'''
 InterstellarRangedSetBonus:
 	'''
-	生命再生速度提高4点/秒
+	生命再生速度提高3点/秒
 	不断在身边留下紫色星云，你和队友碰到星云时获得[cebuff:CalamityEntropy/CosmicHunter]
 	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
-	闪星步有45秒冷却
+	闪星步有40秒冷却
 	闪星步结束后的5秒内，远程护甲穿透增加100点
 	'''
 InterstellarMagicSetBonus:
 	'''
-	生命再生速度提高4点/秒
+	生命再生速度提高3点/秒
 	魔法攻击暴击时为你和全队玩家提供5秒[cebuff:CalamityEntropy/StarPowerMax]，每4秒最多一次
 	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
-	闪星步有45秒冷却
+	闪星步有40秒冷却
 	闪星步结束后的5秒内，使用魔法武器不消耗魔力
 	'''
 InterstellarSummonSetBonus:
 	'''
-	生命再生速度提高4点/秒
+	生命再生速度提高3点/秒
 	最大仆从数量增加4个，召唤伤害增加36%
-	身后浮现北斗星座，造成召唤伤害时展开半径40格的北斗星域
-	星域每秒对范围内的敌人造成300点基础伤害，停止召唤伤害5秒后消散
+	身后浮现北斗星座，造成召唤伤害时展开半径50格的北斗星域
+	星域每秒对范围内的敌人造成750点基础伤害，停止召唤伤害5秒后消散
 	按下“[KEY]”键朝光标方向施展闪星步，期间免疫伤害
-	闪星步有45秒冷却
+	闪星步有40秒冷却
 	闪星步结束后的5秒内，受到的最终伤害减半
 	'''
 
@@ -7016,16 +7028,11 @@ Projectiles: {
 	VSlimeGammaRay.DisplayName: 伽马射线
 	VSlimeCrossStar.DisplayName: 十字星爆
 	VSlimeStarLaser.DisplayName: 恒星激光
-	VSlimeFriendlyStarlet.DisplayName: 小辉星
-	GelstarBlob.DisplayName: 星胶
-	PulsarBeam.DisplayName: 伽马射线
-	MiniSingularity.DisplayName: 小奇点
 	VoidStarSlimePet.DisplayName: 虚空星辰史莱姆
 	SunbirdTotem.DisplayName: 金乌图腾
 	Sunbird.DisplayName: 太阳神鸟
 	StarCrossBurst.DisplayName: 十字星爆
 	SunGoddessBird.DisplayName: 烈阳神鸟
-	SageMeteor.DisplayName: 蓝色坠星
 	LDDaggerHeld.DisplayName: 光暗龙匕
 	LDKnifeLight.DisplayName: 耀光飞刃
 	LDKnifeDark.DisplayName: 黯影飞刃
@@ -7300,7 +7307,6 @@ Projectiles: {
 	MoonstarBulletProj.DisplayName: 星月弹
 	MoonstarArrowProj.DisplayName: 星月箭
 	DaybreakAegisBlast.DisplayName: 破晓爆炸
-	HarmonyPactStar.DisplayName: 调和星辰
 	InterstellarFlashStepTrail.DisplayName: 闪星步
 	InterstellarCosmicDart.DisplayName: 宇宙光镖
 	InterstellarStarPowerPulse.DisplayName: 星之舞
@@ -7865,22 +7871,12 @@ Projectiles: {
 	SweetRainCloud.DisplayName: 雷雨云
 	SweetRainDrop.DisplayName: 雨滴
 	SandseaArenaWall.DisplayName: 禁戒旋风
-	SandseaEscortShark.DisplayName: 沙鲨
 	SandseaMaelstrom.DisplayName: 鲨卷风
 	SandseaSandBlast.DisplayName: 沙弹
 	SandseaTwister.DisplayName: 禁戒龙卷风
 	SandseaVenomNeedle.DisplayName: 毒牙
-	DefiledExcaliburSwing.DisplayName: 玷污圣剑
-	DefiledExcaliburBeam.DisplayName: 玷污剑气
-	DefiledExcaliburOrb.DisplayName: 圣金光球
-	ElegyOfSoulsSlash.DisplayName: 挽歌斩击
-	ElegyOfSoulsDomain.DisplayName: 灵魂领域
-	SunAloftSwing.DisplayName: 日上三竿
 	SunAloftThrust.DisplayName: 日上三竿
 	SunAloftSolarBlast.DisplayName: 日耀爆炸
-	SunAloftLunarRay.DisplayName: 月耀射线
-	SunAloftCelestial.DisplayName: 天体
-	SunAloftSolarLaser.DisplayName: 日耀激光
 	ConstellationYoyo.DisplayName: 星座球
 	ConstellationPentagram.DisplayName: 五芒星
 	ConstellationStar.DisplayName: 星座
@@ -7892,7 +7888,6 @@ Projectiles: {
 	StarmoonSharkStarTrail.DisplayName: 星光拖尾
 	ChurchDefenderHeld.DisplayName: 教庭捍卫者
 	ChurchDefenderBomb.DisplayName: 粘性炸弹
-	FoamPounderBubble.DisplayName: 泡泡
 	SorrowMirrorHeld.DisplayName: 哀伤魔镜
 	SorrowMirrorFlare.DisplayName: 镜中月耀
 	SorrowMirrorTyphoon.DisplayName: 镜中台风
@@ -7917,20 +7912,16 @@ Projectiles: {
 	PlunderBlazeFlame.DisplayName: 暗影火焰
 	DawnlightBlade.DisplayName: 太阳附魔剑
 	DawnlightBlast.DisplayName: 日耀爆炸
-	StarryNightCometLarge.DisplayName: 淡蓝大彗星
-	StarryNightCometSmall.DisplayName: 淡橙小彗星
+	StarryNightCometLarge.DisplayName: 青蓝大彗星
+	StarryNightCometSmall.DisplayName: 粉紫小彗星
 	NoontideRapierStab.DisplayName: 亭午刺剑
-	NoontideRapierBolt.DisplayName: 金色七彩矢
+	NoontideRapierBolt.DisplayName: 太阳火球
 	ManmadeCalamityHead.DisplayName: 人为天灾
 	ManmadeCalamityCell.DisplayName: 虚空细胞
 	MoonriseHeld.DisplayName: 月上梢头
 	MoonriseFlame.DisplayName: 月焰
 	MoonriseFireball.DisplayName: 月华火球
-	EventHorizonSlash.DisplayName: 视界
-	EventHorizonBlade.DisplayName: 黑剑
-	EventHorizonPulse.DisplayName: 引力冲击
-	EventHorizonPhantom.DisplayName: 剑形幻影
-	EventHorizonHole.DisplayName: 黑洞
+	EventHorizonSlash.DisplayName: 破碎星河
 	MassPointYoyo.DisplayName: 质点
 	MassPointSingularity.DisplayName: 质量点
 	DimNovaGrenade.DisplayName: 凝胶手雷
@@ -7939,10 +7930,7 @@ Projectiles: {
 	DimNovaBlast.DisplayName: 新星爆炸
 	SpacetimeRiftArrow.DisplayName: 裂隙箭
 	SpacetimeRiftBlast.DisplayName: 引力爆炸
-	PhoenixBreathHeld.DisplayName: 凤凰吐息
-	PhoenixBreathColumn.DisplayName: 火柱
-	PhoenixBreathFireball.DisplayName: 烈焰火球
-	PhoenixBreathEmber.DisplayName: 火焰弹
+	PhoenixBreathHeld.DisplayName: 凤凰之息
 	StarpiercerHeld.DisplayName: 穿天星点
 	StarpiercerPulsar.DisplayName: 高能弹丸
 	StarpiercerShockwave.DisplayName: 弧形冲击波
@@ -7964,21 +7952,11 @@ Projectiles: {
 	AetherRayDrone.DisplayName: 镭射浮游炮
 	AetherRayHeld.DisplayName: 以太射线
 	RequiemBlackGun.DisplayName: 黑色大口径手枪
-	RequiemCharger.DisplayName: 银色充能弹
 	RequiemCrossBlast.DisplayName: 金色十字架
-	RequiemPiercer.DisplayName: 金色穿甲弹
 	RequiemRound.DisplayName: 安息弹
-	RequiemShrapnel.DisplayName: 弹片爆炸
 	StarBlessingCluster.DisplayName: 紫色星簇
 	StarBlessingConstellation.DisplayName: 紫色星座
 	StarBlessingProj.DisplayName: 群星之祝
-	StarDanceOrbBlue.DisplayName: 蓝色能量球
-	StarDanceOrbOrange.DisplayName: 橙色能量球
-	StarDanceOrbRed.DisplayName: 红色能量球
-	StarDanceOrbSilver.DisplayName: 银白色能量球
-	StarDanceOrbYellow.DisplayName: 黄色能量球
-	StellarFuryHole.DisplayName: 迷你黑洞
-	StellarFuryMissile.DisplayName: 黑色魔法导弹
 	SunGoddessLance.DisplayName: 烈阳长枪
 	SunGoddessSunDance.DisplayName: 太阳舞
 	SunGoddessRainbow.DisplayName: 永恒日虹
@@ -7997,21 +7975,60 @@ Projectiles: {
 	SageFableEye.DisplayName: 预言之眼激光
 	SageRuneSword.DisplayName: 符文飞剑
 	SageVoidSpike.DisplayName: 虚空触手
-	SageShadow.DisplayName: 简影
-	SageCrossBlast.DisplayName: 白色十字
 	VSlimeStar.DisplayName: 彩色辉星
 	VSlimeNebulaArrow.DisplayName: 星云箭矢
 	VSlimeComet.DisplayName: 彗星史莱姆
 	VSlimeRainbowBeam.DisplayName: 彩虹射线
-	VSlimeRayPoint.DisplayName: 十字光点
-	VSlimeRainbowRay.DisplayName: 星辰射线
 	VSlimeSuckedSlime.DisplayName: 被吸入的史莱姆
-	VSlimeCompanionStar.DisplayName: 恒星
 	VSlimeIonOrb.DisplayName: 暗离子球
 	VSlimeCollideHole.DisplayName: 黑洞
-	VSlimeFinalFlash.DisplayName: 最终闪光
+	VSlimeFinalFlash.DisplayName: 黑洞射线
 	VSlimeGalaxy.DisplayName: 星系
 	CometSlimeSword.DisplayName: 白色圣剑
+	SunGoddessFlareBall.DisplayName: 耀斑火球
+	SunGoddessSolarOrb.DisplayName: 太阳火球
+	SunGoddessPrism.DisplayName: 金色泰拉棱镜
+	SunGoddessDawnSword.DisplayName: 晨曦
+	SunGoddessDawnAfterimage.DisplayName: 晨曦剑影
+	SunGoddessJudgmentBeam.DisplayName: 烈日裁决
+	SunGoddessOrbitOrb.DisplayName: 环轨太阳火球
+	SageSoulSpike.DisplayName: 灵魂尖刺
+	SageSuperSoulRay.DisplayName: 超级灵魂射线
+	VSlimeRiftGel.DisplayName: 彗星凝胶
+	VSlimeSpacetimeRift.DisplayName: 时空裂隙
+	VSlimeAimLine.DisplayName: 归墟预警线
+	VSlimeBlackSunBeam.DisplayName: 黑日激光
+	AzafureFurnaceExplosion.DisplayName: 电熔炉爆炸
+	MainSeqSentry.DisplayName: 主序星
+	MainSeqSunOrb.DisplayName: 太阳光球
+	MainSeqFlare.DisplayName: 日耀
+	GelstarBoomerang.DisplayName: 凝星刃
+	GelstarSlash.DisplayName: 黑色斩切
+	GelstarPhantom.DisplayName: 幻影刀刃
+	OrbitCannonRocket.DisplayName: 辉光集束火箭
+	OrbitCannonPetal.DisplayName: 辉光火箭
+	ThousandStarHeld.DisplayName: 千星杖
+	ThousandStarCore.DisplayName: 压缩恒星
+	ThousandStarBlast.DisplayName: 恒星爆炸
+	ThousandStarFireball.DisplayName: 追踪火球
+	PhoenixBreathBeam.DisplayName: 凤凰热射线
+	PhoenixBreathCrow.DisplayName: 金乌
+	PhoenixBreathRebirth.DisplayName: 凤凰涅槃
+	StarDanceHeld.DisplayName: 三体问题
+	StarDanceDarkStar.DisplayName: 黑洞星
+	StellarFuryHeld.DisplayName: 星之怒
+	EventHorizonMeteor.DisplayName: 火流星
+	RequiemDragonRound.DisplayName: 龙息弹
+	RequiemDragonBlast.DisplayName: 龙息爆炸
+	RequiemPulseBolt.DisplayName: 白色脉冲弹
+	RequiemHealPulse.DisplayName: 治疗脉冲
+	FoamPounderRay.DisplayName: 热射线
+	ElegyOfSoulsHeld.DisplayName: 魂之挽歌
+	ElegyOfSoulsThrown.DisplayName: 魂之挽歌
+	ElegyOfSoulsSoul.DisplayName: 追踪灵魂
+	SunAloftSlash.DisplayName: 日上三竿
+	DefiledExcaliburSlash.DisplayName: 玷污圣剑
+	DefiledExcaliburPhantom.DisplayName: 虚空邪教徒幻影
 }
 
 LegendTooltip: - 传奇物品 -
@@ -8825,9 +8842,14 @@ Buffs: {
 		Description: 防御力降低30
 	}
 
-	CognitiveDisarray: {
-		DisplayName: 认知错乱
-		Description: 身处白雾之中,每秒失去 100 点生命
+	PhoenixNirvana: {
+		DisplayName: 涅槃中
+		Description: 凤凰复活失效了
+	}
+
+	DeepSpaceFrostbite: {
+		DisplayName: 深空冰蚀
+		Description: 你感觉自己的血液被冻住了
 	}
 }
 
@@ -8997,6 +9019,7 @@ NPCs: {
 	}
 
 	VSlimeConstellation.DisplayName: 星座
+	SageWhiteShadow.DisplayName: 白影先知
 }
 
 WyrmChatNoHome: 我们现在要去哪？
@@ -9933,6 +9956,7 @@ MoonLordFirstKillMessage: 来自异界的力量蠢蠢欲动……
 AnyFairy: 任意仙灵
 Gems: 任意宝石
 Butterflies: 任意蝴蝶
+PhoenixBreathCooldown: 凤凰之息冷却
 
 VSlimeDeath: {
 	Star: "{0}变成了一颗明星"
@@ -10231,7 +10255,7 @@ CWRQuest: {
 		Objective: 击败巡游者
 		Detail:
 			'''
-			虚空瓶要用虚无残片，所以必须先打完虚无噬菌体
+			在星河固化机上用玻璃瓶和5个超新星凝胶做出虚空瓶，凝胶由虚空史莱姆与彗星史莱姆掉落
 			也可以放下深渊祭坛，手持幻妖龙牙右键召唤
 			'''
 	}

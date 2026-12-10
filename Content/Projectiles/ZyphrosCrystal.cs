@@ -14,7 +14,7 @@ namespace CalamityEntropy.Content.Projectiles
 {
     public class ZyphrosCrystal : ModProjectile
     {
-        //拖尾与水晶变体贴图(c0~c5 按 ai[0] 取),加载期就位,PreDraw 不再逐帧请求
+        //VaultLoaden 水晶变体贴图(c0-5 按 ai[0] 取)
         [VaultLoaden("CalamityEntropy/Content/Projectiles/ZypCrystals/c", 0, 6, AssetMode = AssetMode.TextureValueArray)]
         internal static Texture2D[] CrystalFrames;
         public override string Texture => "CalamityEntropy/Assets/Extra/white";
@@ -56,8 +56,7 @@ namespace CalamityEntropy.Content.Projectiles
                     Projectile.netUpdate = true;
                     Projectile.ai[1]--;
                     for (int i = 0; i < 6; i++) {
-                        //PRT_CritSparkCal Calamity crit spark,Configure Ports签名
-                        PRTLoader.NewParticle<PRT_CritSparkCal>(Projectile.Center, CEUtils.randomPointInCircle(8), Color.LightBlue, Main.rand.NextFloat(0.7f, 1.3f)).Configure(Color.Blue, 16);  //CritSparkCal Calamity crit spark,Configure Ports签名
+                        PRTLoader.NewParticle<PRT_CritSparkCal>(Projectile.Center, CEUtils.randomPointInCircle(8), Color.LightBlue, Main.rand.NextFloat(0.7f, 1.3f)).Configure(Color.Blue, 16);
                     }
                 }
                 else {
@@ -86,7 +85,6 @@ namespace CalamityEntropy.Content.Projectiles
             return MathHelper.Lerp(0f, 8 * Projectile.scale * alpha, expansionCompletion);
         }
         public override bool PreDraw(ref Color lightColor) {
-            // 暂替贴图：原灾厄 ScarletDevilStreak 条带，待 texture-map 定稿后按表回改
             GameShaders.Misc["CalamityEntropy:TrailStreak"].SetShaderTexture(CEExtraAssets.StreakFadedAsset);
             CEPrimitiveRenderer.RenderTrail(Projectile.oldPos, new CEPrimitiveSettings(WidthFunction, ColorFunction, (_, _) => Projectile.Size * 0.5f, shader: GameShaders.Misc["CalamityEntropy:TrailStreak"]), 30);
 
@@ -96,11 +94,11 @@ namespace CalamityEntropy.Content.Projectiles
             return false;
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) {
-            // 2026-08-31 平衡案:水晶无视目标护甲(所有变体)
+            //所有变体无视目标护甲
             modifiers.ScalingArmorPenetration += 1f;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            // 2026-08-31 平衡案:水晶不再造成任何灾厄移植减益;保留回血与分裂等非减益特性
+            //变体2回血,变体1扣寿命并分裂
             if (Projectile.ai[0] == 2) {
                 Projectile.GetOwner().Heal(5);
             }

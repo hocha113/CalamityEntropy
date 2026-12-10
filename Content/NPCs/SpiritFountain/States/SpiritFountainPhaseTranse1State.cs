@@ -3,7 +3,7 @@ using InnoVault.StateMachines;
 
 namespace CalamityEntropy.Content.NPCs.SpiritFountain.States
 {
-    /// <summary>计时每帧额外再加一次,所以走 1、3、5,140 的门槛实际 71 帧就到,原样保留</summary>
+    /// <summary>转阶段:二号柱渐显并全场免伤,计时每帧额外 +1(71 帧结束)</summary>
     [VaultState((int)SpiritFountainStateIndex.PhaseTranse1, typeof(SpiritFountainStateContext))]
     public class SpiritFountainPhaseTranse1State : SpiritFountainStateBase
     {

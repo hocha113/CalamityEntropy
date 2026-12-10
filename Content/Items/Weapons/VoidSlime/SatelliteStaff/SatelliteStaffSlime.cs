@@ -9,44 +9,33 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
 {
-    /// <summary>
-    /// 火球史莱姆:每只占1个栏位,按召唤先后(identity)在玩家周围均匀排成一圈。
-    /// ai[0] 攻击计时(帧),ai[1] 已攻击次数;目标与开火只在主人端决定
-    /// </summary>
+    /// <summary>火球史莱姆,占1栏位按identity环绕玩家,火球与耀斑交替发射</summary>
+    //ai[0]攻击计时(帧),ai[1]攻击次数,目标与开火仅主人端决策
     public class SatelliteStaffSlime : ModProjectile
     {
         #region 调参旋钮
-        //环绕半径(像素,约6格,任务文件)、转一圈的帧数、每次更新补近环绕点的比例
-        public const float OrbitRadius = 96f;
-        public const int OrbitPeriod = 360;
+        public const float OrbitRadius = 96f;           //环绕半径(px,6格)
+        public const int OrbitPeriod = 360;             //公转周期(帧)
         public const float FollowLerp = 0.3f;
-        //超过这个距离直接瞬移(像素)
-        public const float TeleportDistance = 2000f;
-        //攻击间隔(帧)、索敌距离(像素,120格),均为策划
-        public const int AttackInterval = 40;
-        public const float SeekRange = 1920f;
-        //每攻击8次后第9次换成耀斑射线(策划)
-        public const int FlareEvery = 9;
-        //火球:速度(像素/更新,每帧2次更新)、伤害倍率(策划)
-        public const float FireballSpeed = 14f;
+        public const float TeleportDistance = 2000f;    //px
+        public const int AttackInterval = 40;           //帧
+        public const float SeekRange = 1920f;           //索敌半径(px,120格)
+        public const int FlareEvery = 2;                //每2次交替发射耀斑
+        public const float FireballSpeed = 14f;         //px/更新(2次/帧)
         public const int FireballUpdates = 2;
         public const float FireballMult = 1.5f;
-        //耀斑射线:速度(像素/更新)、伤害倍率(策划)
-        public const float FlareSpeed = 12f;
+        public const float FlareSpeed = 12f;            //px/更新
         public const float FlareMult = 1f;
-        //判定尺寸(像素);续命帧数(有增益时每帧续上,没了就在这么多帧后消失)
-        public const int HitboxWidth = 28;
-        public const int HitboxHeight = 22;
-        public const int KeepAliveFrames = 2;
-        //贴图帧数(竖排)、每帧持续(帧)、照明强度
+        public const int HitboxWidth = 28;              //px
+        public const int HitboxHeight = 22;             //px
+        public const int KeepAliveFrames = 2;           //帧
         public const int Frames = 4;
-        public const int FrameTicks = 6;
+        public const int FrameTicks = 6;                //帧
         public const float LightStrength = 0.8f;
-        //身后光晕:直径(像素)、强度、明暗起伏的幅度与角速度(弧度/秒)
-        public const float GlowDiameter = 64f;
+        public const float GlowDiameter = 64f;          //px
         public const float GlowOpacity = 0.5f;
         public const float PulseDepth = 0.15f;
-        public const float PulseSpeed = 6f;
+        public const float PulseSpeed = 6f;             //rad/秒
         #endregion
 
         public static readonly Color GlowColor = new(255, 120, 40);
@@ -95,7 +84,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
             }
         }
 
-        //序号 = 同主人里 identity 比自己小的个数,各端算出来一致;角度按游戏更新数转
+        //按identity排号保证各端一致,角度随GameUpdateCount转
         private void Orbit(Player owner) {
             int index = 0;
             int total = 0;
@@ -134,14 +123,14 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
                     (int)(Projectile.damage * FlareMult), Projectile.knockBack, Projectile.owner);
                 return;
             }
-            //按目标当前速度带提前量瞄准
+            //按目标当前速度提前量瞄准
             float frames = Projectile.Distance(target.Center) / (FireballSpeed * FireballUpdates);
             Vector2 aim = (target.Center + target.velocity * frames - Projectile.Center).SafeNormalize(Vector2.UnitX);
             Projectile.NewProjectile(source, Projectile.Center, aim * FireballSpeed, ModContent.ProjectileType<SatelliteStaffFireball>(),
                 (int)(Projectile.damage * FireballMult), Projectile.knockBack, Projectile.owner, target.whoAmI);
         }
 
-        //玩家手动锁定的目标优先,否则取索敌距离内最近的
+        //优先主人手动锁定目标,否则取最近
         private NPC FindTarget() {
             NPC manual = Projectile.OwnerMinionAttackTargetNPC;
             if (manual != null && manual.CanBeChasedBy(Projectile) && Projectile.Distance(manual.Center) <= SeekRange) {

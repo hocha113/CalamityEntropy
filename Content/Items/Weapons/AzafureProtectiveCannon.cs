@@ -84,14 +84,12 @@ namespace CalamityEntropy.Content.Items.Weapons
         public override void AI() {
             if (Projectile.localAI[0]++ == 0) {
                 CEUtils.PlaySound("Alarm", 1, Projectile.GetOwner().Center);
-                //PRT_APRCAlarm 光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                 PRTLoader.NewParticle<PRT_APRCAlarm>(new Vector2(Projectile.ai[0], Projectile.ai[1]), Vector2.Zero, Color.White).Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0, Projectile.timeLeft / Projectile.MaxUpdates);
             }
             if (Projectile.localAI[0] == 60)
                 CEUtils.PlaySound("aprclaunch", 1, Projectile.GetOwner().Center);
 
             if (ShouldUpdatePosition()) {
-                //Smoke timeleftmax/Lifetime直赋+Configure,跟旧EParticle初始化器一一对应
                 for (float i = 0; i < 1; i += 0.1f) {
                     var p = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center - Projectile.velocity * i, CEUtils.randomPointInCircle(0.5f), Color.OrangeRed, Main.rand.NextFloat(0.06f, 0.08f));
                     p.timeleftmax = 26;

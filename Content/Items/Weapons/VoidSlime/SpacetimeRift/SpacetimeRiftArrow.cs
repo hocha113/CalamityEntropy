@@ -13,11 +13,8 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
 {
     /// <summary>
-    /// 时空裂隙射出的裂隙光束箭,不受重力,最多命中 3 次,每个敌人一次
-    /// ai[0]=阶段(0 刚射出、1 等待瞬移、2 正常飞行、3 已瞬移) ai[1]=瞬移目标的 NPC 序号
-    /// localAI[0]=已飞行的真实帧数 localAI[1]=上一次更新看到的阶段,各端据此补播瞬移特效、缩短余寿
-    /// 刚射出时主人端沿飞行方向找路径上最近、中间没有墙的可追踪敌人,找到就在 6 帧后瞬移到它身上;等待中先撞上敌人就取消
-    /// 瞬移起点随 SendExtraAI 同步;首次命中时主人端放引力爆炸,瞬移过的把起点交给爆炸画裂隙
+    /// 时空裂隙光束箭,ai[0]=阶段(0出射/1待瞬移/2飞行/3已瞬移),ai[1]=目标索引,
+    /// localAI[0]=真实帧数,localAI[1]=上次阶段(各端补特效),瞬移起点经 SendExtraAI 同步
     /// </summary>
     public class SpacetimeRiftArrow : ModProjectile
     {
@@ -28,8 +25,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
 
         //每帧多跑 1 次更新
         private const int ExtraUpdates = 1;
-        //最多命中次数,策划「总共可以穿透 3 次」
-        private const int MaxHits = 3;
+        private const int MaxHits = 3;  //最多穿透命中次数
         //寿命(更新),约 1.5 秒;瞬移后穿出目标还能飞的更新数
         private const int Lifetime = 180;
         private const int AfterTeleportLife = 40;

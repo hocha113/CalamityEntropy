@@ -131,7 +131,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
             drawChildren = null;
         }
 
-        //==================== 读取 ====================
+        //读取
 
         /// <summary>BossLogSystem.Instance.BossLog(BossLogUI 实例),未就绪返回 null</summary>
         public static object LogUI() {

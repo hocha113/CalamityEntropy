@@ -14,11 +14,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Cruiser
 {
-    /// <summary>
-    /// ChainFollow 在 poseWeightBase 0.12 下与原 UpdateChain 逐帧等价
-    /// 链长随难度变化,按实例直接建链,不走 JSON,体节和尾节从这里读落位
-    /// 输入是已同步的坐标和朝向,骨架不过线
-    /// </summary>
+    /// <summary>巡游者链条骨架,各端按已同步坐标与朝向本地解算</summary>
     public partial class CruiserHead
     {
         private const string TexRoot = "Content/NPCs/Cruiser/";
@@ -121,11 +117,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             rigVisibilityInited = false;
         }
 
-        /// <summary>
-        /// 整链骨架定义:头为根,<paramref name="n"/> 节链骨(末节挂尾巴)+ 颌骨 + 鞭毛 + 两阶段件 + ChainFollow 求解器。
-        /// 战斗端按难度链长调用,图鉴沙盒(<see cref="CruiserPortraitActor"/>)按短链调用;
-        /// <paramref name="p2PieceCount"/> 返回二阶段专用帧图件数(件名 <c>p2b1..p2bN</c>)。定义构建失败返回 null
-        /// </summary>
+        /// <summary>构建链条骨架定义,p2PieceCount 返回二阶段专用帧图件数</summary>
         internal static Rig2DDefinition BuildChainDefinition(int n, bool zenith, out int p2PieceCount) {
             Rig2DBuilder b = new Rig2DBuilder("Cruiser").SnapDistance(CruiserDirector.RigSnapDistance);
             b.Bone("head");
@@ -163,7 +155,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                 bd++;
                 b.Piece($"seg{d}", TexRoot + $"P2b{bd}", Vector2.Zero, 0f, LayerSegBase + d * 2, $"p2b{bd}").ProximalNormalized(new Vector2(0.5f, 0.5f));
             }
-            //颌骨的原点数值按迁移前的 Draw 保留,一阶段两侧贴图同高 74,拿对侧高度算出来也一样
+            //颌骨贴图原点
             b.Piece("jawDownP1", TexRoot + "CruiserJawDown", new Vector2(CruiserDirector.P1JawOriginX / 2f, CruiserDirector.P1JawTexHeight / 2f), 0f, LayerJawDown, "jawDownP1");
             b.Piece("jawUpP1", TexRoot + "CruiserJawUp", new Vector2(CruiserDirector.P1JawOriginX / 2f, CruiserDirector.P1JawTexHeight / 2f), 0f, LayerJawUp, "jawUpP1");
             b.Piece("jawDownP2", TexRoot + "CruiserJawDown2", new Vector2(CruiserDirector.P2JawOriginX, CruiserDirector.P2JawOriginY), 0f, LayerJawDown, "jawDownP2");
@@ -235,7 +227,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             for (int i = 0; i < p2Pieces.Length; i++) {
                 rig.Pieces[p2Pieces[i]].Visible = phase2;
             }
-            //二阶段不画鞭毛,与迁移前 DrawPhase2Chain 一致
+            //二阶段不画鞭毛
             for (int i = 0; i < flagPieces.Count; i++) {
                 rig.Pieces[flagPieces[i]].Visible = !phase2;
             }
@@ -257,7 +249,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             Rig2DRenderer.Draw(spriteBatch, rig, in ctx);
         }
 
-        /// <summary>TailWhipCue 起手,张角 12 起、每帧减 1.5,张角、角速度、闩锁要过线,新星触发帧由它们决定</summary>
+        /// <summary>更新尾鞭张角(张角、角速度、闩锁须同步,落负触发新星)</summary>
         public void UpdateFlagellum() {
             if (Context.TailWhipCue) {
                 whipActive = true;
@@ -273,7 +265,6 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                     flagellumAngle = 0;
                     whipSpeed = 0;
                     whipActive = false;
-                    //原代码在这里写成 1 之后从不读,原样保留
                     jaslowdown = 1;
                     FireTailNova();
                 }
@@ -288,10 +279,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
         }
 
-        /// <summary>
-        /// 弹幕和随机只在权威端,环间初速累乘同一个局部变量,天顶额外吐星用循环跑完后的初速
-        /// 各环还错开一周 / num / counts,原点沿 -Dir 推 172
-        /// </summary>
+        /// <summary>尾部新星,仅服务端生成弹幕并同步</summary>
         private void FireTailNova() {
             int num = CruiserDirector.NovaNum;
             int counts = CruiserDirector.NovaCounts;
@@ -332,7 +320,6 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                         }
                     }
                 }
-                //新星是决策点
                 NPC.netUpdate = true;
             }
             if (Main.netMode != NetmodeID.Server) {

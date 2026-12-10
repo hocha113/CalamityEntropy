@@ -66,8 +66,7 @@ namespace CalamityEntropy.Content.Projectiles
         }
         public override void OnKill(int timeLeft) {
             ScreenShaker.AddShakeWithRangeFade(new ScreenShaker.ScreenShake(Vector2.Zero, 64), Projectile.Center);
-            //AdditiveBlend走Configure分桶,旧版粒子系统 Before层那套
-            PRTLoader.NewParticle<PRT_HeavenfallStar3>(Projectile.GetOwner().Center, Vector2.Zero, new Color(100, 100, 255), 12).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);  //AdditiveBlend走Configure分桶,旧版粒子系统 Before层那套
+            PRTLoader.NewParticle<PRT_HeavenfallStar3>(Projectile.GetOwner().Center, Vector2.Zero, new Color(100, 100, 255), 12).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
         }
     }
 

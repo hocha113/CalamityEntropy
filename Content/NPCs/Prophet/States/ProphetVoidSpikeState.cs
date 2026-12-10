@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet.States
 {
-    /// <summary>速度每帧按与玩家差值 ×0.008 直接赋值,不会累积</summary>
+    /// <summary>虚空触手(速度按与玩家差值×0.008直接赋值)</summary>
     [VaultState((int)ProphetStateIndex.VoidSpike, typeof(ProphetStateContext))]
     public class ProphetVoidSpikeState : ProphetStateBase
     {
@@ -22,7 +22,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
 
             int period = phase == 1 ? ProphetDirector.SpikePeriodP1 : ProphetDirector.SpikePeriodP2;
             if (ctx.Countdown > ProphetDirector.SpikeActiveAbove && ctx.Countdown % period == 0 && IsServer) {
-                //基准角与每根的抖动都是掷骰,全在权威端守卫之内
+                //基准角与抖动仅服务端随机
                 float r = CEUtils.randomRot();
                 int damage = ProjDamage(ctx);
                 float step = phase == 1 ? ProphetDirector.SpikeAngleStepP1 : ProphetDirector.SpikeAngleStepP2;

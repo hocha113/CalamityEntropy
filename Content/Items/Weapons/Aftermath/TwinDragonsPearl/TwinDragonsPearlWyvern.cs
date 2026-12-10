@@ -14,114 +14,71 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.TwinDragonsPearl
 {
-    /// <summary>
-    /// 金色飞龙幻影:从宝珠外 18 格处沿圆弧穿过宝珠,再飞约 10 格后溶散。
-    /// Center 固定在生成时的宝珠处;ai[0] = 弦方向(生成点指向宝珠,弧度),ai[1] = 弯向(±1)。
-    /// 各节按弧长排在同一条圆弧上,各端由同样的输入算出同样的轨迹
-    /// </summary>
+    /// <summary>金色飞龙幻影,沿圆弧穿过宝珠后溶散(Center定在宝珠处)</summary>
+    //ai[0]弦方向(rad),ai[1]弯向(±1),各端同输入算同轨迹
     public class TwinDragonsPearlWyvern : ModProjectile
     {
         #region 调参旋钮
-        //节段顺序:头、身、腿、身、腿、身2、身3、尾;值为图集帧号(原版 NPC 87..92 依次排列)
-        private static readonly int[] PartFrames = { 0, 2, 1, 2, 1, 3, 4, 5 };
-        //图集单帧尺寸(像素):原版 76x156 画布裁去空列空行
-        public const int FrameWidth = 58;
-        public const int FrameHeight = 152;
-        //旋转原点(像素):原版画布中心在裁后帧里的位置
-        public static readonly Vector2 FrameOrigin = new Vector2(20f, 78f);
-        //绘制缩放;节段间距(像素):原版 42 乘缩放
+        private static readonly int[] PartFrames = { 0, 2, 1, 2, 1, 3, 4, 5 }; //图集帧号(NPC87..92)
+        public const int FrameWidth = 58;               //单帧宽(px)
+        public const int FrameHeight = 152;             //单帧高(px)
+        public static readonly Vector2 FrameOrigin = new Vector2(20f, 78f); //旋转原点(px)
         public const float DrawScale = 0.85f;
-        public const float SegmentGap = 42f * DrawScale;
+        public const float SegmentGap = 42f * DrawScale; //节段间距(px)
         public const float HalfGap = SegmentGap / 2f;
-        //弦长(像素,18 格)
-        public const float ChordLength = 18f * 16f;
-        //起点切线与弦的夹角(弧度),越大弧越弯
-        public const float BendAngle = 0.45f;
-        //穿过宝珠后再飞的弧长(像素,10 格)
-        public const float OvershootLength = 10f * 16f;
-        //头部沿弧线的速度(像素/帧)
-        public const float HeadSpeed = 22f;
-        //节段过起点后淡入、近终点淡出的弧长(像素)
-        public const float FadeInLength = 40f;
-        public const float FadeOutLength = 56f;
-        //可见度高于此值的节段才判定伤害
-        public const float HitVisibility = 0.5f;
-        //碰撞线宽(像素);吻端在头节点前、尾尖在尾节点后的弧长(像素,按原版图量得乘缩放)
-        public const float HitWidth = 26f;
-        public const float SnoutReach = 64f;
-        public const float TailReach = 62f;
-        //耀斑灼烧时长(帧,2 秒)
-        public const int FlareBurnTime = 120;
-        //实体层不透明度;发光层强度与放大倍率;头部光晕半径(像素)
+        public const float ChordLength = 18f * 16f;     //弦长(px,18格)
+        public const float BendAngle = 0.45f;           //弯角(rad)
+        public const float OvershootLength = 10f * 16f; //穿珠后弧长(px,10格)
+        public const float HeadSpeed = 22f;             //沿弧速度(px/帧)
+        public const float FadeInLength = 40f;          //淡入弧长(px)
+        public const float FadeOutLength = 56f;         //淡出弧长(px)
+        public const float HitVisibility = 0.5f;        //可伤害可见度阈值
+        public const float HitWidth = 26f;              //碰撞线宽(px)
+        public const float SnoutReach = 64f;            //吻端延伸(px)
+        public const float TailReach = 62f;             //尾尖延伸(px)
+        public const int FlareBurnTime = 120;           //耀斑灼烧(帧,2秒)
         public const float BodyOpacity = 0.8f;
         public const float GlowOpacity = 0.45f;
         public const float GlowScale = 1.08f;
-        public const float HeadGlowRadius = 46f;
-        //光照强度
+        public const float HeadGlowRadius = 46f;        //px
         public const float LightStrength = 0.8f;
-        //俯冲音效:音量、音高浮动、同时实例上限(每秒 6 只,压低免得吵)
         public const float DiveVolume = 0.3f;
         public const float DivePitchVariance = 0.25f;
         public const int DiveMaxInstances = 3;
-        //命中火花数量与速度范围(像素/帧)、沿飞行方向的散开角(弧度)
-        public const int HitSparkCount = 7;
-        public const float HitSparkMinSpeed = 4f;
-        public const float HitSparkMaxSpeed = 11f;
-        public const float HitSparkSpread = 0.5f;
-        //命中闪光的 Glow2 缩放(1 约合 100 像素半径)
-        public const float HitFlashScale = 0.3f;
-        //溶散金尘每节每帧的出现概率
         public const float DissolveDustChance = 0.3f;
-        //屏外剔除余量(像素):整条弧离 Center 最远约 460;占位判定边长(像素),实际判定走 Colliding;每隔几节打一处光
-        public const int CullFluff = 1200;
-        public const int HitboxSize = 16;
-        public const int LightStride = 3;
-        //冲击环:起始缩放、出生裂口与穿珠时的最终缩放(环贴图边长 156 像素)、寿命(帧)
+        public const int CullFluff = 1200;              //屏外剔除余量(px)
+        public const int HitboxSize = 16;               //占位边长(px),判定走Colliding
+        public const int LightStride = 3;               //照明节段步长
         public const float RingStartScale = 0.05f;
-        public const float RiftRingScale = 0.35f;
-        public const float PearlRingScale = 0.5f;
-        public const int RingLife = 14;
-        //火花缩放与寿命(帧),命中时稍大稍久;命中闪光寿命(帧)
-        public const float SparkScale = 0.04f;
-        public const int SparkLife = 12;
-        public const float HitSparkScale = 0.05f;
-        public const int HitSparkLife = 14;
-        public const int HitFlashLife = 10;
-        //头部金尘:散布半径(像素)、后飘速度(像素/帧)、缩放范围、寿命(帧)
-        public const float GlitterRadius = 8f;
-        public const float GlitterBack = 2f;
+        public const float PearlRingScale = 0.5f;       //环贴图156px
+        public const int RingLife = 14;                 //帧
+        public const float GlitterRadius = 8f;          //px
+        public const float GlitterBack = 2f;            //px/帧
         public const float GlitterMinScale = 0.2f;
         public const float GlitterMaxScale = 0.35f;
-        public const int GlitterLife = 14;
-        //溶散金尘:散布半径(像素)、顺飞行方向的速度与随机扰动(像素/帧)、缩放范围、寿命(帧)
-        public const float DissolveRadius = 14f;
-        public const float DissolveDrift = 3f;
-        public const float DissolveJitter = 1.5f;
+        public const int GlitterLife = 14;              //帧
+        public const float DissolveRadius = 14f;        //px
+        public const float DissolveDrift = 3f;          //px/帧
+        public const float DissolveJitter = 1.5f;       //px/帧
         public const float DissolveMinScale = 0.2f;
         public const float DissolveMaxScale = 0.4f;
-        public const int DissolveLife = 18;
-        //光尘与闪光的不透明度;头部光晕不透明度;Glow2 可见半径占边长的比例
+        public const int DissolveLife = 18;             //帧
         public const float MoteOpacity = 0.9f;
         public const float HeadGlowOpacity = 0.5f;
-        public const float GlowVisibleFrac = 0.4f;
+        public const float GlowVisibleFrac = 0.4f;      //Glow2可见半径占比
         #endregion
 
-        //圆弧半径(像素)、起点到宝珠的弧长(像素)、头部溶散处的弧长(像素)
+        //圆弧半径、起点至宝珠弧长、终点弧长(px)
         public static readonly float ArcRadius = ChordLength / (2f * MathF.Sin(BendAngle));
         public static readonly float ArcToPearl = 2f * BendAngle * ArcRadius;
         public static readonly float ArcEnd = ArcToPearl + OvershootLength;
-        //尾节越过终点所需的帧数
-        public static readonly int Lifetime = (int)MathF.Ceiling((ArcEnd + (PartFrames.Length - 1) * SegmentGap) / HeadSpeed) + 1;
+        public static readonly int Lifetime = (int)MathF.Ceiling((ArcEnd + (PartFrames.Length - 1) * SegmentGap) / HeadSpeed) + 1; //帧
 
         public static readonly Color GoldBody = new Color(255, 236, 190);
         public static readonly Color GoldGlow = new Color(255, 170, 50);
         public static readonly Color GoldSpark = new Color(255, 220, 120);
-        //火花贴图的宽、长缩放比
-        public static readonly Vector2 SparkSquash = new Vector2(0.4f, 1f);
 
         private int age;
-        //每个 NPC 只出一次命中火花;纯表现,各端各自判定
-        private readonly bool[] sparked = new bool[Main.maxNPCs];
 
         private float Chord => Projectile.ai[0];
         private float Bend => Projectile.ai[1] >= 0f ? 1f : -1f;
@@ -148,7 +105,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.TwinDragonsPearl
 
         public override bool? CanCutTiles() => false;
 
-        /// <summary>弧长 s 处的位置与前进方向角;s = 0 是生成点,s = ArcToPearl 是宝珠</summary>
+        /// <summary>采样弧长s处位置与航向(s=0起点,ArcToPearl宝珠)</summary>
         private void Sample(float s, out Vector2 pos, out float heading) {
             float b = Bend;
             float h0 = Chord - b * BendAngle;
@@ -180,14 +137,8 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.TwinDragonsPearl
             Vector2 forward = headHeading.ToRotationVector2();
             if (age == 1) {
                 SoundEngine.PlaySound(SoundID.DD2_WyvernDiveDown with { Volume = DiveVolume, PitchVariance = DivePitchVariance, MaxInstances = DiveMaxInstances }, Start);
-                Sample(0f, out Vector2 rift, out float riftHeading);
-                PRTLoader.NewParticle<PRT_PulseRing>(rift, Vector2.Zero, GoldGlow, RingStartScale).Configure(RiftRingScale, RingLife);
-                for (int i = 0; i < HitSparkCount; i++) {
-                    Vector2 vel = riftHeading.ToRotationVector2().RotatedByRandom(HitSparkSpread) * Main.rand.NextFloat(HitSparkMinSpeed, HitSparkMaxSpeed);
-                    PRTLoader.NewParticle<PRT_GlowSparkCal>(rift, vel, GoldSpark, SparkScale).Configure(false, SparkLife, SparkSquash, true);
-                }
             }
-            //头部穿过宝珠的一帧在宝珠处荡一圈金环
+            //头部穿珠时生金环
             if (prevHead < ArcToPearl && head >= ArcToPearl) {
                 PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, GoldGlow, RingStartScale).Configure(PearlRingScale, RingLife);
             }
@@ -203,32 +154,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.TwinDragonsPearl
                 Sample(s, out Vector2 p, out float h);
                 Vector2 drift = h.ToRotationVector2() * DissolveDrift + CEUtils.randomPointInCircle(DissolveJitter);
                 PRTLoader.NewParticle<PRT_Light>(p + CEUtils.randomPointInCircle(DissolveRadius), drift, GoldSpark, Main.rand.NextFloat(DissolveMinScale, DissolveMaxScale)).Configure(MoteOpacity, lifetime: DissolveLife);
-            }
-            HitSparks(head, headVis);
-        }
-
-        /// <summary>头部擦过敌怪时沿飞行方向溅出金色火花;不走 OnHitNPC,另外的客户端也看得到</summary>
-        private void HitSparks(float head, float headVis) {
-            if (headVis < HitVisibility) {
-                return;
-            }
-            Sample(head + SnoutReach, out Vector2 snout, out float heading);
-            Sample(head, out Vector2 neck, out _);
-            Vector2 forward = heading.ToRotationVector2();
-            foreach (NPC npc in Main.ActiveNPCs) {
-                if (sparked[npc.whoAmI] || npc.friendly || npc.dontTakeDamage) {
-                    continue;
-                }
-                float point = 0f;
-                if (!Collision.CheckAABBvLineCollision(npc.TopLeft, npc.Size, snout, neck, HitWidth, ref point)) {
-                    continue;
-                }
-                sparked[npc.whoAmI] = true;
-                for (int i = 0; i < HitSparkCount; i++) {
-                    Vector2 vel = forward.RotatedByRandom(HitSparkSpread) * Main.rand.NextFloat(HitSparkMinSpeed, HitSparkMaxSpeed);
-                    PRTLoader.NewParticle<PRT_GlowSparkCal>(npc.Center, vel, GoldSpark, HitSparkScale).Configure(false, HitSparkLife, SparkSquash, true);
-                }
-                PRTLoader.NewParticle<PRT_ShineParticle>(npc.Center, Vector2.Zero, GoldGlow, HitFlashScale).Configure(MoteOpacity, true, PRTDrawModeEnum.AdditiveBlend, 0f, HitFlashLife);
             }
         }
 
@@ -258,7 +183,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.TwinDragonsPearl
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
-            //弦朝左时整条水平翻转,背鳍始终朝上;翻转只翻纹理坐标,原点要跟着镜像
+            //弦朝左时水平翻转并镜像原点,保持背鳍朝上
             bool flip = Chord.ToRotationVector2().X < 0f;
             SpriteEffects fx = flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
             Vector2 origin = flip ? new Vector2(FrameWidth - FrameOrigin.X, FrameOrigin.Y) : FrameOrigin;

@@ -30,7 +30,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         public override Color tooltipColor => Color.DarkRed;
     }
 
-    /// <summary>星骸书签(2026-08-31 平衡案重做):随机投射无视无敌帧的四柱碎片(固定基伤100)。</summary>
+    /// <summary>星骸书签,周期投射本地无敌帧的四柱碎片(固定基伤100)</summary>
     public class StarwreckageBMEffect : EBookProjectileEffect
     {
         public override void BookUpdate(Projectile projectile, bool ownerClient) {
@@ -43,7 +43,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             }
         }
     }
-    /// <summary>四柱碎片:ai[0]=0..3 选日耀/星旋/星云/星尘外观,采用本地无敌帧(无视全局无敌帧)。</summary>
+    /// <summary>四柱碎片(ai[0]=0..3 对应日耀/星旋/星云/星尘,使用本地无敌帧)</summary>
     public class PillarShardProj : ModProjectile
     {
         private static readonly int[] FragmentItems = new int[] { ItemID.FragmentSolar, ItemID.FragmentVortex, ItemID.FragmentNebula, ItemID.FragmentStardust };

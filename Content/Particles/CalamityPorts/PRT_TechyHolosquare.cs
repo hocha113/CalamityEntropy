@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //TechyHolosquareParticle,旧版粒子系统搬来(Calamity类名拼成Holoysquare)
+    //科技全息方块粒子
     public class PRT_TechyHolosquare : BasePRT
     {
         public float MistOpacity;
@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Particles.CalamityPorts
             Frame = default;
         }
 
-        //Assets/Particles/TechyHolosquare → PRTSharedAssets,色差Draw一行没动
+        //贴图取自 PRTSharedAssets
         public override string Texture => CEUtils.WhiteTexPath;
 
         public PRT_TechyHolosquare Configure(int lifetime, float opacity = 1f) {

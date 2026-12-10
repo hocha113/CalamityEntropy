@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Items.Tools.Aftermath
     public class ElectronicPass : ModItem
     {
         public const int ChaosFrames = 5 * 60;
-        public const int ChaosFramesBoss = 12 * 60;
+        public const int ChaosFramesBoss = 15 * 60;
         public const int DeathSearchTiles = 20;         //死亡点被物块占住时向上找空位的格数
 
         public override void SetDefaults() {

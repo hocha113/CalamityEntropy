@@ -8,21 +8,19 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
 {
-    /// <summary>太阳女神的表现门面,纯本地,不回写 gameplay,配色与烈阳套装同调</summary>
+    /// <summary>太阳女神本地视觉与音效工具</summary>
     public static class SunVfx
     {
         public static readonly Color Core = new(255, 248, 220);
         public static readonly Color Gold = new(255, 196, 90);
         public static readonly Color Ember = new(255, 120, 40);
         public static readonly Color Crimson = new(190, 46, 20);
-        /// <summary>暗底色,只配真透明贴图</summary>
-        public static readonly Color Dark = new(70, 18, 10);
+        public static readonly Color Dark = new(70, 18, 10); //暗底色(配真透明贴图)
 
-        //天幕压暗去饱和,主题金色留给本体和弹幕
+        //天幕配色
         public static readonly Color SkyTop = new(30, 14, 12);
         public static readonly Color SkyHorizon = new(104, 42, 20);
-        /// <summary>三阶段的地平线,更红</summary>
-        public static readonly Color SkyHorizonLate = new(126, 36, 16);
+        public static readonly Color SkyHorizonLate = new(126, 36, 16); //三阶段地平线
         public static readonly Color SkyTileTint = new(255, 216, 176);
 
         public static void Sound(SoundStyle style, Vector2 pos) {
@@ -46,7 +44,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             CalamityEntropy.FlashEffectStrength = Math.Max(CalamityEntropy.FlashEffectStrength, strength);
         }
 
-        /// <summary>天幕上的太阳跟着拍点亮一下</summary>
+        /// <summary>触发天幕太阳闪光</summary>
         public static void SkyFlash(float strength) => GodSkyDrive.Sun.PushFlash(strength);
 
         /// <summary>向四周迸散的火星</summary>
@@ -71,7 +69,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             d.noGravity = true;
         }
 
-        /// <summary>爆闪:脉冲环加星芒加火花,size 1 约等于一只神鸟的爆点</summary>
+        /// <summary>爆闪特效(脉冲环+星芒+火花)</summary>
         public static void Burst(Vector2 pos, float size) {
             if (Main.dedServ) {
                 return;

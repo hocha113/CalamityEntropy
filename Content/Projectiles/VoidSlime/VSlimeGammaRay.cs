@@ -2,10 +2,7 @@
 
 namespace CalamityEntropy.Content.Projectiles.VoidSlime
 {
-    /// <summary>
-    /// 旧版的伽马射线,11.30 重做后不再生成
-    /// 类型保留给星穿者引力弹丸的排除表(StarpiercerGraviton 按类型列举),生成即自毁
-    /// </summary>
+    /// <summary>保留类型占位(供StarpiercerGraviton排除表引用,生成即销毁)</summary>
     public class VSlimeGammaRay : VSlimeHostileProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;

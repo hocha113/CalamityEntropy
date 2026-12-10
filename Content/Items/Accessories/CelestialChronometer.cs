@@ -39,15 +39,13 @@ namespace CalamityEntropy.Content.Items.Accessories
             ModBuff buff = BuffLoader.GetBuff(buffType);
             return buff is LifeOppress || buff is VoidTouch || buff is VoidVirus || (buff is DotBuff dot && dot.DamagePlayerPerSec > 0);
         }
-        // 2026-08-31 平衡案重做:8防,+75生命,神话护身符的-25%药水冷却,-33%伤害性减益持续,
-        // 大幅自然再生(6hp/s)且直接回血(1hp/s),走过草地长出草药(shift右键开关),站在草药上+20防御。
         public override void SetDefaults() {
             Item.width = 40;
             Item.height = 40;
             Item.value = Item.buyPrice(platinum: 1, gold: 50);
             Item.rare = ModContent.RarityType<NihilityBlue>();
             Item.accessory = true;
-            // 配方与效果都随时代走,防御也一起:装灾厄时交的是 3.33 那三件成品饰品,回 3.33 的 28 防
+            //装灾厄时同步灾厄分支防御(28防),无灾厄8防
             Item.defense = CERef.Has ? 28 : 8;
         }
         public override void UpdateAccessory(Player player, bool hideVisual) {
@@ -88,21 +86,20 @@ namespace CalamityEntropy.Content.Items.Accessories
                     }
                 }
             }
-            //两个时代各写一个完整方法,效果不叠加,装灾厄时配方要交出血神圣杯、阴阳吸星石和辐辉
-            //三件成品饰品的效果如果停在 4.0 平衡案那套,合成之后反而变弱
+            //装灾厄与无灾厄分走独立分支,不叠加;装灾厄时继承配方三件灾厄饰品效果
             if (CERef.Has) {
                 ApplyCalamityEraEffects(player, hideVisual, c);
                 return;
             }
             player.statLifeMax2 += 75;
-            //这里套用神话护身符,治疗药水冷却减少 25%,生命再生沿用护身符
+            //神话护身符:治疗药水冷却-25%
             player.pStone = true;
             //只缩短伤害性减益,由 AddBuff 钩子结算
             player.GetModPlayer<CelestialChronometerPlayer>().damagingDebuffTime -= DamagingDebuffReduce;
-            //玩家的自然再生加 6 点每秒,并每秒直接回 1 点血
+            //自然再生+6/s(lifeRegen 单位为0.5/s),直接回血+1/s
             player.lifeRegen += 12;
             player.Entropy().lifeRegenPerSec += 1;
-            //玩家站在草药上时,防御加 20
+            //站在草药上时+20防御
             if (CEUtils.inWorld((int)c.X, (int)c.Y) && Main.tile[(int)c.X, (int)c.Y].HasTile) {
                 int type = Main.tile[(int)c.X, (int)c.Y].TileType;
                 if (type >= 82 && type <= 84) {
@@ -112,12 +109,11 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         /// <summary>
-        /// 不转调血神圣杯、阴阳吸星石、辐辉的 UpdateAccessory,那些方法引用灾厄类型
-        /// 三个旗标经 CECal 写,灾厄每帧 ResetEffects 归位
-        /// 草药种植仍看 herbPlanting,那个开关连着存档和同步
+        /// 装灾厄模式效果:经 CECal 写入血神圣杯/阴阳吸星石/辐辉旗标(灾厄每帧 ResetEffects 重置)
+        /// 不直接转调灾厄饰品 UpdateAccessory,避免引用灾厄类型
         /// </summary>
         private static void ApplyCalamityEraEffects(Player player, bool hideVisual, Vector2 c) {
-            // 3.33 本体的两条
+            //本体直接回血与草药站立减伤
             player.Entropy().lifeRegenPerSec += 4;
             if (CEUtils.inWorld((int)c.X, (int)c.Y) && Main.tile[(int)c.X, (int)c.Y].HasTile) {
                 int type = Main.tile[(int)c.X, (int)c.Y].TileType;
@@ -125,22 +121,22 @@ namespace CalamityEntropy.Content.Items.Accessories
                     player.endurance += 0.2f;
                 }
             }
-            // 血神圣杯:神话护身符、+4 生命再生、出血系免疫、+25%生命上限与伤害延迟结算
+            //血神圣杯:神话护身符、+4生命再生、出血免疫、+25%生命上限与伤害延迟结算
             player.pStone = true;
             player.lifeRegen += 4;
             player.buffImmune[BuffID.Bleeding] = true;
             SetBuffImmune(player, ModContent.BuffType<BurningBlood>());
             SetBuffImmune(player, ModContent.BuffType<HeavyBleeding>());
             SetBuffImmune(player, ModContent.BuffType<Laceration>());
-            // 自有端口与灾厄本体是两套独立的减益类型,装灾厄时两套都会挂上,要一起免
+            //自有移植版与灾厄本体为独立减益类型,需同时免疫
             SetBuffImmune(player, CEID.Buff_BurningBlood);
             SetBuffImmune(player, CEID.Buff_HeavyBleeding);
             SetBuffImmune(player, CEID.Buff_Laceration);
             CECal.GrantChaliceOfTheBloodGod(player, !hideVisual);
-            // 阴阳吸星石:免疫击退 + 受击光环、移速跳跃、荆棘与命中回血
+            //阴阳吸星石:免击退、受击光环、机动、荆棘与命中回血
             player.noKnockback = true;
             CECal.GrantAbsorber(player);
-            // 辐辉:按缺失生命的动态再生与 DoT 削减
+            //辐辉:按缺失生命动态再生与 DoT 削减
             CECal.GrantRadiance(player);
             if (!hideVisual) {
                 Lighting.AddLight(player.Center, new Vector3(1.32f, 1.32f, 1.82f));
@@ -201,12 +197,12 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            // 装灾厄整段换成灾厄时代键,无灾厄不碰,Items.CelestialChronometer.Tooltip 保持 4.0 原文
+            //装灾厄时替换为灾厄模式文本,无灾厄保持默认 Tooltip
             if (CERef.Has) {
                 ReplaceTooltipWithCalEra(tooltips);
             }
             foreach (var t in tooltips) {
-                // 灾厄时代那段是本模组自己插的行,Mod 名不是 Terraria,所以只认 $ 标记
+                //灾厄分支插入行不属原版 Mod 名,仅按 $ 标记染色
                 if (t.Text.Contains("$")) {
                     t.OverrideColor = Color.Lerp(Color.White, Main.DiscoColor, (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 10) * 0.5f + 0.5f));
                 }

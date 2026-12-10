@@ -108,7 +108,6 @@ namespace CalamityEntropy.Content.NPCs.VoidInvasion
                 if (attackFrame >= 8) {
                     aiStyle = AIStyle.Avoid;
                     AvoidTime = 80;
-                    //装灾厄读复仇/死亡。第三段保持 3.33「大师且死亡」合取
                     if (Main.masterMode) {
                         AvoidTime -= 23;
                     }

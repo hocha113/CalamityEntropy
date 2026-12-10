@@ -35,7 +35,7 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
 
         public override void UpdateArmorSet(Player player) {
             player.setBonus = Mod.GetLocalization("VoidEaterBonus").Value;
-            // 脱离灾厄:灾厄套装键改自有 EModPlayer.ArmorSetBonusHotKey,键名提示走自有扩展
+            //脱灾:套装主动技键位走自有 ArmorSetBonusHotKey
             player.setBonus = player.setBonus.Replace("[KEY]", EModPlayer.ArmorSetBonusHotKey.TooltipKeyHint());
             player.setBonus = player.setBonus.Replace("[KN]", EModPlayer.ArmorSetBonusHotKey.DisplayName.Value);
             player.setBonus = player.setBonus.Replace("[SHIELD]", MaxShield.ToString());
@@ -43,11 +43,9 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
             cnctStr = cnctStr.Replace("[ANOTHERSET]", Mod.GetLocalization("ChaoticSet").Value);
             cnctStr = cnctStr.Replace("[CONNECT]", CEKeybinds.NihilityAndChaoticArmorConnectKey.TooltipKeyHint());
             player.setBonus += "\n" + cnctStr;
-            // 潜行体系退役:原潜行条(上限1.2)按容量×10%换算为大招充能速度
             player.GetModPlayer<CEChargePlayer>().ChargeRateMult += 0.12f;
             player.Entropy().NihilitySet = true;
-            // 修复:护盾吸收开关必须在装备阶段就打开。原先只在 PostUpdate 里从 NihilitySet
-            // 推导,而受伤结算发生在 PostUpdate 之前,受击时开关恒为 false,护盾从不生效。
+            //护盾吸收开关需在装备阶段置位(受击结算早于 PostUpdate)
             player.Entropy().NihilityShieldEnabled = true;
             player.GetDamage(DamageClass.Generic) += 0.10f;
             player.GetCritChance(DamageClass.Generic) += 10;
@@ -72,7 +70,7 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
                 .Register();
                 return;
             }
-            // 脱离灾厄:原 Necroplasm×6 换虚无碎片并与原有 5 枚合并
+            //脱灾:无灾厄分支合并为11虚无碎片
             CreateRecipe()
                 .AddIngredient<NihilityFragments>(11)
                 .AddIngredient(ItemID.LunarBar, 8)
@@ -109,7 +107,7 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
             Projectile.timeLeft = 12;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
-            // 脱离灾厄:灾厄 AverageDamageClass 收敛为通用伤害(player-api.md §5)
+            //脱灾:使用通用伤害
             Projectile.DamageType = DamageClass.Generic;
         }
         public bool st = true;
@@ -123,7 +121,7 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
             Projectile.rotation = Projectile.velocity.ToRotation();
 
             if (st) {
-                //VoidEater弹丸拖尾,四连ShineParticle是旧spawn原样
+                //激光起点闪光特效
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, new Color(100, 100, 255), 0.6f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 14);
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White, 0.32f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 14);
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White, 0.32f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 14);
@@ -160,7 +158,7 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
                     }
                 }
             }
-            // 脱离灾厄:灾厄 GeneralScreenShakePower 持续微震改用自有屏震(每帧小幅,距离衰减)
+            //脱灾:持续微震走自有 ScreenShaker(按距离衰减)
             ScreenShaker.AddShake(new ScreenShaker.ScreenShake(Vector2.Zero, Utils.Remap(Main.LocalPlayer.Distance(Projectile.Center), 1600f, 100f, 0f, 0.4f)));
 
             if (Projectile.timeLeft < 6) {

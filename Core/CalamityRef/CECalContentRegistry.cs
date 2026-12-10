@@ -11,7 +11,7 @@ namespace CalamityEntropy.Core.CalamityRef
     /// <summary>减益免疫、血条排除、手调色,都以 CERef.Has 把关</summary>
     internal static class CECalContentRegistry
     {
-        /// <summary>3.33 原表:强制 30 个灾厄 Boss 不免疫本模组三个自有减益。CEID 未命中返回 0,必须跳过</summary>
+        /// <summary>强制 30 个灾厄 Boss 不免疫本模组三个自有减益(未命中 CEID 为 0 时跳过)</summary>
         public static void RegisterDebuffImmunityOverrides() {
             if (!CERef.Has) {
                 return;
@@ -64,22 +64,18 @@ namespace CalamityEntropy.Core.CalamityRef
             }
         }
 
-        //灾厄血条只看 npc.boss、完全不看 realLife,自有 Boss 的从属部件不登记排除表就一个部件一根条。
-        //3.33 原有巡游者两条,另两条是同型缺陷:同样置了 boss=true 且血条无意义
+        //灾厄血条只看 npc.boss 不看 realLife,将自有 Boss 从属部件加入排除表
         public static void RegisterBossBarExclusions() {
             if (!CERef.Has) {
                 return;
             }
-            //巡游者段体与尾:每帧镜像头的血量,排除后头那根条显示的就是全蠕虫真血
             CECal.ExcludeFromCalBossBar(ModContent.NPCType<CruiserBody>());
             CECal.ExcludeFromCalBossBar(ModContent.NPCType<CruiserTail>());
-            //灵泉环:每帧镜像本体血量,一场至少十条
             CECal.ExcludeFromCalBossBar(ModContent.NPCType<SpiritRing>());
-            //混沌细胞:伤害经 realLife 全额转给本体,自身 life 从不变动,会挂一根永远满格的死条
             CECal.ExcludeFromCalBossBar(ModContent.NPCType<ChaoticCell>());
         }
 
-        /// <summary>3.33 手调色表 38 条。未命中的 CEID 经 SetColorIfFound 过滤,不污染 NPCID 0</summary>
+        /// <summary>灾厄 Boss 血条色表(38 条,未命中 CEID 由 SetColorIfFound 过滤)</summary>
         public static void RegisterBossbarColors() {
             EntropyBossbar.profanedEnrageNPCs.Clear();
             if (!CERef.Has) {

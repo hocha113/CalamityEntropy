@@ -38,7 +38,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             };
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //细胞炮那一手会把它甩到 60 px/f,原版 netOffset 在这个速度下只会锯齿;关掉后由纠偏器接管
+            //高速抛出时禁用原版联机平滑,改由纠偏器接管
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry) {
@@ -78,25 +78,19 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             NPC.netAlways = true;
             SpawnModBiomes = new int[] { ModContent.GetInstance<VoidDummyBoime>().Type };
         }
-        // 原灾厄全局 DR=0.20 的本地等效;公有字段供血条等外部读取
         public float DamageReduction = 0.20f;
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) {
             modifiers.FinalDamage *= 1f - DamageReduction;
         }
         public bool init = true;
 
-        /// <summary>逐帧写 velocity,走预测通路,两处瞬移由本体调 ForgetPrediction</summary>
         private readonly CEBossNetMotion netMotion = new();
 
-        /// <summary>本体直写细胞位置时调用:丢掉旧预测,下一包不当失步处理</summary>
         public void ForgetPrediction() {
             netMotion.ForgetPrediction();
         }
 
-        /// <summary>
-        /// 定长块:宿主索引 + 朝向。朝向是逐帧按速度积分出来的累加量(<c>rotation += velocity.X * 0.006</c>),
-        /// 原代码没同步它,靠每帧 netUpdate 的位置包掩盖;现在包率降到决策点 + 心跳,必须自己过线
-        /// </summary>
+        //定长同步宿主索引与朝向(rotation 按 velocity.X 积分)
         public override void SendExtraAI(BinaryWriter writer) {
             writer.Write(NPC.realLife);
             writer.Write(NPC.rotation);
@@ -107,10 +101,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             netMotion.OnSnapshot(NPC, 0);
         }
 
-        //==================== 触须骨架(Rigs2D,定义在 Assets/Rigs/ChaoticCell.rig.json) ====================
-        //八条 11 节 ChainFollow 触须带:根点在细胞中心外 30 像素、按 45° 步进,根向带一个慢余弦摆头;
-        //每节按「与前一节的相对角 ≤ 0.2、朝向以 0.4 收敘」逐节铺开,与迁移前的 CCTentacle 逐帧数学等价。纯绘制
-
+        //触须骨架(8 条 11 节 ChainFollow 带)
         private Rig2DInstance rig;
         [Rig2DBone("tRoot{0}", Count = TentacleCount)]
         private readonly int[] tentacleRoots = new int[TentacleCount];
@@ -121,9 +112,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
         [Rig2DPiece("body")]
         private int bodyPiece;
 
-        /// <summary>触须条数,与 rig.json 里的 repeat 8 对齐</summary>
         private const int TentacleCount = 8;
-        /// <summary>根向摆头:原代码每条触须各自把 <c>localAI[2]</c> 加一,八条共享一个计数器,所以相位每帧走 8 × 0.008</summary>
         private const float TentacleWobbleSpeed = 0.008f * TentacleCount;
         private const float TentacleWobbleAmp = 0.6f;
 
@@ -139,14 +128,10 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
             rig = asset.CreateInstance(NPC.whoAmI);
             rig.Bind(this, null);
-            //图鉴里的假体不在世界里,别让调试叠层去画它
             rig.DebugVisible = !NPC.IsABestiaryIconDummy;
         }
 
-        /// <summary>
-        /// 触须骨架落地。根点取「本帧结束后」的位置(<c>Center + velocity</c>,原逻辑同);
-        /// 图鉴假体缩到一半(原代码把根距与节距都乘 0.5,带宽从 12 缩到 6,这里整副 Scale 0.5 一并覆盖)
-        /// </summary>
+        //根点取本帧积分后的 Center + velocity,图鉴假体缩放 0.5
         private void UpdateTentacleRig() {
             EnsureTentacleRig();
             if (rig == null || !rig.Bound) {
@@ -157,16 +142,12 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             rig.SetRoot(NPC.Center + NPC.velocity, NPC.rotation);
             for (int k = 0; k < tentacleRoots.Length; k++) {
                 float wobble = (float)Math.Cos(rig.Time * TentacleWobbleSpeed + k * 0.008f) * TentacleWobbleAmp;
-                //根骨静息朝内(链的 Dir 约定指向领队),摆头叠在半圈之上
                 rig.SetBoneLocalRotation(tentacleRoots[k], MathHelper.Pi + wobble);
             }
             rig.Step();
         }
 
-        /// <summary>
-        /// 细胞自己只做两件事:触须骨架(纯绘制)与逐帧阻尼。攻击与航向全由本体每帧写进 <c>velocity</c>,
-        /// 各端跑的是同一份本体状态机,所以这里不需要任何权威端分支
-        /// </summary>
+        //细胞仅推进触须骨架与阻尼,运动与攻击由宿主状态机写入 velocity
         public override void AI() {
             bool client = VaultUtils.isClient;
             if (client) {
@@ -184,8 +165,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                     al -= 0.02f;
                 }
             }
-            //原代码在这里每帧 netUpdate = true。位置是本体驱动的确定性积分,不需要靠包率维持,
-            //改成权威端的 45 帧兜底心跳,决策点由本体那边自己打
             NPC.velocity *= 0.965f;
             if (NPC.realLife < 0) {
                 EndNetFrame(client);
@@ -203,7 +182,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
             if (owner != null && (!owner.active || owner.life <= 0)) {
                 NPC.realLife = -1;
-                //原代码在各端都直接自杀;血量改动收归权威端,客户端等 active 同步过来
                 if (!VaultUtils.isClient) {
                     NPC.StrikeInstantKill();
                 }
@@ -230,7 +208,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
         public int frame = 1;
         public float al = 0;
 
-        /// <summary>切换正常触须带 / 加色发光带的可见性(bloom 通道用同一串骨、另一组 additive 带状件)</summary>
         private void SetTentacleGlowVisible(bool glow) {
             for (int k = 0; k < tentacleRibbons.Length; k++) {
                 rig.Ribbons[tentacleRibbons[k]].Visible = !glow;
@@ -238,10 +215,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
         }
 
-        /// <summary>
-        /// 图鉴假体:AI 不跑,骨架在这里推进;带状件直接以 <paramref name="screenPos"/> 为视口偏移画进当前批次
-        /// (图鉴批次矩阵与世界不同,Rig2DDrawContext.World 的批次参数不适用,所以这里只借骨骼坐标手铺条带,不切批次)
-        /// </summary>
+        //图鉴假体不跑 AI,此处就地步进骨架并沿当前批次手铺条带
         private void DrawBestiary(SpriteBatch spriteBatch, Vector2 screenPos, Texture2D tex) {
             UpdateTentacleRig();
             if (TentacleRigReady) {
@@ -268,10 +242,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             spriteBatch.Draw(tex, NPC.Center - screenPos, null, Color.White, NPC.rotation, tex.Size() / 2, 0.5f, SpriteEffects.None, 0);
         }
 
-        /// <summary>
-        /// 绘制顺序与迁移前一致:先请宿主画双子绳(压在最底),再在加色批次里画 8 方向 × 3 遍的 bloom(触须发光带 + 本体),
-        /// 最后正常画触须带与本体。带状件每组会自己切一轮批次,所以 bloom 的每个方向都重开一次加色批次
-        /// </summary>
+        //绘制顺序:先宿主双子绳,再 8 方向加色发光层,最后正常触须与本体
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
             Texture2D tex = NPC.getTexture();
             if (NPC.IsABestiaryIconDummy) {
@@ -313,7 +284,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                     Vector2 ofs = MathHelper.ToRadians(i * (360f / 8f)).ToRotationVector2() * 4;
                     glowCtx.ViewOffset = Main.screenPosition - ofs;
                     for (int j = 0; j < 3; j++) {
-                        //本体件跟随当前批次的混合态,先在加色批次里画;发光带按定义就是加色,自己切批次
                         Main.spriteBatch.End();
                         Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
                         Rig2DRenderer.Draw(spriteBatch, rig, in glowCtx);

@@ -98,7 +98,6 @@ namespace CalamityEntropy.Content.Projectiles
                             }
                         }
                         else {
-                            // 灾厄 CodebreakerBase 套装特判已随奖池重做删除（misc-map §二 p7），统一走通用掉落
                             Item ispawn = new Item(Projectile.Entropy().AtlasItemType, Projectile.Entropy().AtlasItemStack);
                             if (Main.netMode == NetmodeID.SinglePlayer) {
                                 int np = Item.NewItem(Projectile.GetSource_FromAI(), Projectile.getRect(), ispawn);

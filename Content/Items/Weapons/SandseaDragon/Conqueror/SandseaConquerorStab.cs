@@ -47,7 +47,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
         private Vector2 hitStart;   //本帧判定线起点,只在 AI 里取,认得扭曲孪生替身的位置
         private int seenHits;       //本端已播过火花的命中次数
         private int fangTargets;    //本次刺击已触发毒牙的目标数,只在拥有者端累加
-        private bool launched;      //本端是否已过发射那一拍
+        private bool launched;      //本端是否已触发发射帧
         private bool sized;         //是否已按物品缩放定过大小
 
         private int Age {

@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Core.Cooldowns
 {
-    /// <summary>CECooldownHandler 的形状对齐原 CooldownHandler</summary>
+    /// <summary>自有冷却定义基类</summary>
     public abstract class CECooldownHandler : ModType
     {
         /// <summary>子类用 static new 覆盖 ID,为 null 时用类型全名</summary>

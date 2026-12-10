@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Ammo
         }
 
         public override void SetDefaults() {
-            Item.damage = 16;
+            Item.damage = 22;
             Item.DamageType = DamageClass.Ranged;
             Item.width = 10;
             Item.height = 28;

@@ -5,22 +5,18 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Projectiles.SunMoonGods
 {
-    /// <summary>弹幕归属,转阶段和死亡时按它清场</summary>
+    /// <summary>弹幕归属(转阶段与死亡清场用)</summary>
     public enum GodKind : byte
     {
         Sun,
         Moon,
     }
 
-    /// <summary>
-    /// 日月双神的敌对弹幕基类,damage 字段存普通档基值
-    /// 命中时原版再乘 2 和难度倍率,这里不碰难度
-    /// </summary>
+    /// <summary>日月双神敌对弹幕基类(damage 存普通档基值,难度由原版命中结算)</summary>
     public abstract class GodHostileProjectile : ModProjectile
     {
         public abstract GodKind Kind { get; }
-        /// <summary>命中施加的减益,-1 为无</summary>
-        public virtual int DebuffType => -1;
+        public virtual int DebuffType => -1; //命中减益ID,-1无
         public virtual int DebuffTime => 120;
         public virtual int DefaultTimeLeft => 300;
 
@@ -45,7 +41,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods
             }
         }
 
-        /// <summary>ai 槽里存的 NPC 下标,类型不对或已失效返回 null</summary>
+        /// <summary>按 ai 槽 NPC 下标取有效宿主</summary>
         protected static NPC OwnerNpc<T>(float slotValue) where T : ModNPC {
             int index = (int)slotValue;
             if (index < 0 || index >= Main.maxNPCs) {
@@ -55,7 +51,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods
             return npc.active && npc.ModNPC is T ? npc : null;
         }
 
-        /// <summary>只在权威端清,Kill 自带同步</summary>
+        /// <summary>仅服务端清场(Kill 自带同步)</summary>
         public static void ClearAll(GodKind kind) {
             if (VaultUtils.isClient) {
                 return;
@@ -67,7 +63,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods
             }
         }
 
-        /// <summary>存活的本 Boss 敌对弹幕数,连接段的杂波阀读它</summary>
+        /// <summary>统计存活的本 Boss 敌对弹幕数</summary>
         public static int CountAlive(GodKind kind) {
             int count = 0;
             foreach (Projectile p in Main.ActiveProjectiles) {

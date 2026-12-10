@@ -119,7 +119,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             SoundStyle burn = new("CalamityEntropy/Assets/Sounds/steam") { PitchVariance = 0.2f };
             SoundEngine.PlaySound(burn with { Volume = 0.25f, Pitch = 0.4f }, target.Center);
 
-            //GlowOrbCal CalamityPorts,Configure(false,lifetime)跟Calamity glow orb原构造对齐
             PRTLoader.NewParticle<PRT_GlowOrbCal>(target.Center, new Vector2(6, 6).RotatedByRandom(100) * Main.rand.NextFloat(0.3f, 1.1f), Main.rand.NextBool() ? Color.Red : Color.Lerp(Color.Red, Color.Magenta, 0.5f), Main.rand.NextFloat(1.55f, 3.75f)).Configure(false, 60);
             if (Main.rand.NextBool()) {
                 PRTLoader.NewParticle<PRT_GlowOrbCal>(target.Center, new Vector2(6, 6).RotatedByRandom(100) * Main.rand.NextFloat(0.3f, 1.1f), Color.Black, Main.rand.NextFloat(1.55f, 3.75f)).Configure(false, 60);

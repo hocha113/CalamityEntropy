@@ -6,10 +6,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
 {
-    /// <summary>
-    /// 每冲:淡出 → 门后待机(开门那帧锁死航向并画航道,36 帧前摇)→ 沿航道定速冲刺 → 硬刹。
-    /// 航向存 RolledAngles[1] 随包过线,出手不再重新瞄准;伤害窗是速度门槛
-    /// </summary>
+    /// <summary>幻影冲刺:航向存 RolledAngles[1] 随包同步,速度过阈值开接触伤害</summary>
     [VaultState((int)VDStateIndex.PhantomDash, typeof(VDStateContext))]
     public class VDPhantomDashState : VDStateBase
     {

@@ -50,7 +50,17 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             return true;
         }
 
-        //11.30 起星冕不能合成,只从彗星史莱姆身上掉
+        //彗星史莱姆照旧掉落,另可合成
+        public override void AddRecipes() {
+            CreateRecipe()
+                .AddIngredient<BlazingSunlight>(15)
+                .AddIngredient<WraithSoulEssence>(15)
+                .AddIngredient<NihilityFragments>(8)
+                .AddIngredient<ChaoticPiece>(8)
+                .AddTile(TileID.LunarCraftingStation)
+                .DisableDecraft()
+                .Register();
+        }
     }
 
     /// <summary>超新星凝胶,虚空史莱姆和彗星史莱姆掉的材料</summary>

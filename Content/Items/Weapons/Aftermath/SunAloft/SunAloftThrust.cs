@@ -79,7 +79,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
                 init = false;
                 float meleeScale = owner.HeldItem.scale;
                 owner.ApplyMeleeScale(ref meleeScale);
-                Projectile.scale = SunAloftSwing.SwingScale * meleeScale;
+                Projectile.scale = SunAloft.SwingScale * meleeScale;
                 CEUtils.PlaySound("sf_use", 1.2f, owner.Center, 2, 0.7f * CEUtils.WeapSound);
             }
             timer++;
@@ -108,7 +108,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
             Vector2 start = Projectile.Center;
             Vector2 end = start + dir * Reach;
             CEUtils.PlaySound("sf_spear_attak", 1.1f, start, 2, 0.9f * CEUtils.WeapSound);
-            CEUtils.SetShake(start, StrikeShake, SunAloftSwing.ShakeRange);
+            CEUtils.SetShake(start, StrikeShake, SunAloft.ShakeRange);
             for (int i = 0; i < 14; i++) {
                 Vector2 pos = start + dir * Main.rand.NextFloat(40f, Reach);
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(pos, dir.RotatedByRandom(0.12f) * Main.rand.NextFloat(10f, 22f), Glow, Main.rand.NextFloat(0.05f, 0.09f)).Configure(false, 12, new Vector2(2.6f, 0.5f), true);
@@ -145,7 +145,8 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             if (Day)
-                target.AddBuff(ModContent.BuffType<FlareBurn>(), SunAloftSwing.FlareBurnFrames);
+                target.AddBuff(ModContent.BuffType<FlareBurn>(), SunAloft.FlareBurnFrames);
+            Projectile.NewProjectile(Projectile.GetSource_OnHit(target), target.Center, Dir, ModContent.ProjectileType<SunAloftSolarBlast>(), 0, 0f, Projectile.owner, 0f, 2f);
         }
 
         public override bool PreDraw(ref Color lightColor) {
@@ -154,7 +155,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
             Vector2 hand = Projectile.Center + Projectile.GetOwner().gfxOffY * Vector2.UnitY + dir * (Lunge * Extension - HandBack);
             float power = LancePower;
             if (power > 0f) {
-                Vector2 from = hand + dir * SunAloftSwing.BladeLength * Projectile.scale * 0.5f;
+                Vector2 from = hand + dir * SunAloft.BladeLength * Projectile.scale * 0.5f;
                 Vector2 to = Projectile.Center + dir * Reach;
                 float len = Math.Max(1f, Vector2.Distance(from, to));
                 Texture2D glow = CEUtils.getExtraTex("Glow");
@@ -167,7 +168,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
                 Main.EntitySpriteDraw(star, to - Main.screenPosition, null, (Glow with { A = 0 }) * power, rot, star.Size() / 2f, new Vector2(0.5f, 0.3f) * power, SpriteEffects.None);
             }
             bool left = dir.X < 0;
-            Vector2 origin = left ? new Vector2(tex.Width - SunAloftSwing.HoldPoint.X, SunAloftSwing.HoldPoint.Y) : SunAloftSwing.HoldPoint;
+            Vector2 origin = left ? new Vector2(tex.Width - SunAloft.HoldPoint.X, SunAloft.HoldPoint.Y) : SunAloft.HoldPoint;
             float spriteRot = Projectile.rotation + (left ? MathHelper.Pi * 0.75f : MathHelper.PiOver4);
             Main.EntitySpriteDraw(tex, hand - Main.screenPosition, null, Color.Lerp(lightColor, Color.White, 0.35f), spriteRot, origin, Projectile.scale, left ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
             return false;

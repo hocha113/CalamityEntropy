@@ -8,10 +8,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
 {
     /// <summary>
-    /// 一阶段 1 沙海大跳:沙下疾游到玩家前进方向前方 60 格外,收速抬头、沙面喷涌(策划删了预警线,这是唯一的预告),
-    /// 朝玩家高弧跃起,在空中走完抛物线后头朝下钻回沙里,入沙时朝玩家方向 120 度扇面散射 6 发毒牙;入沙后沙下掉头再跳一次,共两跳
-    /// 子阶段:0 疾游 1 一跳前摇 2 一跳腾空 3 沙下掉头 4 二跳前摇 5 二跳腾空 6 收尾
-    /// SideDir 存玩家的前进方向,LockedVelocity 存出手那一拍的弹道初速
+    /// 沙海大跳(两连跳,入沙散射毒牙);子阶段 0疾游 1一跳前摇 2一跳腾空 3掉头 4二跳前摇 5二跳腾空 6收尾
+    /// SideDir 存玩家前进方向,LockedVelocity 存弹道初速
     /// </summary>
     [VaultState((int)SandseaStateIndex.SandLeap, typeof(SandseaStateContext))]
     public class SandseaSandLeapState : SandseaStateBase
@@ -88,7 +86,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
             }
         }
 
-        /// <summary>前摇:收速、头转向弹道方向,头上那片沙面越喷越急;出手那一拍权威端定弹道</summary>
+        /// <summary>前摇蓄势并以沙面喷涌预告,出手时服务端锁定弹道</summary>
         private void RunWindup(SandseaStateContext ctx, bool second) {
             NPC npc = ctx.Npc;
             int length = second ? SandseaDirector.Leap2Windup : SandseaDirector.LeapWindup;

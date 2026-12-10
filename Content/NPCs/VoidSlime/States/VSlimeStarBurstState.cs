@@ -7,9 +7,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 辉星爆发:二阶段缩进星门静止不动,三阶段的死兆星原地发光;10 秒里一圈一圈向四周放 20 发彩虹辉星
-    /// 前 5 秒每 30 帧一圈,后 5 秒每 20 帧一圈(三阶段每 15 帧);辉星出手后慢慢加速
-    /// 公平阀:相邻两圈错开半个间隔,站位上永远有缝;离门 25 格处相邻两颗星之间约 125 像素,扣掉星体还剩约 100;最密时圈与圈的径向间距约 100 像素
+    /// 辉星爆发:二阶段化星门、三阶段原地发光,10秒内循环释放20发错位加速彩虹辉星
+    /// 相邻两圈错半格留出穿行缝(离门25格处约100px净距)
     /// </summary>
     [VaultState((int)VSlimeStateIndex.StarBurst, typeof(VSlimeStateContext))]
     public class VSlimeStarBurstState : VSlimeStateBase
@@ -39,6 +38,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             if (deathStar) {
                 ctx.BodyGlow = 0.25f + 0.15f * MathF.Sin(Timer * 0.2f);
                 ctx.Swell = 0.08f * VSlimeDirector.Progress(Timer, 0, start);
+                ctx.SuppressHitSquash = Timer < start + VSlimeDirector.BurstDuration;
             }
             else {
                 VSlimeStarRainState.PortalForm(ctx, Timer, start, end, CloseFrames);

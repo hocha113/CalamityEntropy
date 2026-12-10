@@ -215,7 +215,6 @@ namespace CalamityEntropy.Content.Items.Donator.RocketLauncher
         public override void AI() {
             if (Projectile.Distance(Main.LocalPlayer.Center) < 3200) {
                 for (int i = 0; i < 6; i++) {
-                    //PRT_Smoke timeleftmax/vd字段spawn后直赋
                     var smoke = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center - Projectile.velocity * i / 6f, CEUtils.randomPointInCircle(0.5f), Color.Yellow, Main.rand.NextFloat(0.04f, 0.06f));
                     smoke.timeleftmax = 16;
                     smoke.Lifetime = 16;

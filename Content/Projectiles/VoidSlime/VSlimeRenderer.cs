@@ -1,4 +1,5 @@
-﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
+﻿using CalamityEntropy.Assets.Register;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
@@ -9,7 +10,7 @@ using VSlimeVfx = CalamityEntropy.Content.NPCs.VoidSlime.VSlimeVfx;
 
 namespace CalamityEntropy.Content.Projectiles.VoidSlime
 {
-    /// <summary>一条预警线或射线:起止点、半宽、强度、色相偏移;Beam 为真走射线 pass,否则走预警线 pass</summary>
+    /// <summary>预警线或射线数据(Beam为true走射线pass)</summary>
     public struct VSlimeLine
     {
         public Vector2 Start;
@@ -21,45 +22,46 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public bool Beam;
     }
 
-    /// <summary>
-    /// 合批绘制的弹幕基类:自己的 PreDraw 不画,由 VSlimeRenderer 统一开批次后分阶段调用
-    /// 阶段顺序:着色器线(预警线与射线)→ 拖尾三角条 → 加法光层 → 默认批次的实体
-    /// </summary>
+    /// <summary>合批弹幕基类(VSlimeRenderer按星系/射线/黑束/拖尾/光层/实体分批绘制)</summary>
     public abstract class VSlimeBatchedProjectile : VSlimeHostileProjectile
     {
         public override bool PreDraw(ref Color lightColor) => false;
 
-        /// <summary>往 VSlimeTrail 里加三角条,不直接画</summary>
+        /// <summary>追加拖尾三角条(不直接绘制)</summary>
         internal virtual void AddTrail() {
         }
 
-        /// <summary>批次是 Deferred + Additive,颜色用 GodDraw.Add</summary>
+        /// <summary>Deferred+Additive光层(颜色用GodDraw.Add)</summary>
         internal virtual void DrawLight(SpriteBatch sb) {
         }
 
-        /// <summary>批次是 Deferred + AlphaBlend</summary>
+        /// <summary>Deferred+AlphaBlend实体层</summary>
         internal virtual void DrawSolid(SpriteBatch sb) {
         }
 
-        /// <summary>本帧要画的预警线或射线,没有返回 false</summary>
+        /// <summary>提供本帧预警线或射线(无则false)</summary>
         internal virtual bool GetLine(out VSlimeLine line) {
             line = default;
             return false;
         }
 
-        /// <summary>为真时进星系批次:Deferred + AlphaBlend + VSlimeGalaxy 着色器,颜色是编码过的参数</summary>
+        /// <summary>登记黑芯射线(不直接绘制)</summary>
+        internal virtual void QueueDarkBeam() {
+        }
+
+        /// <summary>true时进入VSlimeGalaxy星系批次</summary>
         internal virtual bool DrawsGalaxy => false;
 
         internal virtual void DrawGalaxy(SpriteBatch sb) {
         }
 
-        /// <summary>离屏幕多远还要收进批次,长条和远处出生的弹幕调大</summary>
+        /// <summary>屏幕裁剪外扩边距(px)</summary>
         internal virtual float CullMargin => 400f;
     }
 
     /// <summary>
-    /// 拖尾合批:所有弹幕的渐细三角条拼进两个三角列表(柔光线一张、彩虹缎带一张),各一次 DrawUserPrimitives 画完
-    /// 顶点是屏幕像素坐标,批次矩阵负责缩放;调用前须在 Immediate 批次里
+    /// 拖尾合批(柔光线与彩虹缎带各一次DrawUserPrimitives)
+    /// 顶点为屏幕像素坐标,调用前须处于Immediate批次
     /// </summary>
     internal static class VSlimeTrail
     {
@@ -77,7 +79,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
 
         public static bool Pending => softCount >= 3 || ribbonCount >= 3;
 
-        /// <summary>头是弹幕中心,往后接 oldPos 里非零的点,最多 max 个,返回点数</summary>
+        /// <summary>收集中心与非零oldPos(最多max个)</summary>
         public static int Gather(Projectile p, int max) {
             n = 0;
             pts[n++] = p.Center;
@@ -91,7 +93,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             return n;
         }
 
-        /// <summary>颜色从头到尾在两色间渐变并淡出</summary>
+        /// <summary>两色渐变淡出拖尾</summary>
         public static void AddLerp(float width, Color head, Color tail, float intensity) {
             if (n < 2) {
                 return;
@@ -103,7 +105,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Emit(width, ref soft, ref softCount, false);
         }
 
-        /// <summary>颜色沿尾巴扫过一段色相并淡出,whiten 是掺白的比例</summary>
+        /// <summary>彩虹渐变淡出拖尾(whiten为掺白比例)</summary>
         public static void AddRainbow(float width, float hue, float span, float intensity, float whiten = 0.25f) {
             if (n < 2) {
                 return;
@@ -116,7 +118,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Emit(width, ref soft, ref softCount, false);
         }
 
-        /// <summary>彩虹缎带:贴图是原版彩虹魔杖那条竖向色带,色带横跨缎带宽度</summary>
+        /// <summary>彩虹魔杖色带拖尾</summary>
         public static void AddRibbon(float width, float intensity) {
             if (n < 2) {
                 return;
@@ -130,7 +132,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
 
         private static float Frac(float v) => v - MathF.Floor(v);
 
-        /// <summary>折线转三角列表:每个点按前后两点求法线,宽度从头到尾线性收到 0</summary>
+        /// <summary>折线展开为头宽尾尖三角列表</summary>
         private static void Emit(float width, ref ColoredVertex[] buffer, ref int count, bool swapUv) {
             int need = count + (n - 1) * 6;
             if (buffer.Length < need) {
@@ -180,11 +182,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         }
     }
 
-    /// <summary>
-    /// 虚空史莱姆同屏上百发的弹幕集中画:辉星、星云箭矢、彗星、射线、被吸入的史莱姆、尾杀的星系等
-    /// 物块画完后开固定的几个批次,每帧的切换次数不随弹幕数量增加;射线与预警线一条一条设 uniform,数量只有几十
-    /// 星系最先画,压在其余弹幕底下
-    /// </summary>
+    /// <summary>虚空史莱姆弹幕合批绘制(PostDrawTiles固定批次,星系最先)</summary>
     public class VSlimeRenderer : ModSystem
     {
         private static readonly List<VSlimeBatchedProjectile> items = new();
@@ -196,6 +194,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         private static Asset<Texture2D> galaxyNoise;
         private static Asset<Texture2D> ribbonTex;
         private static bool anyGalaxy;
+        private const float DarkBeamSeed = 0.61f; //同屏黑芯射线共用湍流种子
 
         public override void PostDrawTiles() {
             if (Main.dedServ) {
@@ -215,10 +214,18 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                     DrawLines(sb, matrix);
                 }
                 foreach (VSlimeBatchedProjectile p in items) {
+                    p.QueueDarkBeam();
+                }
+                if (VSlimeDarkBeam.Pending) {
+                    sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, matrix);
+                    VSlimeDarkBeam.Flush(DarkBeamSeed);
+                    sb.End();
+                }
+                foreach (VSlimeBatchedProjectile p in items) {
                     p.AddTrail();
                 }
                 if (VSlimeTrail.Pending) {
-                    //彩虹枪身后那条竖向色带(251 号 RainbowBack),横着铺满缎带的宽度
+                    //彩虹枪竖向色带(RainbowBack)
                     ribbonTex ??= ModContent.Request<Texture2D>("Terraria/Images/Projectile_" + Terraria.ID.ProjectileID.RainbowBack, AssetRequestMode.ImmediateLoad);
                     sb.Begin(SpriteSortMode.Immediate, BlendState.Additive, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone, null, matrix);
                     VSlimeTrail.Flush(GodDraw.SoftLine, ribbonTex.Value);
@@ -237,6 +244,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
             finally {
                 VSlimeTrail.Clear();
+                VSlimeDarkBeam.Clear();
                 items.Clear();
                 warns.Clear();
                 beams.Clear();
@@ -265,7 +273,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
         }
 
-        /// <summary>全部星系一个 Deferred 批次;噪声绑 s1,End 时才真正落笔,所以在 End 之前绑;着色器缺失时不画</summary>
+        /// <summary>单批次绘制全部星系(End前绑s1噪声,缺着色器跳过)</summary>
         private static void DrawGalaxies(SpriteBatch sb, Matrix matrix) {
             galaxyEffect ??= ModContent.Request<Effect>("CalamityEntropy/Assets/Effects/VSlimeGalaxy", AssetRequestMode.ImmediateLoad);
             galaxyNoise ??= ModContent.Request<Texture2D>("CalamityEntropy/Content/NPCs/SunMoonGods/Sage/Fx/SageFogNoise", AssetRequestMode.ImmediateLoad);
@@ -287,7 +295,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             gd.Textures[1] = null;
         }
 
-        /// <summary>预警线与射线:同一个着色器两个 technique,每条线重设 uniform 再画;着色器缺失时退回柔光线</summary>
+        /// <summary>预警线与射线(同着色器双technique,缺着色器退回柔光线)</summary>
         private static void DrawLines(SpriteBatch sb, Matrix matrix) {
             beamEffect ??= ModContent.Request<Effect>("CalamityEntropy/Assets/Effects/VSlimeRainbowBeam", AssetRequestMode.ImmediateLoad);
             Effect fx = beamEffect.Value;
@@ -311,6 +319,41 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             fx.CurrentTechnique = fx.Techniques["Beam"];
             foreach (VSlimeLine l in beams) {
                 DrawOne(fx, l, time);
+            }
+            sb.End();
+            if (beams.Count > 0) {
+                DrawStreaks(sb, matrix, time);
+            }
+        }
+
+        private const float StreakWidth = 1.2f; //流光宽度倍率
+        private const float CoreWidth = 0.42f;
+        private const float StreakRepeat = 520f; //重复长(px)
+        private const float CoreRepeat = 380f;
+        private const float StreakScroll = 2f; //滚速
+        private const float CoreScroll = 3f;
+        private static readonly Vector2[] streakPts = new Vector2[2];
+
+        /// <summary>射线顶层双流光(LinearWrap背衬彩虹+反向白芯)</summary>
+        private static void DrawStreaks(SpriteBatch sb, Matrix matrix, float time) {
+            Texture2D backing = CEExtraAssets.MegaStreakBacking2 ?? GodDraw.SoftLine;
+            Texture2D core = CEExtraAssets.EternityStreak ?? GodDraw.SoftLine;
+            sb.Begin(SpriteSortMode.Immediate, BlendState.Additive, SamplerState.LinearWrap, DepthStencilState.None, RasterizerState.CullNone, null, matrix);
+            foreach (VSlimeLine l in beams) {
+                float length = Vector2.Distance(l.Start, l.End);
+                if (length < 2f) {
+                    continue;
+                }
+                streakPts[0] = l.Start;
+                streakPts[1] = l.End;
+                float k = MathHelper.Clamp(l.Intensity, 0f, 1f);
+                float hue = l.Hue + time * 0.2f;
+                Color tint = Main.hslToRgb(hue - MathF.Floor(hue), 1f, 0.65f);
+                float half = l.HalfWidth;
+                float u = time * StreakScroll;
+                GodDraw.Strip(backing, streakPts, _ => half * StreakWidth, _ => GodDraw.Add(tint, 0.45f * k), -u, length / StreakRepeat - u);
+                float c = time * CoreScroll;
+                GodDraw.Strip(core, streakPts, _ => half * CoreWidth, _ => GodDraw.Add(Color.White, 0.6f * k), c, length / CoreRepeat + c);
             }
             sb.End();
         }

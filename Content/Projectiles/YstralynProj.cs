@@ -68,8 +68,7 @@ namespace CalamityEntropy.Content.Projectiles
             CEUtils.PlaySound("ystn_hit", Main.rand.NextFloat(0.86f, 1.2f), target.Center, 3, 0.76f);
             for (int ii = 0; ii < 4; ii++) {
                 for (int i = 0; i < (Projectile.IsEmpowered() ? 6 : 1); i++) {
-                    //AbyssalLine旧版粒子系统 spawn,现走BasePRT,参数照抄
-                    var __prt = PRTLoader.NewParticle<PRT_AbyssalLine>(target.Center, Vector2.Zero, Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());  //AbyssalLine带lifetime的Configure是CalamityPorts签名
+                    var __prt = PRTLoader.NewParticle<PRT_AbyssalLine>(target.Center, Vector2.Zero, Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
                     __prt.lx = 1.2f;
                     __prt.xadd = 1.2f;
                 }

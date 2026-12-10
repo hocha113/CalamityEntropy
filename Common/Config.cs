@@ -24,15 +24,15 @@ namespace CalamityEntropy.Common
         [DefaultValue(true)]
         public bool ItemAdditionalInfo { get; set; }
 
-        /// <summary>聊天文字特效开关(自研,替代原灾厄客户端配置 TextEffects),TextEffectHandler 读取。</summary>
+        /// <summary>聊天文字特效开关,由 TextEffectHandler 读取</summary>
         [DefaultValue(true)]
         public bool TextEffects { get; set; }
 
-        /// <summary>稀有度名称特效开关:关掉后本模组稀有度的物品名交回原版画普通描边字。CERarityNameEffects 读取。</summary>
+        /// <summary>稀有度名称特效开关,关闭后退回原版描边字(CERarityNameEffects 读取)</summary>
         [DefaultValue(true)]
         public bool RarityNameEffects { get; set; }
 
-        /// <summary>BossChecklist 图鉴整本书接管开关:关掉后本模组条目只保留左页的动态头像,书皮与氛围交回 BossChecklist 原样。CEBossLogHook 每帧读取。</summary>
+        /// <summary>BossChecklist 图鉴外观接管开关,关闭后仅保留左页动态头像(CEBossLogHook 读取)</summary>
         [DefaultValue(true)]
         public bool BossLogTakeover { get; set; }
 
@@ -42,7 +42,7 @@ namespace CalamityEntropy.Common
         [DefaultValue(true)]
         public bool ChainsawShakeScreen { get; set; }
 
-        /// <summary>屏幕震动强度(自研,替代原灾厄客户端配置 ScreenshakePower),ScreenShaker 读取。</summary>
+        /// <summary>屏幕震动强度倍率,由 ScreenShaker 读取</summary>
         [SliderColor(224, 165, 56, 128)]
         [Range(0f, 2f)]
         [DefaultValue(1f)]
@@ -54,8 +54,6 @@ namespace CalamityEntropy.Common
         [Increment(0.05f)]
         public float EntropyMeleeWeaponSoundVolume { get; set; }
 
-        //脱离灾厄:MariviumArmorSetOnlyProvideStealthBarWhenHoldingRogueWeapons(潜行条)与
-        //CalamityTextEffectCompatibilityFix(灾厄文字特效兼容)配置项已删除
         [Header("Compatibility")]
         [DefaultValue(true)]
         public bool TileEffect { get; set; }
@@ -64,8 +62,5 @@ namespace CalamityEntropy.Common
 
         [DefaultValue(true)]
         public bool EnableLoopingSound { get; set; }
-
-        //EnableRetroLighting 已删除:它唯一的作用是给「把复古光照改回颜色」的强制逻辑开后门,
-        //那套强制已连同本项一并移除,复古/迷幻光照现在无需任何开关即可使用
     }
 }

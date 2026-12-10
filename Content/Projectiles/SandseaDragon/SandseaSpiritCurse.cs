@@ -12,12 +12,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 {
     /// <summary>
-    /// 沙漠幽魂诅咒:原版沙漠精灵灯的神灯烈焰(SpiritFlame)贴图放大成紫焰,飞到预定点或碰到玩家时炸开 7 格半径的紫色爆炸
-    /// ai[0] / ai[1] 定点模式的落点,ai[2] 模式(ModeAimed 飞向落点,ModeFree 能量球胀爆放出的不定点诅咒,飞到寿命尽头才炸)
-    /// localAI[0] 存活帧,localAI[2] 爆炸后的帧数,0 为还在飞
-    /// 诅咒本体没有伤害,伤害只在爆炸的第 4 到 12 帧;到点与到时各端同帧自判,碰到玩家只由权威端判,
-    /// 判定后把爆点写回 ai[0] / ai[1]、ai[2] 写成 ModeBlast 同步,各端在同一个点炸开
-    /// 全部图层都在默认批次里画:暗底用 A 大于 0 的颜色,发光用 A 为 0 的颜色,不切批次
+    /// 沙漠幽魂诅咒:ai[0]/ai[1]=定点落点或同步爆点,ai[2]=模式(ModeAimed/ModeFree/ModeBlast);
+    /// localAI[0]=存活帧,localAI[2]=爆炸后帧数;仅爆炸第 4..12 帧有伤害,接触引爆由服务端写回 ModeBlast 同步
     /// </summary>
     public class SandseaSpiritCurse : SandseaHostileProjectile
     {
@@ -74,7 +70,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
                 Projectile.velocity = Vector2.Zero;
                 return;
             }
-            //权威端判定引爆的包到了:挪到同步的爆点再炸
+            //服务端同步引爆
             if (Projectile.ai[2] == ModeBlast) {
                 Projectile.Center = new Vector2(Projectile.ai[0], Projectile.ai[1]);
                 Detonate();

@@ -301,7 +301,6 @@ namespace CalamityEntropy.Content.Items.Atbm
         }
         public override void OnKill(int timeLeft) {
             for (int i = 0; i < 12; i++) {
-                //PRT_EMediumSmoke timeleftmax/vd字段spawn后直赋
                 PRTLoader.NewParticle<PRT_EMediumSmoke>(Projectile.Center + CEUtils.randomPointInCircle(12 * Projectile.scale), CEUtils.randomPointInCircle(12 * Projectile.scale), Color.Lerp(new Color(255, 255, 0), Color.White, (float)Main.rand.NextDouble()), Main.rand.NextFloat(0.8f, 1f) * Projectile.scale).Configure(1, true, PRTDrawModeEnum.AlphaBlend, CEUtils.randomRot(), 70);
             }
             foreach (var s in segs) {

@@ -36,7 +36,7 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
         public const int SoloLevel = 15;
         /// <summary>无灾厄时一切进度门都视为已解锁</summary>
         public static bool FixedStats => !CERef.Has;
-        /// <summary>装灾厄走 3.33 的 16 段细档阶梯,无灾厄固定 SoloLevel</summary>
+        /// <summary>装灾厄按灾厄进度16档成长,无灾厄固定 SoloLevel</summary>
         public static int GetLevel() {
             if (FixedStats) {
                 return SoloLevel;
@@ -180,7 +180,7 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
                     .Register();
                 return;
             }
-            // 2026-08-31 平衡案:配方=血雨弓+消逝符石,虚空井合成
+            //无灾厄替代配方
             CreateRecipe()
                 .AddIngredient(ItemID.BloodRainBow)
                 .AddIngredient(ModContent.ItemType<FadingRunestone>())
@@ -310,7 +310,6 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
                         if (proj.ai[0] > 2) {
                             proj.ai[0] = 0;
                         }
-                        //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
                         PRTLoader.NewParticle<PRT_PulseRing>(proj.Center, Vector2.Zero, Color.Crimson, 0.1f).Configure(0.4f, 18);
                         CEUtils.SyncProj(proj.whoAmI);
                         for (float i = 0; i <= 1f; i += 0.1f)
@@ -440,7 +439,7 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
             Vector2 p2 = Projectile.Center - Projectile.rotation.ToRotationVector2() * 30 * Projectile.scale - Projectile.rotation.ToRotationVector2().RotatedBy(MathHelper.PiOver2) * 66 * Projectile.scale;
 
             if (trail1 == null) {
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
+                //先设 maxLength 再 Configure
                 trail1 = PRTLoader.NewParticle<PRT_TrailParticle>(p1, Vector2.Zero, new Color(180, 0, 0), 0.6f);
                 trail1.maxLength = 19;
                 trail1.Configure(1, true, PRTDrawModeEnum.AdditiveBlend);
@@ -503,7 +502,7 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
 
     public class DustCarverArrorGProj : GlobalProjectile
     {
-        //箭矢贴图与拖尾用 Asset,加载期由 VaultLoaden 赋值,仅绘制路径读取
+        //VaultLoaden 加载的箭矢贴图
         [VaultLoaden("CalamityEntropy/Assets/Extra/DustArrow")]
         internal static Asset<Texture2D> DustArrowTex;
         public override bool InstancePerEntity => true;
@@ -583,7 +582,6 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
                     float prog = Main.rand.NextFloat();
                     Color clr = new Color(255, 24, 24);
                     var vel = projectile.velocity.normalize().RotatedBy(0.25f * prog * (Main.rand.NextBool() ? 1 : -1)) * 64 * (1.2f - prog) * Main.rand.NextFloat(0.2f, 1);
-                    //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                     var hs = PRTLoader.NewParticle<PRT_HeavenfallStar2>(target.Center, vel, clr, (1.2f - prog) * 1.2f);
                     hs.drawScale = new Vector2(0.4f, 1);
                     hs.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, vel.ToRotation(), 24);

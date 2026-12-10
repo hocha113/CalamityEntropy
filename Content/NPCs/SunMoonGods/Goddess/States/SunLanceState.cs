@@ -7,11 +7,7 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
-    /// <summary>
-    /// 空灵长枪一,对应原版 case 4:悬在玩家头顶 350,每 4 帧在玩家外 450 处放一支长枪,共 30 支
-    /// 方位在 10 个方向里轮转,总从玩家运动方向的背面出生,瞄准玩家速度 90 帧后的位置;长枪定 60 帧后以 48 飞出
-    /// 多人时照原版轮流给其他玩家各放一支
-    /// </summary>
+    /// <summary>空灵长枪一(环绕玩家每4帧放30支预判长枪,收尾随机8方向摆16支平行长枪排)</summary>
     [VaultState((int)SunStateIndex.Lance, typeof(SunStateContext))]
     public class SunLanceState : SunStateBase
     {
@@ -48,7 +44,31 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                     }
                 }
             }
-            return Timer >= emit + SunDirector.LanceTail(ctx.Phase) ? EndAttack(ctx) : null;
+            if (At(emit)) {
+                if (IsServer) {
+                    ctx.LockedAngle = MathHelper.TwoPi * Main.rand.Next(SunDirector.LanceRowDirections) / SunDirector.LanceRowDirections;
+                    SpawnRow(ctx, ctx.LockedAngle);
+                    MarkNetUpdate(ctx);
+                }
+                SunVfx.Sound(SoundID.Item162 with { Pitch = 0.25f }, ctx.Target.Center);
+                ctx.HaloPulse = Math.Max(ctx.HaloPulse, 0.6f);
+            }
+            int end = Math.Max(emit + SunDirector.LanceTail(ctx.Phase), emit + SunDirector.LanceTelegraphFrames + 6);
+            return Timer >= end ? EndAttack(ctx) : null;
+        }
+
+        /// <summary>在玩家指定方向40格外生成16支平行长枪排</summary>
+        private static void SpawnRow(SunStateContext ctx, float angle) {
+            Vector2 dir = angle.ToRotationVector2();
+            Vector2 normal = dir.RotatedBy(MathHelper.PiOver2);
+            Vector2 rowCenter = ctx.Target.Center + dir * SunDirector.LanceRowDistance;
+            int count = SunDirector.LanceRowCount;
+            float spacing = SunDirector.LanceRowLength / (count - 1);
+            float aim = (-dir).ToRotation();
+            for (int i = 0; i < count; i++) {
+                Vector2 pos = rowCenter + normal * (i - (count - 1) * 0.5f) * spacing;
+                Shoot<SunGoddessLance>(ctx, pos, Vector2.Zero, SunDirector.DmgLance, aim, i / (float)(count - 1));
+            }
         }
 
         private static void RingLance(SunStateContext ctx, Player player, int k, float hue) {
@@ -69,7 +89,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 }
                 spawn = center - Vector2.Normalize(away) * dist;
             }
-            Shoot<SunGoddessLance>(ctx, spawn, Vector2.Zero, SunDirector.DmgProj, (aimAt - spawn).ToRotation(), hue);
+            Shoot<SunGoddessLance>(ctx, spawn, Vector2.Zero, SunDirector.DmgLance, (aimAt - spawn).ToRotation(), hue);
         }
     }
 }

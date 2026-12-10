@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>基准角原各端各抽,现在收归权威端随 ExtraAI 过线,0.5° 自转各端都跑</summary>
+    /// <summary>一阶段绕细胞盘旋:服务端定环射基准角并同步,双端逐帧自转 0.5°</summary>
     [VaultState((int)NihilityStateIndex.P1Circle, typeof(NihilityStateContext))]
     public class NihilityP1CircleState : NihilityStateBase
     {

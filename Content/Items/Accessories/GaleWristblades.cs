@@ -11,7 +11,7 @@ namespace CalamityEntropy.Content.Items.Accessories
     {
         public static int BaseDamage = 12;
         public static float MoveSpeed = 0.04f;
-        // 内置冷却 0.5 秒(rogue-weapons.md §三)
+        //内置冷却(帧,0.5秒)
         public const int BladeCooldown = 30;
         public override void SetDefaults() {
             Item.width = 38;
@@ -25,7 +25,6 @@ namespace CalamityEntropy.Content.Items.Accessories
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
             player.Entropy().addEquip(ID, !hideVisual);
-            // 新效果:移速加成 + 暴击放出追踪风刃(潜行体系退役)
             player.Entropy().moveSpeed += MoveSpeed;
             player.GetModPlayer<GaleWristbladesPlayer>().equipped = true;
         }
@@ -48,7 +47,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
     }
 
-    /// <summary>疾风腕刃触发器:暴击时放出一对追踪风刃,内置冷却 0.5 秒。</summary>
+    /// <summary>疾风腕刃触发器,暴击放出一对追踪风刃(0.5秒内置CD)</summary>
     public class GaleWristbladesPlayer : ModPlayer
     {
         public bool equipped;
@@ -65,7 +64,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone) {
-            // 风刃自身命中不再触发,避免连锁
+            //风刃自身命中不再触发,防连锁
             if (proj.ModProjectile is GaleWindBlade)
                 return;
             TrySpawnBlades(target, hit);
@@ -86,7 +85,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
     }
 
-    /// <summary>追踪风刃:疾风腕刃暴击触发的弹幕。</summary>
+    /// <summary>疾风腕刃暴击触发的追踪风刃</summary>
     public class GaleWindBlade : ModProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;
@@ -107,7 +106,7 @@ namespace CalamityEntropy.Content.Items.Accessories
             CEUtils.PlaySound("ofhit", Main.rand.NextFloat(1.2f, 1.4f), target.Center, 4, 0.4f);
         }
         public override bool PreDraw(ref Color lightColor) {
-            // 风刃视觉:两层加算条带沿速度方向拉伸
+            //两层加算条带沿速度方向拉伸
             Texture2D streak = CEExtraAssets.Streak2;
             Main.spriteBatch.UseBlendState(BlendState.Additive);
             Vector2 scale = new Vector2(Projectile.velocity.Length() * 3.2f / streak.Width, 14f / streak.Height);

@@ -60,7 +60,6 @@ namespace CalamityEntropy.Content.Projectiles
                 shotCounter += player.GetTotalAttackSpeed(Projectile.DamageType);
                 if (shotCounter < maxChargeTime) {
                     for (int l = 0; l < 1 + 30 * ((float)shotCounter / maxChargeTime); l++) {
-                        //TargetPos/followOwner旧初始化器字段,Configure只管opacity和AdditiveBlend分桶
                         var glowSpark = PRTLoader.NewParticle<PRT_GlowSparkDirecting>(
                             Projectile.Center + Projectile.rotation.ToRotationVector2() * 16 + CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(60, 120),
                             Vector2.Zero,
@@ -129,7 +128,6 @@ namespace CalamityEntropy.Content.Projectiles
                 float c = steamTime / 10f;
                 Vector2 steamCenter = Projectile.Center + new Vector2(38, 24).RotatedBy(Projectile.rotation) * Projectile.scale;
                 float rot = Projectile.rotation;
-                //蒸汽烟旧对象初始化器拆成字段+Configure,SetProperty在Configure前先跑,顺序别反
                 for (int i = 0; i < 16; i++) {
                     var p = PRTLoader.NewParticle<PRT_Smoke>(steamCenter + rot.ToRotationVector2() * (20 * (i / 16f)), rot.ToRotationVector2().RotatedByRandom(0.16f) * 20, Color.White * 0.42f * c, 0.018f);
                     p.timeleftmax = 16;

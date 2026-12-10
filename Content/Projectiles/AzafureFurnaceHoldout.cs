@@ -95,7 +95,6 @@ namespace CalamityEntropy.Content.Projectiles
             if (Projectile.ai[0] >= maxTime) {
                 lightColor = Color.Lerp(Color.White, Color.Red, 0.5f + (float)Math.Cos(counter * 0.16f) * 0.5f);
                 if (Main.rand.NextBool(8)) {
-                    //EMediumSmoke holdout蒸汽,Configure尾参+PRT/EParticle系
                     PRTLoader.NewParticle<PRT_EMediumSmoke>(Projectile.Center + Projectile.velocity.SafeNormalize(Vector2.Zero) * 64 * Projectile.scale, new Vector2(Main.rand.NextFloat(-6, 6), Main.rand.NextFloat(-2, -6)), Color.Lerp(new Color(255, 255, 0), Color.White, (float)Main.rand.NextDouble()), Main.rand.NextFloat(0.8f, 1.4f)).Configure(1, true, PRTDrawModeEnum.AlphaBlend, CEUtils.randomRot());
                 }
             }
@@ -117,7 +116,6 @@ namespace CalamityEntropy.Content.Projectiles
                     for (int i = 0; i < 36; i++) {
                         a += MathHelper.ToRadians(10);
                         Dust.NewDust(Projectile.Center + Projectile.velocity.SafeNormalize(Vector2.Zero) * 60 * Projectile.scale, 1, 1, DustID.Smoke, a.ToRotationVector2().X * 0.4f, a.ToRotationVector2().Y * 0.4f);
-                        //ULineParticle furnace/lunar holdout装饰线,旧EParticle ULine
                         var __prt2 = PRTLoader.NewParticle<PRT_ULineParticle>(Projectile.Center + Projectile.velocity.SafeNormalize(Vector2.Zero) * 64 * Projectile.scale, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(7, 16), Color.Lerp(Color.White, Color.Red, Main.rand.NextFloat(0, 1)), 1).Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0);
                         __prt2.spd = 0.064f;
                         __prt2.w2 = 0.85f;

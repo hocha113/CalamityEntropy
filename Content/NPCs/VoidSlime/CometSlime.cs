@@ -18,29 +18,21 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.NPCs.VoidSlime
 {
     /// <summary>
-    /// 彗星史莱姆:击败虚空驱逐舰、太阳女神、星月贤者三者之后,在太空层低概率刷新;飞行、无视物块,上下轻轻浮动,朝离玩家近的那一侧缓缓横飞
-    /// 没受过伤时不攻击;挨打后转向玩家慢慢飞,每 4 秒朝玩家放 3 发白色圣剑(裂天剑弹幕的白色版,速度同鸟妖羽毛)
-    /// 血量 2 万 / 4 万 / 6 万、接触 180 / 360 / 540 都是原版专家 ×2、大师 ×3 的自然结果;0 防御,不吃击退
-    /// 接触与圣剑命中都给 3 秒烈阳灼烧,不随难度变;免疫常见的持续伤害类减益
-    /// ai[1] 攻击计时,各端同算,权威端开火时校正
+    /// 太空层稀有敌怪,受击后追击并每4秒齐射3发白色圣剑,命中附3秒烈阳灼烧
+    /// ai[1]为攻击计时,各端同算,服务端开火时同步校正
     /// </summary>
     public class CometSlime : ModNPC
     {
-        /// <summary>相对原版刷怪池的权重,约原版太空怪的二十分之一</summary>
-        public const float SpawnWeight = 0.05f;
-        public const int LifeBase = 20000;
-        public const int ContactBase = 180;
-        /// <summary>圣剑弹幕的基础伤害,命中时原版乘 2 再乘难度倍率,得 130 / 260 / 390</summary>
-        public const int SwordBase = 65;
-        public const int BurnFrames = 180;
-        /// <summary>开火间隔 4 秒,开火前 30 帧亮起来预告</summary>
-        public const int FireInterval = 240;
-        public const int FireTell = 30;
+        public const float SpawnWeight = 0.05f; //太空刷怪权重
+        public const int LifeBase = 20000; //2万/4万/6万
+        public const int ContactBase = 180; //180/360/540
+        public const int SwordBase = 65; //弹幕基础伤害,实际130/260/390
+        public const int BurnFrames = 180; //烈阳灼烧时长(帧)
+        public const int FireInterval = 240; //开火间隔(帧)
+        public const int FireTell = 30; //开火前发光预警(帧)
         public const int SwordCount = 3;
-        public const float SwordSpread = 0.2f;
-        /// <summary>鸟妖羽毛的出手速度是 6</summary>
-        public const float SwordSpeed = 6f;
-        /// <summary>没受伤时横飞的速度、受伤后追玩家的速度、上下浮动的幅度与频率</summary>
+        public const float SwordSpread = 0.2f; //弧度
+        public const float SwordSpeed = 6f; //px/帧
         private const float DriftSpeed = 1.5f;
         private const float ChaseSpeed = 2.6f;
         private const float BobSpeed = 0.6f;
@@ -137,7 +129,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             Lighting.AddLight(NPC.Center, 0.35f, 0.5f, 0.8f);
         }
 
-        /// <summary>三发圣剑一支瞄准玩家、两支左右偏开;只在权威端生成,开火声由弹幕出生时各端自己播</summary>
+        /// <summary>扇形齐射三发圣剑(仅服务端生成,音效由弹幕出生时各端播放)</summary>
         private void Fire(Player target) {
             if (Main.netMode == NetmodeID.MultiplayerClient) {
                 return;
@@ -159,7 +151,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             }
         }
 
-        /// <summary>纯能量的凝胶:身后一道蓝白彗尾,底下一层柔光,本体按白色混一点环境光;开火前 30 帧越来越亮</summary>
+        /// <summary>绘制蓝白彗尾、柔光、本体与开火前30帧渐亮预警</summary>
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
             Texture2D tex = TextureAssets.Npc[Type].Value;
             Rectangle frame = NPC.frame;

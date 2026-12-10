@@ -87,7 +87,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             else {
                 Projectile.pushByOther(3f);
                 if (CEUtils.getDistance(Projectile.Center, target.Center) < 300 && Delay <= 0) {
-                    //PRT_DOracleSlash centerColor/widthMult spawn后赋,Configure只管Additive和rotation
                     var p = PRTLoader.NewParticle<PRT_DOracleSlash>(target.Center + (Projectile.Center - target.Center).normalize() * 80, Vector2.Zero, Color.Pink, 140);
                     p.centerColor = Color.White;
                     p.widthMult = 0.4f;

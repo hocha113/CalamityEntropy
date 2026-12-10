@@ -1,11 +1,11 @@
 ﻿using CalamityEntropy.Content.Items.Ammo;
-using CalamityEntropy.Content.Particles.CalamityPorts;
-using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
+using Terraria.Graphics.Renderers;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Armor.Interstellar
@@ -31,6 +31,12 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
         public static readonly Color Body = new(150, 70, 255);
         public static readonly Color Bright = new(212, 150, 255);
         public static readonly Color Core = new(246, 226, 255);
+        //命中斩光,原版泰拉刃的绿换成紫;A 是粒子自带的加色比例
+        public const float SlashLife = 30f;             //帧
+        public static readonly Vector2 SlashScale = new(3f, 0.5f);
+        public static readonly Color SlashOuter = new(0.62f, 0.3f, 1f, 0.5f);
+        public static readonly Color SlashSweep = new(0.78f, 0.46f, 1f, 0.5f);
+        public static readonly Color SlashCore = new(0.7f, 0.36f, 1f, 1f);
         private static readonly SoundStyle HitSound = new SoundStyle("CalamityEntropy/Assets/Sounds/crystalsound", 1, 3) with { Volume = 0.25f, Pitch = 0.6f, PitchVariance = 0.25f, MaxInstances = 3, SoundLimitBehavior = SoundLimitBehavior.IgnoreNew };
         #endregion
 
@@ -104,14 +110,48 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
             return best;
         }
 
+        //命中斩光照原版泰拉刃 Spawn_TerraBlade:外层十字、两道横扫、内层十字加成对的光尘,换成星际紫
         protected override void ImpactFX(Vector2 at, Vector2 forward, bool onTile) {
             SoundEngine.PlaySound(HitSound, at);
-            PRTLoader.NewParticle<PRT_SparkleCal>(at, Vector2.Zero, Color.White, 0.7f).Configure(Bright, 12, 0f, 2.2f);
-            for (int i = 0; i < 6; i++) {
-                Vector2 dir = (-forward).RotatedBy(Main.rand.NextFloat(-1.2f, 1.2f));
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(at, dir * Main.rand.NextFloat(3f, 8f), i % 2 == 0 ? Color.White : Bright, Main.rand.NextFloat(0.012f, 0.018f))
-                    .Configure(false, Main.rand.Next(9, 14), new Vector2(0.3f, 1.4f));
+            float axis = forward.ToRotation() + MathHelper.PiOver2;
+            for (int i = 0; i < 4; i++) {
+                Vector2 arm = (MathHelper.PiOver2 * i + axis).ToRotationVector2() * 4f;
+                bool major = i % 2 == 1;
+                AddSlash(at, arm.ToRotation(), SlashScale * 1.1f * (major ? 1.5f : 1f), -arm * 0.2f * (major ? 2f : 1f), SlashOuter, 0.35f);
             }
+            for (int s = -1; s <= 1; s += 2) {
+                Vector2 arm = (MathHelper.PiOver2 * s + axis).ToRotationVector2() * 2f;
+                AddSlash(at, arm.ToRotation(), SlashScale * 1.1f, arm.RotatedBy(MathHelper.PiOver2) * 0.5f, SlashSweep, 0.35f);
+            }
+            for (int i = 0; i < 4; i++) {
+                Vector2 arm = (MathHelper.PiOver2 * i + axis).ToRotationVector2() * 4f;
+                bool major = i % 2 == 1;
+                AddSlash(at, arm.ToRotation(), SlashScale * 0.7f * (major ? 1.5f : 1f), arm * 0.2f * (major ? 2f : 1f), SlashCore, 0f);
+                Dust small = Dust.NewDustPerfect(at, DustID.PurpleTorch, arm.RotatedBy(Main.rand.NextFloatDirection() * MathHelper.TwoPi * 0.025f) * Main.rand.NextFloat());
+                small.noGravity = true;
+                small.scale = 0.8f;
+                Dust large = Dust.NewDustPerfect(at, DustID.PurpleTorch, -arm.RotatedBy(Main.rand.NextFloatDirection() * MathHelper.TwoPi * 0.025f) * Main.rand.NextFloat());
+                large.noGravity = true;
+                large.scale = 1.4f;
+            }
+        }
+
+        private static void AddSlash(Vector2 at, float rotation, Vector2 scale, Vector2 velocity, Color tint, float additive) {
+            PrettySparkleParticle sparkle = new PrettySparkleParticle();
+            sparkle.ColorTint = tint;
+            sparkle.LocalPosition = at;
+            sparkle.Rotation = rotation;
+            sparkle.Scale = scale;
+            sparkle.FadeInNormalizedTime = 5E-06f;
+            sparkle.FadeOutNormalizedTime = 0.95f;
+            sparkle.TimeToLive = SlashLife;
+            sparkle.FadeOutEnd = SlashLife;
+            sparkle.FadeInEnd = SlashLife / 2f;
+            sparkle.FadeOutStart = SlashLife / 2f;
+            sparkle.AdditiveAmount = additive;
+            sparkle.Velocity = velocity;
+            sparkle.DrawVerticalAxis = false;
+            Main.ParticleSystem_World_OverPlayers.Add(sparkle);
         }
 
         protected override void DrawBody(Color lightColor, float opacity) {

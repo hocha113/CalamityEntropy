@@ -1,4 +1,6 @@
+using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault;
+using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
@@ -24,14 +26,14 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
         public const float StateRaining = 0f;           //ai[0] 下雨
         public const float StateDissipating = 1f;       //ai[0] 消散
 
-        //云体与雨幕,策划给 24×10 格的云、18 格的雨
+        //云体(24×10格)与雨幕(18格)
         public const int FrameWidth = 384;              //云图宽,像素
         public const int FrameHeight = 160;             //云图单帧高,像素
         public const int FrameCount = 4;                //云图竖排帧数
         public const int FrameTicks = 10;               //每帧停留,帧
         public const float RainWidth = 288f;            //雨幕宽,像素
         public const float RainLineY = 64f;             //雨线在云心下方多远,像素,落在云底垂包里
-        public const float RainLineJitter = 6f;         //雨线上下抖动,像素
+        public const float RainLineJitter = 14f;        //雨线上下抖动,像素
         public const float MouseBelowRainLine = 24f;    //鼠标在雨线下方多远,像素;云悬在鼠标上方
         public const int HitboxSize = 64;               //屏幕裁剪的占位框,像素,不打人
 
@@ -39,8 +41,10 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
         public const float DropsPerSecond = 36f;        //每秒雨滴数
         public const float DropsPerFrame = DropsPerSecond / 60f;    //按 60 帧每秒折算
         public const float DropSpeed = 11f;             //雨滴落速,像素/帧
-        public const float DropSpeedJitter = 1f;        //落速随机幅度,像素/帧
-        public const float GoldenStep = 0.618034f;      //横向落点的黄金分割步长,雨不扎堆
+        public const float DropSpeedJitter = 2.5f;      //落速随机幅度,像素/帧
+        public const float RateJitterMin = 0.35f;       //每帧出雨量乘的随机系数,均值为 1,雨一阵密一阵疏
+        public const float RateJitterMax = 1.65f;
+        public const float DropSlant = 0.35f;           //雨滴横向随机初速,像素/帧
         public const float DriftInherit = 0.3f;         //雨滴继承云横移的比例
         public const float DriftMax = 4f;               //雨滴横向速度上限,像素/帧
         public const int RainDelay = 8;                 //成形后多少帧开始下雨
@@ -78,6 +82,19 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
         public const float BoltSparkScale = 0.6f;       //电火花缩放
         public const float ThunderVolume = 0.3f;        //雷声音量 0-1
         public const int ThunderInstances = 2;          //雷声同时实例上限
+
+        //云下雾气:淡白烟团慢慢往下沉开,不遮视野
+        public const int MistInterval = 6;              //下雨时每几帧冒一团
+        public const float MistRangeX = 120f;           //横向范围,像素
+        public const float MistTopY = 40f;              //相对云心的纵向范围,像素
+        public const float MistBottomY = 96f;
+        public const float MistSink = 1.1f;             //下沉初速上限,像素/帧,烟自带衰减
+        public const float MistOpacity = 0.2f;
+        public const float MistScaleMin = 0.5f;
+        public const float MistScaleMax = 0.85f;
+        public const int MistLifeMin = 80;
+        public const int MistLifeMax = 110;
+        private static readonly Color MistColor = new(236, 244, 248);
 
         //云絮尘
         public const int WispInterval = 7;              //下雨时每几帧飘一粒
@@ -117,7 +134,6 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
         private int age;                //本端存活帧
         private int manaTimer;          //距上次扣魔帧数,仅拥有者端
         private float dropCarry;        //不足一滴的累积,仅拥有者端
-        private float rainPhase;        //横向落点序列相位 0-1,仅拥有者端
         private Vector2 drift;          //本帧位移,像素
         private int flashTimer;         //闪电剩余帧
         private int nextFlash;          //距下次闪电帧数
@@ -220,13 +236,14 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
             player.itemRotation = MathF.Atan2(aim.Y * player.direction, aim.X * player.direction);
         }
 
+        //雨幕内三角分布随机落点(中密边疏),并抖动出雨量与落速
         private void SpawnRain() {
-            dropCarry += DropsPerFrame;
+            dropCarry += DropsPerFrame * Main.rand.NextFloat(RateJitterMin, RateJitterMax);
             while (dropCarry >= 1f) {
                 dropCarry -= 1f;
-                rainPhase = (rainPhase + GoldenStep) % 1f;
-                Vector2 pos = Projectile.Center + new Vector2((rainPhase - 0.5f) * RainWidth, RainLineY + Main.rand.NextFloat(-RainLineJitter, RainLineJitter));
-                //雨线埋在实心物块里时往下探几步找空处,矮顶下也能淋到鼠标处的敌怪;探不到就不出这一滴
+                float across = (Main.rand.NextFloat() + Main.rand.NextFloat()) * 0.5f - 0.5f;
+                Vector2 pos = Projectile.Center + new Vector2(across * RainWidth, RainLineY + Main.rand.NextFloat(-RainLineJitter, RainLineJitter));
+                //雨线遇实心块下探找空位,探不到则跳过
                 Vector2 half = new Vector2(SweetRainDrop.HitWidth, SweetRainDrop.HitHeight) * 0.5f;
                 int probe = 0;
                 while (probe < RainProbeCount && Collision.SolidCollision(pos - half, SweetRainDrop.HitWidth, SweetRainDrop.HitHeight)) {
@@ -235,7 +252,8 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
                 }
                 if (probe >= RainProbeCount)
                     continue;
-                Vector2 vel = new Vector2(MathHelper.Clamp(drift.X * DriftInherit, -DriftMax, DriftMax), DropSpeed + Main.rand.NextFloat(-DropSpeedJitter, DropSpeedJitter));
+                float vx = MathHelper.Clamp(drift.X * DriftInherit + Main.rand.NextFloat(-DropSlant, DropSlant), -DriftMax, DriftMax);
+                Vector2 vel = new Vector2(vx, DropSpeed + Main.rand.NextFloat(-DropSpeedJitter, DropSpeedJitter));
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), pos, vel, ModContent.ProjectileType<SweetRainDrop>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
             }
         }
@@ -260,6 +278,8 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
             if (raining) {
                 if (age % WispInterval == 0)
                     SpawnWisp(new Vector2(Main.rand.NextFloat(-WispSpeed, WispSpeed) + drift.X * DriftInherit, -Main.rand.NextFloat(WispRise)));
+                if (age >= RainDelay && age % MistInterval == 0)
+                    SpawnMist();
                 if (age % TipDustInterval == 0) {
                     Vector2 hand = player.MountedCenter;
                     float angle = (Projectile.Center - hand).ToRotation() - StaffTipAngle * player.direction;
@@ -302,6 +322,13 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SweetRain
         private bool BoltVisible() {
             int elapsed = FlashFrames - flashTimer;
             return flashTimer > 0 && (elapsed < FlashFirstEnd || (elapsed >= FlashGapEnd && elapsed < FlashSecondEnd));
+        }
+
+        private void SpawnMist() {
+            Vector2 pos = Projectile.Center + new Vector2(Main.rand.NextFloat(-MistRangeX, MistRangeX), Main.rand.NextFloat(MistTopY, MistBottomY));
+            Vector2 vel = new Vector2(Main.rand.NextFloat(-0.4f, 0.4f) + drift.X * DriftInherit, Main.rand.NextFloat(0.4f, MistSink));
+            PRTLoader.NewParticle<PRT_HeavySmokeCal>(pos, vel, MistColor, Main.rand.NextFloat(MistScaleMin, MistScaleMax))
+                .Configure(MistOpacity * fade, Main.rand.Next(MistLifeMin, MistLifeMax), 0.005f, false, 0f, false, true);
         }
 
         private void SpawnWisp(Vector2 velocity) {

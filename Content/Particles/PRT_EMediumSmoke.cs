@@ -49,7 +49,7 @@ namespace CalamityEntropy.Content.Particles
 
         public override void AI() {
             if (wl > 0)
-                wl -= 0.1f / (80f / Lifetime);   //wl白化插值,寿命越长衰减越慢,老代码原公式
+                wl -= 0.1f / (80f / Lifetime);   //白化衰减插值
             Rotation += rotDir * 0.03f;
             Opacity = 1f - LifetimeCompletion;   //旧alpha走remaining比例,等价写法
             Color = Color.Lerp(Color, new Color(30, 40, 30), 0.03f / (80f / Lifetime));

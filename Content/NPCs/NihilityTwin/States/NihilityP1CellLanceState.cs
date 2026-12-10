@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>计时必须先进玩家 1200 以内才起跳,Nz 扣本体速度,原代码没同步,补进 ExtraAI</summary>
+    /// <summary>一阶段细胞长矛:入距 1200 后蓄力锁存 Nz,随后渐加速突刺并双侧散射</summary>
     [VaultState((int)NihilityStateIndex.P1CellLance, typeof(NihilityStateContext))]
     public class NihilityP1CellLanceState : NihilityStateBase
     {
@@ -43,7 +43,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
                     }
                 }
                 else {
-                    //这里同样先乘阻尼再整段覆盖,前一句不起作用,原样保留
                     npc.velocity *= NihilityDirector.LanceRecoverDrag;
                     npc.velocity = (targetPos - npc.Center) * NihilityDirector.LanceRecoverFollow;
                     cell.velocity = (npc.Center - cell.Center) * NihilityDirector.LanceCellRecall;

@@ -20,7 +20,7 @@ namespace CalamityEntropy.Content.AzafureMiners
             Item.consumable = true;
             Item.createTile = ModContent.TileType<AzafureMinerTile>();
             Item.rare = ItemRarityID.Orange;
-            //脱离灾厄:原灾厄RarityOrangeBuyPrice,按rarity-map实值表Orange=5金
+            //脱灾:Orange稀有度对应5金
             Item.value = Item.buyPrice(gold: 5);
         }
 

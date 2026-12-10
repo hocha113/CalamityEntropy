@@ -148,7 +148,6 @@ namespace CalamityEntropy.Content.Projectiles
 
                 float velc = Projectile.IsEmpowered() ? 1.5f : 0.9f;
                 if (Main.rand.NextBool()) {
-                    //PRT_AltSpark跟LineCal随机混用,旧Calamity spark/Lines二选一
                     PRTLoader.NewParticle<PRT_AltSpark>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f), sparkVelocity2 * velc, sparkColor2, sparkScale2 * 1).Configure(false, (int)(sparkLifetime2 * 1));
                 }
                 else {
@@ -167,7 +166,6 @@ namespace CalamityEntropy.Content.Projectiles
 
                 float velc = Projectile.IsEmpowered() ? 1.5f : 0.9f;
                 if (Main.rand.NextBool()) {
-                    //AltSpark Configure(bool,int)是Ports签名,不是opacity/glow/mode那套
                     PRTLoader.NewParticle<PRT_AltSpark>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f), sparkVelocity2 * velc, sparkColor2, sparkScale2 * 1).Configure(false, (int)(sparkLifetime2 * 1));
                 }
                 else {

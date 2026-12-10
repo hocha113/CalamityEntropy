@@ -35,8 +35,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
         public override void HoldItem(Player player) {
             if (player.itemTime > 0) {
-                //PRT_GlowLightParticle 光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
-                //旧NewParticle第5参0.6~1.4是Scale,迁移时误放进Configure的Opacity槽,这里还原
                 var p = PRTLoader.NewParticle<PRT_GlowLightParticle>(player.MountedCenter, (player.itemRotation + (player.direction > 0 ? 0 : MathHelper.Pi)).ToRotationVector2().RotatedByRandom(0.24f) * Main.rand.NextFloat(10, 20) * 2.5f, Color.LightBlue, Main.rand.NextFloat(0.6f, 1.4f));
                 p.lightColor = Color.LightBlue * 0.55f;
                 p.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 30);

@@ -5,8 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //灾厄AltSpark的移植,跟原版一样走 AlphaBlend:自制 StarProj 现在按原图的预乘编码(RGB≈A)生成,
-    //AlphaBlend 下不会再发白;早先白底直通道 alpha 那版才需要改 Additive 兜底
+    //预乘编码贴图(RGB≈A),走 AlphaBlend 绘制
     public class PRT_AltSpark : BasePRT
     {
         public Color InitialColor;

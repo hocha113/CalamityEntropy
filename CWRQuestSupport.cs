@@ -176,7 +176,7 @@ namespace CalamityEntropy
                 .Kind("Main", "Hard")
                 .Icon("CalamityEntropy/Content/NPCs/LuminarisMoth/Luminaris_Head_Boss")
                 .Completionist()
-                //progression-map 的阶梯是「任一机械后」，比 CWR 那个要求三王全倒的节点松
+                //任一机械 Boss 击败后解锁,比 CWR 三王全倒节点更早
                 .Unlock(_ => NPC.downedMechBossAny)
                 .Done(_ => EDownedBosses.downedLuminaris)
                 .Reward(ModContent.ItemType<LuminarisTrophy>())

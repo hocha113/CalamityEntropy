@@ -12,9 +12,9 @@ namespace CalamityEntropy.Content.Items.Accessories
         public static float damage = 0.14f;
         public static float MoveSpeed = 0.14f;
         public static float jumpSpeed = 0.14f;
-        // 大招充能速度 +12%
+        //大招充能速度加成
         public static float chargeRate = 0.12f;
-        // 日蚀期间额外增伤
+        //日蚀期间额外增伤
         public static float eclipseDamage = 0.10f;
         public override void SetDefaults() {
             Item.width = 42;
@@ -30,12 +30,11 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
-            // 新效果:盗贼伤害转全伤害,潜行回复转大招充能速度,日蚀期间额外增伤(潜行体系退役)
             player.GetDamage(DamageClass.Generic) += damage;
             player.Entropy().moveSpeed += MoveSpeed;
             player.jumpSpeedBoost += Player.jumpSpeed * jumpSpeed;
             player.GetModPlayer<CEChargePlayer>().ChargeRateMult += chargeRate;
-            // 2026-08-31 平衡案:死亡后复活并回复100生命(120秒冷却,结算在 EModPlayer.PreKill)
+            //死亡复活并回复100生命(120秒冷却,结算见 EModPlayer.PreKill)
             player.Entropy().thiefWatch = true;
             if (Main.eclipse) {
                 player.GetDamage(DamageClass.Generic) += eclipseDamage;
@@ -60,7 +59,7 @@ namespace CalamityEntropy.Content.Items.Accessories
                 .Register();
                 return;
             }
-            // 脱离灾厄:升华精魄→幽渊魂髓、暗日碎片→日耀碎片、宇宙铁砧→远古操纵机(material-map)
+            //脱灾:无灾厄分支配方
             CreateRecipe()
                 .AddIngredient<LurkersCharm>()
                 .AddIngredient<ChaoticPiece>(15)

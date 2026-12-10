@@ -8,7 +8,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SpiritFountain.States
 {
-    /// <summary>三阶段本体可以被直接打,摇摆相位和幅度过线,弹幕只在权威端</summary>
+    /// <summary>横扫柱状态:一号柱摆动并按阶段齐射弹幕,三阶段本体可受击</summary>
     [VaultState((int)SpiritFountainStateIndex.Moving, typeof(SpiritFountainStateContext))]
     public class SpiritFountainMovingState : SpiritFountainStateBase
     {
@@ -20,11 +20,9 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain.States
             float enrage = ctx.Enrage;
             int phase = ctx.Phase;
 
-            //只有本状态保留摇摆量,其余状态由宿主按原代码挂在本块上的 else 清零
             ctx.KeepMovingSway = true;
 
             ctx.FountainSpeed = float.Lerp(ctx.FountainSpeed, SpiritFountainDirector.MovingFountainSpeedTarget, SpiritFountainDirector.MovingFountainSpeedLerp);
-            //三目两侧都是 1,等价于没有分支,原样保留
             ctx.MCounter += SpiritFountainDirector.MovingSwayStep * enrage * (phase == SpiritFountainDirector.MovingDamageablePhase ? 1f : 1);
             ctx.MAmp = float.Lerp(ctx.MAmp, 1, SpiritFountainDirector.MovingAmpLerp * enrage);
             ctx.C1LastPos = owner.column1.offset.X;
@@ -41,7 +39,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain.States
 
             if (phase == 1) {
                 if (ctx.GlobalCounter % (int)(SpiritFountainDirector.MovingP1Interval / enrage) == 0 && IsServer) {
-                    //随机初速只在权威端骰,结果随弹幕本体过线;客户端不空转 Main.rand
                     Shoot<SpiritBullet>(ctx, npc.Center, CEUtils.randomRot().ToRotationVector2() * SpiritFountainDirector.MovingP1Speed, 1, npc.whoAmI);
                 }
             }

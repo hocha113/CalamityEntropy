@@ -11,8 +11,8 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
 {
     /// <summary>
-    /// 圣光洗礼:跟随拥有者的同步鼠标,拥有者端每 12 帧在半径内挑本次被打得最少的目标降一道神圣激光,
-    /// 没有目标就空打在圈内;3 秒共 15 道。自身不造成伤害,只把伤害传给激光
+    /// 圣光洗礼:跟随拥有者的同步鼠标,拥有者端每 6 帧在半径内挑本次被打得最少的目标降一道神圣激光,
+    /// 没有目标就空打在圈内;3 秒共 30 道,伤害是平时激光的两倍。自身不造成伤害,只把伤害传给激光
     /// </summary>
     public class PrayerlightLanceBaptism : ModProjectile
     {

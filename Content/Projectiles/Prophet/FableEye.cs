@@ -76,8 +76,7 @@ namespace CalamityEntropy.Content.Projectiles.Prophet
                         RotateSpeed += rspd * CEUtils.getRotateAngle(Projectile.velocity.ToRotation(), (player.Center - Projectile.Center).ToRotation(), 0.042f);
                     }
                     if (Projectile.timeLeft % 10 == 0)
-                        //PulseRing CalamityPorts ring,Configure原构造
-                        PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, Color.SkyBlue * 0.32f, 0.2f).Configure(4f, 64);  //PulseRing CalamityPorts ring,Configure原构造
+                        PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, Color.SkyBlue * 0.32f, 0.2f).Configure(4f, 64);
                     RotateSpeed *= 0.977f;
                     foreach (var player in Main.ActivePlayers) {
                         float d = Utils.Remap(player.Distance(Projectile.Center), 0, 600, 6, 0);

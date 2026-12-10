@@ -3,10 +3,7 @@ using InnoVault.StateMachines;
 
 namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
 {
-    /// <summary>
-    /// 空拍一秒。原代码这一招的整个招式体<b>只有一句</b>把朝向掰正,
-    /// 速度既不清零也不加力,所以本体带着上一手的残余速度滑行 92 帧(90 + 到 -1 的两帧)
-    /// </summary>
+    /// <summary>短暂滑行整备:仅摆正朝向,保留当前速度</summary>
     [VaultState((int)LuminarisStateIndex.Waiting1Sec, typeof(LuminarisStateContext))]
     public class LuminarisWaiting1SecState : LuminarisStateBase
     {

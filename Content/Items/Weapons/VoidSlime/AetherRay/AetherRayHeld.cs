@@ -1,75 +1,84 @@
 ﻿using CalamityEntropy.Assets.Register;
-using CalamityEntropy.Common;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
 {
-    /// <summary>
-    /// 以太射线的持握弹幕,HoldItem 在使用中生成,贴图借物品图;停火后等射线淡完才收起
-    /// ai[0] 过载标记,拥有者每帧读右键,变了才同步;射线与浮游炮在各端读它
-    /// 枪身几何是静态函数,射线按同一套算发射口,朋友盒复制的射线随双子平移
-    /// </summary>
+    /// <summary>以太射线持握弹幕,停火后待射线淡完收起,枪身几何供射线与双子共用</summary>
+    //ai[0]过载标记(主人端读右键同步)
     public class AetherRayHeld : ModProjectile
     {
         public override string Texture => "CalamityEntropy/Content/Items/Weapons/VoidSlime/AetherRay/AetherRay";
 
         #region 调参旋钮
-        public const int KeepAliveFrames = 3;           //每帧续上的 timeLeft,消失只由拥有者裁决
-        public const float HoldForward = 10f;           //握把离玩家中心,像素,同劫掠怒焰
-        public const float HoldDropY = 2f;              //握把下沉,像素
-        //以下在 AetherRay.png(88×46,朝 +X)上量得,除绘制原点外都相对握把
-        public const float GripX = 32f;                 //握把,绘制原点
+        public const int KeepAliveFrames = 3;           //每帧续命,消失由主人端裁决
+        public const float HoldForward = 10f;           //握把前移(px)
+        public const float HoldDropY = 2f;              //握把下沉(px)
+        //AetherRay.png(88x46,+X)相对握把像素坐标
+        public const float GripX = 32f;                 //握把原点
         public const float GripY = 36f;
-        public const float EmitterX = 52f;              //发射口,上下相距 18 像素
+        public const float EmitterX = 52f;              //上下发射口(距18px)
         public const float UpperEmitterY = -21f;
         public const float LowerEmitterY = -3f;
         public const float CoreX = 0f;                  //紫色能量仓
         public const float CoreY = -10f;
-        public const float ForegripX = 20f;             //前托,后手托在这里
+        public const float ForegripX = 20f;             //前托
         public const float ForegripY = 0f;
-        //肩位取自原版 GetFrontHandPosition 一族,同劫掠怒焰
+        //肩部相对绘制中心偏移(px)
         public const float BackShoulderX = 6f;
         public const float FrontShoulderX = -4f;
         public const float ShoulderY = -2f;
-        public const float OverloadBlendRate = 0.15f;   //过载外观每帧趋近比例
-        public const float EmitterGlowSize = 20f;       //发射口光晕直径,像素
+        public const float OverloadBlendRate = 0.15f;
+        public const float EmitterGlowSize = 20f;       //px
         public const float EmitterGlowOpacity = 0.8f;
-        public const float CoreGlowSize = 30f;          //能量仓光晕直径,像素
-        public const float CoreGlowIdle = 0.35f;        //能量仓平时亮度,过载升到 1
-        public const float LightStrength = 0.6f;        //发射口照明
-        public const float LoopVolume = 0.28f;          //射线循环音
-        public const float LoopMinDist = 200f;          //像素,满音量距离
-        public const float LoopMaxDist = 1400f;         //像素,静音距离
-        public const float LoopPitch = -0.05f;          //循环音音高偏移
-        public const float OverloadPitch = 0.2f;        //过载时循环音再升
-        public const float StartVolume = 0.5f;          //起射音量
-        public const float ToggleVolume = 0.55f;        //过载开关音量
+        public const float CoreGlowSize = 30f;          //px
+        public const float CoreGlowIdle = 0.35f;        //常态亮度,过载升至1
+        public const float LightStrength = 0.6f;
+        public const float MaxTurn = 0.09f;             //瞄准限速(rad/帧)
+        //射线嗡鸣声(Item15)
+        public const int HumInterval = 20;              //帧
+        public const float HumVolume = 0.45f;
+        public const float HumPitch = -0.1f;
+        public const float OverloadPitch = 0.25f;
+        public const int HumInstances = 3;
+        public const float StartVolume = 0.5f;
+        public const float ToggleVolume = 0.55f;
         public const int SoundInstances = 2;
         public static readonly Color CoreViolet = new(136, 35, 159);
         #endregion
 
-        private float overloadVisual;   //0-1 过载外观,射线与浮游炮也读它
+        private float overloadVisual;   //0-1过载外观
         private bool started;
         private bool seenOverload;
-        private LoopSound hum;
+        private int humTimer;
+        private float aimAngle;         //限速瞄准角(各端按同步鼠标推进)
+        private bool aimReady;
 
         public bool Overloaded => Projectile.ai[0] > 0f;
 
-        /// <summary>枪顶能量仓的世界坐标,浮游炮的供能光带接在这里</summary>
+        /// <summary>能量仓世界坐标(供能光带终点)</summary>
         public Vector2 CorePoint => PartPoint(Projectile.Center, Projectile.rotation.ToRotationVector2(), CoreX, CoreY);
 
-        public static Vector2 AimOf(Player player) {
+        /// <summary>未限速鼠标方向</summary>
+        public static Vector2 RawAimOf(Player player) {
             return (player.mouseWorld() - player.GetDrawCenter()).SafeNormalize(Vector2.UnitX * player.direction);
+        }
+
+        /// <summary>持握在场时返回限速瞄准方向</summary>
+        public static Vector2 AimOf(Player player) {
+            AetherRayHeld held = Find(player.whoAmI);
+            return held != null && held.aimReady ? held.aimAngle.ToRotationVector2() : RawAimOf(player);
         }
 
         public static Vector2 GripPoint(Player player, Vector2 aim) {
             return player.GetDrawCenter() + new Vector2(0f, HoldDropY * player.gravDir) + aim * HoldForward;
         }
 
-        //贴图上相对握把的一点换到世界坐标;朝左时贴图竖直翻转,纵向偏移跟着反号
+        //局部贴图点转世界坐标(朝左时Y反号)
         public static Vector2 PartPoint(Vector2 grip, Vector2 aim, float x, float y) {
             float flip = aim.X < 0f ? -1f : 1f;
             return grip + aim * x + aim.RotatedBy(MathHelper.PiOver2) * (y * flip);
@@ -103,7 +112,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
 
         public override void AI() {
             Projectile.timeLeft = KeepAliveFrames;
-            //更新次数被豆奶翻倍时仍按帧推进
+            //额外更新时仍按帧推进
             if (!Projectile.FinalExtraUpdate()) {
                 return;
             }
@@ -123,7 +132,10 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
                     Projectile.netUpdate = true;
                 }
             }
-            Vector2 aim = AimOf(player);
+            float rawAngle = RawAimOf(player).ToRotation();
+            aimAngle = aimReady ? aimAngle.AngleTowards(rawAngle, MaxTurn) : rawAngle;
+            aimReady = true;
+            Vector2 aim = aimAngle.ToRotationVector2();
             Vector2 grip = GripPoint(player, aim);
             int dir = aim.X < 0f ? -1 : 1;
             Projectile.Center = grip;
@@ -149,7 +161,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             return player.itemAnimation <= 0 && !AetherRayBeam.AnyAlive(player.whoAmI);
         }
 
-        //前手握握把,后手托前托;两臂各自指向落点,不顺着枪管伸直
+        //前手握把、后手托前托
         private static void HoldArms(Player player, Vector2 grip, Vector2 aim, int dir) {
             Vector2 center = player.GetDrawCenter();
             float gravDir = player.gravDir;
@@ -159,7 +171,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             player.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, ArmRotation(toForegrip, gravDir));
         }
 
-        //合成手臂的转角按正立姿态给,反重力时原版会再取反一次
+        //反重力时翻转纵轴抵消原版取反
         private static float ArmRotation(Vector2 direction, float gravDir) {
             return new Vector2(direction.X, direction.Y * gravDir).ToRotation() - MathHelper.PiOver2;
         }
@@ -176,25 +188,13 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
                 CEUtils.PlaySound(Overloaded ? "AscendantActivate" : "AscendantOff", 1f, at, SoundInstances, ToggleVolume);
             }
             bool firing = AetherRayBeam.AnyAlive(Projectile.owner);
-            if (hum == null && firing && CalamityEntropy.ealaserSound != null) {
-                hum = new LoopSound(CalamityEntropy.ealaserSound);
-                hum.setVolume(0f);
-                hum.play();
-            }
-            if (hum != null) {
-                hum.timeleft = KeepAliveFrames;
-                hum.setVolume_Dist(at, LoopMinDist, LoopMaxDist, firing ? LoopVolume : 0f);
-                if (hum.instance != null) {
-                    hum.instance.Pitch = MathHelper.Clamp(LoopPitch + OverloadPitch * overloadVisual, -1f, 1f);
-                }
+            if (firing && --humTimer <= 0) {
+                humTimer = HumInterval;
+                SoundEngine.PlaySound(SoundID.Item15 with { Volume = HumVolume, Pitch = MathHelper.Clamp(HumPitch + OverloadPitch * overloadVisual, -1f, 1f), MaxInstances = HumInstances }, at);
             }
         }
 
         private Color BeamTint() => Color.Lerp(AetherRayBeam.BeamColor, AetherRayBeam.RainbowColor(0f), overloadVisual);
-
-        public override void OnKill(int timeLeft) {
-            hum?.stop();
-        }
 
         public override bool? CanDamage() {
             return false;
@@ -210,7 +210,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             Vector2 origin = new Vector2(GripX, flip ? texture.Height - GripY : GripY);
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, lightColor, Projectile.rotation, origin, Projectile.scale, flip ? SpriteEffects.FlipVertically : SpriteEffects.None);
 
-            //光晕用 A=0 的颜色在默认批次里叠加,不切批次
+            //A=0默认批次叠加光晕
             Texture2D glow = CEExtraAssets.Glow;
             Vector2 aim = Projectile.rotation.ToRotationVector2();
             Color beam = BeamTint();

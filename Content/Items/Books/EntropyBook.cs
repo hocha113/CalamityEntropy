@@ -43,10 +43,7 @@ namespace CalamityEntropy.Content.Items.Books
             CEUtils.PlaySound("turnPage");
         }
         public virtual int HeldProjectileType => -1;
-        /// <summary>
-        /// 书签栏位数,每本书各自覆写为固定值(正式书籍 1~5,按获取阶段分档)。
-        /// 2026-08-31 平衡案曾改为随世界进度统一解锁(骷髅王/世花/月总各+1),2026-09-07 回退为逐本固定值并按测试组定稿表重排。
-        /// </summary>
+        /// <summary>书签栏位数,各书籍子类按阶段覆写为固定值(1-5)</summary>
         public virtual int SlotCount => 6;
         //默认书签底座贴图,加载期就位;各书籍子类各自持有同名字段覆写
         [VaultLoaden("CalamityEntropy/Content/UI/EntropyBookUI/BookMark1")]
@@ -92,7 +89,7 @@ namespace CalamityEntropy.Content.Items.Books
         public float attackSpeed = 1;
         public int armorPenetration = 0;
         public float lifeSteal = 0;
-        /// <summary>魔力消耗乘区(2026-08-31 平衡案:巨蟹座书签-10%)。</summary>
+        /// <summary>魔力消耗倍率</summary>
         public float ManaCost = 1;
     }
 
@@ -290,13 +287,11 @@ namespace CalamityEntropy.Content.Items.Books
             var modifer = GetProjectileModifer();
             return Projectile.GetOwner().GetTotalAttackSpeed(Projectile.DamageType) * modifer.attackSpeed;
         }
-        /// <summary>
-        /// 获取最终的属性修改
-        /// </summary>
-        /// <summary>书本次施放的魔力消耗(吃书签 ManaCost 乘区,2026-08-31 平衡案:巨蟹座-10%)。</summary>
+        /// <summary>本次施放的魔力消耗(受书签 ManaCost 倍率影响)</summary>
         public int GetManaCost() {
             return int.Max(1, (int)(bookItem.mana * GetProjectileModifer().ManaCost));
         }
+        /// <summary>汇总书签后的最终属性修改</summary>
         public EBookStatModifer GetProjectileModifer() {
             EBookStatModifer modifer = getBaseModifer();
             for (int i = 0; i < Projectile.GetOwner().GetMyMaxActiveBookMarks(bookItem); i++) {
@@ -317,7 +312,7 @@ namespace CalamityEntropy.Content.Items.Books
             var modifer = GetProjectileModifer();
             Vector2 shootVel = (velocity.normalize() * bookItem.shootSpeed * modifer.shotSpeed * shotSpeedMul).RotatedByRandom(this.randomShootRotMax * randomRotMult);
             float kb = Projectile.GetOwner().GetTotalKnockback(Projectile.DamageType).ApplyTo(bookItem.knockBack * modifer.Knockback);
-            // fixedBaseDamage>=0:书签派生弹幕走固定基伤,只吃玩家加成,不吃书面板(2026-08-31 平衡案)
+            //fixedBaseDamage>=0 时走固定基伤(仅吃玩家加成,不吃书面板)
             int dmg = fixedBaseDamage >= 0
                 ? EBookProjectileEffect.FixedDamage(Projectile.GetOwner(), fixedBaseDamage, Projectile.DamageType)
                 : CauculateProjectileDamage(modifer, damageMul);
@@ -340,7 +335,7 @@ namespace CalamityEntropy.Content.Items.Books
                     bp.lifeSteal += modifer.lifeSteal;
                     bp.origProjType = origType;
                     bp.shotRound = ShotRound;
-                    // 书签效果只挂在熵书本体弹幕上;衍生/召唤类弹幕不再携带,自然也无法触发书签(2026-08-31 平衡案)
+                    //书签效果仅挂在熵书本体弹幕,衍生与召唤弹幕不携带
                     if (MainProjectile) {
                         for (int i = 0; i < Math.Min(Main.LocalPlayer.GetMyMaxActiveBookMarks(bookItem), Projectile.GetOwner().Entropy().EBookStackItems.Count); i++) {
                             Item it = Projectile.GetOwner().Entropy().EBookStackItems[i];
@@ -502,7 +497,7 @@ namespace CalamityEntropy.Content.Items.Books
                                         if (this.canApplyShootCDModifer) {
                                             BookMarkLoader.modifyShootCooldown(it, ref shotCooldown);
                                         }
-                                        // 书签"攻击时"触发统一1秒内置CD(与命中触发分通道,避免空实现白占CD)
+                                        //书签攻击触发统一1秒内置CD(与命中触发分通道)
                                         if (e != null && CECooldowns.CheckBMProc("Shoot_" + e.RegisterName())) {
                                             e.OnShoot(this);
                                         }
@@ -722,7 +717,7 @@ namespace CalamityEntropy.Content.Items.Books
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             hitCount++;
             foreach (var effect in this.ProjectileEffects) {
-                // 书签命中触发统一1秒内置CD;书本体自带效果不受限(2026-08-31 平衡案)
+                //书签命中触发统一1秒内置CD,书本体自带效果不受限
                 if (effect.FromBookmark && !CECooldowns.CheckBMProc("Hit_" + effect.RegisterName()))
                     continue;
                 effect.OnHitNPC(Projectile, target, damageDone);
@@ -865,15 +860,10 @@ namespace CalamityEntropy.Content.Items.Books
         public static List<EBookProjectileEffect> instances;
         public string BMOtherMod_Name = string.Empty;
 
-        /// <summary>
-        /// 本实例是否来自书签(而非书本体自带效果)。挂载时由 ShootSingleProjectile/OnShoot 站点标记;
-        /// 书签触发受统一1秒内置CD约束,书本体效果不受。不参与网络同步(触发只在弹幕主人端结算)。
-        /// </summary>
+        /// <summary>标记实例来自书签(非书本体自带效果),受统一1秒内置CD约束,仅弹幕主人端结算不同步</summary>
         public bool FromBookmark = false;
 
-        /// <summary>
-        /// 书签派生弹幕统一伤害口径:固定基伤×玩家伤害加成,不吃书面板(2026-08-31 平衡案)。
-        /// </summary>
+        /// <summary>书签派生弹幕伤害计算(固定基伤×玩家加成,不吃书面板)</summary>
         public static int FixedDamage(Player player, int baseDamage, DamageClass damageClass = null) {
             return (int)player.GetTotalDamage(damageClass ?? DamageClass.Magic).ApplyTo(baseDamage);
         }

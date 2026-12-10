@@ -7,13 +7,13 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.EmbraceWhip
 {
     public class EmbraceWhip : BaseWhipItem
     {
-        //鞭伤与挥鞭用时(帧):每秒两鞭约900,加上20%标记暴击带给10栏召唤的约260,单体约1160每秒(对50防约1110)
-        private const int BaseDamage = 450;
+        //鞭伤与用时(帧)
+        private const int BaseDamage = 200;
         private const int UseFrames = 30;
         private const float Knockback = 3f;
-        //出鞭速度(像素/帧),和弹幕的长度倍率一起决定鞭长
+        //出鞭速度(px/帧),配合弹幕长度倍率决定鞭长
         private const float ShootSpeed = 4f;
-        //标记暴击率,对应提示「增加20%召唤物暴击率」
+        //20%召唤物标记暴击
         private const float TagCrit = 0.20f;
         private const int SellGold = 25;
         private const int SunlightCost = 14;

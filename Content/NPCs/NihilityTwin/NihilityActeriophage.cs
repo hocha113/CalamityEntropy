@@ -24,10 +24,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin
 {
-    /// <summary>
-    /// 细胞 realLife 指回本体,天顶复制体共用同一颗细胞
-    /// 只有权威端转移状态,状态号写入 ai[3],阶段写入 ai[2]
-    /// </summary>
+    /// <summary>虚无噬菌体主控:细胞 realLife 指向本体,服务端切换状态并同步 ai[2]/ai[3]</summary>
     [AutoloadBossHead]
     public partial class NihilityActeriophage : ModNPC
     {
@@ -37,25 +34,16 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
 
-        /// <summary>混沌细胞实体。可能为 null(尚未生成 / 刚死 / 客户端还没收到索引)</summary>
         public NPC cell = null;
-        /// <summary>细胞的 <c>whoAmI</c>。NPC 槽位由服务端裁决,各端一致,可直接当跨端身份用</summary>
         public int cellIndex = -1;
         private bool spawnCell = true;
 
-        /// <summary>出场演出倒计时。原代码没同步它,本轮随 ExtraAI 过线</summary>
         public int spawnAnm = NihilityDirector.SpawnAnimFrames;
-        /// <summary>出场屏震包络(纯本地)</summary>
         private float shake = 0f;
-        /// <summary>出场动画持续屏震的复用实例(仅客户端)</summary>
         private ScreenShaker.ScreenShake spawnShake = null;
-
-        /// <summary>脱战倒计时。纯本地:真正的下线只在权威端执行</summary>
         private int escapeCounter = 0;
 
-        //连接两端的绳索与三层触须都在 Rigs2D 骨架里(NihilityActeriophage.Draw.cs),纯绘制
-        /// <summary>绳索显示插值在二阶段每帧减 1,也就是立刻收起,只有对撞合体那一手把它顶回 1</summary>
-        public float ropeLerp = 1;
+        public float ropeLerp = 1;  //二阶段每帧减 1 收起,对撞合体时置 1
         #endregion
 
         #region 定义
@@ -76,7 +64,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<VoidVirus>()] = true;
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //冲刺与突进稳态远超 10 px/f,原版 netOffset 会让本体与细胞、绳索分家;关掉后纠偏器接管
+            //高速冲刺禁用原版联机平滑,防止本体与细胞/绳索错位
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
 
@@ -89,7 +77,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
 
         public override void SetDefaults() {
             NPC.boss = true;
-            //ai[3] 归状态机占用,必须关掉原版 AI 分支
             NPC.aiStyle = -1;
             NPC.width = 140;
             NPC.height = 140;
@@ -102,7 +89,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
             NPC.defense = 75;
             NPC.lifeMax = 360000;
-            //装灾厄读死亡/复仇,缺席仍走大师/专家兜底
             if (CECal.IsDeathMode) {
                 NPC.damage += 5;
             }
@@ -121,7 +107,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             SpawnModBiomes = new int[] { ModContent.GetInstance<VoidDummyBoime>().Type };
         }
 
-        // 原灾厄全局 DR=0.15 的本地等效;公有字段供血条等外部读取
         public float DamageReduction = 0.15f;
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) {
             modifiers.FinalDamage *= 1f - DamageReduction;
@@ -165,13 +150,12 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             if (VaultUtils.isClient) {
                 initial = VaultStateRegistry<NihilityStateContext>.Create((int)NPC.ai[3]);
             }
-            //原代码的 aitype 初值是 3,也就是一阶段悬停爆发,不是整备,原样保留
             stateMachine.SetInitialState(initial ?? new NihilityP1HoverBurstState());
         }
         #endregion
 
         #region 细胞实体
-        /// <summary>生成只在权威端,客户端靠 cellIndex 认领,槽位要校验类型</summary>
+        //服务端生成细胞,客户端经 cellIndex 认领并校验类型
         private void EnsureCell() {
             if (Main.netMode != NetmodeID.MultiplayerClient) {
                 if (spawnCell) {
@@ -180,7 +164,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                         SpawnCellAndZenithClone();
                     }
                 }
-                //原代码用 Main.GameUpdateCount % 5 轮询,这一支只在权威端跑,不构成跨端分叉
                 if (Main.GameUpdateCount % NihilityDirector.CellRespawnPollFrames == 0
                     && (cell == null || !cell.active) && NPC.realLife < 0) {
                     SpawnCellAndZenithClone(cloneToo: false);
@@ -229,8 +212,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                 CEBossHost.AdoptTimingAtFrameStart(netMotion, stateMachine);
             }
 
-            // 天顶分身与本体同类型,必须每帧清掉 boss 标记,否则每只各顶一根血条
-            // 联机不单独同步该位:realLife 是原版字段,中途加入的客户端进 AI 后也会落到 false
+            //天顶分身清掉 boss 标记,避免多条 Boss 血条
             if (NPC.realLife >= 0) {
                 NPC.boss = false;
             }
@@ -247,7 +229,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
 
             if (cell == null) {
-                //细胞缺席时整棵状态树都没有第二个支点,原代码会在这里空引用;直接跳过这一帧
                 UpdateBodyRig();
                 if (client) {
                     netMotion.EndFrame(NPC);
@@ -272,7 +253,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                 }
             }
             Context.BeginFrameDefaults();
-            //脱战也要走 Update:客户端靠这里的 NetSync 收权威端换态。状态体本身见 RequiresTarget,没目标不跑
+            //脱战期仍调用 Update 以收状态同步包
             stateMachine.Update();
             if (Context.TargetValid) {
                 SettleDeclarations();
@@ -294,7 +275,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
         }
 
-        /// <summary>出场演出:两端焊在一起不动,屏震包络逐帧涨。状态机不推进</summary>
         private void UpdateSpawnAnimation() {
             spawnAnm--;
             shake += NihilityDirector.SpawnShakeRise;
@@ -302,7 +282,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                 cell.Center = NPC.Center;
                 cell.velocity *= 0;
                 NPC.velocity *= 0;
-                // 原灾厄全局屏震(逐帧置强度)改自有 ScreenShaker:复用同一震动实例并逐帧刷新振幅
                 if (!Main.dedServ) {
                     if (spawnShake == null || !spawnShake.active) {
                         spawnShake = new ScreenShaker.ScreenShake(Vector2.Zero, 0);
@@ -324,12 +303,11 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             Context.Npc = NPC;
             Context.Owner = this;
             Context.Target = targetPlayer;
-            //原代码的接战判据只有 HasValidTarget,没有距离上限,原样保留
             Context.TargetValid = NPC.HasValidTarget;
             Context.TargetDistance = Context.TargetValid ? NPC.Distance(targetPlayer.Center) : 0f;
         }
 
-        /// <summary>这段写在攻击段最前面,那一帧当前招被打断,无敌帧各端各自写,换态只在权威端</summary>
+        //血量过半转二阶段:全员获无敌帧,服务端切至整备
         private void EvaluateGlobalTransitions() {
             if (Context.Phase != 1 || NPC.life >= NPC.lifeMax / NihilityDirector.Phase2LifeDivisor) {
                 return;
@@ -344,7 +322,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
         }
 
-        /// <summary>只有一阶段 1/4 号和二阶段 1 号保留自旋,脱战时这两句不执行,自旋冻住</summary>
         private void SettleDeclarations() {
             if (!Context.KeepRotSpeed) {
                 Context.RotSpeed = 0f;
@@ -358,7 +335,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             NPC.velocity.Y -= NihilityDirector.EscapeRiseAccel;
             escapeCounter++;
             if (escapeCounter > NihilityDirector.EscapeDespawnFrames && !VaultUtils.isClient) {
-                //原代码在各端都直接置 active = false,客户端会自己把 Boss 抹掉;下线收归权威端
                 NPC.active = false;
                 NPC.netUpdate = true;
             }
@@ -366,11 +342,8 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             NPC.rotation = NPC.velocity.ToRotation();
         }
 
-        #region 状态可用的小件
-        /// <summary>
-        /// 直写细胞位置(蓄力焊接、对撞对齐这类瞬移)。顺手丢掉细胞纠偏器的旧预测,
-        /// 免得下一包把「直写造成的位移」当成失步
-        /// </summary>
+        #region 位置辅助
+        //直写细胞位置并清除纠偏预测
         public void PlaceCell(Vector2 center) {
             if (cell == null) {
                 return;
@@ -381,7 +354,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
         }
 
-        /// <summary>直写本体位置(对撞对齐)。同样要丢掉旧预测</summary>
         public void TeleportBody(Vector2 center) {
             NPC.Center = center;
             netMotion.ForgetPrediction();
@@ -389,10 +361,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
         #endregion
 
         #region 同步
-        /// <summary>
-        /// 定长块,顺序固定在这一处:计时 → 持久累加量 → 锁存标量 → 部件索引。
-        /// 字节数是编译期常量(3 int + 6 float + 3 int = 48 B),不能按运行时条件决定写不写某个字段
-        /// </summary>
+        //定长 48 字节同步:计时、朝向、自旋速度、状态标量与细胞索引
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -430,16 +399,13 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
 
             NPC.rotation = reader.ReadSingle();
             Context.RotSpeed = reader.ReadSingle();
-            //Num2 走容差,客户端只在冲刺子计时里读它
-            //一阶段 6 号拿同一槽存环射基准角,读取点都在 IsServer
-            //客户端若要读这个角度,必须拆成独立字段直取,±2 rad 是 114°
+            //Num2 客户端仅用作冲刺子计时,按帧容差收养
             Context.Num2 = CEBossNetAdopt.AdoptFrameCounter(Context.Num2, reader.ReadSingle());
 
             Context.Num3 = reader.ReadSingle();
             float nzX = reader.ReadSingle();
             float nzY = reader.ReadSingle();
             Context.Nz = new Vector2(nzX, nzY);
-            //Num1 是帧计数:能量球、激光、对撞都靠 `Num1 == N` 的等值判定起拍,硬对齐会跳过或重放
             Context.Num1 = CEBossNetAdopt.AdoptFrameCounter(Context.Num1, reader.ReadInt32());
             spawnAnm = reader.ReadInt32();
 
@@ -467,17 +433,14 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
         public override void ModifyNPCLoot(NPCLoot npcLoot) {
             npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<NihilityTwinBag>()));
 
-            //深渊书签承接自已移除的深渊亡魂,概率按旧表
             if (!CERef.Has) {
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookMarkAbyss>(), 2));
             }
 
-            // 月后虚空治疗药水,数量沿用原至尊档 5-15;按人掉落并隐藏图鉴条目
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<VoidHealingPotion>(), 1, 5, 15, new HiddenDropCondition()));
 
             LeadingConditionRule normalOnly = new LeadingConditionRule(new Conditions.NotExpert());
             {
-                normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<NihilityShell>(), 5, 1, 1, 4));
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<Voidseeker>(), 5, 1, 1, 4));
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<EventideSniper>(), 5, 1, 1, 4));
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<StarlessNight>(), 5, 1, 1, 4));
@@ -488,15 +451,13 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                 normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ChaoticPiece>(), 1, 18, 24));
             }
             npcLoot.Add(normalOnly);
-            // 遗物:原灾厄复仇/大师条件对齐原版大师掉落惯例(difficulty-map)
             npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ModContent.ItemType<NihilityTwinRelic>()));
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<NihilityTwinTrophy>(), 10));
 
-            // 首杀传记:承接原灾厄按人实例掉落语义
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<NihilityTwinLore>(), 1, 1, 1, new LoreFirstKill()));
         }
 
-        // 恒真但隐藏图鉴条目的条件:对应原 hideLootReport 语义
+        //恒真但隐藏图鉴条目
         private class HiddenDropCondition : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => true;
@@ -504,7 +465,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             public string GetConditionDescription() => null;
         }
 
-        // 首杀传记条件:对应 downed 旗标未置位时每名玩家各掉一份
+        //首杀每人掉落一份传记
         private class LoreFirstKill : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => !EDownedBosses.downedNihilityTwin;

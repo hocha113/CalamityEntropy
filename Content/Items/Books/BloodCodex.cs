@@ -58,7 +58,6 @@ namespace CalamityEntropy.Content.Items.Books
         }
         public override bool Shoot() {
             base.Shoot();
-            //PRT_Smoke timeleftmax/vd字段spawn后直赋,旧EParticle Smoke初始化器拆出来的
             var p = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center, Projectile.rotation.ToRotationVector2().RotatedByRandom(randomShootRotMax) * Main.rand.NextFloat(4, 20) * 1f, Color.Red, 0.5f);
             p.timeleftmax = 30;
             p.Lifetime = 30;

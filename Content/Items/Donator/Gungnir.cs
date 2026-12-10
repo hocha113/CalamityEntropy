@@ -104,7 +104,6 @@ namespace CalamityEntropy.Content.Items.Donator
             }
             if (Projectile.localAI[0] > 1) {
                 for (float i = 0; i < 1; i += 1f) {
-                    //PRT_HeavenfallStar2拖尾,旧EParticle数值照抄
                     var p = PRTLoader.NewParticle<PRT_HeavenfallStar2>(Projectile.Center - Projectile.velocity * i, Projectile.velocity * 0.6f, new Color(60, 60, 255), 0.4f);
                     p.drawScale = new Vector2(0.4f, 3);
                     p.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, Projectile.rotation, 5);

@@ -5,10 +5,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items
 {
-    /// <summary>
-    /// 星辉鳞尘:困难模式材料,承接原灾厄 StarblightSoot(material-map §一)。
-    /// 获取:夜间发光蘑菇群系敌怪掉落(EGlobalNPC)、Luminaris 宝袋掉落。
-    /// </summary>
+    /// <summary>星辉鳞尘,困难模式材料</summary>
     public class StarlitScaleDust : ModItem
     {
         public override void SetStaticDefaults() {

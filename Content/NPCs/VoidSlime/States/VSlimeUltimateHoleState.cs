@@ -9,10 +9,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 终极黑洞:死兆星冲到玩家斜上方 30 格,原地闪白光,45 帧内长成半径 25 格的黑洞,边长边升到玩家头顶,下沿离玩家 20 格
-    /// 成形后悬停 5 秒:吸住玩家、慢慢压下来,同时从玩家那一侧 120 格外吸入成串的彩虹星弹;视界外有折射水波与强透镜
-    /// 公平阀:成形前没有伤害,吸力从成形前半程才开始爬;吸力每帧最多 4.2 像素,远小于玩家飞行速度;跟玩家的限速只有 6,横着飞能甩开
-    /// 黑洞就是本体,死于视界用「中微子」那条死亡文本
+    /// 终极黑洞:逼近30格后45帧长成半径25格黑洞并悬顶20格持续5秒,吸玩家并从120格外吸入彩虹星弹
+    /// 成形前无伤害(吸力上限4.2px/帧,跟速30格/秒);死于视界触发中微子死亡文本
     /// </summary>
     [VaultState((int)VSlimeStateIndex.UltimateHole, typeof(VSlimeStateContext))]
     public class VSlimeUltimateHoleState : VSlimeStateBase
@@ -23,14 +21,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
         private const int Closed = CloseFrom + VSlimeDirector.HoleClose;
         private const int End = Closed + 12;
         private const int FeedEnd = CloseFrom - VSlimeDirector.HoleFeedStop;
-        /// <summary>死兆星本体的可见半径,黑洞从它长出来、最后缩回它</summary>
-        private const float SeedRadius = 60f;
-        /// <summary>逼近点在玩家正上方左右各 57 度以内</summary>
-        private const float ApproachCone = 1f;
+        private const float SeedRadius = 60f; //起始可见半径(px)
+        private const float ApproachCone = 1f; //逼近点正上方左右57度(弧度)
 
         public override VSlimeStateIndex StateIndex => VSlimeStateIndex.UltimateHole;
 
-        /// <summary>逼近点:玩家正上方左右 57 度以内、离玩家 30 格;各端拿同步过的位置各算一遍,权威端再过线校正</summary>
+        /// <summary>定逼近点(正上方57度内30格,各端同算服务端同步校正)</summary>
         public override void OnEnter(VSlimeStateContext ctx) {
             base.OnEnter(ctx);
             NPC npc = ctx.Npc;
@@ -46,7 +42,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
         }
 
-        /// <summary>悬停点:黑洞下沿在玩家头顶,间距随时间收紧</summary>
+        /// <summary>悬停点(下沿距玩家随时间收紧)</summary>
         private static Vector2 HoverPoint(VSlimeStateContext ctx, int timer) {
             float gap = VSlimeDirector.HoleHoverGap - VSlimeDirector.HoleCreep * Math.Max(0, timer - Formed);
             return ctx.Target.Center - new Vector2(0f, VSlimeDirector.HoleRadius + gap);
@@ -61,7 +57,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             bool asHole = Timer >= Approach && close < 0.75f;
 
             if (Timer < Approach) {
-                //冲刺:减速带的缓出,死兆星白光越聚越亮
+                //逼近
                 float p = VSlimeDirector.Progress(Timer, 0, Approach);
                 Direct(ctx);
                 npc.velocity = Vector2.Lerp(ctx.LeapFrom, ctx.LockedPoint, VSlimeDirector.EaseOut(p)) - npc.Center;
@@ -69,7 +65,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 ctx.RimGlow = 0.5f + 0.5f * p;
             }
             else if (Timer < Formed) {
-                //长大的同时升到悬停点,限速 18
+                //成形抬升
                 Direct(ctx);
                 Vector2 to = HoverPoint(ctx, Timer) - npc.Center;
                 float dist = to.Length();
@@ -85,13 +81,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 
             ctx.Shape = asHole ? VSlimeShape.Hole : VSlimeShape.Slime;
             ctx.FormRadius = radius;
+            ctx.SuppressHitSquash = true;
             ctx.SkyDarkness = 0.45f * grow * (1f - close);
             ctx.NoContact = !formed;
             if (formed) {
                 ctx.ContactBase = VSlimeDirector.DmgUltimateHole;
                 ctx.HazardRadius = radius * VSlimeDirector.HoleHitShrink;
             }
-            //吸力从成形前半程开始爬,收拢时一起退
+            //成形半程起吸力渐增
             float pull = VSlimeDirector.Progress(Timer, Approach + VSlimeDirector.HoleGrow / 2, VSlimeDirector.HoleGrow / 2) * (1f - close);
             if (pull > 0f) {
                 ctx.PullStrength = VSlimeDirector.HolePull * pull;
@@ -105,8 +102,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 if (Timer % 2 == 0) {
                     VSlimeVfx.Converge(npc.Center, radius * 1.05f, radius * 1.7f, Main.rand.NextBool(3) ? DustID.GemAmethyst : DustID.GemDiamond);
                 }
-                if (formed && Timer % 30 == 0) {
-                    VSlimeVfx.Shake(npc.Center, 2.5f);
+                if (Timer % VSlimeDirector.HoleShakeInterval == 0) {
+                    VSlimeVfx.Shake(npc.Center, VSlimeDirector.HoleShake * presence);
                 }
             }
 
@@ -140,10 +137,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return Timer >= End ? EndAttack(ctx) : null;
         }
 
-        /// <summary>
-        /// 一拍吸入几发星弹:出生在黑洞指向玩家的方向左右 55 度内、离圆心 120 格处,带径向与切向初速
-        /// 切向一拍顺一拍逆,两股星流交叉着拐进视界;出生方位只在权威端掷,位置和初速随出生包过线
-        /// </summary>
+        /// <summary>玩家侧左右55度120格外交叉吸入星弹(仅服务端随机并同步)</summary>
         private static void Feed(VSlimeStateContext ctx, int beat, float radius) {
             if (!IsServer) {
                 return;

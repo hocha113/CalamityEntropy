@@ -79,7 +79,6 @@ namespace CalamityEntropy.Content.Projectiles
             target.AddBuff(ModContent.BuffType<DragonWhipDebuff>(), 240);
             Main.player[Projectile.owner].MinionAttackTargetNPC = target.whoAmI;
             Projectile.damage = (int)(Projectile.damage * 0.9f);
-            // 2026-08-31 平衡案:造成破晓而非龙焰
             target.AddBuff(BuffID.Daybreak, 180);
             SoundEngine.PlaySound(in SoundID.Item14, target.Center);
             for (int i = 0; i < 40; i++) {
@@ -180,14 +179,9 @@ namespace CalamityEntropy.Content.Projectiles
 
             return false;
         }
-
-        // 2026-08-31 平衡案:改用常规鞭子动画,自定义控制点曲线退役(走 BaseWhip 默认实现)
     }
 
-    /// <summary>
-    /// 沐生标记引爆:仆从命中标记目标时由 WhipDebuffNPC 触发,0.75秒一次。
-    /// 固定基伤600(召唤),命中附加破晓减益。
-    /// </summary>
+    /// <summary>沐生标记引爆:仆从命中时由 WhipDebuffNPC 触发(0.75秒CD),固定600召唤伤害并附破晓</summary>
     public class VitalfeatherBurst : ModProjectile
     {
         public const int BaseDamage = 600;

@@ -164,10 +164,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
             Main.spriteBatch.End();
         }
 
-        /// <summary>
-        /// 给屏内每块虚渺矿加一圈辉光。扫描范围沿用原版物块遍历的边界钳制写法
-        /// (原实现从 <c>TileDrawing</c> 抄来时带了一批只赋值不读取的局部量,这里已剔除,边界计算逐字保留)
-        /// </summary>
+        /// <summary>给屏内每块虚渺矿绘制辉光(扫描范围沿用原版物块遍历的边界钳制)</summary>
         public static void DrawVoidOres(int types) {
             if (types <= 0) {
                 return;

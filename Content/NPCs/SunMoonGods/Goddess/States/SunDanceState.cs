@@ -1,4 +1,5 @@
 using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
+using CalamityEntropy.Content.NPCs.VoidDestroyer;
 using CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess;
 using InnoVault.StateMachines;
 using System;
@@ -7,11 +8,7 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
-    /// <summary>
-    /// 太阳舞,对应原版 case 6:每 60 帧一波,共 3 波,每波 8 道贴着本体旋转的光柱,相邻波错开半格
-    /// 光柱大小 ×1.3;本体只以 0.3 倍速度缓慢跟随 (-80, -500),尾等照原版 120 - num17 乘节奏倍率
-    /// 公平阀:光柱 20 帧从 0 长起、50 帧才开始转,转角只有 π/9,波与波之间的缺口固定
-    /// </summary>
+    /// <summary>太阳舞(三波旋转光柱,末波熄灭时放金色冲击波与太阳火球环)</summary>
     [VaultState((int)SunStateIndex.SunDance, typeof(SunStateContext))]
     public class SunDanceState : SunStateBase
     {
@@ -25,6 +22,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             int waves = SunDirector.DanceWaves;
             int interval = SunDirector.DanceWaveInterval;
             int active = waves * interval;
+            //末波光柱熄灭前不离场
+            int finale = (waves - 1) * interval + SunDirector.DanceRayLife;
             Follow(ctx, new Vector2(ctx.SideDir * SunDirector.DanceAnchor.X, SunDirector.DanceAnchor.Y), SunDirector.DanceFollowMult, 0.7f);
 
             bool dancing = Timer < active;
@@ -40,16 +39,64 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 float step = 1f / rays;
                 for (int i = 0; i < rays; i++) {
                     float frac = (i * step + step * 0.5f + wave * step * 0.5f) % 1f;
-                    Shoot<SunGoddessSunDance>(ctx, npc.Center, Vector2.Zero, SunDirector.DmgProj, MathHelper.TwoPi * frac, npc.whoAmI);
+                    Shoot<SunGoddessSunDance>(ctx, npc.Center, Vector2.Zero, SunDirector.DmgSunDance, MathHelper.TwoPi * frac, npc.whoAmI);
                 }
                 ctx.HaloPulse = 1f;
                 SunVfx.Burst(npc.Center, 1.4f);
                 SunVfx.Sound(SoundID.Item159 with { Volume = 0.9f }, npc.Center);
                 SunVfx.SkyFlash(0.35f);
             }
-            //光柱贴着本体,最后一波熄灭前不离场,免得连接段的冲刺拖着光柱扫过屏幕
-            int lastRayEnd = (waves - 1) * interval + SunDirector.DanceRayLife;
-            return Timer >= Math.Max(active + SunDirector.DanceTail(ctx.Phase), lastRayEnd) ? EndAttack(ctx) : null;
+
+            //收尾前20帧高举蓄光
+            if (Timer >= finale - 20 && Timer < finale) {
+                float gather = SunDirector.Progress(Timer, finale - 20, 20);
+                ctx.ArmLeft = 4;
+                ctx.ArmRight = 4;
+                ctx.BodyGlow = 0.5f * gather;
+                ctx.HaloGlow = Math.Max(ctx.HaloGlow, 0.6f + 0.4f * gather);
+                SunVfx.Converge(npc.Center + SunGoddess.HaloOffset, 80f, 260f);
+            }
+            if (At(finale)) {
+                Finale(ctx);
+            }
+            int shock = Timer - finale;
+            if (shock >= 0 && shock < SunDirector.DanceShockFrames) {
+                float p = (shock + 1f) / SunDirector.DanceShockFrames;
+                ctx.Shockwave = p;
+                VDScreenFx.ReportLens(npc.Center, 0.07f * (1f - p), SunDirector.DanceShockRadius * (0.3f + 0.7f * p));
+            }
+            int end = Math.Max(active + SunDirector.DanceTail(ctx.Phase), finale + SunDirector.DanceFinaleTail);
+            return Timer >= end ? EndAttack(ctx) : null;
+        }
+
+        /// <summary>收尾冲击波与火球(仅服务端生成弹幕)</summary>
+        private static void Finale(SunStateContext ctx) {
+            NPC npc = ctx.Npc;
+            ctx.HaloPulse = 1f;
+            ctx.ShakeStrength = Math.Max(ctx.ShakeStrength, 0.6f);
+            SunVfx.Burst(npc.Center, 3f);
+            SunVfx.Embers(npc.Center, 40, 8f, 20f, 1.3f);
+            SunVfx.Shake(npc.Center, 7f, 2400f);
+            SunVfx.Flash(npc.Center, 0.25f);
+            SunVfx.SkyFlash(0.7f);
+            SunVfx.Sound(SoundID.Item161 with { Pitch = 0.1f }, npc.Center);
+            SunVfx.Sound(SoundID.DD2_BetsyFireballImpact with { Volume = 0.9f, Pitch = -0.2f }, npc.Center);
+            if (!IsServer) {
+                return;
+            }
+            int ring = SunDirector.DanceOrbRing(ctx.Phase);
+            float offset = Main.rand.NextFloat(MathHelper.TwoPi);
+            for (int i = 0; i < ring; i++) {
+                Vector2 dir = (offset + MathHelper.TwoPi * i / ring).ToRotationVector2();
+                Shoot<SunGoddessSolarOrb>(ctx, npc.Center + dir * 30f, dir * SunDirector.DanceOrbRingSpeed, SunDirector.DmgSolarOrb);
+            }
+            Vector2 aim = npc.DirectionTo(ctx.Target.Center);
+            int aimed = SunDirector.DanceOrbAimed;
+            for (int i = 0; i < aimed; i++) {
+                float spread = (i - (aimed - 1) * 0.5f) * SunDirector.DanceOrbAimedSpread;
+                Vector2 dir = aim.RotatedBy(spread);
+                Shoot<SunGoddessSolarOrb>(ctx, npc.Center + dir * 40f, dir * SunDirector.DanceOrbAimedSpeed, SunDirector.DmgSolarOrb);
+            }
         }
     }
 }

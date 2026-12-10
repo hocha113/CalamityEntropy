@@ -7,20 +7,14 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
-    /// <summary>
-    /// 追身长枪,对应原版二阶段 case 11:每 3 帧在玩家身后放一支长枪,共 40 支
-    /// 出生距离 = 玩家速度 × 100(至少 100,至多 ChaseMaxDistance),瞄准玩家速度 90 帧后的位置;停下的玩家改用轮转方位
-    /// 公平阀:长枪落在玩家来路上、定 60 帧才飞,停止前进或转向都能让它扑空
-    /// </summary>
+    /// <summary>追身长枪(每3帧在玩家身后按速度预判放长枪,共40支)</summary>
     [VaultState((int)SunStateIndex.LanceChase, typeof(SunStateContext))]
     public class SunLanceChaseState : SunStateBase
     {
         public override SunStateIndex StateIndex => SunStateIndex.LanceChase;
 
-        /// <summary>高速玩家身后的出生距离上限,超过就落到屏幕外太远</summary>
-        private const float ChaseMaxDistance = 1500f;
-        /// <summary>玩家几乎静止时的轮转方位步进,黄金角</summary>
-        private const float IdleAngleStep = 2.39996f;
+        private const float ChaseMaxDistance = 1500f; //px,身后出生距离上限
+        private const float IdleAngleStep = 2.39996f; //rad,玩家静止时黄金角步进
 
         public override Vector2 AnchorFor(SunStateContext ctx) => ctx.Target.Center + SunDirector.LanceAnchor;
 
@@ -69,7 +63,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             }
             Vector2 spawn = center + back;
             Vector2 aimAt = center + vel * SunDirector.LanceAimLead;
-            Shoot<SunGoddessLance>(ctx, spawn, Vector2.Zero, SunDirector.DmgProj, (aimAt - spawn).ToRotation(), hue);
+            Shoot<SunGoddessLance>(ctx, spawn, Vector2.Zero, SunDirector.DmgLance, (aimAt - spawn).ToRotation(), hue);
         }
     }
 }

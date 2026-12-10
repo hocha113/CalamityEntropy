@@ -254,7 +254,7 @@ namespace CalamityEntropy.Common
                 Lifetime++;
             if (buriedShoot) {
                 PRTLoader.NewParticle<PRT_CustomSpark>(projectile.Center + projectile.velocity.normalize() * 40, -projectile.velocity * 0.05f, Color.Black, 0.03f).Configure("CalamityEntropy/Assets/Particles/GlowSpark2", false, 9, new Vector2(0.6f, 1.3f), false, false, 0f, false, false);
-                //绿火花放在 AfterPlayers,因为弹幕前后层没有 PRT,所以把 RenderLayer 抬高盖住蓝光
+                //抬高到 AfterPlayers 盖住蓝光
                 PRTLoader.NewParticle<PRT_CustomSpark>(projectile.Center + projectile.velocity.normalize() * 40, -projectile.velocity * 0.05f, Color.LightGreen, 0.012f).Configure("CalamityEntropy/Assets/Particles/GlowSpark", false, 7, new Vector2(0.6f, 1.9f), true, false, 0f, false, false, renderLayer: PRTRenderLayer.AfterPlayers);
             }
         }
@@ -269,7 +269,6 @@ namespace CalamityEntropy.Common
             }
             if (projectile.friendly) {
                 if (projectile.owner.ToPlayer().Entropy().BarrenCard) {
-                    // 灾厄盗贼伤害类型退役，荒瘠卡追踪改按原版投掷伤害判定
                     if (projectile.DamageType.CountsAsClass(DamageClass.Throwing)) {
                         BarrenHoming = true;
                     }
@@ -325,7 +324,6 @@ namespace CalamityEntropy.Common
                 }
             }
             if (projectile.friendly) {
-                // 2026-08-31 平衡案:虚寂猎影盔职业奖励重做,原弹幕伤害递增机制退役(改为远伤×1.15+50%弹速,在头盔文件里)
                 if ((source is EntitySource_ItemUse && checkHoldOut && projectile.owner == Main.myPlayer && (projectile.type == ModContent.ProjectileType<VoidEchoProj>() || projectile.type == ModContent.ProjectileType<HB>() || projectile.type == ModContent.ProjectileType<GhostdomWhisperHoldout>() || projectile.type == ModContent.ProjectileType<RailPulseBowProjectile>() || projectile.type == ModContent.ProjectileType<SamsaraCasketProj>() || projectile.type == ModContent.ProjectileType<OblivionHoldout>() || projectile.type == ModContent.ProjectileType<HadopelagicEchoIIProj>()))) {
                     checkHoldOut = false;
                     foreach (Projectile p in Main.projectile) {
@@ -493,7 +491,6 @@ namespace CalamityEntropy.Common
             }
             if (WisperArrow) {
                 if (Freeze) {
-                    // 鼠标世界坐标改走 CEUtils.mouseWorld() 扩展（内部为去灾厄自研实现，含联机同步）
                     if (wisperShine)
                         projectile.Center = projectile.GetOwner().Center + wisperOffset.RotatedBy((projectile.GetOwner().mouseWorld() - projectile.GetOwner().Center).ToRotation());
                     else
@@ -537,7 +534,6 @@ namespace CalamityEntropy.Common
                     projectile.velocity += (homing.Center - projectile.Center).normalize() * Utils.Remap(CEUtils.getDistance(projectile.Center, homing.Center), 600, 0, 0.6f, 3) / ((float)projectile.MaxUpdates);
                 }
             }
-            // 原熵灾模式下对灾厄神明吞噬者烈焰弹幕的强化已随灾厄脱钩移除
             init_ = false;
             if (ProminenceArrow) {
                 if (trail_pmn == null || !trail_pmn.active) {
@@ -556,7 +552,7 @@ namespace CalamityEntropy.Common
                     projectile.velocity *= 0.92f;
                 }
             }
-            // 堕化卡组:投掷武器轻微追踪(2026-08-31 平衡案)
+            //堕化卡组:投掷武器轻微追踪
             if (projectile.friendly && !projectile.minion && projectile.owner >= 0
                 && projectile.DamageType.CountsAsClass(DamageClass.Throwing)
                 && projectile.owner.ToPlayer().Entropy().EvilDeck) {
@@ -709,7 +705,6 @@ namespace CalamityEntropy.Common
             if (projectile.Entropy().Lightning && projectile.owner >= 0) {
                 Lighting.AddLight(projectile.Center, 0.7f, 0.7f, 0.9f);
             }
-            // 2026-08-31 平衡案:神性重做为玩家中心隐形光环(GodheadAura),原弹幕AoE脉冲退役
 
             return true;
         }
@@ -832,7 +827,6 @@ namespace CalamityEntropy.Common
                 Main.spriteBatch.UseBlendState(BlendState.AlphaBlend);
                 odp.Add(projectile.position);
                 odp.Reverse();
-                // 自有 TrailStreak 等效 shader + 自研图元渲染器；条带贴图暂用自绘 BasicTrail（原灾厄 ScarletDevilStreak，texture-map 就绪后可再换近似贴图）
                 GameShaders.Misc["CalamityEntropy:TrailStreak"].SetShaderTexture(BasicTrailAsset);
                 CEPrimitiveRenderer.RenderTrail(odp, new CEPrimitiveSettings(WidthFunction_Zyp, ColorFunction_Zyp, (_, _) => projectile.Size * 0.5f, shader: GameShaders.Misc["CalamityEntropy:TrailStreak"]), 30);
                 odp.Reverse();
@@ -1116,7 +1110,7 @@ namespace CalamityEntropy.Common
                 if (projectile.GetOwner().Entropy().fruitCake) {
                     if (Main.rand.NextBool(84)) {
                         int buffIndex = Main.rand.Next(BuffLoader.BuffCount);
-                        //脱离灾厄:DoT排除过滤同步兼容自有PortsDoT命名空间(原仅排除灾厄DamageOverTime)
+                        //排除 DamageOverTime 与 PortsDoT 减益
                         string buffNs = BuffLoader.GetBuff(buffIndex)?.GetType().Namespace ?? "";
                         if (Main.debuff[buffIndex] && BuffLoader.GetBuff(buffIndex) != null && !buffNs.Contains("DamageOverTime") && !buffNs.Contains("PortsDoT")) {
                             target.AddBuff(buffIndex, 120);
@@ -1147,11 +1141,9 @@ namespace CalamityEntropy.Common
                 for (int i = 0; i < 4; i++) {
                     PRTLoader.NewParticle<PRT_StarTrailParticle>(projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(10, 20), Color.White, Main.rand.NextFloat(0.6f, 1.2f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                 }
-                // 自研移植的星幻感染 DoT（debuff-map：PortsDoT 同短名）
                 target.AddBuff(ModContent.BuffType<AstralInfectionDebuff>(), 300);
             }
             if (IlmeranEnhanced) {
-                // 自研移植的溺渊重压 DoT（debuff-map：PortsDoT 同短名）
                 target.AddBuff(ModContent.BuffType<CrushDepth>(), 400);
             }
             if (projectile.type == ProjectileID.Terragrim && projectile.velocity.Y > 0 && projectile.velocity.Y > Math.Abs(projectile.velocity.X)) {
@@ -1162,7 +1154,6 @@ namespace CalamityEntropy.Common
             if (ProminenceArrow || projectile.ModProjectile is ProminenceSplitShot) {
                 target.AddBuff(BuffID.Daybreak, 300);
             }
-            // 潜行系统退役：玛瑞薇姆套装原「潜伏攻击命中水爆」效果暂停用，新机制后续按映射表实装
             BarrenHoming = false;
             if (vdtype == 3) {
                 EGlobalNPC.AddVoidTouch(target, 240, 10, 800, 16);
@@ -1185,9 +1176,8 @@ namespace CalamityEntropy.Common
             }
             if (projectile.owner != -1 && projectile.friendly) {
                 EModPlayer plr = projectile.owner.ToPlayer().Entropy();
-                // 2026-08-31 平衡案:瘟疫内燃机重做,原真近战回血/临时护甲退役(新效果在 EModPlayer.OnHitNPC/OnHurt)
                 if (plr.holyMoonlight && plr.HMRegenCd <= 0) {
-                    // 2026-08-31 平衡案:护盾冷却期间按当前魔力吸血(100:1),45帧CD,单次上限5
+                    //护盾冷却期间按当前魔力吸血(100:1,45帧CD,单次上限5)
                     if (plr.MagiShield <= 0) {
                         plr.HMRegenCd = 45;
                         int heal = int.Min(5, projectile.owner.ToPlayer().statMana / 100);
@@ -1197,7 +1187,7 @@ namespace CalamityEntropy.Common
                     }
                 }
                 if (plr.VFHelmMagic && projectile.owner >= 0) {
-                    // 2026-08-31 平衡案:虚灵宙法盔改为攻击敌人后大幅提升自然生命再生(5hp/s,持续5秒)
+                    //虚灵宙法盔:命中提升生命再生(5hp/s,持续5秒)
                     plr.cosmosRegenTime = 300;
                 }
             }

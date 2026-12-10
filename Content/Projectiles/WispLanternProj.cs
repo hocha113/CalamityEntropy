@@ -70,7 +70,7 @@ namespace CalamityEntropy.Content.Projectiles
                 }
                 accChangeCd--;
                 if (accChangeCd <= 0 || maxAccs == 0) {
-                    // 2026-08-31 平衡案:随机生效1~2个饰品,75%取1个、25%取2个
+                    //随机生效1-2个饰品(75%取1个,25%取2个)
                     maxAccs = Main.rand.NextBool(4) ? 2 : 1;
                     accChangeCd = Main.rand.Next(3, 16) * 60;
                     Projectile.netUpdate = true;
@@ -89,7 +89,7 @@ namespace CalamityEntropy.Content.Projectiles
                                 break;
                             }
                         }
-                        // 2026-08-31 平衡案:无法同时生效同一类饰品(互斥判定与装备栏一致)
+                        //同类饰品互斥(与装备栏规则一致)
                         foreach (ActiveAcc acc in accs) {
                             if (!ItemLoader.CanAccessoryBeEquippedWith(player.inventory[acc.index], item)) {
                                 skip = true;
@@ -190,7 +190,7 @@ namespace CalamityEntropy.Content.Projectiles
 
 
                     Texture2D itex = TextureAssets.Item[item.type].Value;
-                    // 原灾厄 GetFrame 扩展的等价展开：取物品动画当前帧
+                    //取物品动画当前帧
                     Rectangle iframe = Main.itemAnimations[item.type] == null ? itex.Frame() : Main.itemAnimations[item.type].GetFrame(itex);
                     Main.spriteBatch.Draw(itex, pos + Vector2.UnitY * yoffset, iframe, Color.White, 0, new Vector2(iframe.Width, iframe.Height) / 2, (14f / iframe.Width + 14f / iframe.Height), SpriteEffects.None, 0);
 

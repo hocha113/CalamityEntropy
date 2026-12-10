@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         public const int DashDuration = 20;
         public const float DashDistance = 25 * 16f;
         public const int DashCooldown = 60;
-        /// <summary>每次冲刺首次撞击敌怪时释放一道虚空斩的基础伤害。</summary>
+        /// <summary>冲刺首次撞击释放虚空斩的基础伤害</summary>
         public const int VoidSlashDamage = 750;
         public static int MaxShield = 60;
         public static int ShieldRecharge = 20 * 60;
@@ -57,7 +57,7 @@ namespace CalamityEntropy.Content.Items.Accessories
                 .Register();
                 return;
             }
-            // 脱离灾厄:原 RuinousSoul×6 按 material-map 换虚无碎片并与原有 10 枚合并
+            //脱灾:无灾厄分支合并为16虚无碎片
             CreateRecipe()
                 .AddIngredient<AzafureDriverCore>()
                 .AddIngredient<NihilityFragments>(16)
@@ -112,7 +112,6 @@ namespace CalamityEntropy.Content.Items.Accessories
             for (int i = 0; i < 3; i++) {
                 PRTLoader.NewParticle<PRT_LineCal>(CEUtils.randomPointInCircle(18) + player.Center - back * Main.rand.NextFloat(), back * Main.rand.NextFloat(0.4f, 0.6f), Color.LightBlue, Main.rand.NextFloat(0.6f, 1)).Configure(false, 8);
             }
-            //AbyssalLine被CEAbyssScreen捞起走RT合成,xadd/lx得spawn后赋
             var dashLine = PRTLoader.NewParticle<PRT_AbyssalLine>(player.Center - axis * 8f, Vector2.Zero, Color.LightBlue, 1);
             dashLine.xadd = 0.84f;
             dashLine.lx = 0.84f;
@@ -147,7 +146,7 @@ namespace CalamityEntropy.Content.Items.Accessories
             line.Configure(1, true, mode, rotation, lifetime);
         }
 
-        /// <summary>虚空斩:斜切过撞击点的一道斩击弹幕,一次冲刺只放一道。伤害在这里预套无职业加成,暴击由弹幕自己按无职业暴击率判。</summary>
+        /// <summary>每次冲刺首次撞击放出一道斜切虚空斩,伤害预套通用加成</summary>
         private static void SpawnVoidSlash(Player player, NPC npc, CEDashState state) {
             if (player.whoAmI != Main.myPlayer)
                 return;
@@ -163,10 +162,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
     }
 
-    /// <summary>
-    /// 虚空核心的虚空斩。velocity 是斩击轴的单位向量,弹幕本身不位移;
-    /// 虚空斩只在前几帧有判定,之后只剩下残影在收回去
-    /// </summary>
+    /// <summary>虚空斩弹幕,velocity 为斩击轴单位向量且不位移,仅前6帧有判定</summary>
     public class VoidCoreSlash : ModProjectile
     {
         public const int LifeTime = 26;
@@ -231,7 +227,7 @@ namespace CalamityEntropy.Content.Items.Accessories
 
         public override bool PreDraw(ref Color lightColor) {
             float life = Life;
-            // 前 20% 张开,之后收窄淡出
+            //前20%张开,之后收窄淡出
             float open = MathHelper.Clamp(life / 0.2f, 0f, 1f);
             float fade = 1f - MathHelper.Clamp((life - 0.2f) / 0.8f, 0f, 1f);
             float width = HalfWidth * open * (0.35f + 0.65f * fade);

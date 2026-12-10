@@ -123,7 +123,6 @@ namespace CalamityEntropy.Content.Items.Weapons.OblivionThresher
                     smokeVelocity = smokeVelocity.RotatedByRandom(MathHelper.Pi / 8f);
                     Color smokeColor = Main.rand.NextBool() ? Color.AliceBlue : Color.LightBlue;
 
-                    //dedServ时PRTLoader.NewParticle给孤儿实例,Configure照常
                     PRTLoader.NewParticle<PRT_HeavySmokeCal>(jpos + Main.rand.NextVector2CircularEdge(3f, 3f), smokeVelocity, smokeColor, 0.65f).Configure(0.5f, 30, Main.rand.NextFloat(-0.2f, 0.2f), true);
                 }
             }
@@ -133,7 +132,6 @@ namespace CalamityEntropy.Content.Items.Weapons.OblivionThresher
             if (player.ownedProjectileCounts[ModContent.ProjectileType<OblivionThresherShoot>()] > 3) {
                 Charge = 0;
             }
-            //dedServ时NewParticle给孤儿实例不是null,后面字段赋值照常别挡
             if (ChargeIdle == null && !(Main.dedServ) && player.channel) {
                 ChargeIdle = new LoopSound(FableEye.sound);
                 ChargeIdle.play();
@@ -212,7 +210,6 @@ namespace CalamityEntropy.Content.Items.Weapons.OblivionThresher
             for (int i = 0; i < 6; i++) {
                 Vector2 direction = target.Center;
                 Vector2 smokeSpeed = CEUtils.randomPointInCircle(6);
-                //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                 PRTLoader.NewParticle<PRT_HeavySmokeCal>(direction, smokeSpeed, new Color(60, 60, 200), Main.rand.NextFloat(1f, 1.4f)).Configure(0.8f, 30, 0.008f, true, 0.01f, true);
             }
             float sparkCount = 64;

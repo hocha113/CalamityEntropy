@@ -197,7 +197,6 @@ namespace CalamityEntropy.Content.Projectiles
         public void spawnParticles() {
             var r = Main.rand;
             for (int i = 0; i < 4; i++) {
-                //PRT_Void字段直赋对齐旧VoidParticles,Opacity/ad/multShrink Configure管不了
                 var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center - Projectile.rotation.ToRotationVector2() * 60, new Vector2((float)((r.NextDouble() - 0.5) * .3), (float)((r.NextDouble() - 0.5) * 1.3)), Color.White, 1f);
                 p.shape = 4;
                 p.Opacity = 1.6f;

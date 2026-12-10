@@ -14,13 +14,9 @@ using Terraria.Utilities;
 
 namespace CalamityEntropy.Content.NPCs.Acropolis
 {
-    /// <summary>
-    /// 卫城机器的表现层:整机由 Rigs2D 骨架件集中绘制(腿、两条臂、本体、肩甲、停靠的鱼叉),焦痕着色器逐件套参,受击与死亡粒子。
-    /// 绘制只在本地跑,只读 gameplay 状态,绝不回写
-    /// </summary>
+    /// <summary>卫城机器绘制与死亡粒子表现</summary>
     public partial class AcropolisMachine
     {
-        //harpoonOutlineTex 设为 internal 供同目录 Harpoon 复用;其余贴图全由骨架件持有(Assets/Rigs/Acropolis.rig.json)
         [VaultLoaden("CalamityEntropy/Content/NPCs/Acropolis/HarpoonOutline")]
         internal static Asset<Texture2D> harpoonOutlineTex;
         [VaultLoaden("CalamityEntropy/Content/NPCs/Acropolis/Harpoon")]
@@ -28,14 +24,9 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
         [VaultLoaden("CalamityEntropy/Assets/Extra/cloudNoise")]
         private static Asset<Texture2D> cloudNoiseTex;
 
-        /// <summary>逐件焦痕参数(件索引 → 阈值 / 噪声偏移),每帧按 whoAmI 播种重摇,顺序与迁移前逐张贴图的调用顺序一致</summary>
         private float[] charredAlpha = [];
         private Vector2[] charredOfs = [];
 
-        /// <summary>
-        /// 焦痕着色器:开一个 Immediate 批次,噪声贴图挂在 s1;逐件参数由 <see cref="Rig2DDrawContext.BeforePiece"/> 在每次 Draw 前写入。
-        /// 阈值为 1 时着色器原样返回贴图色,等价于迁移前「minAlpha ≥ 1 就退出 shader 区」的那一支
-        /// </summary>
         private static void BeginCharredBatch(SpriteBatch spriteBatch, Effect shader, Texture2D noise) {
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, shader, Main.GameViewMatrix.TransformationMatrix);
@@ -52,7 +43,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             shader.Parameters["texSize"].SetValue(texture.Size());
         }
 
-        /// <summary>焦痕按 whoAmI 播种,顺序保持 prepareShader 的原顺序,停靠鱼叉不可见也摇一次,免得后面几件跟着跳</summary>
+        //按 whoAmI 播种逐件焦痕参数,保持固定随机序列
         private void RollCharred(UnifiedRandom random, Texture2D noise) {
             if (charredAlpha.Length != rig.Pieces.Length) {
                 charredAlpha = new float[rig.Pieces.Length];
@@ -70,7 +61,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                     charredOfs[piece] = ofs;
                 }
             }
-            //原 LegMounts 顺序:内左、内右、外左、外右;骨架腿序是 0 内左、1 外左、2 内右、3 外右
             foreach (int leg in AcropolisDirector.LegCharredOrder) {
                 for (int p = 0; p < LegPartCount; p++) {
                     roll(legPieces[leg, p]);
@@ -85,11 +75,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             roll(facingPieces[1]);
         }
 
-        /// <summary>
-        /// 整机集中绘制:骨架件按层序一次画出(腿 → 鱼叉臂 → 停靠鱼叉 → 发射器 → 本体 → 炮臂 → 肩甲),
-        /// 全部件同吃一个 <paramref name="drawColor"/>(天顶世界换迪斯科色),与迁移前一致。
-        /// 停靠鱼叉的蓄力轮廓光环不吃焦痕 shader,夹在鱼叉臂第一节与鱼叉本体之间画,所以骨架分两个层序带画
-        /// </summary>
+        //分两层带套焦痕绘制,中间插入停靠鱼叉的蓄力轮廓光环
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
             if (!RigReady) {
                 return false;
@@ -101,7 +87,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                 Rig2DRenderer.Draw(spriteBatch, rig, in plain);
                 return false;
             }
-            //焦痕的随机量按 whoAmI 播种,每台机器的斑驳是固定的
             UnifiedRandom random = new UnifiedRandom(NPC.type + NPC.whoAmI * 47);
             RollCharred(random, noise);
             if (Main.zenithWorld) {
@@ -127,7 +112,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             return false;
         }
 
-        /// <summary>停靠鱼叉的蓄力轮廓:六个方向各偏 2 像素叠画一遍轮廓贴图,亮度随蓄力涨。位姿从枪口骨读</summary>
         private void DrawHarpoonOutline() {
             float charge = Context?.HarpoonCharge ?? 0f;
             Texture2D outline = harpoonOutlineTex?.Value;
@@ -145,7 +129,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>受击与解体表现。全部在 <c>!dedServ</c> 内,纯本地</summary>
         public override void HitEffect(NPC.HitInfo hit) {
             if (DeathCounter > 0) {
                 return;
@@ -161,14 +144,12 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                 PRTLoader.NewParticle<PRT_RealisticExplosion>(NPC.Center, Vector2.Zero, Color.White, 18f * NPC.scale).Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0, -1);
             }
             else {
-                //正常死亡PulseRing+双Shine+40 EMediumSmoke,zenith改单RealisticExplosion
                 PRTLoader.NewParticle<PRT_PulseRing>(NPC.Center, Vector2.Zero, Color.Firebrick, 0.1f).Configure(7f, 8);
                 PRTLoader.NewParticle<PRT_ShineParticle>(NPC.Center, Vector2.Zero, Color.Firebrick, 14f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);
                 PRTLoader.NewParticle<PRT_ShineParticle>(NPC.Center, Vector2.Zero, Color.White, 10f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);
                 ScreenShaker.AddShakeWithRangeFade(new ScreenShaker.ScreenShake(Vector2.Zero, 100), CEUtils.getDistance(NPC.Center, Main.LocalPlayer.Center), 1200);
 
                 for (int i = 0; i < 40; i++) {
-                    //死亡时 40 颗 EMediumSmoke 随机喷出,跟 PulseRing 和 Shine 同帧,这一段死亡密度最高
                     PRTLoader.NewParticle<PRT_EMediumSmoke>(NPC.Center + CEUtils.randomPointInCircle(60 * NPC.scale), CEUtils.randomPointInCircle(32 * NPC.scale), Color.Lerp(new Color(255, 255, 0), Color.White, (float)Main.rand.NextDouble()), Main.rand.NextFloat(1f, 4f) * NPC.scale).Configure(1, true, PRTDrawModeEnum.AlphaBlend, CEUtils.randomRot(), 120);
                 }
             }

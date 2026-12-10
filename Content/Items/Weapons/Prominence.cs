@@ -41,13 +41,11 @@ namespace CalamityEntropy.Content.Items.Weapons
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             Color impactColor = Main.rand.NextBool(3) ? Color.Firebrick : Color.OrangeRed;
             float impactParticleScale = Main.rand.NextFloat(1f, 1.75f) * 1.65f;
-            //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
             PRTLoader.NewParticle<PRT_SparkleCal>(position + velocity, Vector2.Zero, impactColor, impactParticleScale).Configure(Color.OrangeRed, 8, 0.16f, 2f);
 
 
             // 原灾厄全局屏震改自有 ScreenShaker
             ScreenShaker.AddShake(new ScreenShaker.ScreenShake(Vector2.Zero, 4 * player.Entropy().GetPressure()));
-            //StrikeParticle+Smoke成对,PRTDrawMode走Configure尾参
             for (int i = 0; i < 64; i++) {
                 var p = PRTLoader.NewParticle<PRT_Smoke>(position, velocity.RotatedByRandom(0.74) * 0.6f * Main.rand.NextFloat(0.4f, 1f), Color.OrangeRed, Main.rand.NextFloat(0.06f, 0.14f));
                 p.timeleftmax = 16;

@@ -47,7 +47,6 @@ namespace CalamityEntropy.Content.Projectiles
                     Vector2 sparkVelocity2 = Projectile.velocity.normalize().RotatedByRandom(0.4f) * Main.rand.NextFloat(8, 32);
                     int sparkLifetime2 = 18;
                     float sparkScale2 = 1.4f;
-                    //PRT_AltSpark跟LineCal随机混用,旧Calamity spark/Lines二选一
                     PRTLoader.NewParticle<PRT_AltSpark>(Projectile.Center, sparkVelocity2 * (1f), Color.LightBlue, sparkScale2 * (1f)).Configure(false, (int)(sparkLifetime2 * (1.2f)));
                 }
             }
@@ -58,7 +57,6 @@ namespace CalamityEntropy.Content.Projectiles
                     Vector2 sparkVelocity2 = CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 12);
                     int sparkLifetime2 = 18;
                     float sparkScale2 = 0.7f;
-                    //AltSpark Configure(bool,int)是Ports签名,不是opacity/glow/mode那套
                     PRTLoader.NewParticle<PRT_AltSpark>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f), sparkVelocity2 * (1f), Color.LightBlue, sparkScale2 * (1f)).Configure(false, (int)(sparkLifetime2 * (1.2f)));
                 }
             }

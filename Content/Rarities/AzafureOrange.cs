@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Rarities
         private const int EmberSlots = 3;
         private const float EmberLife = 0.6f;
         private const float EmberRise = 26f;
-        //热浪逐字起伏幅度 px,阴影与描边不随动,人眼读作热浪而非抖动
+        //热浪逐字起伏幅度(px),描边不动避免抖动感
         private const float HeatAmp = 0.7f;
 
         public override Color BaseColor => Copper;

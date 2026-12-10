@@ -17,9 +17,8 @@ namespace CalamityEntropy.Content.Items.Accessories
 {
     public class TalismanOfTheAzureAbyss : ModItem
     {
-        // 2026-08-31 平衡案重做:增加玩家无敌帧;武器命中目标时不断召唤追踪的深渊漩涡
-        // (0.5秒内置节流);受击时召唤3个漩涡,5秒效果冷却。水下机动风味保留。
-        public const int VortexBaseDamage = 240;
+        //命中召唤追踪深渊漩涡(0.5秒CD),受击召唤3个漩涡(5秒CD),具体触发见 EModPlayer
+        public const int VortexBaseDamage = 225;
         /// <summary>漩涡命中后的剩余存在帧数上限,1 秒</summary>
         public const int VortexTimeAfterHit = 60;
 
@@ -33,7 +32,7 @@ namespace CalamityEntropy.Content.Items.Accessories
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
             player.Entropy().accAzureAbyss = true;
-            // 增加无敌帧(与十字章项链同源)
+            //延长无敌帧(同十字项链)
             player.longInvince = true;
             ApplyBuffImmune(player);
         }
@@ -183,7 +182,6 @@ namespace CalamityEntropy.Content.Items.Accessories
 
             Vector2 d = Projectile.velocity.normalize().RotatedBy(MathHelper.PiOver2) * Projectile.ai[0] * 28;
 
-            //GlowSparkCal的Configure跟Entropy签名不一样,跟Calamity原构造对齐
             PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + d * 1, Projectile.velocity * -0.1f, Color.Violet, 0.03f * Projectile.ai[0]).Configure(false, 8, new Vector2(0.7f, 1));
             PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + d * -1, Projectile.velocity * -0.1f, Color.Violet, 0.03f * Projectile.ai[0]).Configure(false, 8, new Vector2(0.7f, 1));
             PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + d * 1 + Projectile.velocity / 2f, Projectile.velocity * -0.1f, Color.Violet, 0.03f * Projectile.ai[0]).Configure(false, 8, new Vector2(0.9f, 1));

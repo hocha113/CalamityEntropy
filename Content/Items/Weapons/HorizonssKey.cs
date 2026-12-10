@@ -36,7 +36,7 @@ namespace CalamityEntropy.Content.Items.Weapons
     }
     public class HorizonssKey : ModItem
     {
-        // 装灾厄补回成长曲线(棺体/穿甲/暴击/虚空之触/进度提示),职业定位保持 4.0 召唤。
+        //装灾厄时补回额外成长曲线(棺体/穿甲/暴击/虚空之触/进度提示),职业定位保持召唤
         // 栏位占用 5,SamsaraCasketProj 的 minionSlots 读同一个常量
         public const int BaseDamage = 25;
         public const float MinionSlotCost = 5f;

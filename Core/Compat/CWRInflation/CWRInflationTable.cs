@@ -92,16 +92,10 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
         float Mult,
         bool ScalesWithProjModeMult);
 
-    /// <summary>
-    /// 100% 广度盘点数据表：涵盖全仓 194 件静态肉后/月后武器、6 件动态成长武器、9 套护甲（36 单件 + 套装奖励）、
-    /// 38 件战斗饰品 + 2 件成长饰品、10 种弹药、42 种友方固定伤衍生弹幕、全 Boss/体节/召怪/休眠 Boss 与 58 类敌对弹幕规则。
-    /// 运行时通过 item.type / npc.type / proj.type 懒缓存为 O(1) 整数查表，无每帧字符串匹配与反射开销。
-    /// </summary>
+    /// <summary>CWR 联动通胀数据表,运行时按类型 ID 懒缓存为 O(1) 查表</summary>
     internal static class CWRInflationTable
     {
-        // ============================================================
-        // 1. 12 阶核心武器倍率 S_wpn(stage)（锚定 CE 武器整体略弱于同档 CWR：0.80×–0.94×）
-        // ============================================================
+        //12 阶核心武器倍率(目标为同档 CWR 的 0.80-0.94x)
         public static float WeaponMult(CWRStage stage) => stage switch {
             CWRStage.S1_EarlyHM => 1.15f,
             CWRStage.S2_Mech => 1.75f,
@@ -118,13 +112,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             _ => 1.00f,
         };
 
-        /// <summary>
-        /// 职业跨模组适配系数：
-        /// - 远程(0.72×)：抵消 CWR 远程饰品(MyriadCase/ClairvoyantEye)与弹药的高乘区，防止 CE 弓枪混穿反超 CWR 1.7×–4.3×；
-        /// - 近战(0.90×) / 法师(0.92×)：保持在同档 CWR 武器正下方（0.82×–0.94×）；
-        /// - 熵之书(1.45×)：补回空书/4书签基线差距；
-        /// - 召唤(S6–S8 1.05× / S10–S12 1.18×)：防止整体下调后召唤坠落至 0.5× 以下。
-        /// </summary>
+        /// <summary>月后职业适配系数(远程 0.72 / 近战 0.90 / 法师 0.92 / 熵之书 1.45 / 召唤 1.05-1.18)</summary>
         public static float ClassWeaponFactor(Item item, CWRStage stage) {
             if (stage < CWRStage.S6_VoidDestroyer) {
                 return 1f;
@@ -148,7 +136,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             return 0.92f;
         }
 
-        // 少数高频多段武器在 CWR 远程/近战乘区下易触发异常叠加，做单品压峰保持略弱于同档 CWR
+        //高频多段武器单品压峰系数
         private static readonly Dictionary<string, float> WeaponOutlierCaps = new(StringComparer.Ordinal) {
             ["Oblivion"] = 0.40f,
             ["EventideSniper"] = 0.65f,
@@ -165,9 +153,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["VoidAnnihilate"] = 0.88f,
         };
 
-        // ============================================================
-        // 2. 194 件静态肉后/月后武器（双配方按 CERef.Has 自动选真实档位；FetalDream 百分比伤豁免）
-        // ============================================================
+        //静态肉后/月后武器(双配方按 CERef.Has 选档,FetalDream 豁免)
         private static readonly Dictionary<string, DualStage> WeaponStages = new(StringComparer.Ordinal) {
             ["AbyssFractal"] = new(CWRStage.S4_Golem),
             ["AbyssalDragon"] = new(CWRStage.S11_CruiserPost),
@@ -365,9 +351,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["Zyphros"] = new(CWRStage.S12_Endgame),
         };
 
-        // ============================================================
-        // 3. 6 件动态成长武器（实时按当前成长等级映射阶段倍率，避免覆写 Item.damage 冲突）
-        // ============================================================
+        //动态成长武器(按当前成长等级实时算倍率)
         private static readonly Dictionary<string, GrowthWeaponKind> GrowthWeapons = new(StringComparer.Ordinal) {
             ["Bramblecleave"] = GrowthWeaponKind.Bramblecleave,
             ["TlipocasScythe"] = GrowthWeaponKind.TlipocasScythe,
@@ -381,7 +365,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             switch (kind) {
                 case GrowthWeaponKind.Bramblecleave: {
                     if (!CERef.Has) {
-                        // 独立版固定 dmg=340（约 T8 档）
+                        //无灾厄固定 dmg=340(S8 档)
                         return WeaponMult(CWRStage.S8_Nihility);
                     }
                     int lv = Bramblecleave.GetLevel();
@@ -401,7 +385,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 }
                 case GrowthWeaponKind.TlipocasScythe: {
                     if (!CERef.Has) {
-                        // 独立版以褪色符石合成，固定终局 T11b
+                        //无灾厄固定终局档
                         return WeaponMult(CWRStage.S12_Endgame);
                     }
                     int lv = TlipocasScythe.GetLevel();
@@ -421,7 +405,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 }
                 case GrowthWeaponKind.DustCarver: {
                     if (!CERef.Has) {
-                        // 独立版以褪色符石合成，固定 SoloLevel=15（T11b）
+                        //无灾厄固定 SoloLevel=15
                         return WeaponMult(CWRStage.S12_Endgame);
                     }
                     int lv = DustCarver.GetLevel();
@@ -484,7 +468,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                         _ => CWRStage.S12_Endgame,
                     };
                     float mult = WeaponMult(stage);
-                    // HorizonssKey 源码在 CERef.Has 时已自带 CalDamageMult = 2f，防双乘
+                    //HorizonssKey 在 CERef.Has 时自带 CalDamageMult=2f,防双乘
                     if (CERef.Has && mult > 1f) {
                         mult = Math.Max(1f, mult / 1.8f);
                     }
@@ -508,9 +492,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             }
         }
 
-        // ============================================================
-        // 4. 10 种肉后/月后弹药
-        // ============================================================
+        //肉后/月后弹药
         private static readonly Dictionary<string, CWRStage> AmmoStages = new(StringComparer.Ordinal) {
             ["CondensedBullet"] = CWRStage.S1_EarlyHM,
             ["AzafureMissile"] = CWRStage.S1_EarlyHM,
@@ -524,43 +506,41 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["GodSlayerRocket"] = CWRStage.S11_CruiserPost,
         };
 
-        // ============================================================
-        // 5. 全部 9 套肉后/月后护甲（36 单件防/增伤/暴击 + 套装 DR/血量）
-        // ============================================================
+        //肉后/月后护甲单件(9套)
         private static readonly Dictionary<string, ArmorPieceRule> ArmorPieces = new(StringComparer.Ordinal) {
-            // S3: AzafureSteamKnight (37 -> 47 def, +6% dmg)
+            //S3 AzafureSteamKnight
             ["AzafureSteamKnightHelmet"] = new(3, 0.02f, 0f),
             ["AzafureSteamKnightArmor"] = new(4, 0.02f, 0f),
             ["AzafureSteamKnightLeggings"] = new(3, 0.02f, 0f),
 
-            // S6: AcropolisHeavy (64 -> 80 def, +10% dmg)
+            //S6 AcropolisHeavy
             ["AcropolisHeavyHelmet"] = new(5, 0.04f, 0f),
             ["AcropolisHeavyArmor"] = new(6, 0.03f, 0f),
             ["AcropolisHeavyLegArmor"] = new(5, 0.03f, 0f),
 
-            // S7: Sunblaze (106/78 -> 136/104 def, +20% dmg, +6% crit; 对齐 CWR 虚空之眼/天穹前期防线)
+            //S7 Sunblaze
             ["SunblazeWarHelm"] = new(12, 0.08f, 2f, DamageBucket.Melee),
             ["SunblazeHood"] = new(6, 0.08f, 0f, DamageBucket.Summon),
             ["SunblazeBreastplate"] = new(10, 0.06f, 2f),
             ["SunblazeLeggings"] = new(8, 0.06f, 2f),
 
-            // S7: Starmoon (92/86 -> 122/114 def, +20% dmg, +6% crit)
+            //S7 Starmoon
             ["StarmoonLightHelm"] = new(12, 0.08f, 2f, DamageBucket.Ranged),
             ["StarmoonWizardHat"] = new(10, 0.08f, 2f, DamageBucket.Magic),
             ["StarmoonBreastplate"] = new(10, 0.06f, 2f),
             ["StarmoonLeggings"] = new(8, 0.06f, 2f),
 
-            // S8: Chaotic (对齐 CWR SkyBastion ~180 总防, +16% dmg, +2% crit)
+            //S8 Chaotic
             ["ChaoticHelmet"] = new(12, 0.06f, 2f),
             ["ChaoticBodyArmor"] = new(14, 0.05f, 0f),
             ["ChaoticLeggings"] = new(12, 0.05f, 0f),
 
-            // S8: VoidEater (带护盾, +18% dmg, +2% crit)
+            //S8 VoidEater
             ["VoidEaterHelmet"] = new(10, 0.06f, 2f),
             ["VoidEaterBodyArmor"] = new(12, 0.06f, 0f),
             ["VoidEaterLeggings"] = new(10, 0.06f, 0f),
 
-            // S10: Interstellar (对齐 CWR Skywatch 243 总防与 700 HP, 避免高暴击叠加碾压混穿)
+            //S10 Interstellar
             ["InterstellarWarriorHelm"] = new(10, 0.04f, 0f, DamageBucket.Melee),
             ["InterstellarAnnihilatorHelmet"] = new(6, 0.04f, 0f, DamageBucket.Ranged),
             ["InterstellarBardHat"] = new(4, 0.04f, 0f, DamageBucket.Magic),
@@ -568,7 +548,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["InterstellarVoyagerBreastplate"] = new(10, 0.04f, 0f),
             ["InterstellarVoyagerLeggings"] = new(6, 0.04f, 0f),
 
-            // S11: VoidFaquir (对齐 CWR Zhulong 317 总防, +16% dmg, +0% crit)
+            //S11 VoidFaquir
             ["VoidFaquirDevourerHelm"] = new(36, 0.06f, 0f, DamageBucket.Melee),
             ["VoidFaquirShadowHelm"] = new(30, 0.06f, 0f, DamageBucket.Ranged),
             ["VoidFaquirCosmosHood"] = new(26, 0.06f, 0f, DamageBucket.Magic),
@@ -577,14 +557,14 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["VoidFaquirBodyArmor"] = new(34, 0.05f, 0f),
             ["VoidFaquirCuises"] = new(28, 0.05f, 0f),
 
-            // S12: Marivinium (总防 700 齐平 Kunpeng 703；增伤收至 +88%，补 4 召唤栏使其成为真正的终局全职通用甲)
+            //S12 Marivinium
             ["MariviniumHelmet"] = new(150, 0.30f, 3f),
             ["MariviniumBodyArmor"] = new(180, 0.30f, 3f),
             ["MariviniumLeggings"] = new(150, 0.28f, 2f),
         };
 
         private static readonly Dictionary<string, ArmorSetRule> ArmorSets = new(StringComparer.Ordinal) {
-            // 套装增益只锁在整套 CE 护甲上：让纯 CE 穿戴输出齐平 CWR（~0.80–0.92×），同时绝不泄漏到跨模组贪心混搭！
+            //套装增益锁定在整套穿戴,避免混搭溢出
             ["CWR_AcropolisHeavy"] = new(0.04f, 0, 0.06f, 0f),
             ["CWR_Sunblaze"] = new(0.08f, 0, 0.12f, 4f),
             ["CWR_Starmoon"] = new(0.08f, 0, 0.18f, 6f),
@@ -620,11 +600,9 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             return "";
         }
 
-        // ============================================================
-        // 6. 肉后/月后战斗饰品（补防/增伤/暴击/生命/穿甲；防 OdinsRefuge / CelestialChronometer 双补）
-        // ============================================================
+        //肉后/月后战斗饰品
         private static readonly Dictionary<string, AccessoryRule> Accessories = new(StringComparer.Ordinal) {
-            // S2-S5 HM
+            //S2-S5 HM
             ["LurkersCharm"] = new(2, 2, 0.04f),
             ["ThiefsPocketwatchOfEclipse"] = new(2, 2, 0.05f),
             ["DesertGladiatorNecklace"] = new(0, 0, 0.05f, 0f, 0, 10),
@@ -634,48 +612,45 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["AzafureDriverCore"] = new(6, 6, 0.04f),
             ["SacrificalMask"] = new(0, 0, 0.05f),
 
-            // S6-S7 Post-ML / Aftermath（近战/通用轻补防贪心混搭爆炸；远程/法师/召唤专精饰品适度补强以对齐 CWR 万象盒/法召乘区）
+            //S6-S7 Post-ML
             ["Godhead"] = new(0, 0, 0.04f, 0f, 0, 15),
             ["DaybreakAegis"] = new(12, 12, 0.03f, 0f, 0, 0, DamageBucket.Melee),
-            ["HarmonyPact"] = new(0, 0, 0.10f, 4f, 0, 0, DamageBucket.Magic),
             ["HolyBracelet"] = new(0, 0, 0.10f, 0f, 0, 0, DamageBucket.Summon),
             ["OmniEmblem"] = new(0, 0, 0.04f),
             ["StarspiritQuiver"] = new(0, 0, 0.10f, 4f, 0, 0, DamageBucket.Ranged),
             ["CelestialRing"] = new(8, 8, 0.04f, 0f),
 
-            // S8 Nihility
+            //S8 Nihility
             ["VoidCore"] = new(8, 8, 0.03f),
             ["NihilityShell"] = new(0, 0, 0.02f, 0f),
 
-            // S10 VoidSlime / Aftermath upgrades（近战轻补防与 CWR 阎王账混穿破 1.35×；远/法/召专精饰品补回与 CWR 专精饰品落差）
+            //S10 VoidSlime
             ["MarksmansHeart"] = new(0, 0, 0.12f, 6f, 0, 0, DamageBucket.Ranged),
             ["NightKnightSash"] = new(4, 4, 0.14f, 0f, 0, 0, DamageBucket.Summon),
             ["NullBloom"] = new(0, 0, 0.12f, 4f, 0, 0, DamageBucket.Magic),
             ["VoidflameGauntlet"] = new(4, 4, 0.02f, 0f, 0, 0, DamageBucket.Melee),
 
-            // S11 Cruiser / Decks
+            //S11 Cruiser / Decks
             ["HolyMoonlight"] = new(0, 0, 0.10f, 4f, 0, 0, DamageBucket.Magic),
             ["TalismanOfTheAzureAbyss"] = new(4, 4, 0.02f),
             ["MawOfTheVoid"] = new(0, 0, 0.03f),
             ["HeartOfStorm"] = new(0, 0, 0.03f),
             ["TheRevelation"] = new(0, 0, 0.02f),
-            // OdinsRefuge: 独立 18 防 -> 32 (+14)，灾厄已自带 24 防 -> 34 (+10)
+            //无灾厄 18+14=32 防,有灾厄 24+10=34 防
             ["OdinsRefuge"] = new(14, 10, 0.02f, 0f, 20),
             ["OracleDeck"] = new(4, 4, 0.02f, 0f),
             ["TaintedDeck"] = new(0, 0, 0.03f),
             ["SoulDeck"] = new(4, 4, 0.02f, 0f),
 
-            // S12 Endgame (FadingRunestone)
+            //S12 Endgame
             ["WyrmToothNecklace"] = new(0, 0, 0.06f, 0f, 0, 40),
-            // CelestialChronometer: 独立 8 防 -> 44 (+36)，灾厄已自带 28 防 -> 48 (+20)
+            //无灾厄 8+36=44 防,有灾厄 28+20=48 防
             ["CelestialChronometer"] = new(36, 20, 0.04f, 0f, 40),
         };
 
-        // ============================================================
-        // 7. 友方固定伤害衍生弹幕（10 护甲被动 + 18 饰品/坐骑触发 + 14 固定伤书签）
-        // ============================================================
+        //友方固定伤衍生弹幕
         private static readonly Dictionary<string, CWRStage> FriendlyProcStages = new(StringComparer.Ordinal) {
-            // Armor passives
+            //护甲被动
             ["AcropolisBullet"] = CWRStage.S6_VoidDestroyer,
             ["AcropolisHarpoon"] = CWRStage.S6_VoidDestroyer,
             ["AcropolisSlash"] = CWRStage.S6_VoidDestroyer,
@@ -697,7 +672,6 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["SolarArrow"] = CWRStage.S5_PreML,
             ["GodheadAura"] = CWRStage.S6_VoidDestroyer,
             ["DaybreakAegisBlast"] = CWRStage.S7_SunMoon,
-            ["HarmonyPactStar"] = CWRStage.S7_SunMoon,
             ["VoidCoreSlash"] = CWRStage.S8_Nihility,
             ["AzureVortex"] = CWRStage.S11_CruiserPost,
             ["BloodRing"] = CWRStage.S11_CruiserPost,
@@ -730,7 +704,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["Snowgrave"] = CWRStage.S5_PreML,
         };
 
-        // 成长召唤武器（Ratziel / HorizonssKey）的仆从弹幕名，在 ModifyHitNPC 动态应用成长倍率
+        //成长召唤武器仆从(在 ModifyHitNPC 动态乘倍率)
         private static readonly Dictionary<string, GrowthWeaponKind> GrowthMinionProjs = new(StringComparer.Ordinal) {
             ["RatzielSentry"] = GrowthWeaponKind.Ratziel,
             ["SamsaraCasketProj"] = GrowthWeaponKind.HorizonssKey,
@@ -744,22 +718,20 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["ZeratosFireball0"] = GrowthWeaponKind.HorizonssKey,
         };
 
-        // ============================================================
-        // 8. 全 Boss / 体节 / 召怪 / 休眠 Boss 表（肉前 Acropolis/Apsychos 不入表）
-        // ============================================================
+        //肉后/月后 Boss、体节、召怪与休眠 Boss(肉前不入表)
         private static readonly Dictionary<string, BossRule> BossRules = new(StringComparer.Ordinal) {
-            // HM Bosses
+            //HM Boss
             ["Luminaris"] = new(1.28f, 1.00f, 4),
             ["SandseaDragonHead"] = new(1.28f, 1.05f, 6),
             ["SandseaDragonBody"] = new(1.28f, 1.05f, 6),
             ["SandseaDragonTail"] = new(1.28f, 1.05f, 6),
             ["TheProphet"] = new(1.00f, 1.05f, 8),
 
-            // Post-ML Bosses & Adds
+            //月后 Boss 与召怪
             ["VoidDestroyer"] = new(1.00f, 1.00f, 5),
             ["VoidVanguardCultist"] = new(1.20f, 1.05f, 6),
 
-            // SunGoddess: 必死接触与弹幕严禁放大，只缩血量与防御！
+            //SunGoddess 仅缩血量与防御,接触与弹幕豁免
             ["SunGoddess"] = new(1.33f, 1.00f, 5),
             ["StarmoonSage"] = new(1.37f, 1.15f, 20),
 
@@ -767,17 +739,17 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["ChaoticCell"] = new(1.80f, 1.20f, 15),
             ["ChaoticCellSmall"] = new(1.80f, 1.15f, 10),
 
-            // VoidSlime & VSlimeConstellation: 覆写 ApplyDifficultyAndPlayerScaling，且 VoidSlime 每帧覆写接触伤
+            //VoidSlime 覆写缩放且每帧覆写接触伤
             ["VoidSlime"] = new(2.00f, 1.20f, 10, OverridesScaling: true, ContactOverwrittenInAI: true),
             ["VSlimeConstellation"] = new(2.00f, 1.00f, 0, OverridesScaling: true),
             ["CometSlime"] = new(2.00f, 1.20f, 10),
 
-            // Cruiser: 锚定略弱于烛龙（1.20x 基础 × 1.5x 残酷 -> 6.048M 血量；基础接触伤已达 204，0.88x×1.5x=1.32x 使单次峰值压在烛龙 756 之下）
+            //Cruiser(略低于烛龙)
             ["CruiserHead"] = new(1.20f, 0.88f, 10),
             ["CruiserBody"] = new(1.20f, 0.88f, 10),
             ["CruiserTail"] = new(1.20f, 0.88f, 10),
 
-            // Dormant / Hidden Bosses (T11b 兜底，SpiritRing 基础伤同样 200，控制接触与弹幕不越过烛龙)
+            //休眠/隐藏 Boss
             ["SpiritFountain"] = new(1.25f, 0.90f, 15),
             ["SpiritRing"] = new(1.25f, 0.90f, 15),
             ["VoidPope"] = new(1.25f, 1.15f, 15),
@@ -785,13 +757,9 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["VoidCultistAssassin"] = new(1.50f, 1.15f, 10),
         };
 
-        // ============================================================
-        // 9. 敌对弹幕规则：区分 Architecture A（已继承 NPC.damage×StatMult）与 Architecture B（硬编码）
-        //    SunGoddess* 硬性豁免（不入表且在 CWRProjInflation 显式短路）
-        // ============================================================
+        //敌对弹幕规则(Architecture A 继承 NPC.damage,Architecture B 硬编码;SunGoddess* 豁免)
         private static readonly Dictionary<string, HostileProjRule> HostileProjRules = new(StringComparer.Ordinal) {
-            // Architecture A: 弹幕伤害由 NPC.damage / Divisor 推导，仅补目标倍率与接触倍率之差
-            // Luminaris (target ~1.30x, contact 1.00x -> extra 1.25x)
+            //Architecture A:由 NPC.damage 推导,仅补差值
             ["LuminarisAstralShoot"] = new(1.25f, false),
             ["LuminarisSpikeBlue"] = new(1.25f, false),
             ["LuminarisSpikeRed"] = new(1.25f, false),
@@ -799,7 +767,6 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["LuminarisTriangleShootRed"] = new(1.25f, false),
             ["LuminarisVortex"] = new(1.25f, false),
 
-            // Prophet (target ~1.45x, contact 1.05x -> extra 1.30x)
             ["FableEye"] = new(1.30f, false),
             ["ProphetLightning"] = new(1.30f, false),
             ["ProphetRune"] = new(1.30f, false),
@@ -809,13 +776,12 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["RuneSword"] = new(1.30f, false),
             ["RuneBulletHostile"] = new(1.30f, false),
 
-            // NihilityTwin (微收弹幕增量，对齐同档 SkyBastion ~500 单击线)
             ["CellBullet"] = new(1.10f, false),
             ["CellSpike"] = new(1.10f, false),
             ["NihilityEnergyBall"] = new(1.10f, false),
             ["NihilityFire"] = new(1.10f, false),
 
-            // Cruiser (弹幕按 npc.damage/6.9 自动继承 0.88×GameModeStatMult=1.32x，不再叠额外 1.25x，确保单击峰值略低于烛龙)
+            //Cruiser 弹幕按 npc.damage/6.9 已继承倍率
             ["CruiserBlackhole"] = new(1.00f, false),
             ["CruiserBlackholeBullet"] = new(1.00f, false),
             ["CruiserEnergyBall"] = new(1.00f, false),
@@ -828,7 +794,6 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["VoidSpike"] = new(1.00f, false),
             ["VoidStar"] = new(1.00f, false),
 
-            // Dormant SpiritFountain / VoidPope
             ["SpiritBullet"] = new(1.00f, false),
             ["SpiritLaser"] = new(1.00f, false),
             ["SpiritWave"] = new(1.00f, false),
@@ -836,20 +801,15 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             ["VPRot"] = new(1.30f, false),
             ["VPVoidLightBall"] = new(1.30f, false),
 
-            // Architecture B: 硬编码 ProjDamage(base) 弹幕（不经 NPC.damage），需完整乘 base × ProjModeMult
-            // StarmoonSage (SunGoddess* 豁免；原 1.70× 在 20.0 档打出 635–748 越过巡游者，收至 1.15× 落回 ~420 区间)
-            ["SageCrossBlast"] = new(1.15f, true),
+            //Architecture B:硬编码基础伤,乘 base * ProjModeMult
             ["SageLightning"] = new(1.15f, true),
-            ["SageMeteor"] = new(1.15f, true),
-            ["SageShadow"] = new(1.15f, true),
+            ["SageSoulSpike"] = new(1.15f, true),
+            ["SageSuperSoulRay"] = new(1.15f, true),
 
-            // CometSlimeSword (硬编码 SwordBase)
             ["CometSlimeSword"] = new(1.60f, true),
         };
 
-        // ============================================================
-        // 10. 运行时 O(1) 类型 ID 懒缓存（在 OnModUnload 清空）
-        // ============================================================
+        //运行时 O(1) 类型 ID 懒缓存(OnModUnload 清空)
         private static readonly Dictionary<int, float> WeaponMultByType = new();
         private static readonly Dictionary<int, GrowthWeaponKind> GrowthByType = new();
         private static readonly Dictionary<int, float> AmmoMultByType = new();
@@ -908,7 +868,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             float mult = 1f;
             if (AmmoStages.TryGetValue(item.ModItem.Name, out CWRStage st)) {
                 float w = WeaponMult(st);
-                // 弹药采用 55% 折中涨幅，防多发弓/连发枪在 CWR 远程饰品下双乘爆炸
+                //弹药取 55% 折中涨幅防远程双乘溢出
                 mult = w > 1f ? 1f + (w - 1f) * 0.55f : 1f;
             }
             AmmoMultByType[item.type] = mult;
@@ -994,7 +954,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 return false;
             }
             ModProjectile mp = proj.ModProjectile;
-            // 太阳女神秒杀弹幕硬性豁免
+            //豁免太阳女神秒杀弹幕
             if (mp.Name.StartsWith("SunGoddess", StringComparison.Ordinal)) {
                 HostileProjRuleByType[proj.type] = null;
                 return false;
@@ -1004,7 +964,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 rule = found;
                 return true;
             }
-            // Architecture B 继承族直接按基类识别，确保全部子弹幕零遗漏
+            //Architecture B 按基类匹配
             if (mp is Content.Projectiles.SandseaDragon.SandseaHostileProjectile) {
                 found = new(1.38f, true);
                 HostileProjRuleByType[proj.type] = found;

@@ -5,28 +5,16 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Core.Compat.CWRInflation
 {
-    /// <summary>
-    /// 异界复苏（CalamityOverhaul）运行时零硬依赖桥接层。
-    /// 检测到 CalamityOverhaul 加载即自动激活整套联动数值膨胀，无额外配置开关；
-    /// 独立运行（未装 CWR）时所有 Global* 均由 IsLoadingEnabled 跳过加载，零内存、零帧耗。
-    /// </summary>
+    /// <summary>CalamityOverhaul 运行时软联动桥接(未装 CWR 时由 IsLoadingEnabled 跳过加载)</summary>
     internal sealed class CWRCompatBridge : ModSystem
     {
         public const string CWRModName = "CalamityOverhaul";
 
-        /// <summary>可在任意加载阶段安全调用（含 IsLoadingEnabled / SetDefaults / BossChecklist 登记）。</summary>
         public static bool Active => ModLoader.HasMod(CWRModName);
-
-        /// <summary>CWR 模组实例缓存（未装时为 null）。</summary>
         public static Mod CWRMod { get; private set; }
+        public static int CurrentModeTier { get; private set; }  //0普通 1残酷 2修罗 3毁灭
 
-        /// <summary>当前生效的 CWR 游戏模式档位：0 普通 / 1 残酷 / 2 修罗 / 3 毁灭。</summary>
-        public static int CurrentModeTier { get; private set; }
-
-        /// <summary>
-        /// 对应 CWR GameModeTuning.StatMult：0→1.0×，1(残酷)→1.5×，2(修罗)→2.0×，3(毁灭)→3.0×。
-        /// 用于给覆写了 ApplyDifficultyAndPlayerScaling（或 dontTakeDamage）的实体补齐残酷/修罗倍率。
-        /// </summary>
+        /// <summary>对应 CWR GameModeTuning.StatMult(1.0 / 1.5 / 2.0 / 3.0)</summary>
         public static float GameModeStatMult => CurrentModeTier switch {
             1 => 1.5f,
             2 => 2.0f,
@@ -34,10 +22,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             _ => 1.0f,
         };
 
-        /// <summary>
-        /// 硬编码伤害型敌对弹幕（Architecture B，不经 NPC.damage 推导）随 CWR 难度档位的弹幕追平倍率：
-        /// 普通 1.0× / 残酷 1.25× / 修罗 1.50× / 毁灭 2.00×。
-        /// </summary>
+        /// <summary>硬编码敌对弹幕难度倍率(1.0 / 1.25 / 1.5 / 2.0)</summary>
         public static float ProjModeMult => CurrentModeTier switch {
             1 => 1.25f,
             2 => 1.50f,
@@ -47,7 +32,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
 
         private static Func<int> effectiveTierGetter;
 
-        // CWR 联动下 BossChecklist 进度重排表（锚点：巡游者 23.1 略前于烛龙 23.5）
+        //BossChecklist 联动进度重排(巡游者 23.1 略前于烛龙 23.5)
         private static readonly Dictionary<string, float> BossDifficultyOverrides = new(StringComparer.Ordinal) {
             ["SunGoddess"] = 19.9f,
             ["StarmoonSage"] = 20.0f,
@@ -92,7 +77,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             CWRInflationTable.ClearCaches();
         }
 
-        /// <summary>从 BossChecklist 登记入口调用；未装 CWR 或条目无需重排时原样返回 defaultDifficulty。</summary>
+        /// <summary>BossChecklist 进度重排(未装 CWR 或无映射原样返回)</summary>
         public static float OverrideBossDifficulty(string entryName, float defaultDifficulty) {
             if (!Active || string.IsNullOrEmpty(entryName)) {
                 return defaultDifficulty;
@@ -100,7 +85,6 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             return BossDifficultyOverrides.TryGetValue(entryName, out float mapped) ? mapped : defaultDifficulty;
         }
 
-        /// <summary>按内部名运行时查找 CWR 物品类型，失败返回 false，不抛异常。</summary>
         public static bool TryFindCWRItem(string internalName, out int itemType) {
             itemType = 0;
             Mod mod = CWRMod;
@@ -114,7 +98,6 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             return false;
         }
 
-        /// <summary>按内部名运行时查找 CWR 物块类型，失败返回 false，不抛异常。</summary>
         public static bool TryFindCWRTile(string internalName, out int tileType) {
             tileType = 0;
             Mod mod = CWRMod;
@@ -128,7 +111,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             return false;
         }
 
-        /// <summary>按需立即刷新（如 SetDefaults / ApplyDifficultyAndPlayerScaling 发生在首帧前）。</summary>
+        /// <summary>按需刷新难度档位(SetDefaults 早于首帧时调用)</summary>
         public static void RefreshModeTier() {
             if (effectiveTierGetter == null) {
                 CurrentModeTier = 0;

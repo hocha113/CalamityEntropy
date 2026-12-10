@@ -185,7 +185,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity.RotatedBy(-MathHelper.PiOver2) * 0.6f, ModContent.ProjectileType<RailgunSmallShot>(), Projectile.damage / 8, Projectile.knockBack / 10, Projectile.owner);
             }
             if (trail == null) {
-                //双PRT_TrailParticle叠色,maxLength Configure前先赋
                 trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, Color.Red, 1.6f);
                 trail.maxLength = 1200;
                 trail.Lifetime = 20;

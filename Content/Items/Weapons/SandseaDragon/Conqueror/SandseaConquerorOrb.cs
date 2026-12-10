@@ -10,18 +10,18 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
 {
     /// <summary>
-    /// 禁戒能量球,每刺两发,绕同一条轴线反相摆动成双螺旋
-    /// position 与 velocity 是轴线上的点和速度,球体画在轴线旁的偏移处,判定盒随之平移,物块碰撞仍按轴线算
-    /// ai[0] 螺旋侧 ±1,ai[1] 已飞帧数,ai[2] 已命中次数(拥有者累加,其余端据此补命中星芒)
+    /// 禁戒能量球:每刺两发绕轴线反相双螺旋
+    /// position/velocity 沿轴线,球体与判定盒按螺旋偏移,撞墙仍按轴线
+    /// ai[0] 侧向 ±1,ai[1] 已飞帧,ai[2] 命中数(拥有者累加,他端补星芒)
     /// </summary>
     public class SandseaConquerorOrb : ModProjectile
     {
-        public const float DamageMult = 1f;             //伤害占面板的比例,11.30 由 50% 提到 100%
-        public const float Speed = 24f;                 //轴向速度,像素/帧,11.30 翻倍
-        private const int Life = 81;                    //寿命,帧,射程约 1944 像素,11.30 射程翻三倍
-        private const int MaxHits = 4;                  //穿透 3 次即可命中 4 次,策划原文
-        private const int HitCooldown = 30;             //局部无敌帧,策划原文
-        private const float PierceDecay = 0.8f;         //每命中一次伤害乘 0.8,策划原文 20% 衰减
+        public const float DamageMult = 1f;             //伤害倍率(相对面板)
+        public const float Speed = 24f;                 //轴向速度(px/帧)
+        private const int Life = 81;                    //寿命(帧,射程约1944px)
+        private const int MaxHits = 4;                  //最大命中次数(穿透3次)
+        private const int HitCooldown = 30;             //局部无敌帧
+        private const float PierceDecay = 0.8f;         //每次穿透伤害衰减系数
         private const int BodySize = 24;                //判定盒边长,像素,比暗芯加亮环略宽,本体贴图 26
         private const int TileSize = 8;                 //物块碰撞盒边长,像素,取小让贴地平刺不蹭地
         private const float HelixAmplitude = 14f;       //摆幅,像素
@@ -73,7 +73,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
             Projectile.noEnchantmentVisuals = true;
         }
 
-        /// <summary>某一帧球体相对轴线的偏移,depth 为正表示转到靠近观察者的一侧;只依赖 ai 与速度,各端算出来一样</summary>
+        /// <summary>球体相对轴线偏移(depth&gt;0 靠前),仅依赖 ai 与速度,各端一致</summary>
         private Vector2 HelixOffset(float age, out float depth) {
             float phase = age * MathHelper.TwoPi / HelixPeriod;
             float amplitude = HelixAmplitude * Utils.GetLerpValue(0f, HelixRamp, age, true);
@@ -119,8 +119,8 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
         }
 
         /// <summary>
-        /// 命中钩子只在拥有者端跑,ai[2] 过网后其余端在 AI 或 OnKill 里补星芒
-        /// 立刻发同步包而不等 netUpdate,最后一次命中当帧就会消失,等不到下一次发包;衰减照原版剑气,先结算再降
+        /// 仅拥有者端触发,递增 ai[2] 后立即同步(末次命中当帧消亡,不等 netUpdate)
+        /// 其余端在 AI/OnKill 补星芒;穿透衰减先结算再降伤
         /// </summary>
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             Vector2 center = Projectile.Center + HelixOffset(Projectile.ai[1], out _);
@@ -152,7 +152,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
             }
         }
 
-        /// <summary>光带、日珥残影、光晕、日珥、本体依次画在默认批次里,加色靠颜色的低 A 值,不切批次</summary>
+        /// <summary>光带、残影、光晕、日珥、本体按默认批次绘制(低A加色,不切批次)</summary>
         public override bool PreDraw(ref Color lightColor) {
             float opacity = Projectile.Opacity;
             if (opacity <= 0f) {

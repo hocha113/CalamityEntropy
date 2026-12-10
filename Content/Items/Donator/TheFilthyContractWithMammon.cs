@@ -203,7 +203,6 @@ namespace CalamityEntropy.Content.Items.Donator
         public override void AI() {
             if (trail == null) {
                 tOfs = CEUtils.randomPointInCircle(36);
-                //PRT_StarTrailParticle maxLength spawn后赋,轨迹类不开CanPool
                 trail = PRTLoader.NewParticle<PRT_StarTrailParticle>(Projectile.Center + tOfs, Projectile.velocity, Color.DarkRed, 1f);
                 trail.maxLength = 24;
                 trail.Configure(1, true, PRTDrawModeEnum.NonPremultiplied, Projectile.velocity.ToRotation(), 30);

@@ -5,10 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
 {
-    /// <summary>
-    /// 开头权威端按技能表选招,结果写 PendingState,要换位或离锚点太远就在落定拍闪,否则飞
-    /// 末尾弹幕仍多再等最多 60 帧。签名首招走 ForcedNextState
-    /// </summary>
+    /// <summary>招间衔接:服务端预选下一招写入 PendingState,按距离飞或闪现到锚点,场上残弹过多则顺延</summary>
     [VaultState((int)VDStateIndex.Hub, typeof(VDStateContext))]
     public class VDHubState : VDStateBase
     {
@@ -22,7 +19,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
         /// <summary>按 PendingState 缓存的下一招实例(只用来问锚点/是否必须闪现,不进状态机)</summary>
         private VDStateBase pendingProbe;
         private int pendingProbeId = -1;
-        /// <summary>进 hub 那一帧上一招留下的深度声明:落定拍从它爬向下一招的起手深度(上一招收在深处时这一拍就是俯冲归位)</summary>
+        /// <summary>进 hub 首帧记录的上一招深度,过渡段据此平滑爬向下一招的起手深度</summary>
         private float entryDepth;
 
         public override void OnEnter(VDStateContext ctx) {
@@ -30,7 +27,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
             pendingProbe = null;
             pendingProbeId = -1;
             entryDepth = ctx.Depth;
-            //只有权威端清:客户端进 hub 往往晚于携带 PendingState 的那个包,清掉就丢了起势表现的依据
+            //仅服务端清零,防覆盖客户端同步包
             if (IsServer) {
                 ctx.PendingState = -1;
             }
@@ -46,7 +43,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
             int total = VDDirector.ConnectorFrames(ctx.Phase);
             int postureStart = total - VDDirector.ConnectorPostureFrames;
 
-            //拍一开头:权威端选招、决定闪现还是飞
+            //首帧服务端选招并决定闪现或飞行
             if (Timer == 1 && IsServer) {
                 PickAndPosition(ctx);
             }
@@ -54,7 +51,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
             VDStateBase probe = Probe(ctx.PendingState);
             Vector2 anchor = probe != null ? probe.AnchorFor(ctx) : DefaultAnchor(ctx);
 
-            //深度落定:落定拍里从上一招留下的深度爬到下一招的起手深度;退远本身就是「要轰炸了」的预告,归零就是俯冲回来
+            //深度过渡:从上一招结束深度平滑爬向下一招起手深度(退远预告轰炸,归零俯冲回归)
             float targetDepth = probe?.StartDepth(ctx) ?? 0f;
             float settle = MathHelper.Clamp(Timer / (float)VDDirector.ConnectorSettleFrames, 0f, 1f);
             ctx.Depth = MathHelper.Lerp(entryDepth, targetDepth, VDVfx.EaseOut(settle));
@@ -94,7 +91,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
                 return null;
             }
 
-            //杂波阀:上一招的弹雨还密就再等一会,起势姿态保持
+            //残弹过多时顺延起招
             if (CountHostileProjectiles() > VDDirector.ClutterThreshold && Timer < total + VDDirector.ClutterWaitMax) {
                 return null;
             }
@@ -110,7 +107,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
             return next;
         }
 
-        /// <summary>权威端:选招,写 PendingState,按新招的锚点决定闪现或飞行</summary>
+        /// <summary>仅服务端选招并决定闪现或飞行</summary>
         private void PickAndPosition(VDStateContext ctx) {
             VDStateIndex pick = VDRotation.Pick(ctx);
             //每手左右轮换:同一招左右出场不同,顺序可读

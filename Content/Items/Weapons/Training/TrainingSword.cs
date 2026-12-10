@@ -214,7 +214,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Training
 
             float impactParticleScale = 1.2f;
             Color impactColor = Color.LightBlue;
-            //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
             PRTLoader.NewParticle<PRT_SparkleCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.75f, target.height * 0.75f), Vector2.Zero, impactColor, impactParticleScale).Configure(new Color(150, 101500, 255), 12, 0, 2.5f);
 
             float sparkCount = 12;
@@ -225,7 +224,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Training
                 float sparkScale2 = 0.4f + (1 - p);
                 Color sparkColor2 = Color.Lerp(new Color(80, 80, 255), Color.Aqua, p);
                 if (Main.rand.NextBool()) {
-                    //AltSpark/LineCal随机二选一,都是CalamityPorts短Configure
                     PRTLoader.NewParticle<PRT_AltSpark>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f), sparkVelocity2 * (1f), sparkColor2, sparkScale2 * (1f)).Configure(false, (int)(sparkLifetime2 * (1.2f)));
                 }
                 else {

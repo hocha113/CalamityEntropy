@@ -112,7 +112,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Cogfly
                 float sparkScale2 = Main.rand.NextFloat(0.6f, 1.4f);
                 var sparkColor2 = Color.Lerp(Color.Goldenrod, Color.Yellow, Main.rand.NextFloat(0, 1));
 
-                //dedServ时PRTLoader.NewParticle给孤儿实例,Configure照常
                 PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
             }
 
@@ -122,7 +121,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Cogfly
                 int sparkLifetime2 = Main.rand.Next(24, 28);
                 float sparkScale2 = Main.rand.NextFloat(1f, 1.8f);
                 Color sparkColor2 = Color.Lerp(Color.Red, Color.Firebrick, Main.rand.NextFloat(0, 1));
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 PRTLoader.NewParticle<PRT_AltSpark>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
             }
             CEUtils.PlaySound("ExoHit1", Main.rand.NextFloat(1.4f, 1.7f), target.Center, volume: 0.5f);

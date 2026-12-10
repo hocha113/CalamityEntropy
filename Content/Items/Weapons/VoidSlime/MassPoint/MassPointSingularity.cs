@@ -12,40 +12,54 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.MassPoint
 {
-    //跟随悠悠球的金边黑洞,悠悠球久未命中或已收回时快速塌缩消散
-    //ai0 宿主悠悠球的 identity,ai1 为 1 表示在塌缩(拥有者端决定并同步)
+    //跟随悠悠球的黑洞,久未命中或收回时快速塌缩
+    //ai[0]宿主悠悠球identity,ai[1]=1塌缩(主人端同步)
     public class MassPointSingularity : ModProjectile
     {
-        //策划: 半径 5 格,单位像素;局部无敌帧 6;悠悠球 3 秒没命中就塌缩,单位帧
-        public const float Radius = 80f;
-        public const int HitCooldown = 6;
-        public const int IdleFrames = 180;
-        //时间单位帧: 40 帧长成,20 帧塌缩完
-        private const int GrowFrames = 40;
-        private const int CollapseFrames = 20;
-        //每帧把寿命续到这么多,何时消失由 AI 自己决定
+        public const float Radius = 80f;                //判定半径(px,5格)
+        public const int HitCooldown = 6;               //局部无敌帧
+        public const int IdleFrames = 180;              //无命中塌缩阈值(帧,3秒)
+        private const int GrowFrames = 40;              //成长(帧)
+        private const int CollapseFrames = 20;          //塌缩(帧)
         private const int KeepAliveFrames = 2;
-        //长到这个比例才开判定,塌缩时不判定
-        private const float MinDamageSize = 0.25f;
-        //黑盘占旋流盘的比例与旋流转速,黑盘边缘落在判定半径上
-        private const float CoreFraction = 0.6f;
+        private const float MinDamageSize = 0.25f;      //开判定尺寸阈值
+        private const float CoreFraction = 0.6f;        //黑盘占旋流盘比
         private const float Spin = 1.6f;
-        //轻微扭曲走仓库奇点的 VDScreenFx 透镜,Boss 用 0.09 / 520
-        private const float LensStrength = 0.06f;
-        private const float LensRadius = 160f;
-        //每帧吸入的火花数、出生半径倍数与寿命帧数;消散时迸出的火花数
+        //VDScreenFx引力透镜
+        private const float LensStrength = 0.09f;
+        private const float LensRadius = 240f;          //px
+        //多层吸积环与视界参数(按判定半径倍率)
+        private const float HazeScale = 3.6f;
+        private const float HazeOpacity = 0.75f;
+        private const float RedRingRadius = 1.32f;
+        private const float RedRingHalf = 0.34f;
+        private const float OrangeRingRadius = 1.14f;
+        private const float OrangeRingHalf = 0.16f;
+        private const float YellowRingRadius = 1.04f;
+        private const float YellowRingHalf = 0.07f;
+        private const float HorizonRadius = 0.99f;
+        private const float PhotonRingHalf = 0.028f;
+        private const int Streaks = 5;
+        private const float StreakRadiusMin = 1.25f;
+        private const float StreakRadiusMax = 1.75f;
+        private const float StreakArc = 1.4f;           //细流弧长(rad)
+        private const float StreakHalf = 0.018f;
+        private const float StreakSpin = 0.9f;          //rad/秒
         private const int InwardSparks = 2;
-        private const float SparkSpawnReach = 1.6f;
-        private const int SparkLife = 14;
+        private const float SparkSpawnReach = 1.6f;     //半径倍率
+        private const int SparkLife = 14;               //帧
         private const int BurstCount = 10;
-        //成形与塌缩音效的同时实例上限与音量
         private const int SoundInstances = 2;
         private const float FormVolume = 0.5f;
         private const float CollapseVolume = 0.45f;
 
-        private static readonly Color DiskColor = new(230, 150, 40);
+        private static readonly Color DiskColor = new(255, 96, 30);
         private static readonly Color HotColor = new(255, 214, 110);
-        private static readonly Color HaloColor = new(91, 35, 159);
+        private static readonly Color HaloColor = new(120, 26, 70);
+        private static readonly Color RedColor = new(220, 40, 30);
+        private static readonly Color OrangeColor = new(255, 120, 30);
+        private static readonly Color YellowColor = new(255, 214, 90);
+        private static readonly Color PhotonColor = new(255, 250, 230);
 
         private int growTimer;
         private int collapseTimer;
@@ -149,7 +163,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.MassPoint
             }
         }
 
-        //画在 NPC 后面,黑盘不挡住被磨的敌人
+        //画在NPC后避免遮挡敌人
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) {
             behindNPCs.Add(index);
         }
@@ -159,19 +173,33 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.MassPoint
             if (size <= 0.01f)
                 return false;
             float radius = Radius * size;
+            Vector2 c = Projectile.Center;
             Texture2D glow = GodDraw.Glow;
+            Texture2D line = GodDraw.SoftLine;
+            float time = Main.GlobalTimeWrappedHourly;
+            //外层雾与多色环(在旋流前绘,内沿由黑盘裁齐)
             GodDraw.BeginAdditive();
-            GodDraw.Centered(glow, Projectile.Center, GodDraw.Add(HaloColor, 0.7f * size), 0f, radius * 4.4f / glow.Width);
+            GodDraw.Centered(glow, c, GodDraw.Add(HaloColor, HazeOpacity * size), 0f, radius * HazeScale / (glow.Width * 0.4f));
+            GodDraw.RingStrip(line, c, radius * RedRingRadius, radius * RedRingHalf, GodDraw.Add(RedColor, 0.55f * size), 0f, MathHelper.TwoPi, 64);
+            GodDraw.RingStrip(line, c, radius * OrangeRingRadius, radius * OrangeRingHalf, GodDraw.Add(OrangeColor, 0.8f * size), 0f, MathHelper.TwoPi, 64);
+            GodDraw.RingStrip(line, c, radius * YellowRingRadius, radius * YellowRingHalf, GodDraw.Add(YellowColor, 0.95f * size), 0f, MathHelper.TwoPi, 64);
             GodDraw.End();
-            DrawSwirl(Projectile.Center, radius / CoreFraction, CoreFraction, DiskColor, HotColor, Spin, size);
-            //金边落在判定半径上
+            //旋流着色器自带抗锯齿黑盘
+            DrawSwirl(c, radius / CoreFraction, CoreFraction, DiskColor, HotColor, Spin, size);
+            //外圈细流与白金光子环
             GodDraw.BeginAdditive();
-            GodDraw.RingStrip(GodDraw.SoftLine, Projectile.Center, radius, Math.Max(3f, radius * 0.05f), GodDraw.Add(HotColor, 0.9f * size), 0f, MathHelper.TwoPi, 64);
+            for (int i = 0; i < Streaks; i++) {
+                float k = i / (float)(Streaks - 1);
+                float r = MathHelper.Lerp(StreakRadiusMin, StreakRadiusMax, k) * radius;
+                float start = time * StreakSpin * (1.3f - 0.6f * k) + i * 2.4f;
+                GodDraw.RingStrip(line, c, r, Math.Max(1.5f, radius * StreakHalf), GodDraw.Add(OrangeColor, (0.7f - 0.4f * k) * size), start, StreakArc, 24);
+            }
+            GodDraw.RingStrip(line, c, radius * HorizonRadius, Math.Max(2f, radius * PhotonRingHalf), GodDraw.Add(PhotonColor, size), 0f, MathHelper.TwoPi, 72);
             GodDraw.End();
             return false;
         }
 
-        //旋流盘走 VDSingularity,预乘输出配 AlphaBlend,黑盘是真遮挡;着色器缺失时退回光环加黑盘
+        //VDSingularity预乘配AlphaBlend,着色器缺失回退普通绘制
         private static void DrawSwirl(Vector2 center, float half, float coreFraction, Color disk, Color hot, float spin, float opacity) {
             Effect shader = CEEffectAssets.VDSingularity?.Value;
             if (shader == null) {

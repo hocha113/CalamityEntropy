@@ -5,10 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Apsychos.States
 {
-    /// <summary>
-    /// 巨型火球的蓄力帧数是 65 减阶段乘 15,蓄满就发射,num2 超过 3 就收招,实际打 4 发
-    /// 发射是 <c>num1 &gt;= 阈值</c> 后立刻把 num1 归零,所以拍点用宽限窗防中途加入补放音效
-    /// </summary>
+    /// <summary>巨型火球:蓄力 65-15×phase 帧后发射,共 4 发</summary>
     [VaultState((int)ApsychosStateIndex.FireballBig, typeof(ApsychosStateContext))]
     public class ApsychosFireballBigState : ApsychosStateBase
     {
@@ -37,7 +34,6 @@ namespace CalamityEntropy.Content.NPCs.Apsychos.States
                 ctx.Num1 = 0f;
                 ctx.TailLight = 0f;
                 ctx.Num2++;
-                //后坐各端都写;音效中途加入静默;弹幕只在权威端
                 tail.velocity -= tail.rotation.ToRotationVector2() * ApsychosDirector.BigRecoil;
                 if (!replay) {
                     CEUtils.PlaySound("YharonFireball1", 0.9f, npc.Center);

@@ -13,12 +13,9 @@ namespace CalamityEntropy.Content.Items.Donator
 {
     public class Vast : ModItem, IDonatorItem
     {
-        // 2026-08-31 平衡案:捐赠者更名
         public string DonatorName => "四九天宁";
 
-        // 装灾厄走 3.33 成长(VastLV 标签),无灾厄保持 4.0 魔流层数机制
-        // 饮用后2秒内缓慢额外恢复药水20%的魔力,魔法暴击给目标3秒灵魂紊乱,
-        //玩家每消耗 250 魔力,这把武器叠一层魔流,最多 5 层,每层加 3% 魔法暴击伤害
+        //装灾厄按 VastLV 成长,无灾厄走魔流层数(每消耗250魔力叠1层,上限5层,每层+3%魔暴伤)
         public const int ManaPerStack = 250;
         public const int MaxManaStacks = 5;
         public const float CritDamagePerStack = 0.03f;
@@ -45,7 +42,7 @@ namespace CalamityEntropy.Content.Items.Donator
                 }
                 return;
             }
-            //有灾厄不按 4.0 魔流 0-5 夹断;3.33 Level() 满档(幽花)是 7
+            //装灾厄按 Level() 最高7档成长,不按魔流0-5夹断
             int level = Level();
             player.manaFlower = true;
             if (player.HasBuff(BuffID.ManaRegeneration)) {
@@ -75,7 +72,7 @@ namespace CalamityEntropy.Content.Items.Donator
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            // 装灾厄叠回 3.33 的 TooltipBase + Level0..LevelN;无灾厄不碰,Items.Vast.Tooltip 保持 4.0
+            //装灾厄拼接 TooltipBase + Level0..LevelN,无灾厄走默认 Tooltip
             if (!CERef.Has)
                 return;
 
@@ -156,7 +153,7 @@ namespace CalamityEntropy.Content.Items.Donator
         public int PotRegenPool = 0;
 
         public override void GetHealMana(Item item, bool quickHeal, ref int healValue) {
-            //4.0 魔流药水缓回;有灾厄不跑(3.33 无此钩)
+            //无灾厄时的魔力药水缓回
             if (!CERef.Has && healValue > 0 && Player.Entropy().hasAcc("Vast")) {
                 PotRegenPool = (int)(healValue * 0.2f);
                 PotRegenTime = 120;
@@ -209,7 +206,7 @@ namespace CalamityEntropy.Content.Items.Donator
                 return;
             }
 
-            //3.33:VastLV3 起叠 ExtraManaLv;不挂 4.0 ManaVein 图标
+            //装灾厄时 VastLV3 起叠 ExtraManaLv,不挂 ManaVein 图标
             if (!Player.Entropy().hasAcc("VastLV3")) {
                 ExtraManaLv = 0;
                 ExtraManaTime = 0;
@@ -249,7 +246,6 @@ namespace CalamityEntropy.Content.Items.Donator
         private void SpawnManaFlowSmoke(int maxStacks) {
             for (int i = 0; i < ExtraManaLv; i++) {
                 if (Main.rand.NextBool()) {
-                    //PRT_HeavySmokeCal CalamityPorts,Configure签名对齐Calamity原构造
                     PRTLoader.NewParticle<PRT_HeavySmokeCal>(Player.Center + new Vector2(Main.rand.NextFloat(-3, 3), Player.height / 2) + CEUtils.randomVec(1), CEUtils.randomVec(1), new Color(100, 100, 255), 0.16f).Configure(1, 40, 0.1f, true, 0, true);
                 }
             }

@@ -9,18 +9,9 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.LuminarisMoth
 {
-    /// <summary>
-    /// 月华之蛾的绘制层。全部是本地推导:
-    /// 残影窗口、尾迹采样、大尾迹强度都由上下文提供,而它们只由已过线的状态号与出招倒计时决定。
-    /// <para>
-    /// 本体与尾巴是同一副 Rigs2D 骨架(Luminaris.Rig.cs),读的是<b>同一层</b>位置:AI 开头 <c>CEBossNetMotion.BeginFrame</c> 已把
-    /// <c>netOffset</c> 清零,骨架根又是在 AI 里按 <c>NPC.Center</c> 推进的,所以两者都画在裸中心上,不会出现接缝
-    /// </para>
-    /// </summary>
+    /// <summary>月华之蛾绘制层:Rigs2D 尾带与本体、流光着色器及四层尾迹</summary>
     public partial class Luminaris
     {
-        //本体图集与两条尾带的贴图都由 Rigs2D 骨架件持有(Assets/Rigs/Luminaris.rig.json),这里不再声明贴图字段
-
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
             if (!BodyRigReady) {
                 return false;
@@ -30,7 +21,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             int afterImageTime = Context?.AfterImageTime ?? 0;
             List<Vector2> afterImagePoints = new List<Vector2>();
             if (afterImageTime > 0 && trail != null && trail.Count > 8) {
-                //只取尾迹的后半段,每段再细分五份,画成一串越旧越淡的本体
                 for (int i = trail.Count - 1; i > trail.Count / 2; i--) {
                     for (float j = 0; j < 1; j += 0.2f) {
                         afterImagePoints.Add(Vector2.Lerp(trail[i], trail[i - 1], j));
@@ -46,14 +36,10 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             return false;
         }
 
-        /// <summary>
-        /// 整副骨架画一遍:先两条尾带(带状件自己切一轮批次),再本体件;非残影时本体套 EnchantedPass。
-        /// <paramref name="pos"/> 与本体中心的差值作为整副骨架的平移(残影沿尾迹回放),颜色乘 <c>NPC.Opacity</c>
-        /// </summary>
+        //绘制整副骨架:先尾带(层 0~1),再本体(层 10,非残影叠 EnchantedPass)
         public void DrawMyself(Vector2 pos, Color color, bool afterImage = false) {
             Rig2DDrawContext ctx = Rig2DDrawContext.World().Flat(color, NPC.Opacity);
             ctx.ViewOffset = Main.screenPosition - (pos - NPC.Center);
-            //尾带层带(0~1):带状件重开批次后回到 Deferred / AlphaBlend
             Rig2DRibbonRenderer.Draw(Main.spriteBatch, rig, in ctx);
 
             int phase = Context?.Phase ?? 1;
@@ -69,7 +55,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
                 Main.spriteBatch.End();
                 Main.spriteBatch.Begin(0, Main.spriteBatch.GraphicsDevice.BlendState, Main.spriteBatch.GraphicsDevice.SamplerStates[0], Main.spriteBatch.GraphicsDevice.DepthStencilState, Main.spriteBatch.GraphicsDevice.RasterizerState, shader, Main.Transform);
             }
-            //本体件层带(10):8 帧图集的当前帧在 AI 里写进 Piece2DState.Frame
             Rig2DDrawContext bodyCtx = ctx.Layers(10, 10);
             Rig2DRenderer.Draw(Main.spriteBatch, rig, in bodyCtx);
 
@@ -85,14 +70,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             }
         }
 
-        /// <summary>
-        /// 尾迹的四层图元:常态两层(天蓝底 20 宽 + 白 16 宽),大尾迹亮着时再叠两层
-        /// (对采样点做 5 倍插值加密,70 / 64 宽)。
-        /// <para>
-        /// 开头临时补一个当前中心、末尾再摘掉:采样是在 AI 末尾做的,绘制时本体已经又往前走了一帧,
-        /// 补这一个点尾迹才接得上本体。原代码的加减是配对的,所以对 AI 侧的上限裁剪没有净影响
-        /// </para>
-        /// </summary>
+        //绘制四层尾迹(临时首尾配对补当前 Center 以衔接本体)
         public void drawT() {
             List<Vector2> odp = Context?.Trail;
             if (odp == null) {

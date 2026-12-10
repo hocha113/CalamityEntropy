@@ -5,7 +5,6 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Prefixes
 {
-    //脱离灾厄:原继承灾厄RogueWeaponPrefix,按补充裁定改原生ModPrefix通用武器前缀
     public class Vigorous : ModPrefix
     {
         public override string LocalizationCategory => "Prefixes.Weapon";

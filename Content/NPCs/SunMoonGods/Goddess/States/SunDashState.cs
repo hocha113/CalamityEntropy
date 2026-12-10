@@ -1,4 +1,5 @@
 ﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
+using CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
@@ -6,21 +7,24 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
-    /// <summary>
-    /// 猛冲,对应原版 case 8 / 9,去掉了预警线和飞到玩家侧面对准的过程:
-    /// 0-40 原地蓄势,金色残影绕身旋转、本体化进残影里,6-40 无敌,20 帧冲刺音效;40 帧锁定航向直接起冲
-    /// 航向以水平为基准朝玩家一侧,按玩家位置偏转,偏离水平不超过 24°(ftw 60°);40-90 速度以 0.05 逼近 50
-    /// 公平阀:蓄势 40 帧本身就是读招信号(残影收拢 + 音效),锁向后不再追瞄
-    /// </summary>
+    /// <summary>猛冲(0-40原地蓄势且6-40无敌,40锁向起冲,沿途上抛3-5颗耀斑火球)</summary>
     [VaultState((int)SunStateIndex.Dash, typeof(SunStateContext))]
     public class SunDashState : SunStateBase
     {
         public override SunStateIndex StateIndex => SunStateIndex.Dash;
 
+        private int flaresLeft; //仅服务端抛射计数
+        private int nextFlare;
+
         public override Vector2 AnchorFor(SunStateContext ctx)
             => ctx.Target.Center + new Vector2(ctx.SideDir * SunDirector.DashAnchor.X, SunDirector.DashAnchor.Y);
 
-        /// <summary>从本体当前所在的一侧起手,不越过玩家头顶去换边</summary>
+        public override void OnEnter(SunStateContext ctx) {
+            base.OnEnter(ctx);
+            flaresLeft = 0;
+        }
+
+        /// <summary>从当前所在侧起手,不越过玩家换边</summary>
         public override void OnPicked(SunStateContext ctx) {
             ctx.SideDir = ctx.Npc.Center.X >= ctx.Target.Center.X ? 1 : -1;
         }
@@ -31,7 +35,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             int flyEnd = windup + SunDirector.DashFlyFrames;
             Direct(ctx);
 
-            //原版绘制:num7 残影展开度,num9 本体化进残影的程度
+            //残影展开度与本体溶解透明
             float spin = Utils.GetLerpValue(0f, 30f, Timer, true) * Utils.GetLerpValue(90f, 30f, Timer, true);
             float dissolve = Utils.GetLerpValue(0f, 15f, Timer, true) * Utils.GetLerpValue(45f, 30f, Timer, true);
             ctx.DashSpin = spin;
@@ -61,6 +65,14 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 ctx.ArmLeft = dir.X >= 0f ? 5 : 6;
                 ctx.ArmRight = dir.X >= 0f ? 6 : 5;
                 SunVfx.Embers(npc.Center - dir * 30f, 2, 1f, 4f);
+                if (IsServer && flaresLeft > 0 && Timer >= nextFlare) {
+                    flaresLeft--;
+                    nextFlare = Timer + Main.rand.Next(SunDirector.FlareGapMin, SunDirector.FlareGapMax + 1);
+                    Vector2 vel = new Vector2(npc.velocity.X * SunDirector.FlareInherit + Main.rand.NextFloat(-1f, 1f) * SunDirector.FlareSideSpread,
+                        -Main.rand.NextFloat(SunDirector.FlareRiseMin, SunDirector.FlareRiseMax));
+                    Shoot<SunGoddessFlareBall>(ctx, npc.Center, vel, SunDirector.DmgFlareBall);
+                    SunVfx.Sound(SoundID.DD2_BetsyFireballShot with { Volume = 0.6f, MaxInstances = 3 }, npc.Center);
+                }
             }
             else {
                 npc.velocity *= 0.92f;
@@ -70,8 +82,12 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 SunVfx.Sound(SoundID.Item160, npc.Center);
             }
             if (At(windup)) {
-                //锁向各端都按同一式子算,权威端的值随包覆盖
+                //各端同式锁向,由服务端同步覆盖
                 ctx.LockedAngle = DashAngle(ctx);
+                if (IsServer) {
+                    flaresLeft = Main.rand.Next(SunDirector.FlareCountMin, SunDirector.FlareCountMax + 1);
+                    nextFlare = windup + Main.rand.Next(2, SunDirector.FlareGapMax);
+                }
                 npc.velocity *= 0.3f;
                 ctx.HaloPulse = 1f;
                 SunVfx.Burst(npc.Center, 1.6f);
@@ -85,7 +101,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             return Timer >= flyEnd + SunDirector.DashTail(ctx.Phase) ? EndAttack(ctx) : null;
         }
 
-        /// <summary>朝玩家一侧的水平方向,按玩家相对高度偏转,钳在 ±DashMaxTilt 内</summary>
+        /// <summary>朝玩家一侧计算偏转角(钳在 ±DashMaxTilt 内)</summary>
         private static float DashAngle(SunStateContext ctx) {
             Vector2 diff = ctx.Target.Center - ctx.Npc.Center;
             int side = Math.Abs(diff.X) < 1f ? -ctx.SideDir : Math.Sign(diff.X);

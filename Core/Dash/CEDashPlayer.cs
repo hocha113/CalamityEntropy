@@ -8,33 +8,22 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Core.Dash
 {
-    /// <summary>
-    /// 全模组只有这里读冲刺输入、写速度、判撞击
-    /// 顺序跟 Player.Update,先登记,再压 dashType,然后起手,接着写速度,最后判墙收尾
-    /// 每帧按速度表写 velocity,不靠 dashDelay 记状态
-    /// </summary>
+    /// <summary>统一冲刺调度:读取输入、压制原版 dashType、按速度表驱动位移并判撞击</summary>
     public class CEDashPlayer : ModPlayer
     {
-        /// <summary>TapWindow 对齐原版 dashTime</summary>
-        public const int TapWindow = 15;
-        /// <summary>InputBuffer 盖住锁定尾部,解锁瞬间起手</summary>
-        public const int InputBuffer = 8;
-        /// <summary>WallFramesToStop 留一帧给门被撞开</summary>
-        private const int WallFramesToStop = 2;
+        public const int TapWindow = 15;         //双击窗口(帧)
+        public const int InputBuffer = 8;        //起手输入缓冲(帧)
+        private const int WallFramesToStop = 2;  //撞墙停帧(留 1 帧撞开门)
         private readonly List<CEDashEffect> offered = new();
         private CEDashEnhancer offeredEnhancer;
 
-        /// <summary>State 为空就是闲置,远端玩家只做视觉</summary>
-        public CEDashState State { get; private set; }
-        /// <summary>CooldownMult 是锁定帧倍率,每帧归回 1</summary>
-        public float CooldownMult = 1f;
+        public CEDashState State { get; private set; }  //null 闲置,远端仅播视觉
+        public float CooldownMult = 1f;                 //锁定帧倍率,每帧复位
         private int lockout;
         private int blockedFrames;
         private Vector2 preMovePosition;
         private bool hasPreMove;
-        /// <summary>vanillaDashWasRunning 记下上一帧 dashDelay 为负,只在转正那一帧乘冷却</summary>
         private bool vanillaDashWasRunning;
-        /// <summary>自管冲刺结束后别再乘 dashDelay</summary>
         private bool ceOwnedDashWasRunning;
 
         private bool heldLeft, heldRight, heldUp, heldDown;
@@ -48,10 +37,8 @@ namespace CalamityEntropy.Core.Dash
         public bool IsDashing => State != null && !State.Remote;
         public bool IgnoresPlatforms => IsDashing && State.Effect.IgnorePlatforms;
         public bool InvincibleNow => IsDashing && State.Invincible;
-        /// <summary>BlocksContact 在穿敌或无敌时挡住接触伤害</summary>
         public bool BlocksContact => IsDashing && (State.Invincible || State.Effect.HitsEnemies);
 
-        /// <summary>Offer 每帧登记效果,只在起手时读取</summary>
         public void Offer(CEDashEffect effect) {
             if (effect != null && !offered.Contains(effect))
                 offered.Add(effect);
@@ -132,7 +119,7 @@ namespace CalamityEntropy.Core.Dash
             }
             if (!State.Effect.ExternalMotion) {
                 ApplyVelocity();
-                //dashDelay=-1 只给读原版字段的系统,下一帧原版归零;让路的冲刺不写,免得别的冲刺系统误判自己在冲
+                //让路冲刺不写 dashDelay,避免干扰外部冲刺系统
                 if (!State.Effect.YieldsToOtherDashes)
                     Player.dashDelay = -1;
                 if (State.Effect.HitsEnemies)
@@ -188,7 +175,7 @@ namespace CalamityEntropy.Core.Dash
             return !InvincibleNow;
         }
 
-        // ---------------------------------------------------------------- 输入
+        //输入
 
         private void UpdateTapTracker() {
             justRight = Player.controlRight && !heldRight;
@@ -206,7 +193,6 @@ namespace CalamityEntropy.Core.Dash
             else if (tapY < 0) tapY++;
         }
 
-        /// <summary>TryResolveTapDirection 每帧维护双击窗口,不论这一帧起不了手</summary>
         private bool TryResolveTapDirection(bool allowVertical, out Vector2 direction) {
             direction = Vector2.Zero;
             if (hotkeyPending) {
@@ -261,7 +247,7 @@ namespace CalamityEntropy.Core.Dash
             return false;
         }
 
-        /// <summary>DashHotkeyBound 为真时冲刺键绑了按键,本模组的冲刺只认热键,不认双击</summary>
+        /// <summary>冲刺热键已绑定(为真时禁用双击起手)</summary>
         public static bool DashHotkeyBound() {
             ModKeybind key = EModPlayer.DashHotkey;
             if (key == null || Main.dedServ)
@@ -287,10 +273,7 @@ namespace CalamityEntropy.Core.Dash
             return Player.direction;
         }
 
-        /// <summary>
-        /// 这里认别的模组的 Dash、DashHotkey、DashDoubleTapOverride
-        /// 它们挂在 DoCommonDashHandle 上,dashType 被压掉后那条路不跑
-        /// </summary>
+        //兼容其他模组的 Dash/DashHotkey/DashDoubleTapOverride 键位
         private static bool AnyGenericDashKeybindJustPressed() {
             foreach (var pair in PlayerInput.Triggers.JustPressed.KeyStatus) {
                 if (pair.Value && IsGenericDashKeybind(pair.Key))
@@ -307,7 +290,7 @@ namespace CalamityEntropy.Core.Dash
                 || name.Equals("DashDoubleTapOverride", StringComparison.OrdinalIgnoreCase);
         }
 
-        // ---------------------------------------------------------------- 起手
+        //起手
 
         private bool BodyBlocked()
             => Player.dead || Player.mount.Active || Player.CCed || Player.tongued || Player.shimmering;
@@ -404,7 +387,7 @@ namespace CalamityEntropy.Core.Dash
             SendStart(state);
         }
 
-        /// <summary>原版起手帧只有这一拍,过了 dashDelay 不再是 -1</summary>
+        //仅在原版冲刺首帧(timeSinceLastDashStarted==0)触发强化
         private void TryEnhanceVanillaDash() {
             if (State != null || offeredEnhancer == null)
                 return;
@@ -447,7 +430,6 @@ namespace CalamityEntropy.Core.Dash
             state.Enhancer?.OnEnd(Player, state);
         }
 
-        /// <summary>ApplyCooldownMult 按原版 (int)(dashDelay * DashCD) 截断</summary>
         private int ApplyCooldownMult(int frames) {
             if (frames <= 0) {
                 return frames;
@@ -455,7 +437,7 @@ namespace CalamityEntropy.Core.Dash
             return Math.Max(0, (int)(frames * CooldownMult));
         }
 
-        /// <summary>TryScaleVanillaDashDelay 只在 dashDelay 从负变正时乘一次,自管冲刺不乘,免得和 lockout 叠</summary>
+        //仅在 dashDelay 从负转正时乘一次冷却(排除自管冲刺)
         private void TryScaleVanillaDashDelay() {
             bool ceOwned = State != null && !State.Remote && !State.Effect.ExternalMotion;
             if (Player.dashDelay < 0) {
@@ -474,9 +456,9 @@ namespace CalamityEntropy.Core.Dash
         private bool ShouldAbort()
             => Player.dead || Player.mount.Active || Player.CCed || Player.tongued;
 
-        // ---------------------------------------------------------------- 运动
+        //运动
 
-        /// <summary>BuildSpeeds 让总位移等于 distance,首帧最快,缓出到 endSpeed,不够就改成匀速</summary>
+        /// <summary>生成总位移等于 distance 的缓出速度表(不足则匀速)</summary>
         public static float[] BuildSpeeds(int duration, float distance, float endSpeed, float curve) {
             duration = Math.Max(1, duration);
             var speeds = new float[duration];
@@ -516,13 +498,12 @@ namespace CalamityEntropy.Core.Dash
             }
         }
 
-        /// <summary>VerticalRetain 摊到每帧,别用固定 0.85</summary>
         private float VerticalDampingPerFrame() {
             float retain = MathHelper.Clamp(State.Effect.VerticalRetain, 0.01f, 1f);
             return MathF.Pow(retain, 1f / Math.Max(1, State.Duration));
         }
 
-        /// <summary>ApplyExitMomentum 对齐克苏鲁护盾的收尾,横向吸到跑速,竖直还一部分起手动量</summary>
+        //收尾保留跑速并返还部分起手竖直动量
         private void ApplyExitMomentum(CEDashState state) {
             float floor = Math.Max(Player.accRunSpeed, Player.maxRunSpeed);
             float exit = Math.Max(state.Effect.EndSpeed(Player, state.Direction), floor);
@@ -539,7 +520,7 @@ namespace CalamityEntropy.Core.Dash
             }
         }
 
-        /// <summary>ApplyFrameFlags 赶在接触伤害结算之前打上无敌标记</summary>
+        //在接触伤害结算前写无敌标记
         private void ApplyFrameFlags() {
             if (State.Invincible) {
                 Player.immune = true;
@@ -568,9 +549,8 @@ namespace CalamityEntropy.Core.Dash
             return blockedFrames >= WallFramesToStop;
         }
 
-        // ---------------------------------------------------------------- 撞击
+        //撞击
 
-        /// <summary>SweepHits 扫到本帧落点,每只怪只打一次</summary>
         private void SweepHits() {
             Vector2 from = Player.Center;
             Vector2 to = from + Player.velocity;
@@ -578,7 +558,7 @@ namespace CalamityEntropy.Core.Dash
             Rectangle playerRect = Player.getRect();
 
             foreach (NPC npc in Main.ActiveNPCs) {
-                // 不排除 immortal:训练假人靶要能撞出伤害数字
+                //不排除 immortal(允许命中训练假人)
                 if (npc.friendly || npc.dontTakeDamage)
                     continue;
                 if (State.HitNPCs.Contains(npc.whoAmI))
@@ -624,9 +604,8 @@ namespace CalamityEntropy.Core.Dash
             }
         }
 
-        // ---------------------------------------------------------------- 联机
+        //联机
 
-        /// <summary>SendStart 只发效果、方向和强化器,位置和速度走原版玩家同步</summary>
         private void SendStart(CEDashState state) {
             if (Main.netMode != NetmodeID.MultiplayerClient)
                 return;
@@ -639,7 +618,6 @@ namespace CalamityEntropy.Core.Dash
             packet.Send();
         }
 
-        /// <summary>BeginRemote 只做视觉,到时长就结束</summary>
         public void BeginRemote(string effectId, Vector2 direction, string enhancerId) {
             if (Player.whoAmI == Main.myPlayer || Main.dedServ)
                 return;
@@ -660,10 +638,7 @@ namespace CalamityEntropy.Core.Dash
             State.Enhancer?.OnStart(Player, State);
         }
 
-        /// <summary>
-        /// ModPlayer 没有 DashMovement 与 Update_NPCCollision 之间的钩子,
-        /// On_Player.Update_NPCCollision 在 orig 之前调用
-        /// </summary>
+        /// <summary>由 On_Player.Update_NPCCollision 在 orig 前调用(衔接原版 DashMovement)</summary>
         internal void PostMovementVanillaCheck() {
             if (Player.whoAmI == Main.myPlayer && !BodyBlocked())
                 TryEnhanceVanillaDash();

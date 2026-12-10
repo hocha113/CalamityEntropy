@@ -78,7 +78,7 @@ namespace CalamityEntropy.Content.Particles
 
             Vector2 drawPosition = Position - Main.screenPosition;
 
-            //三层叠画:bloom+主体+高光,旧Draw原样搬的,用Main.spriteBatch是历史遗留别改成sb
+            //三层叠画(bloom+主体+高光),沿用 Main.spriteBatch
             Main.spriteBatch.Draw(bloomTex, drawPosition, null, Color * Opacity * 0.8f, rot, bloomTex.Size() / 2f, scale * 2 * properBloomSize, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(tex, drawPosition, null, Color * Opacity * 0.8f, rot, origin, scale * 1.1f, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(tex, drawPosition, null, Color.White * Opacity * 0.9f, rot, origin, scale, SpriteEffects.None, 0f);

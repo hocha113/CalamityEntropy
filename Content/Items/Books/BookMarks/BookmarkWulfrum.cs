@@ -94,7 +94,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             else {
                 SoundEngine.PlaySound(SoundID.Item14, Projectile.Center);
                 CEUtils.PlaySound("pulseBlast", 0.8f, Projectile.Center, 6, 0.26f);
-                //Wulfrum核爆三颗PRT,PulseRing+ShineParticle,旧spawn参数照抄
                 PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, Color.Firebrick, 0.1f).Configure(1.5f, 8);
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.Firebrick, 3.6f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White, 2.4f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);

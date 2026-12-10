@@ -12,12 +12,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 {
-    /// <summary>
-    /// 蓝色大电球:先在龙嘴前 1.5 秒内由小涨到半径 7 格,随后追玩家 9 秒,初速 2、40 帧加到 4.8,每帧至多转 0.02 弧度,最后 30 帧缩小消失
-    /// 球体走 VDPlasmaOrb(深蓝底、电蓝流丝、白热芯),球面窜出电丝、偶尔向外跳弧,周围十几粒发光砂粒在倾斜的轨道上绕转,屏幕在球周围被拉扯
-    /// 命中带电 2 秒;追逐期间权威端每 40 帧对一次账
-    /// ai[0] 本体下标,ai[1] 追的玩家;localAI[0] 存活帧
-    /// </summary>
+    /// <summary>蓝色大电球:ai[0]=本体下标,ai[1]=目标玩家,localAI[0]=存活帧;追逐期服务端每 40 帧同步</summary>
     public class SandseaStormOrb : SandseaHostileProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;
@@ -155,7 +150,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             return best;
         }
 
-        /// <summary>转向很差的追踪:速度 40 帧内从 2 加到 4.8,航向每帧至多转 OrbTurnRate</summary>
+        /// <summary>转向很差的追踪:速度 40 帧内从 2 加到 OrbSpeed,航向每帧至多转 OrbTurnRate</summary>
         private void Chase() {
             float speed = MathHelper.Lerp(SandseaDirector.OrbSpeedStart, SandseaDirector.OrbSpeed,
                 SandseaDirector.Progress((int)Age - ReleaseAge, 0, SandseaDirector.OrbAccelFrames));
@@ -207,7 +202,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
                 return false;
             }
             Vector2 center = Projectile.Center;
-            //满蓄力 1.0 时白热芯会吃掉大半个球面(沙盒 Sandsea_orb_storm),追逐期压在 0.8 上下
+            //追逐期压在 0.8 上下,避免白热芯过曝
             float charge = Released ? 0.72f + 0.08f * MathF.Sin(Age * 0.3f) : GodDraw.EaseOut(Age / ReleaseAge) * 0.75f;
 
             //背面的砂粒先画,球体压在上面,正面的砂粒最后画

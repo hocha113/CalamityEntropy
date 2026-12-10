@@ -10,21 +10,14 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
 {
-    /// <summary>写入 ai[3],0~9 演出与连接段,10 起是照搬先知的招式,序号 = 10 + 先知的状态号</summary>
+    /// <summary>写入 ai[3](0-9 过场与连接段,10+ 复用先知招式,30+ 三阶段新招)</summary>
     public enum SageStateIndex
     {
-        /// <summary>星门登场</summary>
-        Entrance = 0,
-        /// <summary>演出之后的一帧连接段,直接选下一招</summary>
-        Hub = 1,
-        /// <summary>50% 血转二阶段</summary>
-        PhaseShift = 2,
-        /// <summary>死亡演出</summary>
-        Death = 4,
-        /// <summary>脱战离场</summary>
-        Despawn = 5,
-        /// <summary>尾杀:白雾可见区,坠星、简影、十字爆炸</summary>
-        Finale = 6,
+        Entrance = 0, //星门登场
+        Hub = 1, //一帧连接段
+        PhaseShift = 2, //60%/20%转阶段
+        Death = 4, //死亡过场
+        Despawn = 5, //脱战离场
 
         RuneVolley = 10 + (int)ProphetStateIndex.RuneVolley,
         Dash = 10 + (int)ProphetStateIndex.Dash,
@@ -37,12 +30,13 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         RuneDagger = 10 + (int)ProphetStateIndex.RuneDagger,
         VoidSpike = 10 + (int)ProphetStateIndex.VoidSpike,
         AltRuneCharge = 10 + (int)ProphetStateIndex.AltRuneCharge,
+
+        SpikeOrbit = 30, //三阶段尖刺回旋
+        Shadow = 31, //三阶段影状态
+        SuperSoulRay = 32, //三阶段超级灵魂射线
     }
 
-    /// <summary>
-    /// 拍点都是 Timer 的区间,客户端只靠过线的 Timer 就能重放
-    /// 弹幕和锁向只在权威端做,运动各端都跑
-    /// </summary>
+    /// <summary>以 Timer 区间判定阶段帧,弹幕与锁向仅服务端执行,运动各端同算</summary>
     public abstract class SageStateBase : CEBossStateBase<SageStateContext>
     {
         public override int StateId => (int)StateIndex;
@@ -50,8 +44,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         public override string StateName => StateIndex.ToString();
         public override int TimeoutFrames => SageDirector.AttackTimeoutFrames;
 
-        /// <summary>上一帧的 Timer,拍点按越过判定,客户端收养计时跳帧也不漏拍</summary>
-        private int lastTimer = -1;
+        private int lastTimer = -1; //上一帧Timer,按越过判定防跳帧漏触发
 
         public override void OnEnter(SageStateContext ctx) {
             base.OnEnter(ctx);
@@ -64,7 +57,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
             return next;
         }
 
-        /// <summary>状态本体,返回非 null 就换态</summary>
+        /// <summary>状态帧逻辑,返回非 null 切态</summary>
         protected abstract IVaultState<SageStateContext> Run(SageStateContext ctx);
 
         protected override IVaultState<SageStateContext> OnTimeout(SageStateContext ctx) {
@@ -75,13 +68,13 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
             return EndAttack(ctx);
         }
 
-        /// <summary>本帧 Timer 刚越过 beat</summary>
+        /// <summary>本帧 Timer 越过 beat</summary>
         protected bool At(int beat) => lastTimer < beat && Timer >= beat;
 
-        /// <summary>收招直接接下一招,先知没有连接段;客户端等换态包</summary>
+        /// <summary>收招直接切下一招(仅服务端)</summary>
         protected static IVaultState<SageStateContext> EndAttack(SageStateContext ctx) => IsServer ? SageRotation.Next(ctx) : null;
 
-        /// <summary>服务端生成敌对弹幕,伤害传普通档基值,客户端返回 -1</summary>
+        /// <summary>仅服务端生成敌对弹幕(传普通档基值,客户端返回 -1)</summary>
         protected static int Shoot<T>(SageStateContext ctx, Vector2 pos, Vector2 vel, int normalBase, float ai0 = 0f, float ai1 = 0f, float ai2 = 0f)
             where T : ModProjectile {
             if (!IsServer) {
@@ -108,45 +101,30 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
             ctx.FaceAngle = angle;
         }
 
-        /// <summary>嘴部的世界坐标,弹幕从这里出</summary>
+        /// <summary>嘴部世界坐标</summary>
         protected static Vector2 Muzzle(SageStateContext ctx)
             => ctx.Npc.Center + ctx.Npc.rotation.ToRotationVector2() * SageDirector.MuzzleDistance;
     }
 
-    /// <summary>
-    /// 照搬先知招式的基类:先知用倒计时 Countdown 打拍,这里把 Timer 换算回同一个读数,招内节拍与先知逐帧一致
-    /// 只有收尾的空档按 SwitchSpeedup 缩短;招式本体与参数读 ProphetDirector,速度与半径照样乘先知的难度系数
-    /// 状态每帧声明 Direct,自己写速度;朝向走宿主的平滑转头,冲刺方向另存在过线的 LockedAngle 里
-    /// </summary>
+    /// <summary>先知同系招式基类(将 Timer 换算回倒计时 Cd,收尾空档按 SwitchSpeedup 缩短,冲刺角存 LockedAngle)</summary>
     public abstract class SageKitState : SageStateBase
     {
-        /// <summary>先知原招的总时长,也就是倒计时的初值</summary>
-        protected abstract int Duration { get; }
+        protected abstract int Duration { get; } //帧,招式总时长
+        protected abstract int TailFrom(SageStateContext ctx); //帧,末动作倒计时读数
+        protected virtual bool Contact => false; //是否开启接触伤害
 
-        /// <summary>最后一个与本体相关的动作发生时的倒计时读数,它之后只剩空档</summary>
-        protected abstract int TailFrom(SageStateContext ctx);
-
-        /// <summary>先知只在冲刺类招里开接触伤害</summary>
-        protected virtual bool Contact => false;
-
-        /// <summary>本招在 Timer 到这里时收招</summary>
+        /// <summary>招式收招帧</summary>
         protected int End(SageStateContext ctx) {
             int tail = TailFrom(ctx);
             return Duration - tail + (int)MathF.Round(tail / SageDirector.SwitchSpeedup);
         }
 
-        /// <summary>先知倒计时在本帧的读数,选招当帧是满值</summary>
-        protected int Cd => Duration - Timer;
-
-        /// <summary>本帧刚走到先知倒计时的 cd 拍</summary>
-        protected bool OnCd(int cd) => At(Duration - cd);
-
+        protected int Cd => Duration - Timer; //当前帧倒计时读数
+        protected bool OnCd(int cd) => At(Duration - cd); //本帧越过倒计时cd
         protected static float Difficult(SageStateContext ctx) => ProphetDirector.Difficult(ctx.Npc);
+        protected virtual bool EndEarly => false; //提前收招标记(仅服务端读)
 
-        /// <summary>招式自己判定提前收招,只在权威端读</summary>
-        protected virtual bool EndEarly => false;
-
-        /// <summary>大于 threshold、且对 period 取余等于 remainder 的最小倒计时读数,用来求周期招最后一拍</summary>
+        /// <summary>求大于 threshold 且对 period 取余为 remainder 的最小倒计时</summary>
         protected static int FirstAbove(int threshold, int period, int remainder) {
             int cd = threshold + 1;
             int r = ((cd % period) + period) % period;
@@ -160,21 +138,20 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
             return Timer >= End(ctx) || (IsServer && EndEarly) ? EndAttack(ctx) : null;
         }
 
-        /// <summary>倒计时仍为正时每帧调用一次,对应先知的 RunAttack</summary>
         protected abstract void Attack(SageStateContext ctx);
 
-        /// <summary>弹幕伤害一律取接触的 75%</summary>
+        /// <summary>按接触伤害 75% 发射弹幕</summary>
         protected static int Fire<T>(SageStateContext ctx, Vector2 pos, Vector2 vel, float ai0 = 0f, float ai1 = 0f, float ai2 = 0f) where T : ModProjectile
             => Shoot<T>(ctx, pos, vel, SageDirector.DmgProj, ai0, ai1, ai2);
 
-        /// <summary>只有权威端掷骰并落位,落点和流水号随包过线,客户端据此补两端星爆</summary>
+        /// <summary>仅服务端瞬移并同步落点与流水号</summary>
         protected static void Teleport(SageStateContext ctx, Vector2 pos) {
             if (IsServer) {
                 ctx.Owner.TeleportTo(pos);
             }
         }
 
-        /// <summary>符文结晶起手音,与先知同一组</summary>
+        /// <summary>符文结晶起手音</summary>
         protected static void CrystalCue(NPC npc) {
             if (!Main.dedServ) {
                 SoundEngine.PlaySound(SoundID.Item9 with { Pitch = 0.2f, Volume = 0.85f, MaxInstances = 8 }, npc.Center);
@@ -182,7 +159,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
             }
         }
 
-        /// <summary>冲刺前星光向嘴前收拢,代替预警线的读招信号;beatCd 是起冲那一拍的倒计时读数</summary>
+        /// <summary>冲刺前星光向嘴前收拢作为起手提示(beatCd 为起冲倒计时)</summary>
         protected void GatherBefore(SageStateContext ctx, int beatCd) {
             int left = Cd - beatCd;
             if (left <= 0 || left > SageDirector.DashGatherFrames) {

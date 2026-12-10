@@ -29,7 +29,6 @@ namespace CalamityEntropy.Content.Projectiles
             base.AI();
             Projectile.rotation = Projectile.velocity.ToRotation();
             for (int i = 0; i < 3; i++) {
-                //HeavySmokeCal Configure是Calamity原构造顺序,跟PRT/EParticle统一尾参不是一回事
                 PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center, Projectile.velocity * 0.3f + CEUtils.randomVec(2), color, 0.6f).Configure(1, 40, 0.2f, true, 0, true);
             }
         }

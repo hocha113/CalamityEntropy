@@ -24,6 +24,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
                 return new SageHubState();
             }
             Direct(ctx);
+            npc.velocity.X *= 0.9f;
             npc.velocity.Y -= 0.4f;
             npc.velocity *= 0.97f;
             ctx.Face = SageFaceMode.Velocity;

@@ -24,6 +24,12 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
         public const float AllCrit = 10f;
         public const int GelCost = 18;
 
+        //成品帧图是全身甲,躯干与臂的皮肤从甲缝里会漏出来
+        public override void SetStaticDefaults() {
+            ArmorIDs.Body.Sets.HidesTopSkin[Item.bodySlot] = true;
+            ArmorIDs.Body.Sets.HidesArms[Item.bodySlot] = true;
+        }
+
         public override void SetDefaults() {
             Item.width = 34;
             Item.height = 20;
@@ -54,6 +60,10 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
         public const float AllDamage = 0.08f;
         public const float AllCrit = 8f;
         public const int GelCost = 12;
+
+        public override void SetStaticDefaults() {
+            ArmorIDs.Legs.Sets.HidesBottomSkin[Item.legSlot] = true;
+        }
 
         public override void SetDefaults() {
             Item.width = 26;
@@ -144,8 +154,8 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
     public class InterstellarAnnihilatorHelmet : InterstellarHelm
     {
         public const int Defense = 34;
-        public const float RangedDamage = 0.24f;
-        public const float RangedCrit = 18f;
+        public const float RangedDamage = 0.26f;
+        public const float RangedCrit = 20f;
         public const int Aggro = -900;
 
         public override InterstellarSetKind Kind => InterstellarSetKind.Ranged;
@@ -182,7 +192,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
         public override InterstellarSetKind Kind => InterstellarSetKind.Magic;
 
         public override void SetStaticDefaults() {
-            ArmorIDs.Head.Sets.DrawHatHair[Item.headSlot] = true;
+            ArmorIDs.Head.Sets.DrawHead[Item.headSlot] = false;
         }
 
         public override void SetDefaults() {
@@ -211,7 +221,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
         public override InterstellarSetKind Kind => InterstellarSetKind.Summon;
 
         public override void SetStaticDefaults() {
-            ArmorIDs.Head.Sets.DrawFullHair[Item.headSlot] = true;
+            ArmorIDs.Head.Sets.DrawHead[Item.headSlot] = false;
         }
 
         public override void SetDefaults() {

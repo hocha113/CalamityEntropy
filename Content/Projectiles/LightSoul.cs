@@ -38,7 +38,7 @@ namespace CalamityEntropy.Content.Projectiles
         public bool std = false;
         public float l = 0;
 
-        // 2026-08-31 平衡案:光明能量不再回血/消除弹幕,改为直接飞向玩家并回复5点魔力
+        //飞向玩家并回复5点魔力
         public override void AI() {
             base.AI();
             if (Projectile.timeLeft < 3) {
@@ -64,7 +64,6 @@ namespace CalamityEntropy.Content.Projectiles
                 }
                 if (Projectile.getRect().Intersects(owner.getRect())) {
                     for (int i = 0; i < 12; i++) {
-                        //GlowSpark旧PRT/EParticle,Configure尾参统一签名那套
                         PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 7), Color.White, Main.rand.NextFloat(0.08f, 0.12f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                     }
                     CEUtils.PlaySound("soulexplode", 1.2f, Projectile.Center, maxIns: 2, volume: 0.4f);

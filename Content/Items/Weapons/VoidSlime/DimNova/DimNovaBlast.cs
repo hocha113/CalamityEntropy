@@ -13,6 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
 {
     /// <summary>
     /// 黯淡新星的圆形爆炸,只由主人端生成;开头两帧结算伤害,之后只播动画
+    /// 画面层次:暗紫压缩核开头 7 帧急速塌缩,塌缩那一刻炽白瞬闪,冰蓝与紫色两道冲击环一慢一快,冰白火花加紫色余烬,大爆炸另起暗紫烟团
     /// ai[0]=判定半径(像素) ai[1]=种类(0 手雷大爆炸、1 凝胶团小爆炸) localAI[0]=已存活帧数
     /// </summary>
     public class DimNovaBlast : ModProjectile
@@ -66,10 +67,37 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
         private const float SmallVolume = 0.3f;
         private const int SoundInstances = 3;
 
+        //暗紫压缩核: 起始大小(相对判定半径)、塌缩到消失的帧数、不透明度
+        private const float CoreStart = 0.65f;
+        private const int CollapseFrames = 7;
+        private const float CoreAlpha = 0.85f;
+        //塌缩那一刻的炽白瞬闪: 持续帧数、相对判定半径的大小
+        private const int HeatFrames = 5;
+        private const float HeatSize = 1.05f;
+        //第二道紫色冲击环比冰蓝环扩得更远更快
+        private const float RingFastEnd = 1.45f;
+        private const float RingFastOpacity = 0.6f;
+        //紫色余烬: 大小爆炸各自的数量、速度区间(像素/帧)、大小、存活帧数
+        private const int EmberCountBig = 14;
+        private const int EmberCountSmall = 6;
+        private const float EmberSpeedMin = 2f;
+        private const float EmberSpeedMax = 6f;
+        private const float EmberScale = 0.03f;
+        private const int EmberLife = 26;
+        //大爆炸的暗紫烟团: 数量、不透明度、存活帧数、大小
+        private const int SmokeCount = 4;
+        private const float SmokeOpacity = 0.6f;
+        private const int SmokeLife = 34;
+        private const float SmokeScale = 1.1f;
+
         private static readonly Color IceWhite = new(223, 248, 255);
         private static readonly Color IceBlue = new(110, 170, 255);
         private static readonly Color DeepBlue = new(50, 67, 217);
         private static readonly Color HotWhite = new(255, 250, 235);
+        private static readonly Color VoidViolet = new(140, 80, 235);
+        private static readonly Color CoreDark = new(26, 8, 46);
+        private static readonly Color SmokeViolet = new(60, 30, 90);
+        private static readonly Vector2 EmberSquash = new(0.6f, 1.1f);
         private static readonly Vector2 SparkSquash = new(0.5f, 1.4f);
         private static readonly Vector3 BlastLight = new(0.5f, 0.8f, 1.2f);
 
@@ -130,6 +158,17 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
                 Vector2 velocity = (start + MathHelper.TwoPi * i / sparks).ToRotationVector2() * Main.rand.NextFloat(SparkSpeedMin, SparkSpeedMax);
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(center, velocity, IceWhite, SparkScale).Configure(false, SparkLife, SparkSquash, true);
             }
+            int embers = big ? EmberCountBig : EmberCountSmall;
+            for (int i = 0; i < embers; i++) {
+                Vector2 velocity = Main.rand.NextVector2Unit() * Main.rand.NextFloat(EmberSpeedMin, EmberSpeedMax);
+                PRTLoader.NewParticle<PRT_GlowSparkCal>(center, velocity, VoidViolet, EmberScale).Configure(false, EmberLife, EmberSquash, true);
+            }
+            if (big) {
+                for (int i = 0; i < SmokeCount; i++) {
+                    PRTLoader.NewParticle<PRT_HeavySmokeCal>(center + Main.rand.NextVector2Circular(Radius * 0.3f, Radius * 0.3f), Main.rand.NextVector2Circular(2f, 2f),
+                        SmokeViolet, SmokeScale).Configure(SmokeOpacity, SmokeLife, Main.rand.NextFloat(-0.03f, 0.03f));
+                }
+            }
             int dusts = big ? DustCountBig : DustCountSmall;
             for (int i = 0; i < dusts; i++) {
                 Dust dust = Dust.NewDustPerfect(center, DustID.IceTorch, Main.rand.NextVector2Circular(DustSpeed, DustSpeed), DustAlpha, default, DustScale);
@@ -146,10 +185,27 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
             Main.EntitySpriteDraw(glow, center, null, IceWhite * (PuffOpacity * puffFade), 0f, glow.Size() / 2f, Radius * PuffSize / GlowRadiusAtOne * (PuffGrowStart + PuffGrowRange * easeOut), SpriteEffects.None);
             Texture2D ring = CEExtraAssets.HollowCircleSoftEdge;
             float ringRadius = Radius * MathHelper.Lerp(RingStart, RingEnd, easeOut);
+            float fastRadius = Radius * MathHelper.Lerp(RingStart, RingFastEnd, 1f - (1f - t) * (1f - t) * (1f - t));
             Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied, SamplerState.LinearClamp);
             Color ringColor = Color.Lerp(IceWhite, DeepBlue, t) with { A = (byte)MathHelper.Clamp(255f * RingOpacity * (1f - t), 0f, 255f) };
             Main.EntitySpriteDraw(ring, center, null, ringColor, 0f, ring.Size() / 2f, ringRadius / RingRadiusAtOne, SpriteEffects.None);
+            Color fastColor = VoidViolet with { A = (byte)MathHelper.Clamp(255f * RingFastOpacity * (1f - t) * (1f - t), 0f, 255f) };
+            Main.EntitySpriteDraw(ring, center, null, fastColor, 0f, ring.Size() / 2f, fastRadius / RingRadiusAtOne, SpriteEffects.None);
+            //暗紫压缩核开头几帧急速塌缩,真透明压在光团上
+            float collapse = Projectile.localAI[0] / CollapseFrames;
+            if (collapse < 1f) {
+                Texture2D disc = CEUtils.getExtraTex("BasicCircle");
+                float coreRadius = Radius * CoreStart * (1f - collapse * collapse);
+                Color coreColor = CoreDark with { A = (byte)(255f * CoreAlpha * (1f - collapse)) };
+                Main.EntitySpriteDraw(disc, center, null, coreColor, 0f, disc.Size() / 2f, coreRadius * 2f / disc.Width, SpriteEffects.None);
+            }
             Main.spriteBatch.ExitShaderRegion();
+            float heat = 1f - Projectile.localAI[0] / HeatFrames;
+            if (heat > 0f) {
+                Main.spriteBatch.UseBlendState(BlendState.Additive, SamplerState.LinearClamp);
+                Main.EntitySpriteDraw(glow, center, null, HotWhite * heat, 0f, glow.Size() / 2f, Radius * HeatSize / GlowRadiusAtOne, SpriteEffects.None);
+                Main.spriteBatch.ExitShaderRegion();
+            }
             return false;
         }
     }

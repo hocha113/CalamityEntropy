@@ -6,111 +6,94 @@ using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
 {
-    /// <summary>
-    /// 星云涡旋:缓慢追向 30 格内最近的敌人,接触造成两倍伤害,每 20 帧从一根旋臂尖朝 40 格内的敌人射出一团星云烈焰;
-    /// 自然到期时收拢,放出四团三倍伤害的蓝色星云烈焰。
-    /// ai[0] = 目标 NPC 序号 + 1(0 为没有目标),所有者写入并同步,各端据此转向
-    /// </summary>
+    /// <summary>星云涡旋,追踪30格敌人并周期发射烈焰,到期释放4团蓝焰</summary>
+    //ai[0]=目标NPC序号+1(0无目标),主人端写入同步
     public class NebulaVortexStaffVortex : ModProjectile
     {
         #region 调参旋钮
-        //存在时间(帧,30 秒)
-        public const int Life = 30 * 60;
-        //接触伤害倍率;接触命中冷却(帧,每秒 4 次)
+        public const int Life = 30 * 60;            //帧(30秒)
         public const float ContactDamageMult = 2f;
-        public const int ContactHitCooldown = 15;
-        //接触判定半径(像素,3.5 格);绘制半径(像素,4.5 格)
-        public const float ContactRadius = 56f;
-        public const float VisualRadius = 72f;
-        //追踪半径(像素,30 格)与开火半径(像素,40 格);重新索敌间隔(帧);所有者定期同步间隔(帧),压住各端位置漂移
-        public const float ChaseRange = 30f * 16f;
-        public const float FireRange = 40f * 16f;
-        public const int RetargetInterval = 10;
-        public const int SyncInterval = 120;
-        //追踪速度与没有目标时的漂移速度(像素/帧);距目标小于此距离(像素)开始减速,停在目标身上而不是绕圈;速度插值比例(每帧)
-        public const float ChaseSpeed = 2.6f;
-        public const float WanderSpeed = 1.6f;
-        public const float ArriveRadius = 48f;
-        public const float SteerLerp = 0.06f;
-        //开火间隔(帧,每秒 3 团);紫焰初速(像素/更新,每帧 3 次更新)
-        public const int FireInterval = 20;
-        public const float BlazeSpeed = 6f;
-        //旋臂数、旋臂尖半径(像素)、转速(弧度/帧)
+        public const int ContactHitCooldown = 15;   //帧
+        public const float ContactRadius = 56f;     //px(3.5格)
+        public const float VisualRadius = 72f;      //px(4.5格)
+        public const float ChaseRange = 30f * 16f;  //px(30格)
+        public const float FireRange = 40f * 16f;   //px(40格)
+        public const int RetargetInterval = 10;     //帧
+        public const int SyncInterval = 120;        //主人端同步间隔(帧)
+        public const float ChaseSpeed = 2.6f;       //px/帧
+        public const float WanderSpeed = 1.6f;      //px/帧
+        public const float ArriveRadius = 48f;      //减速停靠半径(px)
+        public const float SteerLerp = 0.06f;       //每帧速度插值
+        public const int FireInterval = 20;         //帧
+        public const float BlazeSpeed = 6f;         //px/更新(3次/帧)
         public const int ArmCount = 3;
-        public const float ArmTipRadius = 50f;
-        public const float ArmSpin = 0.05f;
-        //终结:蓝焰数量、伤害倍率、初速(像素/更新,每帧 4 次更新);有目标时朝目标扇形展开,相邻两团的夹角(弧度)
+        public const float ArmTipRadius = 50f;      //px
+        public const float ArmSpin = 0.05f;         //rad/帧
+        //终结蓝焰与缩放节奏
         public const int FinaleCount = 4;
         public const float FinaleDamageMult = 3f;
-        public const float FinaleSpeed = 4f;
-        public const float FinaleFanStep = 0.3f;
-        //生成时膨胀与到期前收拢的帧数;收拢到的最小缩放;收拢期间不再开火
-        public const int GrowFrames = 20;
-        public const int CollapseFrames = 40;
+        public const float FinaleSpeed = 4f;        //px/更新(4次/帧)
+        public const float FinaleFanStep = 0.3f;    //扇形夹角(rad)
+        public const int GrowFrames = 20;           //帧
+        public const int CollapseFrames = 40;       //收拢帧数(期间停火)
         public const float CollapseMinScale = 0.35f;
-        //呼吸幅度与速度(弧度/帧);核心光晕与旋臂尖光点半径(像素)
         public const float PulseAmount = 0.04f;
-        public const float PulseSpeed = 0.08f;
-        public const float CoreRadius = 22f;
-        public const float TipGlowRadius = 12f;
-        //Glow2 可见半径占边长的比例;HollowCircleHardEdge 边长(像素)
-        public const float GlowVisibleFrac = 0.4f;
-        public const float RingTexSize = 156f;
-        //星尘:切向与向内速度(像素/帧),收拢时向内更快;寿命(帧)
-        public const float MoteSwirl = 2.5f;
-        public const float MoteInward = 1.5f;
-        public const float MoteInwardCollapse = 4f;
-        public const int MoteLife = 24;
-        //接触火花数;提前移除时散开的星尘数
-        public const int ContactSparkCount = 4;
-        public const int PoofMoteCount = 14;
-        //开涡音效音量;光照强度
+        public const float PulseSpeed = 0.08f;      //rad/帧
+        public const float CoreRadius = 22f;        //px
+        public const float TipGlowRadius = 12f;     //px
+        public const float GlowVisibleFrac = 0.4f;  //Glow2可见半径占比
+        public const float RingTexSize = 156f;      //HollowCircleHardEdge边长(px)
+        //粒子与音效
+        public const float MoteSwirl = 2.5f;        //切向(px/帧)
+        public const float MoteInward = 1.5f;       //向内(px/帧)
+        public const float MoteInwardCollapse = 4f; //收拢向内(px/帧)
+        public const int MoteLife = 24;             //帧
+        public const int PoofMoteCount = 14;        //提前移除星尘数
         public const float SpawnVolume = 0.6f;
         public const float LightStrength = 1f;
-        //开涡音效同时实例上限;开涡冲击环起始缩放与寿命(帧)
         public const int SpawnMaxInstances = 2;
         public const float RingStartScale = 0.1f;
-        public const int SpawnRingLife = 20;
-        //星尘:出生半径相对绘制半径的浮动范围、缩放范围、不透明度
+        public const int SpawnRingLife = 20;        //帧
         public const float MoteMinRadius = 0.85f;
         public const float MoteMaxRadius = 1.15f;
         public const float MoteMinScale = 0.25f;
         public const float MoteMaxScale = 0.4f;
         public const float MoteOpacity = 0.85f;
-        //接触火花:散开角(弧度)、速度范围(像素/帧)、缩放、寿命(帧)
-        public const float ContactSparkSpread = 0.4f;
-        public const float ContactSparkMinSpeed = 3f;
-        public const float ContactSparkMaxSpeed = 8f;
-        public const float ContactSparkScale = 0.04f;
-        public const int ContactSparkLife = 12;
-        //散成星尘:散布半径占绘制半径的比例、速度上限(像素/帧)、缩放范围
         public const float PoofSpread = 0.7f;
-        public const float PoofSpeed = 4f;
+        public const float PoofSpeed = 4f;          //px/帧
         public const float PoofMinScale = 0.3f;
         public const float PoofMaxScale = 0.5f;
-        //核心常态亮度(收拢时升到 1);旋臂尖光点亮度
         public const float CoreBaseOpacity = 0.7f;
         public const float TipGlowOpacity = 0.8f;
         #endregion
 
-        //涡体四层:自转倍率(相对 Projectile.rotation,负为反转)、相对缩放、颜色、是否加法;前两层带真实 alpha 压暗背景
-        private static readonly (float Spin, float Scale, Color Tint, bool Additive)[] Layers = {
-            (0.6f, 1f, new Color(60, 24, 110, 210), false),
-            (-1.1f, 0.72f, new Color(110, 50, 170, 150), false),
-            (1.4f, 1f, new Color(255, 90, 210) * 0.55f, true),
-            (-2f, 0.6f, new Color(170, 120, 255) * 0.5f, true),
+        //暗底旋涡(自转倍率,缩放,颜色),真alpha压暗背景
+        private static readonly (float Spin, float Scale, Color Tint)[] DarkLayers = {
+            (0.6f, 1f, new Color(50, 18, 90, 210)),
+            (-1.1f, 0.72f, new Color(96, 40, 150, 150)),
         };
+        //星云奥秘层(原版617贴图60px),三层反向旋转
+        private static readonly (float Spin, float Scale, Color Tint)[] ArcanumLayers = {
+            (1.4f, 1.15f, new Color(255, 80, 200) * 0.6f),
+            (-2f, 0.85f, new Color(170, 110, 255) * 0.6f),
+            (2.8f, 0.55f, new Color(255, 210, 245) * 0.75f),
+        };
+        private const float ArcanumSize = 60f;
+        private const float RayScale = 1.4f;        //Star2尖刺光芒(128px)
+        public const int MotesPerFrame = 2;
+        public const int DarkMoteOdds = 3;
+        public const float RedMoteChance = 0.25f;
+        public static readonly Color NebulaRed = new Color(255, 70, 110);
 
         public static readonly Color NebulaPink = new Color(255, 90, 210);
         public static readonly Color NebulaLavender = new Color(170, 120, 255);
         public static readonly Color NebulaCore = new Color(255, 210, 245);
-        //火花贴图的宽、长缩放比
-        public static readonly Vector2 SparkSquash = new Vector2(0.4f, 1f);
 
         private int age;
 
@@ -125,7 +108,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
             }
         }
 
-        //涡体全在 PreDraw 里画,类自己不带贴图
+        //绘制走PreDraw,无独立贴图
         public override string Texture => CEUtils.WhiteTexPath;
 
         public override void SetDefaults() {
@@ -224,7 +207,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
             }
             NPC target = Main.npc[t];
             Vector2 tip = ArmTip(age / FireInterval % ArmCount);
-            //旋臂尖卡在墙里时改从涡心射出
+            //旋臂尖卡墙时改由涡心发射
             if (!Collision.CanHitLine(tip, 1, 1, target.position, target.width, target.height)) {
                 tip = Projectile.Center;
             }
@@ -237,26 +220,20 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
                 CEUtils.PlaySound("VortexSpawn", 1f, Projectile.Center, SpawnMaxInstances, SpawnVolume);
                 PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, NebulaPink, RingStartScale).Configure(VisualRadius * 2f / RingTexSize, SpawnRingLife);
             }
-            //从外缘卷向中心的星尘,顺着旋臂的转向
-            Vector2 radial = CEUtils.randomRot().ToRotationVector2();
-            Vector2 spawn = Projectile.Center + radial * (VisualRadius * Projectile.scale * Main.rand.NextFloat(MoteMinRadius, MoteMaxRadius));
+            //外缘卷入中心的星屑与暗紫烟尘
             float inward = collapsing ? MoteInwardCollapse : MoteInward;
-            Vector2 vel = radial.RotatedBy(MathHelper.PiOver2) * MoteSwirl - radial * inward + Projectile.velocity;
-            Color mote = Main.rand.NextBool() ? NebulaPink : NebulaLavender;
-            PRTLoader.NewParticle<PRT_Light>(spawn, vel, mote, Main.rand.NextFloat(MoteMinScale, MoteMaxScale)).Configure(MoteOpacity, lifetime: MoteLife);
-            //接触火花与接触伤害同节奏,顺旋臂切向甩出;纯表现,各端自己判定
-            if (age % ContactHitCooldown != 0) {
-                return;
+            for (int i = 0; i < MotesPerFrame; i++) {
+                Vector2 radial = CEUtils.randomRot().ToRotationVector2();
+                Vector2 spawn = Projectile.Center + radial * (VisualRadius * Projectile.scale * Main.rand.NextFloat(MoteMinRadius, MoteMaxRadius));
+                Vector2 vel = radial.RotatedBy(MathHelper.PiOver2) * MoteSwirl - radial * inward + Projectile.velocity;
+                Color mote = Main.rand.NextFloat() < RedMoteChance ? NebulaRed : Main.rand.NextBool() ? NebulaPink : NebulaLavender;
+                PRTLoader.NewParticle<PRT_Light>(spawn, vel, mote, Main.rand.NextFloat(MoteMinScale, MoteMaxScale)).Configure(MoteOpacity, lifetime: MoteLife);
             }
-            foreach (NPC npc in Main.ActiveNPCs) {
-                if (!npc.CanBeChasedBy(Projectile) || !InContact(npc.Hitbox)) {
-                    continue;
-                }
-                Vector2 swirl = (npc.Center - Projectile.Center).SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2);
-                for (int i = 0; i < ContactSparkCount; i++) {
-                    Vector2 v = swirl.RotatedByRandom(ContactSparkSpread) * Main.rand.NextFloat(ContactSparkMinSpeed, ContactSparkMaxSpeed);
-                    PRTLoader.NewParticle<PRT_GlowSparkCal>(npc.Center, v, NebulaPink, ContactSparkScale).Configure(false, ContactSparkLife, SparkSquash, true);
-                }
+            if (Main.rand.NextBool(DarkMoteOdds)) {
+                Vector2 radial = CEUtils.randomRot().ToRotationVector2();
+                Vector2 at = Projectile.Center + radial * (VisualRadius * Projectile.scale * Main.rand.NextFloat(0.5f, 1.1f));
+                Dust d = Dust.NewDustPerfect(at, DustID.Shadowflame, radial.RotatedBy(MathHelper.PiOver2) * MoteSwirl + Projectile.velocity, 0, default, Main.rand.NextFloat(1f, 1.5f));
+                d.noGravity = true;
             }
         }
 
@@ -274,7 +251,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
         }
 
         public override void OnKill(int timeLeft) {
-            //只有自然到期(timeLeft 走到 0)才放终结,有目标朝目标扇形射出,没有则十字散开;终结的声光由带标记的那团蓝焰在各端放
+            //自然到期释放终结蓝焰,声光由带FinaleTag的蓝焰播
             if (timeLeft <= 0 && Projectile.owner == Main.myPlayer) {
                 int type = ModContent.ProjectileType<NebulaVortexStaffBlazeBlue>();
                 int damage = (int)(Projectile.damage * FinaleDamageMult);
@@ -291,7 +268,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
             if (Main.dedServ || timeLeft <= CollapseFrames) {
                 return;
             }
-            //被新涡旋替掉或主人离开:没有终结,散成星尘
+            //被替掉或主人离开时仅散成星尘
             float r = VisualRadius * Projectile.scale;
             for (int i = 0; i < PoofMoteCount; i++) {
                 Color mote = Main.rand.NextBool() ? NebulaPink : NebulaLavender;
@@ -299,25 +276,29 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
             }
         }
 
+        /// <summary>暗底旋涡、星云奥秘层、尖刺光芒与核心旋臂光点</summary>
         public override bool PreDraw(ref Color lightColor) {
             Texture2D vortex = CEUtils.getExtraTex("SoulVortex");
             Texture2D glow = CEExtraAssets.Glow2;
+            Main.instance.LoadProjectile(ProjectileID.NebulaArcanum);
+            Texture2D arcanum = TextureAssets.Projectile[ProjectileID.NebulaArcanum].Value;
+            Texture2D ray = CEUtils.getExtraTex("Star2");
             Vector2 center = Projectile.Center - Main.screenPosition;
             float pulse = 1f + PulseAmount * MathF.Sin(age * PulseSpeed);
             float bodyScale = VisualRadius / (vortex.Width / 2f) * Projectile.scale * pulse;
             Vector2 vo = vortex.Size() / 2f;
-            foreach (var layer in Layers) {
-                if (!layer.Additive) {
-                    Main.EntitySpriteDraw(vortex, center, null, layer.Tint, Projectile.rotation * layer.Spin, vo, bodyScale * layer.Scale, SpriteEffects.None);
-                }
+            foreach (var layer in DarkLayers) {
+                Main.EntitySpriteDraw(vortex, center, null, layer.Tint, Projectile.rotation * layer.Spin, vo, bodyScale * layer.Scale, SpriteEffects.None);
             }
             Main.spriteBatch.UseBlendState(BlendState.Additive);
-            foreach (var layer in Layers) {
-                if (layer.Additive) {
-                    Main.EntitySpriteDraw(vortex, center, null, layer.Tint, Projectile.rotation * layer.Spin, vo, bodyScale * layer.Scale, SpriteEffects.None);
-                }
+            float arcanumScale = VisualRadius * 2f / ArcanumSize * Projectile.scale * pulse;
+            foreach (var layer in ArcanumLayers) {
+                Main.EntitySpriteDraw(arcanum, center, null, layer.Tint, Projectile.rotation * layer.Spin, arcanum.Size() / 2f, arcanumScale * layer.Scale, SpriteEffects.None);
             }
-            //收拢时核心变大变亮
+            float rayScale = RayScale * Projectile.scale * pulse;
+            Main.EntitySpriteDraw(ray, center, null, NebulaPink * 0.7f, Projectile.rotation * 0.5f, ray.Size() / 2f, rayScale, SpriteEffects.None);
+            Main.EntitySpriteDraw(ray, center, null, NebulaLavender * 0.6f, -Projectile.rotation * 0.7f + MathHelper.PiOver4, ray.Size() / 2f, rayScale * 0.75f, SpriteEffects.None);
+            //收拢时核心增亮放大
             float collapse = 1f - MathHelper.Clamp(Projectile.timeLeft / (float)CollapseFrames, 0f, 1f);
             float glowUnit = glow.Width * GlowVisibleFrac;
             Vector2 go = glow.Size() / 2f;

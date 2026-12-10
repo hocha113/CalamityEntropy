@@ -92,7 +92,6 @@ namespace CalamityEntropy.Content.Items.Donator.RocketLauncher
                     Projectile.NewProjectile(proj.GetSource_FromAI(), proj.Center, i.ToRadians().ToRotationVector2() * 16, type, proj.damage / 6, 4, proj.owner);
                 }
             }
-            //PRT_ShineParticle FollowOwner等字段spawn后赋,Configure只管Additive
             PRTLoader.NewParticle<PRT_ShineParticle>(proj.Center, Vector2.Zero, Color.Red, proj.scale * 0.8f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);
             PRTLoader.NewParticle<PRT_ShineParticle>(proj.Center, Vector2.Zero, Color.White, proj.scale * 0.6f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);
         }

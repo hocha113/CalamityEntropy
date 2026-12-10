@@ -37,7 +37,6 @@ namespace CalamityEntropy.Content.Projectiles.BNE
             int sparkLifetime2 = Main.rand.Next(8, 12);
             float sparkScale2 = Main.rand.NextFloat(0.6f, 1.2f);
             Color sparkColor2 = Color.Lerp(Color.OrangeRed, Color.Gold, Main.rand.NextFloat(0, 1));
-            //LineCal Configure(false,lifetime)对齐Calamity LineParticle
             PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
 
             Projectile.rotation = Projectile.velocity.ToRotation();
@@ -62,7 +61,6 @@ namespace CalamityEntropy.Content.Projectiles.BNE
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             target.AddBuff<LifeOppress>(600);
             for (int i = 0; i < (Projectile.IsEmpowered() ? 6 : 1); i++) {
-                //AbyssalLine带lifetime的Configure是CalamityPorts签名
                 var __prt = PRTLoader.NewParticle<PRT_AbyssalLine>(target.Center, Vector2.Zero, Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
                 __prt.lx = Projectile.IsEmpowered() ? 3 : 1.6f;
                 __prt.xadd = Projectile.IsEmpowered() ? 3 : 1.6f;

@@ -99,7 +99,6 @@ namespace CalamityEntropy.Content.Items.Weapons.ElectrocauteryWand
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Projectile.rotation.ToRotationVector2() * 60, Projectile.velocity * (0.3f + 0.7f * Charge), ModContent.ProjectileType<AzafureElectrocauteryWandBomb>(), (int)(Projectile.damage * Charge), Projectile.knockBack * Charge, Projectile.owner, 0, 0, Charge);
                     }
                     for (int i = 0; i < (int)(20 * Charge); i++)
-                        //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                         PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + CEUtils.randomPointInCircle(4) + (Projectile.velocity.X > 0 ? new Vector2(80, 8) : new Vector2(80, -8)).RotatedBy(Projectile.rotation), CEUtils.randomPointInCircle(6), Color.Lerp(Color.Yellow, Color.White, 0.5f), Main.rand.NextFloat(0.12f, 0.36f)).Configure(0.6f, 22, 0.006f, true);
                     for (int i = 0; i < 3; i++)
                         CEUtils.PlaySound("cannon", 1, Projectile.Center, volume: Charge);

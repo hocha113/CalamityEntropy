@@ -6,11 +6,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
-    /// <summary>
-    /// 先知 11 号异形符文冲锋:闪到远处,身周布一圈贴身符文,随后三次直线冲锋;符文贴身转 150 帧后螺旋外扩
-    /// 和 1 号冲刺一样不画预警线、不先对齐,读招信号是起冲前星光向嘴前收拢;接触伤害整招都开
-    /// 角度上限是 358,一阶段 72 度只排 5 个,照原版保留
-    /// </summary>
+    /// <summary>异形符文冲锋(布8个45°等距绕身符文后三次直线冲锋,起冲前星光收拢作起手提示)</summary>
     [VaultState((int)SageStateIndex.AltRuneCharge, typeof(SageStateContext))]
     public class SageAltRuneChargeState : SageKitState
     {
@@ -18,8 +14,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 
         public override SageStateIndex StateIndex => SageStateIndex.AltRuneCharge;
         protected override int Duration => ProphetDirector.DurationFor(ProphetStateIndex.AltRuneCharge);
-        /// <summary>最后一冲在倒计时 8 结束</summary>
-        protected override int TailFrom(SageStateContext ctx) => ProphetDirector.AltChargeBeatC - (int)ProphetDirector.AltChargeFrames;
+        protected override int TailFrom(SageStateContext ctx) => ProphetDirector.AltChargeBeatC - (int)ProphetDirector.AltChargeFrames; //末冲在倒计时8结束
         protected override bool Contact => true;
 
         private bool Charging() {
@@ -46,9 +41,9 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
                 ctx.CrestPulse = 0.8f;
                 if (IsServer) {
                     float r = CEUtils.randomRot();
-                    float step = phase == 1 ? ProphetDirector.AltRuneStepP1 : ProphetDirector.AltRuneStepP2;
-                    for (float i = 0; i < ProphetDirector.AltRuneAngleLimit; i += step) {
-                        Fire<SageRuneAlt>(ctx, npc.Center, Vector2.Zero, npc.whoAmI, r + MathHelper.ToRadians(i),
+                    int count = SageDirector.AltRuneCount;
+                    for (int i = 0; i < count; i++) {
+                        Fire<SageRuneAlt>(ctx, npc.Center, Vector2.Zero, npc.whoAmI, r + MathHelper.TwoPi * i / count,
                             Main.rand.Next(ProphetDirector.OrbRuneVariantMin, ProphetDirector.OrbRuneVariantMax));
                     }
                 }
@@ -59,7 +54,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
                 if (!OnCd(beat)) {
                     continue;
                 }
-                //锁向 + 一帧定速,各端都算,权威端的值随包覆盖
+                //锁向定速各端同算,由服务端同步覆盖
                 ctx.LockedAngle = (PredictTarget(ctx, ProphetDirector.AltChargeLeadFrames) - npc.Center).ToRotation();
                 npc.velocity = ctx.LockedAngle.ToRotationVector2() * difficult
                     * (phase == 1 ? ProphetDirector.AltChargeSpeedP1 : ProphetDirector.AltChargeSpeedP2) * ProphetDirector.AltChargeSpeedBase;

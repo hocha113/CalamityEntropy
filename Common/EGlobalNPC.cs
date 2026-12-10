@@ -64,21 +64,17 @@ namespace CalamityEntropy.Common
             float r = 1;
             foreach (Player player in Main.ActivePlayers) {
                 if (player.Entropy().hasAcc("Leyla")) {
-                    // 2026-08-31 平衡案:莱拉去成长,固定+50% debuff伤害
                     r += Leyla.DoTBonus;
                 }
             }
             return r;
         }
         public override void UpdateLifeRegen(NPC npc, ref int damage) {
-            // 原生重实现：原先靠 IL 钩灾厄 DoT 管线应用减益伤害倍率，现直接放大负生命回复。
-            // 乘区链定稿（已核实）：GlobalNPC 按 FullName 字母序执行，EDamageOverTimeNPC 始终先于本类，
-            // 其自乘已删除——原版减益与本模组 DotBuff 的倍率统一由此处全局放大（各乘一次，无重叠）；
-            // PortsDoT 自研 DoT 由 CEDoTGlobalNPC 自乘（Core 命名空间字母序晚于本类，不受这里的放大影响）
+            //GlobalNPC 按 FullName 字母序执行:原版与 DotBuff 在此乘倍率,PortsDoT 由 CEDoTGlobalNPC 自乘
             float dotMult = DebuffDamageMult();
             if (dotMult > 1f && npc.lifeRegen < 0) {
                 npc.lifeRegen = (int)(npc.lifeRegen * dotMult);
-                // 跳字随倍率同步放大，保持显示与实际伤害一致（全局放大只改 lifeRegen 不改跳字）
+                //跳字同步放大
                 damage = (int)(damage * dotMult);
             }
         }
@@ -299,7 +295,6 @@ namespace CalamityEntropy.Common
             }
 
             if (applyMarkedOfDeath > 0) {
-                // 自研移植的死亡标记（debuff-map：PortsDoT 同短名，受击伤害 ×1.1）
                 npc.AddBuff(ModContent.BuffType<MarkedforDeath>(), applyMarkedOfDeath);
                 applyMarkedOfDeath = 0;
             }
@@ -416,7 +411,6 @@ namespace CalamityEntropy.Common
             if (npc.Entropy().EclipsedImprintLevel > 0) {
                 int c = 16 - npc.Entropy().EclipsedImprintLevel;
                 if (counter % c == 0) {
-                    //PRT_AbyssalLine日蚀印记光环,lx/xadd/spawnColor spawn后直赋
                     var __prt = PRTLoader.NewParticle<PRT_AbyssalLine>(npc.Center, Vector2.Zero, Color.White, 1).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
                     __prt.lx = 1.2f;
                     __prt.xadd = 0.32f;
@@ -552,8 +546,7 @@ namespace CalamityEntropy.Common
                     }
                 }
             }
-            // 原生重实现：原先通过 IL 把 DamageReduceMult 乘进灾厄 DR 属性，
-            // 现改为按等效比例直接放大受击伤害（mult 每降 1% 即多受 1% 伤害）
+            //按 DamageReduceMult 折算受击伤害倍率
             float drMult = DamageReduceMult(npc);
             if (drMult < 1f) {
                 modifiers.FinalDamage *= 2f - drMult;
@@ -561,8 +554,7 @@ namespace CalamityEntropy.Common
         }
 
         public override void ModifyHitByProjectile(NPC npc, Projectile projectile, ref NPC.HitModifiers modifiers) {
-            // 原生重实现：鞭类 tag 增伤与强制暴击原先经 IL 钩灾厄的 ModifyHitByProjectile 触发，
-            // 灾厄钩子拆除后改由本钩子直接调用
+            //鞭类 tag 增伤与强制暴击
             npc.GetGlobalNPC<WhipDebuffNPC>().ModifyHitByProj(npc, projectile, ref modifiers);
 
             modifiers.FinalDamage += (npc.Entropy().VoidTouchLevel) * 0.01f * (1 - npc.Entropy().VoidTouchDR);
@@ -589,8 +581,6 @@ namespace CalamityEntropy.Common
             }
             if (projectile.owner >= 0) {
                 if (projectile.owner.ToPlayer().Entropy().VFSet) {
-                    // 潜行系统退役：原潜伏攻击额外充能分支移除，统一按普通命中充能
-                    // 2026-08-31 平衡案:虚湮吞天盔额外充能随职业奖励重做退役
                     projectile.owner.ToPlayer().Entropy().VoidCharge += 0.008f;
                     if (projectile.owner.ToPlayer().Entropy().VoidCharge > 1) {
                         projectile.owner.ToPlayer().Entropy().VoidCharge = 1;
@@ -659,9 +649,7 @@ namespace CalamityEntropy.Common
                 drawColor = Color.Black;
             }
         }
-        // 灾厄 NPC 掉落注入已整体拆除，并已按 bookmark-rehang.md 重挂（见方法末尾重挂段；无映射条目的物品另有表外增补裁定）
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot) {
-            // 掉落规则全部为 tML 原生写法：Common = 无条件 1/n，ByCondition(NotExpert) = 仅普通模式（原灾厄掉落扩展的等价改写）
             List<int> osseousRemainsDropEnemies = new List<int>() { 174, 101, 94, 173, -22, -23, 181, 6, -11, -12 };
             if (osseousRemainsDropEnemies.Contains(npc.type)) {
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<OsseousRemains>(), 3, 6, 8));
@@ -745,7 +733,7 @@ namespace CalamityEntropy.Common
             if (npc.type == NPCID.QueenSlimeBoss) {
                 npcLoot.Add(ItemDropRule.ByCondition(new Conditions.NotExpert(), ModContent.ItemType<Crystedge>(), 4));
             }
-            // —— 以下为脱离灾厄重挂（bookmark-rehang.md：原灾厄 Boss 掉落改挂自然敌怪 / 自有 Boss）——
+            //无灾厄时的替代掉落
             if (npc.type == NPCID.Vulture || npc.type == NPCID.Antlion || npc.type == NPCID.WalkingAntlion || npc.type == NPCID.FlyingAntlion || npc.type == NPCID.TombCrawlerHead) {
                 if (!CERef.Has) {
                     npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookMarkLeo>(), 30));
@@ -773,9 +761,7 @@ namespace CalamityEntropy.Common
                 if (!CERef.Has) {
                     npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<SacrificalMask>()));
                     npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookMarkProfaned>()));
-                    //这两件 3.33 是配方产物,2026-08-31 平衡案删配方改挂拜月
-                    // 装灾厄时各自的 3.33 配方会重新注册(见各自的 AddRecipes),这里加门消除双来源
-                    //圣火流石的掉落在 VDAftermathGlobalNPC
+                    //无灾厄时由拜月掉落(装灾厄走各自配方),圣火流石在 VDAftermathGlobalNPC
                     npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Content.Items.Weapons.BuriedSun>(), 3));
                     npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Revelation>(), 3));
                 }
@@ -797,8 +783,7 @@ namespace CalamityEntropy.Common
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<FriendBox>(), 100));
             }
             if (npc.type == ModContent.NPCType<Content.NPCs.Cruiser.CruiserHead>()) {
-                // 龙牙 3.33 的原挂点是灾厄始源妖龙,脱灾时改挂巡游者。装灾厄时挂回去(见下方 NPC_PrimordialWyrmHead 分支),
-                // 这里加门消除双来源;无灾厄仍由巡游者出,数量与掉率一字未动
+                //无灾厄由巡游者掉落,装灾厄归始源妖龙
                 if (!CERef.Has) {
                     npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<WyrmTooth>(), 1, 65, 80));
                     npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookmarkCosmic>(), 2));
@@ -867,7 +852,7 @@ namespace CalamityEntropy.Common
             }
             if (CEID.NPC_PrimordialWyrmHead > 0 && npc.type == CEID.NPC_PrimordialWyrmHead) {
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookmarkMarivium>()));
-                // 3.33 原挂点,数量与掉率照抄;巡游者那条同时被 !CERef.Has 门住
+                //装灾厄归始源妖龙(巡游者侧由 !CERef.Has 互斥)
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<WyrmTooth>(), 1, 65, 80));
             }
             if (CEID.NPC_GiantClam > 0 && npc.type == CEID.NPC_GiantClam) {
@@ -919,7 +904,6 @@ namespace CalamityEntropy.Common
         public static readonly List<DebuffDisplayEntry> ExternalDebuffs = [];
 
         public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
-            // 原挂靠灾厄血条体系的 Boss 头顶 debuff 图标列表已整体退役（含灾厄全局实例读取与灾厄贴图）
             needExitShader = false;
             List<Effect> shaders = new List<Effect>();
             if (npc.HasBuff<HeatDeath>()) {
@@ -970,7 +954,6 @@ namespace CalamityEntropy.Common
             if (npc.life <= 0) {
                 if (!Main.dedServ) {
                     if (npc.HasBuff<FlamingBlood>()) {
-                        // 原灾厄穿孔者巢死亡音效为字段引用，sound-map 未收录该条：以原版血肉爆裂音近似定稿
                         SoundEngine.PlaySound(SoundID.NPCDeath12 with { Pitch = 0.4f }, npc.Center);
                         for (int i = 0; i < 90; i++) {
                             PRTLoader.NewParticle<PRT_BloodCal>(npc.Center, CEUtils.randomPointInCircle(22), Color.Red, Main.rand.NextFloat(0.6f, 1)).Configure(16);
@@ -1027,7 +1010,6 @@ namespace CalamityEntropy.Common
                     if (Main.rand.NextBool(800)) {
                         Item.NewItem(npc.GetSource_Death(), npc.getRect(), new Item(ModContent.ItemType<CrimsonNight>()));
                     }
-                    // 原灾厄掉落的两张邪恶卡已改挂专属 Boss 掉落（批次I）
                 }
                 Player n = null;
                 Player h = null;
@@ -1062,7 +1044,7 @@ namespace CalamityEntropy.Common
                 if (Main.dedServ) {
                     ModPacket pack = Mod.GetPacket();
                     pack.Write((byte)CEMessageType.BossKilled);
-                    //灾厄脱钩后不存在灾厄 Boss,原来的非灾厄 Boss 判定始终为真,接收端目前也没读这个值
+                    //保留协议布尔占位
                     pack.Write(true);
                     pack.Send();
                 }
@@ -1120,14 +1102,14 @@ namespace CalamityEntropy.Common
             public bool CanShowItemDropInUI() => !Main.expertMode;
             public string GetConditionDescription() => "Normal Only";
         }
-        /// <summary>月亮领主击败后才掉落(原版无现成条件,2026-08-31 平衡案)。</summary>
+        /// <summary>月亮领主击败后掉落</summary>
         public class PostMoonLord : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => NPC.downedMoonlord;
             public bool CanShowItemDropInUI() => true;
             public string GetConditionDescription() => null;
         }
-        /// <summary>世纪之花击败后才掉落。</summary>
+        /// <summary>世纪之花击败后掉落</summary>
         public class PostPlantera : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => NPC.downedPlantBoss;
@@ -1172,7 +1154,6 @@ namespace CalamityEntropy.Common
                 if (player.Entropy().hasAcc("VastLV5") && hit.Crit) {
                     npc.AddBuff<SoulDisorder>(360);
                 }
-                // 崇拜圣物/疾风腕刃/诡雷盒的旧投掷命中接线已整体退役，新效果由饰品文件自含实现
                 if (player.Entropy().grudgeCard) {
                     if (Main.rand.NextBool(4) && !CECooldowns.HasCooldown("GrudgeCD")) {
                         CECooldowns.AddCooldown("GrudgeCD", GrudgeCard.TriggerCooldown);
@@ -1180,7 +1161,7 @@ namespace CalamityEntropy.Common
                     }
                 }
                 if (player.Entropy().heartOfStorm) {
-                    // 2026-08-31 平衡案:重做为命中目标时召唤闪电,内置冷却1秒,基础伤害800
+                    //命中召唤闪电(1秒冷却,基础伤害800)
                     if (source is not Projectile srcProj || srcProj.type != ModContent.ProjectileType<HeartOfStormThunderBolt>())
                         HeartOfStormThunderBolt.TrySummon(player, npc);
                 }
@@ -1325,15 +1306,14 @@ namespace CalamityEntropy.Common
                 shop.Add(ModContent.ItemType<SoyMilk>(), Condition.DownedMechBossAll);
                 shop.Add(ModContent.ItemType<BrillianceCard>());
             }
-            // 大法师手镜 3.33 就挂在灾厄永冻大法师的货架上且无门槛,装灾厄时挂回去
+            //装灾厄时由永冻大法师出售
             if (CEID.NPC_Archmage > 0 && shop.NpcType == CEID.NPC_Archmage) {
                 shop.Add(ModContent.ItemType<ArchmagesHandmirror>());
             }
             if (shop.NpcType == 108) {
-                // 命运之绳与大法师手镜原挂灾厄大法师货架,脱钩时随该 NPC 一并删除,现重挂到原版巫师
                 shop.Add(ModContent.ItemType<ThreadOfFate>());
                 if (!CERef.Has) {
-                    // 无灾厄时的替代货架。原门槛是月亮领主,与 3.33 的无门槛差得太远,降到肉山后
+                    //无灾厄时由巫师在困难模式出售
                     shop.Add(ModContent.ItemType<ArchmagesHandmirror>(), Condition.Hardmode);
                 }
 

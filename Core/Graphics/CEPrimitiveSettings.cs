@@ -21,7 +21,7 @@ namespace CalamityEntropy.Core.Graphics
         /// <summary>是否对输入点做 Catmull-Rom 平滑重采样。</summary>
         public readonly bool Smoothen;
 
-        /// <summary>仅为签名兼容保留。本仓库没有像素化图元管线, 实测调用全为 false, true 会被当作 false 处理。</summary>
+        /// <summary>保留签名兼容字段(无像素化图元管线,恒视作 false)</summary>
         public readonly bool Pixelate;
 
         /// <summary>绘制时应用的着色器; 为空时渲染器回落到顶点色直通着色器。</summary>

@@ -7,21 +7,30 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 {
     /// <summary>
-    /// 空灵长枪的金橙版:出生定在原地 60 帧画预告线,之后沿 ai[0] 以 48 直飞,贴图与判定照原版 919
-    /// ai[0] 朝向角,ai[1] 色相进度 0..1,ai[2] 为 1 时是超速长枪(金雾包裹);localAI[0] 存活帧
+    /// 空灵长枪的金橙版:出生定在原地 60 帧画预告线,之后沿 ai[0] 以 40 直飞,贴图与判定照原版 919
+    /// ai[0] 朝向角,ai[1] 色相进度 0..1,ai[2] 为 1 时是金雾长枪;localAI[0] 存活帧
     /// </summary>
     public class SunGoddessLance : GodHostileProjectile
     {
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.FairyQueenLance;
+        public override string Texture => "Terraria/Images/Projectile_" + SpriteId;
         public override GodKind Kind => GodKind.Sun;
         public override int DefaultTimeLeft => SunDirector.LanceLife;
 
         /// <summary>淡入完成前不判定,原版 20 帧淡入</summary>
         private const int HarmlessFrames = 20;
 
+        protected virtual int SpriteId => ProjectileID.FairyQueenLance;
+        protected virtual float SpriteScale => 1f;
+        protected virtual float FlySpeed => SunDirector.LanceSpeed;
+        protected virtual float HitHalfLength => SunDirector.LanceHitHalfLength;
+        protected virtual float HitWidth => SunDirector.LanceHitWidth;
+        /// <summary>定住画预告线的帧数,满了才飞</summary>
+        protected virtual int TelegraphFrames => SunDirector.LanceTelegraphFrames;
+        protected virtual bool Misted => Projectile.ai[2] >= 1f;
+        protected virtual Color BodyColor => new(255, 214, 140);
+
         private float Age => Projectile.localAI[0];
-        private bool Flying => Age >= SunDirector.LanceTelegraphFrames;
-        private bool Misted => Projectile.ai[2] >= 1f;
+        private bool Flying => Age >= TelegraphFrames;
 
         public override void SetStaticDefaults() {
             ProjectileID.Sets.DrawScreenCheckFluff[Type] = (int)SunDirector.LanceLaneLength + 200;
@@ -46,7 +55,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
                 }
                 return;
             }
-            Projectile.velocity = dir * SunDirector.LanceSpeed;
+            Projectile.velocity = dir * FlySpeed;
             Lighting.AddLight(Projectile.Center, 1f, 0.72f, 0.3f);
             if (!Main.dedServ && Main.rand.NextBool(3)) {
                 Dust d = Dust.NewDustPerfect(Projectile.Center - dir * Main.rand.NextFloat(0f, 40f), Misted ? DustID.GoldFlame : DustID.SolarFlare,
@@ -58,14 +67,14 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
         public override bool? CanDamage() => Age >= HarmlessFrames ? null : false;
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
-            Vector2 half = Projectile.rotation.ToRotationVector2() * SunDirector.LanceHitHalfLength;
+            Vector2 half = Projectile.rotation.ToRotationVector2() * HitHalfLength;
             float point = 0f;
             return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center - half, Projectile.Center + half,
-                SunDirector.LanceHitWidth, ref point);
+                HitWidth, ref point);
         }
 
         public override bool PreDraw(ref Color lightColor) {
-            Texture2D tex = SunGoddessFx.Vanilla(ProjectileID.FairyQueenLance);
+            Texture2D tex = SunGoddessFx.Vanilla(SpriteId);
             Vector2 origin = tex.Size() / 2f;
             Vector2 dir = Projectile.rotation.ToRotationVector2();
             Vector2 normal = dir.RotatedBy(MathHelper.PiOver2);
@@ -84,7 +93,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             }
 
             //原版:预告末段长枪从 0.7 倍长到满尺寸
-            float scale = MathHelper.Lerp(0.7f, 1f, MathHelper.Clamp((age - 55f) / 5f, 0f, 1f));
+            float scale = MathHelper.Lerp(0.7f, 1f, MathHelper.Clamp((age - (TelegraphFrames - 5f)) / 5f, 0f, 1f)) * SpriteScale;
             if (Misted) {
                 DrawMist(center, dir, appear, scale, time);
             }
@@ -113,7 +122,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
                 Main.spriteBatch.Draw(tex, pos + offset, null, SunGoddessFx.Solid(SunGoddessFx.DarkAmber, 0.9f * appear), Projectile.rotation, origin, scale,
                     SpriteEffects.None, 0f);
             }
-            Main.spriteBatch.Draw(tex, pos, null, SunGoddessFx.Solid(new Color(255, 214, 140), appear), Projectile.rotation, origin, scale, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(tex, pos, null, SunGoddessFx.Solid(BodyColor, appear), Projectile.rotation, origin, scale, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(tex, pos, null, SunGoddessFx.Glow(hue, 0.55f * appear), Projectile.rotation, origin, scale * 1.1f, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(tex, pos, null, SunGoddessFx.Glow(SunGoddessFx.WhiteHot, 0.6f * appear), Projectile.rotation, origin, scale * 0.8f, SpriteEffects.None, 0f);
             return false;
@@ -121,8 +130,9 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 
         /// <summary>预告线:暗底衬线 + 随进度变亮变粗的金芯,沿线朝前推的光段,末 5 帧熄灭</summary>
         private void DrawTelegraph(Vector2 center, Vector2 dir, Vector2 normal, float age, Color hue, float time) {
-            float p = age / SunDirector.LanceTelegraphFrames;
-            float tele = MathHelper.Clamp(age / 10f, 0f, 1f) * MathHelper.Clamp((SunDirector.LanceTelegraphFrames - age) / 5f, 0f, 1f);
+            float telegraph = TelegraphFrames;
+            float p = age / telegraph;
+            float tele = MathHelper.Clamp(age / 10f, 0f, 1f) * MathHelper.Clamp((telegraph - age) / 5f, 0f, 1f);
             if (tele <= 0.01f) {
                 return;
             }
@@ -140,7 +150,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             }
 
             if (Misted) {
-                //超速长枪:两缕金丝从两侧收拢成光痕
+                //金雾长枪:两缕金丝从两侧收拢成光痕
                 float spread = (1f - GodEase(p)) * 46f;
                 for (int side = -1; side <= 1; side += 2) {
                     Vector2 off = normal * spread * side;
@@ -169,5 +179,21 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             t = MathHelper.Clamp(t, 0f, 1f);
             return 1f - (1f - t) * (1f - t);
         }
+    }
+
+    /// <summary>
+    /// 金色泰拉棱镜:晨曦剑影划出的棱镜墙,贴图换成原版泰拉棱镜放大 1.3 倍,飞行速度 36
+    /// ai[2] 是在 60 帧预告之外多等的帧数,同一排先放的多等一些,整排齐射
+    /// </summary>
+    public class SunGoddessPrism : SunGoddessLance
+    {
+        protected override int SpriteId => ProjectileID.EmpressBlade;
+        protected override float SpriteScale => 1.3f;
+        protected override float FlySpeed => SunDirector.PrismSpeed;
+        protected override float HitHalfLength => 56f;
+        protected override float HitWidth => 12f;
+        protected override int TelegraphFrames => SunDirector.LanceTelegraphFrames + (int)Projectile.ai[2];
+        protected override bool Misted => false;
+        protected override Color BodyColor => new(255, 228, 120);
     }
 }

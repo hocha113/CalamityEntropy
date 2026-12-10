@@ -31,7 +31,7 @@ namespace CalamityEntropy.Content.Items.Accessories
             CreateRecipe().
                 AddCalOrOwn(CEID.Item_DubiousPlating, ModContent.ItemType<AzafurePlating>(), 20).
                 AddCalOrOwn(CEID.Item_MysteriousCircuitry, ModContent.ItemType<AzafureCircuitry>(), 15).
-                //脱离灾厄:灾厄可疑废料按material-map废料族规则换铁锭
+                //脱灾:可疑废料回退为铁锭
                 AddCalOrOwn(CEID.Item_SuspiciousScrap, ItemID.IronBar, 1).
                 AddTile(TileID.Anvils).
                 Register();

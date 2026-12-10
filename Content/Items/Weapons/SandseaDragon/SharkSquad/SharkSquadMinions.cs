@@ -11,9 +11,8 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
 {
     /// <summary>
-    /// 四只小鲨的公共部分
-    /// ai[0] 状态(0 恒为跟随),ai[1] 目标敌怪索引加 1(0 无),ai[2] 当前状态已过帧数(进入后第一帧为 1)
-    /// 选目标和切状态只在拥有者端做并打 netUpdate,其余端照 ai[] 跑同一套移动;音效粒子各端看状态变化自己放
+    /// 四只小鲨基类;ai[0] 状态(0跟随),ai[1] 目标索引+1(0无),ai[2] 当前状态帧数
+    /// 选目标与切状态仅拥有者端执行并同步,其余端按 ai[] 跟随并自放表现
     /// </summary>
     public abstract class SharkSquadMinionBase : ModProjectile
     {
@@ -183,7 +182,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
             Animate();
         }
 
-        /// <summary>玩家指定的目标优先,其次沿用当前目标,丢了才找离玩家最近的;四只因此会集火同一个</summary>
+        /// <summary>优先玩家指定目标,其次沿用当前目标,否则取最近目标</summary>
         private NPC PickTarget(Player player) {
             if (player.HasMinionAttackTargetNPC) {
                 NPC forced = Main.npc[player.MinionAttackTargetNPC];
@@ -312,7 +311,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
         }
     }
 
-    /// <summary>快乐小鲨: 与目标水平对齐 → 连喷三发碎片 → 蓄势 → 水平冲刺(接触伤害 100%) → 缓一口气,一轮约 100 帧</summary>
+    /// <summary>快乐小鲨:水平对齐、三连喷碎片、蓄势冲刺(100%)后缓气,一轮约100帧</summary>
     public class SharkSquadHappy : SharkSquadMinionBase
     {
         public const int StateAlign = 1;
@@ -328,9 +327,9 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
         public const float AlignTolY = 22f;
         public const int AlignMinFrames = 20;      //连同下面几段凑成一轮约 100 帧: 20 + 22 + 10 + 16 + 32
         public const int AlignMaxFrames = 50;      //追不上也照打,免得卡在对齐里
-        public const int SpitCount = 3;            //策划: 喷 3 发
+        public const int SpitCount = 3;            //单轮连喷数
         public const int SpitInterval = 7;         //帧
-        public const float ShardMult = 0.5f;       //策划: 每发 50%
+        public const float ShardMult = 0.5f;       //碎片伤害倍率
         public const float ShardSpeed = 17f;       //像素/帧
         public const float SpitRecoil = 1.6f;      //每发后坐(像素/帧)
         public const int WindupFrames = 10;
@@ -490,7 +489,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
             }
         }
 
-        /// <summary>冲刺撞上目标的那一帧,各端按碰撞箱相交自己判,不走只在拥有者端触发的命中钩子</summary>
+        /// <summary>冲刺撞击表现由各端按碰撞箱自判(不依赖仅拥有者端命中钩子)</summary>
         private void Impact() {
             if (Main.dedServ) {
                 return;
@@ -522,8 +521,8 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
         public const int StateChase = 1;
         public const int StateLatched = 2;
 
-        public const float BiteMult = 0.6f;        //策划: 60%
-        public const int BiteCooldown = 18;        //策划: 18 帧局部无敌帧,也是一口的节拍
+        public const float BiteMult = 0.6f;        //撕咬伤害倍率
+        public const int BiteCooldown = 18;        //局部无敌帧兼撕咬间隔(帧)
         public const float BiteKnockback = 0.25f;  //击退倍率,咬住不该把目标顶飞
         public const float ChaseSpeed = 20f;       //像素/帧
         public const float ChaseLerp = 0.14f;
@@ -619,7 +618,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
             }
         }
 
-        /// <summary>每口的声与尘,各端按 ai[2] 的节拍自己放;拥有者端的实际伤害走局部无敌帧,与它同周期</summary>
+        /// <summary>撕咬表现按 ai[2] 各端同步触发,与拥有者端无敌帧同周期</summary>
         private void Chomp() {
             if (Main.dedServ) {
                 return;
@@ -643,7 +642,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
         public const float DriftLerp = 0.06f;
         public const float DriftGain = 0.1f;       //距离换速度系数
         public const float DriftCarry = 0.5f;      //只跟目标一半的速度
-        public const int CastInterval = 30;        //策划: 每 0.5 秒一发
+        public const int CastInterval = 30;        //吐火球间隔(帧)
         public const int FirstCastDelay = 12;      //接敌后第一发的延迟(帧)
         public const float CastRange = 900f;       //离目标超过这个距离不放(像素)
         public const float FireballSpeed = 9f;     //出膛速度(像素/帧),火球自己再提速
@@ -703,8 +702,8 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
         public const float LeadFrames = 6f;        //悬停点按目标横向速度的提前量(帧)
         public const float FaceDeadzone = 8f;      //水平偏差小于它不转身(像素)
         public const float FireTolX = 70f;         //水平偏差在这之内(另加半个目标宽)才算到了头顶(像素)
-        public const int FireInterval = 20;        //策划: 发射 cd 20 帧
-        public const float SwordMult = 0.66f;      //策划: 66%
+        public const int FireInterval = 20;        //发射间隔(帧)
+        public const float SwordMult = 0.66f;      //光剑伤害倍率
         public const float SwordSpeed = 14f;       //每次更新的速度,光剑一帧两次更新
         public const float SwordDrop = 12f;        //出剑点在身体中心下方(像素)
         public const float AimLead = 4f;           //瞄准时按目标速度的提前量(帧)

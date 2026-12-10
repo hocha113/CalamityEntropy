@@ -17,9 +17,11 @@ using CalamityEntropy.Content.NPCs.Cruiser;
 using CalamityEntropy.Content.NPCs.LuminarisMoth;
 using CalamityEntropy.Content.NPCs.NihilityTwin;
 using CalamityEntropy.Content.NPCs.Prophet;
+using CalamityEntropy.Content.NPCs.SandseaDragon;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Sage;
 using CalamityEntropy.Content.NPCs.VoidDestroyer;
+using CalamityEntropy.Content.NPCs.VoidSlime;
 using CalamityEntropy.Core.Integrations.BossLog;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -91,8 +93,7 @@ namespace CalamityEntropy.Core.Integrations
             return (SpriteBatch sb, Rectangle rect, Color color) => CEBossPortraitStage.Draw(sb, rect, color, actor);
         }
 
-        //难度值即 BossChecklist 进度轴上的位置(它按这个值排序,不看登记顺序)。
-        //本表的登记顺序沿用 3.33 原样,只是从七段花括号块改成了表项
+        //难度值即 BossChecklist 进度轴排序位置
         private static List<BossEntry> BuildEntries() {
             return new List<BossEntry>()
             {
@@ -122,20 +123,21 @@ namespace CalamityEntropy.Core.Integrations
                     "CalamityEntropy/Assets/BCL/LuminarisBossCheckList", 1f,
                     Actor: LuminarisPortraitActor.Instance),
 
-                //沙海冥龙:石巨人 13 之后,光之女皇 15 之前;没有演员,左页用拼好的立绘
+                //沙海冥龙:石巨人 13 之后,光之女皇 15 之前
                 new BossEntry("SandseaDragon", "SandseaDragonHead", 13.5f,
                     () => EDownedBosses.downedSandseaDragon,
                     new List<int>() {
-                        ModContent.NPCType<Content.NPCs.SandseaDragon.SandseaDragonHead>(),
-                        ModContent.NPCType<Content.NPCs.SandseaDragon.SandseaDragonBody>(),
-                        ModContent.NPCType<Content.NPCs.SandseaDragon.SandseaDragonTail>()
+                        ModContent.NPCType<SandseaDragonHead>(),
+                        ModContent.NPCType<SandseaDragonBody>(),
+                        ModContent.NPCType<SandseaDragonTail>()
                     },
                     ModContent.ItemType<SandstormPendant>(),
                     new List<int>() {
                         ModContent.ItemType<SandseaDragonBag>(), ModContent.ItemType<SandseaDragonTrophy>(), ModContent.ItemType<SandseaDragonRelic>(),
                         ModContent.ItemType<SandseaDragonMask>(), ModContent.ItemType<SandseaDragonEgg>()
                     },
-                    "CalamityEntropy/Assets/BCL/SandseaDragon", 0.45f),
+                    "CalamityEntropy/Assets/BCL/SandseaDragon", 0.45f,
+                    Actor: SandseaDragonPortraitActor.Instance),
 
                 //先知:光之女皇 15 与双足翼龙 16 之后,教徒 17 之前
                 new BossEntry("TheProphet", "TheProphet", 16.5f,
@@ -188,32 +190,35 @@ namespace CalamityEntropy.Core.Integrations
                     "CalamityEntropy/Content/NPCs/VoidDestroyer/VoidDestroyerP2", 1f,
                     Actor: VoidDestroyerPortraitActor.Instance),
 
-                //日月双神:召唤物要驱逐舰掉的黯淡轴承,排在驱逐舰 18.65 之后、虚无双子 19.3 之前;没有演员,左页用拼好的立绘
+                //日月双神:召唤物要驱逐舰掉的黯淡轴承,排在驱逐舰 18.65 之后、虚无双子 19.3 之前
                 new BossEntry("SunGoddess", "SunGoddess", 18.8f,
                     () => EDownedBosses.downedSunGoddess,
                     ModContent.NPCType<SunGoddess>(),
                     ModContent.ItemType<SolunarRune>(),
                     new List<int>() { ModContent.ItemType<BlazingSunlight>(), ModContent.ItemType<PowerOfSunlight>() },
-                    "CalamityEntropy/Assets/BCL/SunGoddess", 1f),
+                    "CalamityEntropy/Assets/BCL/SunGoddess", 1f,
+                    Actor: SunGoddessPortraitActor.Instance),
 
                 new BossEntry("StarmoonSage", "StarmoonSage", 18.85f,
                     () => EDownedBosses.downedStarmoonSage,
                     ModContent.NPCType<StarmoonSage>(),
                     ModContent.ItemType<SolunarRune>(),
                     new List<int>() { ModContent.ItemType<WraithSoulEssence>(), ModContent.ItemType<PowerOfStarmoon>() },
-                    "CalamityEntropy/Assets/BCL/StarmoonSage", 0.8f),
+                    "CalamityEntropy/Assets/BCL/StarmoonSage", 0.8f,
+                    Actor: StarmoonSagePortraitActor.Instance),
 
                 //虚空史莱姆:排在虚无双子 19.3 之后、巡游者 22.1 之前
                 new BossEntry("VoidSlime", "VoidSlime", 19.45f,
                     () => EDownedBosses.downedVoidSlime,
-                    ModContent.NPCType<Content.NPCs.VoidSlime.VoidSlime>(),
+                    ModContent.NPCType<VoidSlime>(),
                     ModContent.ItemType<Content.Items.VoidSlime.StarCrown>(),
                     new List<int>() {
                         ModContent.ItemType<Content.Items.VoidSlime.VoidSlimeBag>(), ModContent.ItemType<Content.Items.VoidSlime.VoidSlimeTrophy>(),
                         ModContent.ItemType<Content.Items.VoidSlime.VoidSlimeRelic>(), ModContent.ItemType<Content.Items.VoidSlime.BabyStarGel>(),
                         ModContent.ItemType<Content.Items.VoidSlime.VoidSlimeSaddle>(), ModContent.ItemType<Content.Items.VoidSlime.GalaxySolidifier>()
                     },
-                    "CalamityEntropy/Assets/BCL/VoidSlime", 1f)
+                    "CalamityEntropy/Assets/BCL/VoidSlime", 1f,
+                    Actor: VoidSlimePortraitActor.Instance)
             };
         }
     }

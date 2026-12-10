@@ -234,7 +234,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 else {
                     if (counter == 64) {
                         for (int i = 0; i < 8; i++) {
-                            //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                             PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center, Projectile.rotation.ToRotationVector2().RotatedByRandom(1) * -8, Color.White, 0.3f).Configure(0.3f, 16, Main.rand.NextFloat(-0.006f, 0.006f), true);
                         }
                     }
@@ -250,7 +249,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             }
             else {
                 for (int i = 0; i < 2; i++) {
-                    //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                     var p = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center - Projectile.velocity * 3, CEUtils.randomPointInCircle(0.5f), Color.OrangeRed, Main.rand.NextFloat(0.02f, 0.04f));
                     p.timeleftmax = 26;
                     p.Lifetime = 26;

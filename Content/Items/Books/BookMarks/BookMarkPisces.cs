@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>双鱼座书签(2026-08-31 平衡案重做):命中敌怪时在这只敌怪的位置召唤一个小型克苏鲁旋风(固定伤害100)</summary>
+    /// <summary>双鱼座书签,命中敌怪召唤小型克苏鲁旋风(固定基伤100)</summary>
     public class PiscesBMEffect : EBookProjectileEffect
     {
         public override void OnHitNPC(Projectile projectile, NPC target, int damageDone) {
@@ -32,7 +32,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>小型克苏鲁旋风:原地盘旋的水龙卷,持续拉扯敌怪。</summary>
+    /// <summary>原地盘旋并拉扯非Boss敌怪的小型旋风</summary>
     public class PiscesWhirlwind : ModProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;
@@ -50,7 +50,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
         public override void AI() {
             Projectile.velocity = new Vector2(0, -0.4f);
-            // 旋风体:分层旋绕的水雾
+            //分层旋绕水雾
             for (int i = 0; i < 3; i++) {
                 float h = Main.rand.NextFloat();
                 float radius = 12 + h * 26;
@@ -60,7 +60,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
                 d.scale = Main.rand.NextFloat(1.3f, 2.1f);
             }
             Lighting.AddLight(Projectile.Center, 0.1f, 0.25f, 0.4f);
-            // 轻微向内牵引非Boss敌怪
+            //向内牵引非Boss敌怪
             foreach (NPC n in Main.ActiveNPCs) {
                 if (!n.friendly && !n.boss && !n.dontTakeDamage && n.knockBackResist > 0 && CEUtils.getDistance(n.Center, Projectile.Center) < 180) {
                     n.velocity += (Projectile.Center - n.Center).SafeNormalize(Vector2.Zero) * 0.3f * n.knockBackResist;

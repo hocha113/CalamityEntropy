@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet.States
 {
-    /// <summary>每次闪现都是权威端掷骰并当场过线</summary>
+    /// <summary>连续闪现环状符文(仅服务端随机落点并同步)</summary>
     [VaultState((int)ProphetStateIndex.RingBlink, typeof(ProphetStateContext))]
     public class ProphetRingBlinkState : ProphetStateBase
     {

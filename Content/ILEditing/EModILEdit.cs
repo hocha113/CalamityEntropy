@@ -38,7 +38,6 @@ namespace CalamityEntropy.Content.ILEditing
             CalamityEntropy.Instance.Logger.Info("CalamityEntropy's Hook Loaded");
         }
 
-        //脱离灾厄死代码裁决:GetNPCDRMultiply随EntropyBossbar的DR显示移除失去唯一调用点,已删
         public delegate string On_GetNPCName_get_Delegate(NPC npc);
         public static List<int> LostNPCsEntropy = new() { 454, 455, 456, 457, 458, 459, 521 };
         public static string On_NPC_Get_Hook(On_GetNPCName_get_Delegate orig, NPC npc) {
@@ -66,7 +65,7 @@ namespace CalamityEntropy.Content.ILEditing
         }
     }
 
-    //A4:3.33 用 IL 抓 PlaceArchive 局部坐标。现改为 EModHooks 后置,读灾厄已写入的 DungeonArchivePos,避免局部下标随灾厄改版漂移
+    //后置钩子读取灾厄写入的 DungeonArchivePos 记录禁书库中心坐标
     public static class StoreForbiddenArchivePositionHook
     {
         private delegate void PlaceArchiveOrig();
@@ -107,9 +106,8 @@ namespace CalamityEntropy.Content.ILEditing
         }
     }
 
-    //灾厄的 LoreItem 基类恒 CanUseItem => false,把所有灾厄/原版 Boss 的传记锁死在"不可使用";
-    //而 tML 的 CanUseItem 是与合并,GlobalItem 盖不过去,只能像 3.33 那样绕到原方法上放行。
-    //基类只此一处声明 CanUseItem,54 个子类都没重写,挂基类即可全覆盖
+    //灾厄 LoreItem.CanUseItem 恒返回 false,tML 合并为与运算导致 GlobalItem 无法覆盖
+    //仅基类声明此方法,钩基类即可放行已注册 LoreEffect 的传记
     public static class LoreItemCanUseHook
     {
         private delegate bool CanUseItemOrig(ModItem self, Player player);

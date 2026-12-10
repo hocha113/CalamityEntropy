@@ -8,9 +8,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 开场:召唤后天幕换成紫色银河,各端的镜头移到高空,看着星河里落下的一颗流星;流星划出一道弧坠到玩家身旁,化成虚空史莱姆,镜头放回,战斗开始
-    /// 流星位置由 Timer 推出,各端一致;镜头每个客户端自己接管,权威端只按固定帧数走,不等客户端
-    /// 全程无敌、没有接触伤害,也不放弹幕,玩家在演出里不会掉血
+    /// 开场过场:流星按Timer弧线坠落化成虚空史莱姆(全程无敌无接触伤)
+    /// 镜头各客户端本地接管,服务端按固定帧数推进
     /// </summary>
     [VaultState((int)VSlimeStateIndex.Entrance, typeof(VSlimeStateContext))]
     public class VSlimeEntranceState : VSlimeStateBase
@@ -19,11 +18,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
         public override int TimeoutFrames => int.MaxValue;
         public override bool RequiresTarget => false;
 
-        /// <summary>镜头 30 帧内移到流星上;流星先在星河里亮起 30 帧再开始坠落</summary>
-        private const int CameraIn = 30;
-        private const int FallStart = 30;
-        /// <summary>落地后镜头 40 帧放回玩家</summary>
-        private const int CameraOut = 40;
+        private const int CameraIn = 30; //镜头切入(帧)
+        private const int FallStart = 30; //流星起落(帧)
+        private const int CameraOut = 40; //落地放回镜头(帧)
 
         protected override IVaultState<VSlimeStateContext> Run(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
@@ -34,7 +31,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             ctx.ArenaFollow = false;
 
             if (Timer < impact) {
-                //流星沿一道弧线坠落,越落越快;控制点在起点正下方偏外,弧向玩家身旁收进来
+                //弧线坠落
                 float fall = VSlimeDirector.EaseIn(VSlimeDirector.Progress(Timer, FallStart, impact - FallStart));
                 Vector2 from = ctx.LeapFrom;
                 Vector2 to = ctx.LockedPoint;
@@ -77,7 +74,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return a * (u * u) + b * (2f * u * t) + c * (t * t);
         }
 
-        /// <summary>落地拍:流星炸开成史莱姆,一圈星尘与冲击,限制圈从本体脚下展开</summary>
+        /// <summary>落地炸开成史莱姆并展开限制圈</summary>
         private static void Impact(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
             ctx.Pulse = 1f;

@@ -1,4 +1,5 @@
 ﻿using CalamityEntropy.Common;
+using CalamityEntropy.Content.Buffs.VoidSlime;
 using CalamityEntropy.Content.Items;
 using CalamityEntropy.Content.Items.Armor.Sunblaze;
 using CalamityEntropy.Content.Items.Potions;
@@ -22,37 +23,28 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
 {
-    /// <summary>
-    /// 太阳女神,光阴符文白天召出的光之女皇强化体,InnoVault 状态机宿主
-    /// 状态号写 ai[3],阶段写 ai[2];状态只写声明,宿主统一落地运动、判定窗和表现
-    /// 转移、弹幕、锁向只在权威端,计时和事实随 SendExtraAI 过线
-    /// 接触伤害不能被闪避,弹幕可以;存在期间时间锁定在正午
-    /// </summary>
+    /// <summary>太阳女神 Boss(ai[3]=状态号,ai[2]=阶段,存在期间锁定正午,仅服务端切态与发弹)</summary>
     [AutoloadBossHead]
     public partial class SunGoddess : ModNPC
     {
-        /// <summary>日轮和光芒的圆心相对本体中心的偏移</summary>
-        public static readonly Vector2 HaloOffset = new Vector2(0f, -24f);
+        public static readonly Vector2 HaloOffset = new Vector2(0f, -24f); //日轮中心偏移(px)
 
         private NpcStateMachine<SunStateContext> stateMachine;
         public SunStateContext Context { get; private set; }
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
 
-        #region 本地视觉字段(由声明逐帧推导,不过线)
+        #region 本地视觉字段
         public float Alpha = 1f;
-        /// <summary>闪现淡出淡入的透明度,乘在 Alpha 上</summary>
-        private float blinkAlpha = 1f;
+        private float blinkAlpha = 1f; //闪现透明度系数
         public float HaloGlow;
         public float WingPose;
         public float BodyGlow;
         public float CastLeft;
         public float CastRight;
         public float Shroud;
-        /// <summary>限制圈的显形进度 0..1</summary>
-        public float ArenaShown;
-        /// <summary>翼扇动相位,随速度加快</summary>
-        private float wingPhase;
+        public float ArenaShown; //限制圈显形进度0..1
+        private float wingPhase; //翼扇动相位
         #endregion
 
         public SunStateIndex CurrentStateIndex => (SunStateIndex)(int)NPC.ai[3];
@@ -64,7 +56,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             NPCID.Sets.MustAlwaysDraw[NPC.type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //冲刺 50px/f,原版 netOffset 平滑会叠成锯齿
+            //高速冲刺关闭原版netOffset平滑
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
             NPCID.Sets.TrailCacheLength[Type] = 8;
             NPCID.Sets.TrailingMode[Type] = 3;
@@ -96,7 +88,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             NPC.aiStyle = -1;
             NPC.width = 80;
             NPC.height = 120;
-            NPC.damage = SunDirector.BaseDamage;
+            NPC.damage = Main.getGoodWorld ? SunDirector.DmgFtw : SunDirector.BaseDamage;
             NPC.defense = SunDirector.BaseDefense;
             NPC.lifeMax = SunDirector.BaseLife;
             NPC.knockBackResist = 0f;
@@ -114,7 +106,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
 
         public override void OnSpawn(IEntitySource source) {
             EnsureContext();
-            //召唤物走 SpawnOnPlayer,把本体挪到召唤者头顶
+            //召唤后挪至召唤者头顶
             if (source is EntitySource_BossSpawn bossSpawn && bossSpawn.Target is Player summoner) {
                 NPC.target = summoner.whoAmI;
                 NPC.Center = summoner.Center + new Vector2(0f, -SunDirector.EntranceSpawnHeight);
@@ -143,7 +135,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             return ContactDamageActive();
         }
 
-        /// <summary>接触伤害照原版常开,演出、闪现和落地宽限期间关</summary>
+        /// <summary>过场、闪现及落地宽限期间关闭接触伤害</summary>
         public bool ContactDamageActive() {
             if (Context == null || Context.Dying || Context.NoContact || Context.BlinkTimer > 0 || Context.NoContactTimer > 0) {
                 return false;
@@ -151,18 +143,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             return Alpha * blinkAlpha > 0.2f;
         }
 
-        /// <summary>
-        /// 普通档基值转成弹幕 damage 字段,难度倍率由原版命中结算乘
-        /// FTW 世界本体接触伤害多乘 (倍率 + 1) / 倍率,弹幕补同一比例
-        /// </summary>
-        public int ProjDamage(int normalBase) {
-            float mult = 1f;
-            if (Main.getGoodWorld && !Main.GameModeInfo.IsJourneyMode) {
-                float m = Main.GameModeInfo.EnemyDamageMultiplier;
-                mult = (m + 1f) / m;
-            }
-            return Math.Max(1, (int)Math.Round(normalBase * mult));
-        }
+        /// <summary>普通档基值转弹幕伤害(FTW 固定 9999)</summary>
+        public static int ProjDamage(int normalBase) => Main.getGoodWorld ? SunDirector.DmgFtw : Math.Max(1, normalBase);
         #endregion
 
         #region 掉落
@@ -171,7 +153,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot) {
-            //每人一份,联机掉在各自脚下,单人掉在本体位置
+            //按人掉落
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<BlazingSunlight>(), 1, 35, 45, null));
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<PowerOfSunlight>(), 1, 1, 1, null));
 
@@ -188,7 +170,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         #endregion
 
         #region 死亡
-        /// <summary>死亡演出没放完时锁血,客户端计时可能落后几帧,留容差免得收到击杀包时把自己救活</summary>
+        /// <summary>死亡过场未完时锁血,留容差防客户端击杀包误救活</summary>
         public override bool CheckDead() {
             EnsureContext();
             if (Context.DeathFinished) {
@@ -229,7 +211,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             stateMachine = new NpcStateMachine<SunStateContext>(Context);
             CEBossHost.HookStateSwapAdoption(netMotion, stateMachine);
 
-            //中途加入的客户端从 ai[3] 恢复当前状态
+            //中途加入客户端按ai[3]恢复状态
             IVaultState<SunStateContext> initial = null;
             if (VaultUtils.isClient) {
                 initial = VaultStateRegistry<SunStateContext>.Create((int)NPC.ai[3]);
@@ -251,7 +233,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
                 CEBossHost.AdoptTimingAtFrameStart(netMotion, stateMachine);
             }
 
-            //各端都钉在正午,客户端不等世界同步包就不会看到天色抖动
+            //各端锁定正午避免天色闪烁
             Main.dayTime = true;
             Main.time = SunDirector.NoonTime;
 
@@ -296,7 +278,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             targetPlayer = Main.player[NPC.target];
         }
 
-        /// <summary>全局转移只在权威端:死亡、脱战、转阶段,演出态不打断</summary>
+        /// <summary>仅服务端全局切态(死亡、脱战、转阶段,过场不打断)</summary>
         private void EvaluateGlobalTransitions() {
             if (VaultUtils.isClient || stateMachine?.CurrentState == null) {
                 return;
@@ -325,7 +307,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         #endregion
 
         #region 运动落地
-        /// <summary>把状态声明的运动模式落到速度上,未声明一律指数刹停</summary>
+        /// <summary>按状态声明更新速度(默认指数刹停)</summary>
         private void ApplyDeclaredMovement() {
             switch (Context.Mode) {
                 case SunMoveMode.HoverTo: {
@@ -370,17 +352,9 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         #endregion
 
         #region 三阶段限制圈
-        /// <summary>圆心各端按同一规则缓慢追随本体;只推本地玩家,越界先抵消外向速度再往回推,越得太远直接按回圈边</summary>
+        /// <summary>限制圈约束本地玩家(圈内续宇宙空间,越界拉回)</summary>
         private void UpdateArena() {
-            if (!Context.ArenaActive) {
-                return;
-            }
-            Vector2 toBoss = NPC.Center - Context.ArenaCenter;
-            float gap = toBoss.Length();
-            if (gap > 0.01f) {
-                Context.ArenaCenter += toBoss / gap * Math.Min(gap, SunDirector.ArenaFollowSpeed);
-            }
-            if (Main.dedServ || Context.Dying) {
+            if (!Context.ArenaActive || Main.dedServ || Context.Dying) {
                 return;
             }
             Player player = Main.LocalPlayer;
@@ -390,6 +364,9 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             Vector2 offset = player.Center - Context.ArenaCenter;
             float dist = offset.Length();
             float radius = SunDirector.ArenaRadius;
+            if (dist <= radius + SunDirector.ArenaHardMargin) {
+                player.AddBuff(ModContent.BuffType<CosmicSpace>(), SunDirector.ArenaBuffFrames);
+            }
             if (dist <= radius || dist < 1f) {
                 return;
             }
@@ -411,7 +388,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         #endregion
 
         #region 化光闪现
-        /// <summary>锚点就是落点,前半段淡出,过半换位,后半段淡入,落地后一段时间没有接触伤害</summary>
+        /// <summary>化光闪现(前半淡出、过半换位、后半淡入,落地给无接触宽限)</summary>
         public void StartBlink(Vector2 destination) {
             Context.AnchorPos = destination;
             Context.BlinkTimer = SunDirector.BlinkDuration;
@@ -428,7 +405,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             NPC.velocity = Vector2.Zero;
             int half = SunDirector.BlinkDuration / 2;
             if (Context.BlinkTimer <= half) {
-                //后半段幂等地钉在锚点上,收包晚一帧也不会漏掉换位
+                //后半段幂等定位避免收包延迟漏换位
                 if (NPC.Center != Context.AnchorPos) {
                     NPC.Center = Context.AnchorPos;
                     netMotion.ForgetPrediction();
@@ -448,7 +425,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         }
         #endregion
 
-        #region 视觉推导(各端同算,不过线)
+        #region 视觉推导
         private void UpdateVisualState() {
             Alpha = float.IsNaN(Context.AlphaDeclared) ? MathHelper.Lerp(Alpha, 1f, 0.2f) : Context.AlphaDeclared;
             HaloGlow = MathHelper.Lerp(HaloGlow, Context.HaloGlow, 0.12f);
@@ -468,7 +445,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             GodSkyDrive.Sun.Report(Context.SkyIntensity, Context.Phase, NPC.Center);
             Lighting.AddLight(NPC.Center, 1.3f * shown + Shroud, 0.95f * shown + 0.8f * Shroud, 0.5f * shown + 0.3f * Shroud);
 
-            //翼上飘起的火星,二阶段起更密
+            //翼上飘浮火星(二阶段更密)
             if (shown > 0.5f && Main.rand.NextBool(Context.Phase >= 2 ? 2 : 4)) {
                 int side = Main.rand.NextBool() ? -1 : 1;
                 Vector2 pos = NPC.Center + new Vector2(side * Main.rand.NextFloat(30f, 110f), Main.rand.NextFloat(-120f, -10f));
@@ -480,7 +457,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         #endregion
 
         #region 同步
-        /// <summary>包是定长的,不按条件省略字段</summary>
+        /// <summary>定长同步包</summary>
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -505,8 +482,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             writer.Write(Context.DeathFinished);
             writer.Write(Context.ArenaActive);
             writer.WriteVector2(Context.ArenaCenter);
-            writer.Write(Context.CastsSinceOverdrive);
-            writer.Write(Context.LastPicked);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader) {
@@ -531,10 +506,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             Context.DeathFinished = reader.ReadBoolean();
             Context.ArenaActive = reader.ReadBoolean();
             Context.ArenaCenter = reader.ReadVector2();
-            Context.CastsSinceOverdrive = reader.ReadInt32();
-            Context.LastPicked = reader.ReadInt32();
 
-            //闪现计时带容差收养,硬对齐会让换位拍被跳过或重放
+            //带容差同步闪现计时避免跳过换位帧
             int previous = Context.BlinkTimer;
             Context.BlinkTimer = CEBossNetMotion.AdoptTimer(Context.BlinkTimer, packetBlink);
             if (previous <= 0 && Context.BlinkTimer > SunDirector.BlinkDuration / 2) {

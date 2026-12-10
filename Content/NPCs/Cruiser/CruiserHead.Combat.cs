@@ -1,9 +1,11 @@
 ﻿using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff;
 using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.Particles;
 using InnoVault.PRT;
 using System.Collections.Generic;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Cruiser
@@ -19,8 +21,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
 
         public class HitRecord
         {
-            /// <summary>原代码只加不减也从不读,保留以维持对外形状</summary>
-            public int Timeleft = 200;
+            public int Timeleft = 200;  //保留公开字段兼容外部访问
             public int ProjID = -1;
             public float dmgMult = 1;
             public HitRecord(int id) {
@@ -47,29 +48,40 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
         }
 
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers) {
-            bool found = false;
+            ApplyProjectileHitModifiers(projectile, ref modifiers, false);
+        }
+
+        /// <summary>头、体、尾共用的弹幕承伤结算,isSegment 为体节或尾节</summary>
+        public void ApplyProjectileHitModifiers(Projectile projectile, ref NPC.HitModifiers modifiers, bool isSegment) {
+            if (projectile.type == ProjectileID.FinalFractal) {
+                if (isSegment) {
+                    modifiers.FinalDamage *= CruiserDirector.ZenithSegmentDamageMult;
+                }
+                return;
+            }
+            if (projectile.type == ModContent.ProjectileType<CelestialSlimeStaffGelHole>() || projectile.type == ModContent.ProjectileType<CelestialSlimeStaffRay>()) {
+                return;
+            }
             HitRecord hr = null;
             foreach (var hrc in hitRecords) {
                 if (hrc.ProjID == projectile.whoAmI) {
-                    found = true;
                     hr = hrc;
                     break;
                 }
             }
-            if (found) {
-                modifiers.FinalDamage *= hr.dmgMult;
-                hr.dmgMult *= ProjDamageReduce;
-                if (!projectile.minion && (projectile.penetrate == -1 || projectile.penetrate > 4))
-                    hr.dmgMult *= ProjDamageReduce;
-                if (!projectile.minion) {
-                    hr.Timeleft += 20;
-                    if (hr.Timeleft > 250) {
-                        hr.Timeleft = 250;
-                    }
-                }
-            }
-            else {
+            if (hr == null) {
                 hitRecords.Add(new HitRecord(projectile.whoAmI));
+                return;
+            }
+            modifiers.FinalDamage *= hr.dmgMult;
+            hr.dmgMult *= ProjDamageReduce;
+            if (!projectile.minion && (projectile.penetrate == -1 || projectile.penetrate > 4))
+                hr.dmgMult *= ProjDamageReduce;
+            if (!projectile.minion) {
+                hr.Timeleft += 20;
+                if (hr.Timeleft > 250) {
+                    hr.Timeleft = 250;
+                }
             }
         }
 
@@ -98,7 +110,6 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
         }
 
         public override bool ModifyCollisionData(Rectangle victimHitbox, ref int immunityCooldownSlot, ref MultipliableFloat damageMultiplier, ref Rectangle npcHitbox) {
-            //aitype 从未被赋值,这一支到不了,原样保留
             if (aitype == 3) {
                 npcHitbox = new Rectangle(0, 0, 0, 0);
                 return true;
@@ -120,7 +131,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                 target.AddBuff(ModContent.BuffType<MaliciousCode>(), 150);
             }
             else {
-                target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+                target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
             }
         }
 

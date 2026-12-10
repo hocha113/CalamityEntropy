@@ -4,7 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //FlameParticle,旧版粒子系统搬来,AI里自己Position+=Velocity所以框架位移必须关
+    //火焰粒子(AI 内手动积分位移,关闭框架自动位移)
     public class PRT_FlameCal : BasePRT
     {
         public float RelativePower;

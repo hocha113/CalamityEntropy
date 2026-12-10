@@ -6,20 +6,15 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Core.Compat.CWRInflation
 {
     /// <summary>
-    /// 异界复苏联动——敌怪与 Boss 端统一通胀钩子：
-    /// 1) 其余 8 大肉后/月后 Boss + 部件 + 小怪 + 休眠 Boss 在 SetDefaults 乘基础倍率 S_hp_base 与补防，
-    ///    随后 CWR 的 GameModeNPC 会自动叠乘残酷 1.5× / 修罗 2.0× / 毁灭 3.0×（乘法可交换，天然联动四档难度）；
-    /// 2) VoidSlime 与 VSlimeConstellation 覆写了 ApplyDifficultyAndPlayerScaling 会清零 SetDefaults 倍率，
-    ///    因此在 GlobalNPC.ApplyDifficultyAndPlayerScaling 显式补回 S_hp_base × GameModeStatMult；
-    /// 3) VoidSlime 每帧在 AI 里覆写 NPC.damage = ScaledContact()，因此接触伤在 ModifyHitPlayer 精准乘回；
-    /// 4) VDAftermath 激活后的 37 种神圣/地牢原版余波怪同步放大血量与防御，防刷材料成纸糊。
+    /// CWR 联动敌怪与 Boss 通胀:普通 Boss 在 SetDefaults 乘基础倍率(CWR GameModeNPC 自动叠乘难度),
+    /// 覆写缩放的 Boss 在 ApplyDifficultyAndPlayerScaling 补乘,每帧覆写接触伤的在 ModifyHitPlayer 乘回
     /// </summary>
     internal sealed class CWRBossInflation : GlobalNPC
     {
         public override bool IsLoadingEnabled(Mod mod) => CWRCompatBridge.Active;
 
         public override void SetDefaults(NPC npc) {
-            // 1. CE 自有肉后/月后 Boss、体节、召怪、休眠 Boss
+            //CE 肉后/月后 Boss、体节、召怪与休眠 Boss
             if (CWRInflationTable.TryGetBossRule(npc, out BossRule rule)) {
                 if (rule.DefenseBonus != 0) {
                     npc.defense += rule.DefenseBonus;
@@ -47,7 +42,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 return;
             }
 
-            // 2. VDAftermath 世界态 37 种原版神圣/地牢余波怪（残酷/修罗下 GameModeNPC 还会再乘 1.5×/2.0×）
+            //VDAftermath 余波原版怪(GameModeNPC 会再叠乘难度)
             if (VDAftermath.Active && VDAftermath.StatBoosts.ContainsKey(npc.type)) {
                 if (npc.lifeMax > 5) {
                     npc.lifeMax = Math.Max(1, (int)Math.Round(npc.lifeMax * 2.20f));
@@ -78,7 +73,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
             if (!CWRInflationTable.TryGetBossRule(npc, out BossRule rule) || !rule.ContactOverwrittenInAI) {
                 return;
             }
-            // VoidSlime 每帧把 NPC.damage 写回 ScaledContact()，绕过了 SetDefaults 与 GameModeNPC
+            //VoidSlime 每帧覆写 NPC.damage,绕过 SetDefaults 与 GameModeNPC
             float mult = rule.ContactDmgMult * CWRCompatBridge.GameModeStatMult;
             if (mult != 1f) {
                 modifiers.SourceDamage *= mult;

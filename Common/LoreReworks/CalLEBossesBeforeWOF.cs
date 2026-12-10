@@ -27,7 +27,7 @@ namespace CalamityEntropy.Common.LoreReworks
         public override int ItemType => CEID.Item_LoreEyeofCthulhu;
         public static float Value = 0.04f;
         public override void UpdateEffects(Player player) {
-            // 3.33 是 DashCD -= 0.04;该字段已删,改写自研冲刺锁定帧倍率
+            //冲刺冷却倍率减免
             player.GetModPlayer<CEDashPlayer>().CooldownMult -= Value;
         }
         public override void ModifyTooltip(TooltipLine tooltip) {

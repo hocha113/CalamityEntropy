@@ -82,7 +82,6 @@ namespace CalamityEntropy.Content.Projectiles
                             if (Main.myPlayer == Projectile.owner) {
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), topPos, Projectile.velocity * 30, ModContent.ProjectileType<HadopelagicLaser>(), (int)owner.GetTotalDamage(Projectile.DamageType).ApplyTo((int)(Projectile.damage * 1.50f)), Projectile.knockBack, Projectile.owner);
                             }
-                            //PRT_DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
                             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(topPos + Projectile.velocity * 3, Vector2.Zero, new Color(170, 170, 255), 0.1f).Configure(new Vector2(2f, 2f), 0, 0.3f, 20);
 
                             PRTLoader.NewParticle<PRT_DetailedExplosionCal>(topPos + Projectile.velocity * 6, Vector2.Zero, new Color(140, 140, 255) * 0.6f, 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 0.16f, 12);
@@ -95,7 +94,6 @@ namespace CalamityEntropy.Content.Projectiles
                                 int sparkLifetime2 = Main.rand.Next(26, 35);
                                 float sparkScale2 = sparkVelocity2.Length() * 0.16f;
                                 Color sparkColor2 = Color.Lerp(Color.SkyBlue, Color.LightSkyBlue, Main.rand.NextFloat(0, 1));
-                                //这粒跟 AltSpark 成对出现时,寿命和速度系数沿用旧代码
                                 PRTLoader.NewParticle<PRT_LineCal>(topPos + Projectile.velocity * 3, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                             }
                             shootCd = 26;

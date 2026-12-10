@@ -22,14 +22,14 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>耀日书签(2026-08-31 平衡案重做):攻击时召唤3个黄金七彩矢攻击目标(固定基伤82)。</summary>
+    /// <summary>耀日书签,攻击召唤3个黄金七彩矢(固定基伤82)</summary>
     public class BookMarkAuricBMEffect : EBookProjectileEffect
     {
         public override void OnShoot(EntropyBookHeldProjectile book) {
             Projectile proj = book.Projectile;
             Player owner = proj.GetOwner();
             for (int i = 0; i < 3; i++) {
-                // 原版七彩矢(FairyQueenMagicItemShot),ai[1]锁金色色相
+                //原版七彩矢,ai[1]锁定金色色相
                 int p = Projectile.NewProjectile(proj.GetSource_FromAI(), proj.Center,
                     (proj.rotation + Main.rand.NextFloat(-0.7f, 0.7f)).ToRotationVector2() * 10f,
                     ProjectileID.FairyQueenMagicItemShot, FixedDamage(owner, 82, proj.DamageType), proj.knockBack, proj.owner,

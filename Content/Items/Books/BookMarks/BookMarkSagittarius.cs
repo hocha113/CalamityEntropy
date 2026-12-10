@@ -18,7 +18,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
         public override Texture2D UITexture => BookMark.GetUITexture("Sagittarius");
         public override Color tooltipColor => Color.LightBlue;
-        // 2026-08-31 平衡案重做:+33%弹速,持书期间刷怪率翻倍;+12%伤害为后续追加
         public override void ModifyStat(EBookStatModifer modifer) {
             modifer.shotSpeed += 0.33f;
             modifer.Damage += 0.12f;
@@ -31,12 +30,12 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
     public class SagittariusBMEffect : EBookProjectileEffect
     {
         public override void BookUpdate(Projectile projectile, bool ownerClient) {
-            // 服务端也要看到这张票据,刷怪率在服务端结算
+            //服务端结算刷怪率,需在两端置位
             projectile.GetOwner().Entropy().bmSagSpawnTime = 2;
         }
     }
 
-    /// <summary>人马座书签:持书期间刷怪率翻倍。</summary>
+    /// <summary>人马座书签,持书期间刷怪率翻倍</summary>
     public class SagittariusSpawnGNPC : GlobalNPC
     {
         public override void EditSpawnRate(Player player, ref int spawnRate, ref int maxSpawns) {

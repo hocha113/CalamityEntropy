@@ -5,8 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //灾厄HeavySmokeParticle的移植,Configure对齐原构造,AI数值一行没动
-    //MercyShoot形体层+Solar Storm爆炸烟都spawn这粒,glowing=true走Additive桶
+    //厚烟粒子(glowing=true 时走 AdditiveBlend)
     public class PRT_HeavySmokeCal : BasePRT
     {
         private static int FrameAmount = 6;

@@ -67,7 +67,6 @@ namespace CalamityEntropy.Content.Skies
             Color lColor = Color.Lerp(new Color(54, 50, 50, 255), Color.White, sunPos * 0.5f + 0.5f);
             float worldHeight = Main.maxTilesY * 16;
             float xOffset = CESkyDrawing.RealScreenPosition.X;
-            //等比缩放:旧实现是 int/int 整除,缩放随分辨率阶梯跳变,某些分辨率露边
             float scale = Main.screenWidth / (float)Cliffs.Width;
             Rectangle fullscreen = CESkyDrawing.CallerFullscreen;
 

@@ -30,7 +30,7 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
 
         public override void UpdateArmorSet(Player player) {
             player.setBonus = Mod.GetLocalization("ChaoticSetBonus").Value;
-            // 脱离灾厄:灾厄套装键改自有 EModPlayer.ArmorSetBonusHotKey,键名提示走自有扩展
+            //脱灾:套装主动技键位走自有 ArmorSetBonusHotKey
             player.setBonus = player.setBonus.Replace("[KEY]", EModPlayer.ArmorSetBonusHotKey.TooltipKeyHint());
             player.setBonus = player.setBonus.Replace("[KN]", EModPlayer.ArmorSetBonusHotKey.DisplayName.Value);
             player.setBonus = player.setBonus.Replace("[LIMIT]", MaxCells.ToString());
@@ -38,8 +38,6 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
             cnctStr = cnctStr.Replace("[ANOTHERSET]", Mod.GetLocalization("VoidEaterSet").Value);
             cnctStr = cnctStr.Replace("[CONNECT]", CEKeybinds.NihilityAndChaoticArmorConnectKey.TooltipKeyHint());
             player.setBonus += "\n" + cnctStr;
-            // 潜行体系退役:原潜行条(上限1.2)按容量×10%换算为大招充能速度
-            // 2026-08-31 平衡案:去除12%伤害减免,魔力+120→+60,生命+40→+80
             player.GetModPlayer<CEChargePlayer>().ChargeRateMult += 0.12f;
             player.statLifeMax2 += 80;
             player.GetDamage(DamageClass.Generic) += 0.12f;
@@ -73,7 +71,7 @@ namespace CalamityEntropy.Content.Items.Armor.NihTwins
     {
         public static int BaseDamage = 400;
         public override void SetDefaults() {
-            // 脱离灾厄:灾厄 AverageDamageClass 收敛为通用伤害(player-api.md §5)
+            //脱灾:使用通用伤害
             Projectile.FriendlySetDefaults(DamageClass.Generic, false, -1);
             Projectile.width = Projectile.height = 40;
             Projectile.usesLocalNPCImmunity = true;

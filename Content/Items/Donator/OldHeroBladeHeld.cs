@@ -37,8 +37,7 @@ namespace CalamityEntropy.Content.Items.Donator
         //昔日之斩的刀体放大倍率与身体前倾(度)
         public const float GreatScale = 1.22f;
         public const float GreatLeanDeg = 9f;
-        //刀身可达长度(柄到尖)、碰撞线宽、割草线宽,均再乘 scale
-        //122x106 贴图以左下角为原点,刀尖像素 (115,12) 距原点 148.6,刀光只多留 3 像素余量(2026-09-18 实测)
+        //刀身可达长度(px,122x106 贴图柄到尖 148.6px)、碰撞线宽、割草线宽,均乘 scale
         public const float BladeReach = 152f;
         public const float HitLineWidth = 60f;
         public const float CutTileWidth = 50f;

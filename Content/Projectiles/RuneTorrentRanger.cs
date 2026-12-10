@@ -52,8 +52,7 @@ namespace CalamityEntropy.Content.Projectiles
             spawnParticleCount += nowSpeed;
             if (spawnParticleCount > 22) {
                 spawnParticleCount -= 22;
-                //PRT_RuneParticle字段(homing/target)旧初始化器拆成spawn后直赋
-                PRTLoader.NewParticle<PRT_RuneParticle>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(-0.6f, 0.6f), Color.White, Projectile.scale * 0.76f).Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0);  //RuneParticle字段(homing/target)旧初始化器拆成spawn后直赋
+                PRTLoader.NewParticle<PRT_RuneParticle>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(-0.6f, 0.6f), Color.White, Projectile.scale * 0.76f).Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0);
             }
         }
         public float spawnParticleCount = 0;

@@ -31,7 +31,6 @@ namespace CalamityEntropy.Content.Projectiles
                 PRTLoader.NewParticle<PRT_PlasmaExplosionCal>(Projectile.Center, Vector2.Zero, new Color(160, 120, 255), 0f).Configure(new Vector2(2f, 2f), 0, 0.032f, 46);
                 PRTLoader.NewParticle<PRT_DetailedExplosionCal>(Projectile.Center, Vector2.Zero, new Color(180, 156, 255), 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 0.4f, 30);
                 for (int i = 0; i < 28; i++) {
-                    //Smoke vd/ad字段spawn后赋,旧EParticle Smoke初始化器
                     var p = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(6, 16) * 0.2f, new Color(140, 140, 255), 0.06f);
                     p.Lifetime = 26;
                     p.timeleftmax = 26;

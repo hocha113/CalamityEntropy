@@ -22,7 +22,6 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
-            // 新效果:全伤害加成 + 对健康敌人的首次命中附加暗影爆(潜行体系退役)
             player.GetDamage(DamageClass.Generic) += Damage;
             player.GetModPlayer<ShadowPactPlayer>().equipped = true;
         }

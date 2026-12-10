@@ -37,7 +37,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
                     npc.velocity *= 0.6f;
                     DeclareAlpha(ctx, MathHelper.Clamp(1f - Timer / (float)VDDirector.FleetFadeFrames, 0f, 1f), 1f);
                     if (Timer == 1 && IsServer) {
-                        //首帧就掷:门位与真身位要在淡出的 8 帧里过线到客户端
+                        //首帧随机门位与真身位并同步
                         RollFormation(ctx);
                         npc.netUpdate = true;
                     }

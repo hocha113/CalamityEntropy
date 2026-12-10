@@ -7,13 +7,10 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Dusts
 {
-    /// <summary>
-    /// 自研移植自灾厄 VoidDustInverted:黑底描边的虚空泛光尘(黑色外晕+彩色内核),行为逐式对齐灾厄源。
-    /// 类贴图仅为自动加载占位,实际绘制走 PreDraw 的自有圆形贴图(见 Doc/decouple/dust-map.md)。
-    /// </summary>
+    /// <summary>黑底描边的虚空泛光尘,贴图为自动加载占位,实际绘制见 PreDraw</summary>
     public class VoidDustInverted : ModDust
     {
-        //圆形贴图改由 VaultLoaden 在加载期赋值,替代原 Load 手动 Request(服务器上保持 null,只在 PreDraw 读取)
+        //由 VaultLoaden 加载期赋值,服务端为 null,仅 PreDraw 读取
         [VaultLoaden("CalamityEntropy/Assets/Particles/BasicCircle")]
         public static Asset<Texture2D> SolidCircle;
 

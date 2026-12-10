@@ -4,76 +4,53 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
 {
-    /// <summary>运动声明模式:状态声明意图,宿主统一落地</summary>
+    /// <summary>虚空驱逐舰移动模式</summary>
     public enum VDMoveMode
     {
-        /// <summary>未声明:指数刹停,绝不留残速漂移</summary>
-        Hold,
-        /// <summary>朝目标点平滑飞行(速度上限 + 减速带)</summary>
-        HoverTo,
-        /// <summary>与目标保持相对静止(前馈目标速度 + 偏差回位)</summary>
-        HoldRelative,
-        /// <summary>状态自管速度</summary>
-        Direct,
+        Hold,  //默认指数刹停
+        HoverTo,  //平滑飞向目标点
+        HoldRelative,  //相对目标悬停
+        Direct,  //状态自管速度
     }
 
-    /// <summary>事实字段要过线,声明每帧清回默认,漏声明就回到无害值</summary>
+    /// <summary>虚空驱逐舰状态上下文:同步状态经 ExtraAI 传输,指令与本地表现每帧重置</summary>
     public class VDStateContext : INpcStateContext
     {
         #region 核心引用
         public NPC Npc { get; set; }
         public Player Target { get; set; }
         public VoidDestroyer Owner { get; set; }
-        /// <summary>目标存活且在感知距离内</summary>
         public bool TargetValid { get; set; }
         #endregion
 
-        #region 事实:出招编排(权威端裁决,随包过线)
-        /// <summary>阶段 1~3,映射 ai[2] 同步槽</summary>
+        #region 同步状态
         public int Phase {
-            get => Math.Max(1, (int)Npc.ai[2]);
+            get => Math.Max(1, (int)Npc.ai[2]);  //阶段 1~3,映射 ai[2]
             set => Npc.ai[2] = value;
         }
-        /// <summary>轮换出招序号(hub 沿表推进)</summary>
         public int AttackIndex { get; set; }
-        /// <summary>hub 连接段开头已选定、连接段末尾才进入的下一招(-1 无);客户端读它做起势表现与飞行预测</summary>
-        public int PendingState { get; set; } = -1;
-        /// <summary>阶段签名首招:转阶段收尾写入,hub 下一手强制取它(-1 无)</summary>
-        public int ForcedNextState { get; set; } = -1;
-        /// <summary>最近出过的招(环形,新在 0),防复读的硬判据;-1 为空位</summary>
-        public int[] RecentHistory { get; } = { -1, -1, -1 };
-        /// <summary>上一手的家族(同家族不相邻)</summary>
+        public int PendingState { get; set; } = -1;  //hub 预选的下一招(-1 无)
+        public int ForcedNextState { get; set; } = -1;  //阶段首招覆盖(-1 无)
+        public int[] RecentHistory { get; } = { -1, -1, -1 };  //最近出招环,新在 0
         public VDAttackFamily LastFamily { get; set; }
-        /// <summary>死亡演出已开始(CheckDead 拦住真死)</summary>
         public bool Dying { get; set; }
-        /// <summary>死亡演出已完,CheckDead 据此放行</summary>
         public bool DeathPerformanceFinished { get; set; }
-        /// <summary>冲击帧单发闸:整场只用一次</summary>
-        public bool ImpactFrameUsed { get; set; }
+        public bool ImpactFrameUsed { get; set; }  //全战单次冲击帧标志
         #endregion
 
-        #region 事实:服务端掷骰(随包过线)
-        /// <summary>悬停/传送锚点</summary>
+        #region 服务端随机结果(同步)
         public Vector2 AnchorPos { get; set; }
-        /// <summary>四角索引 0 左上 1 右上 2 左下 3 右下</summary>
-        public int CornerIndex { get; set; }
-        /// <summary>侧向 ±1</summary>
-        public int SideDir { get; set; } = 1;
-        /// <summary>掷骰数量(如虚空火焰的 9~11)</summary>
+        public int CornerIndex { get; set; }  //0左上 1右上 2左下 3右下
+        public int SideDir { get; set; } = 1;  //±1
         public int RandCount { get; set; }
-        /// <summary>掷骰角度槽(裂隙方向等)</summary>
         public float[] RolledAngles { get; } = new float[4];
-        /// <summary>掷骰落点槽(轨道轰炸目标、舰队门位与交汇点、死亡沉入的代理相机等)</summary>
         public Vector2[] RolledPoints { get; } = new Vector2[6];
-        /// <summary>切技闪现计时,>0 正在闪现:前半淡出,过半换位,后半淡入</summary>
-        public int BlinkTimer { get; set; }
-        /// <summary>传送后的无接触伤害窗口</summary>
-        public int NoContactTimer { get; set; }
-        /// <summary>当前承伤减免</summary>
+        public int BlinkTimer { get; set; }  //>0 闪现中(前半淡出/过半换位/后半淡入)
+        public int NoContactTimer { get; set; }  //传送后无接触保护(帧)
         public float DamageReduction { get; set; } = VDDirector.DRPhase12;
         #endregion
 
-        #region 声明:运动(每帧回落 Hold)
+        #region 运动指令
         public VDMoveMode Mode { get; set; }
         public Vector2 MoveTarget { get; set; }
         public float MoveSpeed { get; set; }
@@ -81,69 +58,44 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         public float SlowRadius { get; set; } = 120f;
         public Vector2 HoldOffset { get; set; }
         public float Stiffness { get; set; } = 0.12f;
-        /// <summary>倾斜覆盖(弧度;NaN = 跟横向速度走)</summary>
-        public float TiltOverride { get; set; } = float.NaN;
+        public float TiltOverride { get; set; } = float.NaN;  //倾斜覆盖(弧度,NaN 跟横速)
         #endregion
 
-        #region 声明:判定
-        /// <summary>本帧接触伤害窗(每帧回落 false,由状态或 ContactByDefault 打开)</summary>
+        #region 判定指令
         public bool ContactWindow { get; set; }
-        /// <summary>破绽窗(每帧回落 false):承伤减免清零,各端按本地状态推导,打中本体的那一端据此结算</summary>
-        public bool Vulnerable { get; set; }
+        public bool Vulnerable { get; set; }  //破绽窗(减伤清零)
         #endregion
 
-        #region 声明:表现(每帧重声明或自衰减,纯本地推导,不过线)
-        /// <summary>核心亮度 0..1(自衰减)</summary>
-        public float CoreGlow { get; set; }
-        /// <summary>能量翼张开脉冲 0..1(自衰减)</summary>
-        public float WingPulse { get; set; }
-        /// <summary>全身抖动 0..1(纯绘制偏移,自衰减)</summary>
-        public float ShakeStrength { get; set; }
-        /// <summary>透明度声明(NaN = 未声明,宿主拉回 1)</summary>
+        #region 本地表现
+        public float CoreGlow { get; set; }  //0..1,自衰减
+        public float WingPulse { get; set; }  //0..1,自衰减
+        public float ShakeStrength { get; set; }  //0..1,自衰减
         public float AlphaDeclared { get; set; } = float.NaN;
-        /// <summary>绘制缩放声明(随 AlphaDeclared 一起)</summary>
         public float DrawScaleDeclared { get; set; } = 1f;
-        /// <summary>Z 每帧回落 0,带外不可攻击、无接触、不被追</summary>
-        public float Depth { get; set; }
-        /// <summary>俯冲落点大环:位置与进度 0..1(每帧回落 0 = 不画),<c>DeclareDive</c> 每帧声明</summary>
+        public float Depth { get; set; }  //Z 深度,每帧回落 0
         public Vector2 DiveMarkerPos { get; set; }
-        public float DiveMarkerProgress { get; set; }
-        /// <summary>核心目标色(全息三模式换色)</summary>
+        public float DiveMarkerProgress { get; set; }  //0..1
         public Color CoreColorTarget { get; set; } = VDVfx.VoidPurple;
-        /// <summary>全息红恶魔蓄力读数 0..1(红色地狱状态每帧声明,弹幕只读)</summary>
-        public float HoloCharge { get; set; }
-        /// <summary>全息招式进入收尾(全息弹幕提前渐隐)</summary>
+        public float HoloCharge { get; set; }  //0..1
         public bool HoloWrapUp { get; set; }
-        /// <summary>护盾可见(P3 起)</summary>
         public bool ShieldVisible { get; set; }
-        /// <summary>能量翼可见(P2 起,变形/死亡时收起)</summary>
         public bool WingsVisible { get; set; }
-        /// <summary>传送门开合 0..1(出场演出每帧声明,画在平面上的 AnchorPos)</summary>
-        public float PortalOpenness { get; set; }
-        /// <summary>冲刺航道预告(每帧回落 0 = 不画):起点、方向、长、宽、强度 0..1;画在平面层,本体隐身时也画</summary>
+        public float PortalOpenness { get; set; }  //0..1
         public Vector2 LaneStart { get; set; }
         public Vector2 LaneDir { get; set; }
         public float LaneLength { get; set; }
         public float LaneWidth { get; set; }
-        public float LaneStrength { get; set; }
+        public float LaneStrength { get; set; }  //0..1
         public Color LaneColor { get; set; } = VDVfx.VoidWhite;
-        /// <summary>变形动画帧(-1 = 不在变形)</summary>
-        public int TransformFrame { get; set; } = -1;
-        /// <summary>导引线(主炮扫射起点预告):方向,零向量 = 无</summary>
+        public int TransformFrame { get; set; } = -1;  //-1 不在变形
         public Vector2 AimLineDir { get; set; }
         public float AimLineStrength { get; set; }
         public Color AimLineColor { get; set; } = VDVfx.CannonCore;
-        /// <summary>0..1,每帧回落 0,不声明时宿主按 CoreGlow 折算</summary>
-        public float RimCharge { get; set; }
-        /// <summary>描边爆闪单帧脉冲(每帧回落 0):出手帧写 1,宿主持有并快衰减。<c>MuzzleCue</c> 每次出手都写</summary>
-        public float RimFlash { get; set; }
-        /// <summary>描边目标色。每帧回落到当前状态的家族配色(<see cref="VDDirector.RimColorFor"/>),状态可覆盖</summary>
+        public float RimCharge { get; set; }  //0..1
+        public float RimFlash { get; set; }  //单帧爆闪脉冲
         public Color RimColorTarget { get; set; } = VDVfx.VoidPurple;
-        /// <summary>描边压暗 0..1(每帧回落 0):把常态底噪也压下去,尖叫前的静默拍用;爆闪不受它影响</summary>
-        public float RimSuppress { get; set; }
-        /// <summary>限制圈是否绘制/生效(出场、死亡、撤离时关)</summary>
+        public float RimSuppress { get; set; }  //0..1
         public bool ArenaActive { get; set; }
-        /// <summary>相机聚焦(出场演出):NaN 分量 = 不聚焦</summary>
         public Vector2 CameraFocus { get; set; } = new Vector2(float.NaN);
         public float CameraShift { get; set; }
         #endregion

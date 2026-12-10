@@ -11,108 +11,90 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
 {
-    /// <summary>
-    /// 可见的天体史莱姆,自己不占栏位;栏位数 = 主人的计数弹幕个数,决定形态和伤害成长。
-    /// 目标与开火只在主人端决定;ai[1] 是开火序号,其他端看到它变了就让图腾发光
-    /// </summary>
+    /// <summary>天体史莱姆本体,不占栏位,按主人计数弹幕决定形态与成长</summary>
+    //目标与开火仅主人端决策,ai[1]开火序号变更驱动远端图腾发光
     public class CelestialSlimeStaffSlime : ModProjectile
     {
         #region 调参旋钮
-        //每多1个栏位,面板增加基础面板的30%(策划)
-        public const float GrowthPerSlot = 0.3f;
-        //5栏起超新星、9栏起奇点(策划)
-        public const int NovaSlots = 5;
-        public const int SingularitySlots = 9;
-        //索敌距离(像素,120格,策划)
-        public const float SeekRange = 1920f;
-        //判定尺寸(像素);续命帧数(有增益时每帧续上,没了就在这么多帧后消失)
-        public const int HitboxWidth = 28;
-        public const int HitboxHeight = 20;
-        public const int KeepAliveFrames = 2;
-        //悬停点相对玩家中心(像素,参照光女照明宠物的 -36,-50);上下浮动幅度(像素)与角速度(弧度/秒)
-        public const float HoverX = -40f;
-        public const float HoverY = -52f;
-        public const float BobAmplitude = 5f;
-        public const float BobSpeed = 2f;
-        //跟随:超过这个距离直接瞬移(像素);追随系数、最大速度(像素/帧)、速度平滑系数
-        public const float TeleportDistance = 2000f;
+        public const float GrowthPerSlot = 0.3f;        //每多1栏增伤30%
+        public const int NovaSlots = 5;                 //超新星形态栏位
+        public const int SingularitySlots = 9;          //奇点形态栏位
+        public const float SeekRange = 150 * 16f;       //索敌半径(px,150格)
+        public const int HitboxWidth = 28;              //px
+        public const int HitboxHeight = 20;             //px
+        public const int KeepAliveFrames = 2;           //帧
+        //悬停与跟随
+        public const float HoverX = -40f;               //px
+        public const float HoverY = -52f;               //px
+        public const float BobAmplitude = 5f;           //px
+        public const float BobSpeed = 2f;               //rad/秒
+        public const float TeleportDistance = 2000f;    //px
         public const float FollowFactor = 0.12f;
-        public const float FollowMaxSpeed = 18f;
+        public const float FollowMaxSpeed = 18f;        //px/帧
         public const float FollowSmoothing = 0.15f;
-        //宇宙能量:间隔(帧)、每次发数、伤害倍率(策划);出手速度(像素/更新)、扇形半张角(弧度)、出手方向偏向目标的比例
-        public const int EnergyInterval = 30;
+        //三类攻击参数
+        public const int EnergyInterval = 30;           //帧
         public const int EnergyCount = 3;
         public const float EnergyMult = 1f;
-        public const float EnergyLaunchSpeed = 7f;
-        public const float EnergySpread = 0.6f;
+        public const float EnergyLaunchSpeed = 14f;     //px/更新
+        public const float EnergySpread = 0.6f;         //rad
         public const float EnergyAimBias = 0.35f;
-        //伽玛射线:间隔(帧,2.5秒)与伤害倍率(策划)
-        public const int RayInterval = 150;
+        public const int RayInterval = 150;             //帧(2.5秒)
         public const float RayMult = 5f;
-        //黑洞星:间隔(帧)、每次发数、伤害倍率(策划:每秒3发、33%);出手速度(像素/更新)
-        public const int StarInterval = 60;
+        public const int StarInterval = 60;             //帧
         public const int StarCount = 3;
         public const float StarMult = 0.33f;
-        public const float StarLaunchSpeed = 6f;
-        //贴图:每种形态一列、每列的帧数,每帧尺寸(像素)、每帧持续(帧);图腾与光环中心相对帧中心的高度(像素,和贴图脚本一致)
+        public const float StarLaunchSpeed = 12f;       //px/更新
+        //贴图与视效
         public const int Frames = 4;
-        public const int FrameWidth = 32;
-        public const int FrameHeight = 22;
-        public const int FrameTicks = 8;
-        public const float TotemOffsetY = -3f;
-        public const float HaloOffsetY = -18f;
-        //照明强度:平时、超新星(散发白光)、开火时叠加的
+        public const int FrameWidth = 32;               //px
+        public const int FrameHeight = 22;              //px
+        public const int FrameTicks = 8;                //帧
+        public const float TotemOffsetY = -3f;          //px
+        public const float HaloOffsetY = -18f;          //px
         public const float LightBase = 0.6f;
         public const float LightNova = 1f;
         public const float LightFire = 0.4f;
-        //图腾发光:每帧衰减;柔光平时与开火时叠加的强度、直径与开火时变大的量(像素)
         public const float GlowDecay = 0.05f;
         public const float TotemGlowBase = 0.3f;
         public const float TotemGlowFire = 0.6f;
-        public const float TotemGlowDiameter = 64f;
-        public const float TotemGlowGrow = 24f;
-        //超新星白光:强度、直径(像素)
+        public const float TotemGlowDiameter = 64f;     //px
+        public const float TotemGlowGrow = 24f;         //px
         public const float NovaGlowOpacity = 0.5f;
-        public const float NovaGlowDiameter = 96f;
-        //光环:上下浮动的角速度(弧度/秒)与幅度(像素)、底光强度与直径(像素)
-        public const float HaloBobSpeed = 3f;
-        public const float HaloBobAmplitude = 1f;
+        public const float NovaGlowDiameter = 96f;      //px
+        public const float HaloBobSpeed = 3f;           //rad/秒
+        public const float HaloBobAmplitude = 1f;       //px
         public const float HaloGlowOpacity = 0.4f;
-        public const float HaloGlowDiameter = 36f;
-        //形态切换:闪光帧数、强度、起始直径与扩大量(像素);爆闪粒子大小;音效音高、音量与同时发声上限
-        public const int FlashFrames = 20;
+        public const float HaloGlowDiameter = 36f;      //px
+        public const int FlashFrames = 20;              //帧
         public const float FlashOpacity = 1.2f;
-        public const float FlashDiameter = 48f;
-        public const float FlashGrow = 80f;
+        public const float FlashDiameter = 48f;         //px
+        public const float FlashGrow = 80f;             //px
         public const float FlashBurstSize = 0.7f;
         public const float FlashPitch = 1.2f;
         public const float FlashVolume = 0.5f;
         public const int FlashMaxSounds = 2;
         #endregion
 
-        //光环底光的浅金
         public static readonly Color HaloGlowColor = new(255, 214, 110);
 
         private static readonly string Dir = typeof(CelestialSlimeStaffSlime).Namespace.Replace('.', '/') + "/";
         private static Texture2D TotemTex => ModContent.Request<Texture2D>(Dir + "CelestialSlimeStaffTotem", AssetRequestMode.ImmediateLoad).Value;
         private static Texture2D HaloTex => ModContent.Request<Texture2D>(Dir + "CelestialSlimeStaffHalo", AssetRequestMode.ImmediateLoad).Value;
 
-        //当前形态:0 太阳、1 超新星、2 奇点;-1 是还没算过
-        private int form = -1;
-        //图腾发光 0..1、形态切换闪光剩余帧数、上次见到的开火序号
-        private float glow;
+        private int form = -1;      //0太阳/1超新星/2奇点,-1未初始化
+        private float glow;         //图腾发光(0-1)
         private int flashTimer;
         private int lastSerial;
-        //攻击计时(帧),只在主人端走
+        //攻击计时(帧),仅主人端
         private int energyTimer;
         private int rayTimer;
         private int starTimer;
 
         public Vector2 TotemCenter => Projectile.Center + new Vector2(0f, TotemOffsetY);
 
-        //形态主色:太阳橘黄、超新星白、奇点金
+        //形态主色与拖尾色(0太阳/1超新星/2奇点)
         public static Color MainColor(int form) => form == 1 ? new Color(236, 244, 255) : form == 2 ? new Color(255, 206, 86) : new Color(255, 164, 58);
-        //拖尾与光晕色
         public static Color TrailColor(int form) => form == 1 ? new Color(196, 220, 255) : form == 2 ? new Color(255, 178, 52) : new Color(255, 112, 36);
 
         public override void SetStaticDefaults() {
@@ -149,7 +131,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
                     baseDamage = Math.Max(baseDamage, p.originalDamage);
                 }
             }
-            //没有计数弹幕或增益就不再续命,自然消失
+            //无计数弹幕或增益则自然消失
             if (!owner.active || owner.dead || slots == 0 || !owner.HasBuff(ModContent.BuffType<CelestialSlimeStaffBuff>())) {
                 return;
             }
@@ -254,7 +236,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
             }
         }
 
-        //玩家手动锁定的目标优先,否则取索敌距离内最近的
+        //优先主人手动锁定目标,否则取最近
         private NPC FindTarget() {
             NPC manual = Projectile.OwnerMinionAttackTargetNPC;
             if (manual != null && manual.CanBeChasedBy(Projectile) && Projectile.Distance(manual.Center) <= SeekRange) {
@@ -284,7 +266,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
             VSlimeVfx.Cue("soulshine", Projectile.Center, FlashPitch, FlashVolume, FlashMaxSounds);
         }
 
-        //画序:图腾柔光 → 图腾 → 开火时图腾叠加亮色 → 史莱姆 → 光环与形态切换闪光(加法)
+        //画序:图腾柔光→图腾→开火叠加→史莱姆→光环与切态闪光
         public override bool PreDraw(ref Color lightColor) {
             if (form < 0) {
                 return false;

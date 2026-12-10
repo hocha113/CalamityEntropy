@@ -62,7 +62,6 @@ namespace CalamityEntropy.Content.Projectiles
             }
             if (Projectile.ai[0] > 200) {
                 for (int i = 0; i < 9; i++) {
-                    //PRT_Void字段直赋对齐旧VoidParticles,Opacity/ad/multShrink Configure管不了
                     var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center, CEUtils.randomPointInCircle(8), Color.White, 1f);
                     p.Opacity = Main.rand.NextFloat(0.8f, 1.6f);
                     p.shape = 4;

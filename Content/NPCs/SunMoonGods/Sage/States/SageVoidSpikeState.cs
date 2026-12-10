@@ -7,7 +7,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
     /// <summary>
-    /// 先知 10 号虚空触手:闪到玩家附近后慢慢贴近,定期放出一整圈尖刺,一阶段 10 根、二阶段 12 根
+    /// 先知 10 号虚空触手:闪到玩家附近后慢慢贴近,定期放出一整圈尖刺;贤者一阶段 11 根放 4 次、二阶段 13 根放 6 次
+    /// 放环的倒计时下限改读 SageDirector,周期与先知相同;整招期间本体免伤 30%(宿主按状态号判)
     /// 触手长在本体身上,最后一圈缩回之前本招不收
     /// </summary>
     [VaultState((int)SageStateIndex.VoidSpike, typeof(SageStateContext))]
@@ -20,9 +21,10 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
         protected override int Duration => ProphetDirector.DurationFor(ProphetStateIndex.VoidSpike);
 
         private static int Period(int phase) => phase == 1 ? ProphetDirector.SpikePeriodP1 : ProphetDirector.SpikePeriodP2;
+        private static int ActiveAbove(int phase) => phase == 1 ? SageDirector.SpikeActiveAboveP1 : SageDirector.SpikeActiveAboveP2;
 
         protected override int TailFrom(SageStateContext ctx)
-            => FirstAbove(ProphetDirector.SpikeActiveAbove, Period(ctx.Phase), 0) - SpikeLife;
+            => FirstAbove(ActiveAbove(ctx.Phase), Period(ctx.Phase), 0) - SpikeLife;
 
         protected override void Attack(SageStateContext ctx) {
             NPC npc = ctx.Npc;
@@ -32,13 +34,13 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             if (OnCd(ProphetDirector.SpikeBlinkBeat)) {
                 Teleport(ctx, target.Center + CEUtils.randomRot().ToRotationVector2() * ProphetDirector.SpikeBlinkRadius);
             }
-            if (Cd > ProphetDirector.SpikeActiveAbove && Cd % Period(phase) == 0) {
+            if (Cd > ActiveAbove(phase) && Cd % Period(phase) == 0) {
                 ctx.CrestPulse = 0.8f;
                 if (IsServer) {
                     float r = CEUtils.randomRot();
-                    float step = phase == 1 ? ProphetDirector.SpikeAngleStepP1 : ProphetDirector.SpikeAngleStepP2;
-                    for (float i = 0; i < 360; i += step) {
-                        Vector2 dir = (r + MathHelper.ToRadians(i)).ToRotationVector2().RotatedByRandom(ProphetDirector.SpikeScatter);
+                    int count = phase == 1 ? SageDirector.SpikeCountP1 : SageDirector.SpikeCountP2;
+                    for (int i = 0; i < count; i++) {
+                        Vector2 dir = (r + MathHelper.TwoPi * i / count).ToRotationVector2().RotatedByRandom(ProphetDirector.SpikeScatter);
                         Fire<SageVoidSpike>(ctx, npc.Center, dir * ProphetDirector.SpikeSpeed, 0f, npc.whoAmI);
                     }
                 }

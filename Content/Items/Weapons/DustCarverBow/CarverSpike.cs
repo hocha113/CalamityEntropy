@@ -20,7 +20,6 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
         }
 
         public override void AI() {
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             PRTLoader.NewParticle<PRT_AltSpark>(Projectile.Center - Projectile.velocity * 4, Projectile.velocity * 4, new Color(200, 0, 0), Main.rand.NextFloat(0.2f, 0.4f)).Configure(false, 8);
             Projectile.rotation = Projectile.velocity.ToRotation();
         }
@@ -28,7 +27,6 @@ namespace CalamityEntropy.Content.Items.Weapons.DustCarverBow
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             CEUtils.PlaySound("GrassSwordHit2", Main.rand.NextFloat(1.2f, 1.6f), target.Center, volume: 0.6f);
             for (int i = 0; i < 6; i++)
-                //命中burst AltSpark,Configure(false,life)对齐CalamityPorts
                 PRTLoader.NewParticle<PRT_AltSpark>(target.Center, Projectile.velocity.RotatedByRandom(0.4f) * Main.rand.NextFloat(0.2f, 2), new Color(200, 0, 0), Main.rand.NextFloat(0.3f, 0.6f)).Configure(false, 18);
         }
         public override bool PreDraw(ref Color lightColor) {

@@ -7,7 +7,7 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 {
     /// <summary>
-    /// 沙鲨墙的一排:一个弹幕承载整排 39 只沙鲨,沿 velocity 匀速直飞,排的方向与飞行方向垂直,排中按 ai[0] 留一个缺口
+    /// 沙鲨墙的一排:一个弹幕承载整排 20 只沙鲨,沿 velocity 匀速直飞,排的方向与飞行方向垂直,排中按 ai[0] 留一个缺口
     /// 一排一个弹幕:生成只发一个包,判定与绘制都在一处集中做,几十只鲨鱼不各自切批次
     /// ai[0] 缺口中心在排轴上的偏移(像素,正向为飞行方向左转 90 度),ai[1] 种类随机种子;localAI[0] 存活帧
     /// 每只的种类由种子和序号散列得出,各端一致;命中带上撞到的那只的减益
@@ -18,8 +18,11 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 
         private const int FadeIn = 20;
         private const int FadeOut = 24;
-        /// <summary>每只身后一道残影的间距</summary>
-        private const float AfterimageGap = 16f;
+        /// <summary>每只身后 4 道残影,间距约 1.5 帧的行程,越远越淡越小;排是匀速直飞,沿飞行方向回推即是旧位置</summary>
+        private const int AfterimageCount = 4;
+        private const float AfterimageGap = 12f;
+        private const float AfterimageAlpha = 0.42f;
+        private const float AfterimageShrink = 0.05f;
         /// <summary>绘制时各只沿飞行方向的错落与摆动,判定不随它动</summary>
         private const float StaggerDepth = 10f;
         private const float WobbleDepth = 4f;
@@ -150,7 +153,10 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
                 Color light = Color.Lerp(Lighting.GetColor(tile.X, tile.Y), Color.White, LightKeep) * opacity;
                 float sway = MathF.Sin(Age * SandseaSharkBase.SwayRate + i * 1.3f) * SandseaSharkBase.SwayAngle;
                 int variant = Variant(i);
-                SandseaSharkBase.DrawSharkSprite(variant, pos - dir * AfterimageGap, facing, scale * 0.92f, light * 0.3f, i);
+                for (int k = AfterimageCount; k >= 1; k--) {
+                    float fade = 1f - (k - 1f) / AfterimageCount;
+                    SandseaSharkBase.DrawSharkSprite(variant, pos - dir * (AfterimageGap * k), facing, scale * (1f - AfterimageShrink * k), light * (AfterimageAlpha * fade * fade), i);
+                }
                 SandseaSharkBase.DrawSharkSprite(variant, pos, facing + sway, scale, light, i);
             }
             return false;

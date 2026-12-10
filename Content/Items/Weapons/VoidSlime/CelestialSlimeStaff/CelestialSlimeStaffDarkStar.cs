@@ -9,39 +9,30 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
 {
-    /// <summary>
-    /// 黑洞星:金边黑星,先散开再追踪,带金色残影;命中后在敌人身上放一个凝胶黑洞。
-    /// ai[0] 目标 NPC 下标,ai[1] 史莱姆出手时的面板伤害(算黑洞伤害用)
-    /// </summary>
+    /// <summary>黑洞星,先散开再追踪,命中在目标处生成凝胶黑洞</summary>
+    //ai[0]目标NPC下标,ai[1]出手面板伤(算黑洞伤害)
     public class CelestialSlimeStaffDarkStar : ModProjectile
     {
         #region 调参旋钮
-        //判定边长(像素)、寿命(更新次数,每帧2次更新)
-        public const int Size = 20;
-        public const int Lifetime = 300;
-        //先减速散开的更新次数与每次的速度保留比例
-        public const int DriftUpdates = 20;
+        public const int Size = 20;                     //px
+        public const int Lifetime = 300;                //更新(2次/帧)
+        public const int DriftUpdates = 20;             //减速散开(更新)
         public const float DriftDrag = 0.95f;
-        //追踪速度(像素/更新)与转向系数;目标没了以后重新找目标的距离(像素)、没有目标时的加速比例
-        public const float HomingSpeed = 12f;
-        public const float HomingLerp = 0.1f;
-        public const float RetargetRange = 1200f;
-        public const float IdleAccel = 1.04f;
-        //自转速度(弧度/更新)、照明强度
-        public const float SpinSpeed = 0.1f;
+        public const float HomingSpeed = 24f;           //px/更新
+        public const float HomingLerp = 0.15f;
+        public const float RetargetRange = 2400f;       //重索敌半径(px)
+        public const float IdleAccel = 1.04f;           //无目标加速比
+        public const float SpinSpeed = 0.1f;            //rad/更新
         public const float LightStrength = 0.4f;
-        //光晕直径(像素)与强度;残影数、最亮一张的强度、最小一张的缩放
-        public const float GlowDiameter = 44f;
+        public const float GlowDiameter = 44f;          //px
         public const float GlowOpacity = 0.45f;
         public const int AfterimageCount = 7;
         public const float AfterimageOpacity = 0.5f;
         public const float AfterimageMinScale = 0.6f;
-        //消失时的金色闪烁:缩放、寿命(帧)、光晕缩放
         public const float KillSparkleScale = 0.5f;
-        public const int KillSparkleLife = 12;
+        public const int KillSparkleLife = 12;          //帧
         public const float KillSparkleBloom = 1.2f;
-        //凝胶黑洞伤害占史莱姆面板的比例(策划 50%)
-        public const float HoleMult = 0.5f;
+        public const float HoleMult = 1f;               //凝胶黑洞伤害倍率
         #endregion
 
         public static readonly Color Gold = new(255, 196, 70);
@@ -89,6 +80,15 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
             Lighting.AddLight(Projectile.Center, Gold.ToVector3() * LightStrength);
         }
 
+        //步长24px大于判定边长,改线段扫掠
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
+            if (projHitbox.Intersects(targetHitbox)) {
+                return true;
+            }
+            float point = 0f;
+            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center - Projectile.velocity, Projectile.Center, Size, ref point);
+        }
+
         private NPC Target() {
             int index = (int)Projectile.ai[0];
             if (index < 0 || index >= Main.maxNPCs) {
@@ -113,7 +113,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
             PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, Gold, KillSparkleScale).Configure(Gold, KillSparkleLife, bloomScale: KillSparkleBloom);
         }
 
-        //残影用加法画同一张贴图:黑色本体加不出亮度,只剩金边幽影;本体用普通混合
+        //残影加法留金边,本体普通混合
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
             Vector2 origin = tex.Size() / 2f;

@@ -36,8 +36,7 @@ namespace CalamityEntropy.Content.Particles
         }
 
         public override bool PreDraw(SpriteBatch sb) {
-            //就一趟拉伸Draw,无shader无TriangleStrip无PostDraw第二刀
-            //Texture挂AbyssalLine真画ACircle,跟ShadeDash白图占位同理,别"修好"成AbyssalLine
+            //实际绘制使用 ACircle(Texture 仅为占位)
             Texture2D tex = PRTExtraTextures.ACircle.Value;
             //X拉满Y跟width走,拉反了就变成竖条而不是横斩
             sb.Draw(tex, Position - Main.screenPosition, null, Color, Rotation, tex.Size() / 2, new Vector2(Scale * 660 / tex.Width, width / tex.Height), SpriteEffects.None, 0);

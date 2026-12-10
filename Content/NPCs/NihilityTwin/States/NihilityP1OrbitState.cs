@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>开场给全体玩家 60 帧无敌,出射角取 GameUpdateCount,生成在权威端</summary>
+    /// <summary>一阶段对拉旋转:开场赋全员 60 帧无敌,双端分居玩家两侧旋转撒弹</summary>
     [VaultState((int)NihilityStateIndex.P1Orbit, typeof(NihilityStateContext))]
     public class NihilityP1OrbitState : NihilityStateBase
     {
@@ -17,11 +17,10 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
             Vector2 targetPos = ctx.Target.Center;
 
             if (ctx.Num1 == 0) {
-                //原代码连播两次同一条起手音,原样保留
                 CEUtils.PlaySound("charge", 1, npc.Center);
                 CEUtils.PlaySound("charge", 1, npc.Center);
                 npc.rotation = (npc.Center - targetPos).ToRotation();
-                //无敌帧要在各端各自写:玩家受击判定本来就跑在自己那台机器上
+                //各端写入本地玩家受击无敌帧
                 foreach (Player player in Main.ActivePlayers) {
                     player.Entropy().immune = NihilityDirector.OrbitGraceFrames;
                 }

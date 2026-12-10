@@ -50,7 +50,7 @@ namespace CalamityEntropy.Content.Particles
 
         public override bool PreDraw(SpriteBatch sb) {
             Texture2D tex = PRTExtraTextures.StarTexture_White.Value;
-            //双层Draw叠辉光,第二层scale*0.45,旧Draw一行没动
+            //双层叠画辉光(内层 scale*0.45)
             Vector2 scaled = new Vector2(0.2f, 1.6f * xScale) * Scale;
             sb.Draw(tex, Position - Main.screenPosition, null, Color, Rotation + MathHelper.PiOver2, tex.Size() * 0.5f, scaled, 0, 0f);
             sb.Draw(tex, Position - Main.screenPosition, null, Color, Rotation + MathHelper.PiOver2, tex.Size() * 0.5f, scaled * new Vector2(0.45f, 1f), 0, 0f);

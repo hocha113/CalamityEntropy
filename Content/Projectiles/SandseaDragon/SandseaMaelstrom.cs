@@ -33,8 +33,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         private float Opacity => 1f - Fade / SandseaDirector.MaelstromFadeFrames;
         private float FloorY => Projectile.ai[2];
 
-        /// <summary>已经喷出的只数,只权威端用,决定单双</summary>
-        private int spitCount;
+        private int spitCount;  //已喷出只数(仅服务端用)
 
         /// <summary>高度比例 t 处的可见半宽,绘制和判定共用</summary>
         public static float HalfWidthAt(float t)
@@ -95,7 +94,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             }
         }
 
-        /// <summary>喷口在漏斗朝目标的一侧、目标所在的高度;各端放声音和沙浪,只权威端生成</summary>
+        /// <summary>喷口位于漏斗朝目标一侧与目标同高处,全端播表现、仅服务端生成</summary>
         private void Spit(SandseaDragonHead head) {
             Player target = Main.player[head.NPC.target];
             if (target == null || !target.active || target.dead) {

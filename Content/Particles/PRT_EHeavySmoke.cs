@@ -31,8 +31,7 @@ namespace CalamityEntropy.Content.Particles
             Glow = true;
         }
 
-        //贴图是Assets/Particles/HeavySmoke,经PRTSharedAssets静态加载
-        //不报错,日志Warn+游戏里一块红占位图,指WhiteTexPath应付框架,真图PreDraw走PRTSharedAssets.HeavySmoke
+        //Texture 占位,PreDraw 实际绘制 PRTSharedAssets.HeavySmoke
         public override string Texture => CEUtils.WhiteTexPath;
 
         public PRT_EHeavySmoke Configure(float opacity, bool glow, PRTDrawModeEnum mode,

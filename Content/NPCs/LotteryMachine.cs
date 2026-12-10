@@ -103,7 +103,7 @@ namespace CalamityEntropy.Content.NPCs
         public Color sayColor = Color.White;
         public string sayStr = "";
 
-        //奖池条目:灾厄在场且该内容存在时用灾厄物,否则用 4.0 的自有/原版替身
+        //奖池条目:灾厄在场且该内容存在时用灾厄物,否则用自有/原版替身
         private static void AddCalOrOwn(RewardPool pool, int calType, int calStack, int ownType, int ownStack) {
             bool useCal = CERef.Has && calType > 0;
             pool.Add(new RewardPoolItem(useCal ? calType : ownType, useCal ? calStack : ownStack));
@@ -283,7 +283,7 @@ namespace CalamityEntropy.Content.NPCs
                 sd = false;
                 #region pools
 
-                //灾厄在场按 3.33 下标换回灾厄物;YharimsStimulants 已删、Wrathwing 盗贼武器不改回
+                //有灾厄时优先取灾厄物品,缺省回退原版或本模组物品
                 s1 = new RewardPool();
                 AddCalOrOwn(s1, CEID.Item_WulfrumMetalScrap, 10, ItemID.IronBar, 10);
                 s1.Add(new RewardPoolItem(ItemID.Feather, 10));

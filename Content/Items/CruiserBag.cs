@@ -67,7 +67,7 @@ namespace CalamityEntropy.Content.Items
 
             itemLoot.Add(new CommonDrop(ModContent.ItemType<VoidMonolith>(), 5, 1, 1, 2));
 
-            // 渊海灾虫宠物重挂（bookmark-rehang 增补段）；书签/武器类重挂由 EGlobalItem 统一注入，此处勿重复
+            //书签/武器类掉落由 EGlobalItem 统一注入,此处勿重复
             itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<AquaticFlute>(), 4));
         }
     }

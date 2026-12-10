@@ -33,7 +33,7 @@ namespace CalamityEntropy.Content.Projectiles
             for (int i = 0; i < rots.Length; i++) {
                 float r = rots[i] + Projectile.rotation;
                 //VoidImpactParticle命中反馈,旧PRT/EParticle VoidImpact
-                PRTLoader.NewParticle<PRT_VoidImpactParticle>(target.Center, r.ToRotationVector2() * 9, Color.White, 1.8f).Configure(1, true, PRTDrawModeEnum.AlphaBlend, r, 46);  //VoidImpactParticle命中反馈,旧EParticle VoidImpact
+                PRTLoader.NewParticle<PRT_VoidImpactParticle>(target.Center, r.ToRotationVector2() * 9, Color.White, 1.8f).Configure(1, true, PRTDrawModeEnum.AlphaBlend, r, 46);
                 PRTLoader.NewParticle<PRT_VoidImpactParticle>(target.Center, r.ToRotationVector2() * 12, Color.White, 2f).Configure(1, true, PRTDrawModeEnum.AlphaBlend, r, 46);
             }
             Projectile.damage = 0;

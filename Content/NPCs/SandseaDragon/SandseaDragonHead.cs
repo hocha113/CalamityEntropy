@@ -13,11 +13,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon
 {
-    /// <summary>
-    /// 沙海冥龙的头部,InnoVault 状态机宿主,三节身体和尾部只跟随脊柱,不带 AI
-    /// 状态号写 ai[3],阶段写 ai[2];转移、弹幕、锁向只在权威端,计时和事实随 SendExtraAI 过线
-    /// 脊柱由各端按头部轨迹本地重建,不过线
-    /// </summary>
+    /// <summary>沙海冥龙头部主控:ai[3] 存状态号,ai[2] 存阶段;状态切换与弹幕仅服务端执行,脊柱各端本地重建</summary>
     [AutoloadBossHead]
     public partial class SandseaDragonHead : ModNPC
     {
@@ -25,10 +21,9 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
         public SandseaStateContext Context { get; private set; }
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
-        /// <summary>体节只由权威端生成一次</summary>
-        private bool segmentsSpawned;
+        private bool segmentsSpawned;  //体节仅服务端生成一次
 
-        #region 本地视觉字段(由声明逐帧推导,不过线)
+        #region 本地视觉字段
         public float Alpha = 1f;
         /// <summary>背鳍辉光 0..1</summary>
         public float Glow;
@@ -52,7 +47,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
 
         public SandseaStateIndex CurrentStateIndex => (SandseaStateIndex)(int)NPC.ai[3];
         public int Phase => Context?.Phase ?? Math.Max(1, (int)NPC.ai[2]);
-        /// <summary>当前状态的帧计时,过线,弹幕拿它当共用时钟</summary>
+        /// <summary>当前状态帧计时(同步,供弹幕共用)</summary>
         public int StateTimer => stateMachine?.CurrentState is SandseaStateBase state ? state.Timer : 0;
 
         #region 定义
@@ -73,7 +68,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             };
         }
 
-        /// <summary>头身尾共用的减益免疫;11.30 追加诅咒狱火、暗影焰、带电</summary>
+        /// <summary>头身尾共用减益免疫</summary>
         public static void ApplyImmunities(int type) {
             NPCID.Sets.SpecificDebuffImmunity[type][BuffID.Venom] = true;
             NPCID.Sets.SpecificDebuffImmunity[type][BuffID.Poisoned] = true;
@@ -167,7 +162,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             return ContactDamageActive();
         }
 
-        /// <summary>接触伤害常开,演出态、眩晕与死亡期间关,体节也读它</summary>
+        /// <summary>接触伤害开关(过场/眩晕/死亡期间关闭)</summary>
         public bool ContactDamageActive() {
             if (Context == null || Context.Dying || Context.Invulnerable) {
                 return false;
@@ -298,17 +293,19 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             }
         }
 
-        /// <summary>目标要活着、在沙漠里、离本体 150 格以内</summary>
-        private bool Eligible(Player player) {
-            return player.active && !player.dead && (player.ZoneDesert || player.ZoneUndergroundDesert)
-                && NPC.Distance(player.Center) <= SandseaDirector.DisengageDistance;
+        /// <summary>竞技场矩形:左右到两道边界旋风,上下与旋风同高(沙面上 100 格到沙面下 25 格)</summary>
+        public bool InArena(Player player) {
+            Vector2 c = player.Center;
+            return Math.Abs(c.X - Context.ArenaCenterX) <= Context.ArenaHalfWidth
+                && c.Y >= Context.ArenaFloorY - SandseaDirector.ArenaWallHeight
+                && c.Y <= Context.ArenaFloorY + SandseaDirector.ArenaWallBelow;
         }
 
-        private int ClosestEligible() {
+        private int ClosestEligible(bool requireArena) {
             int best = -1;
             float bestDist = float.MaxValue;
             foreach (Player player in Main.ActivePlayers) {
-                if (!Eligible(player)) {
+                if (player.dead || requireArena && !InArena(player)) {
                     continue;
                 }
                 float dist = NPC.DistanceSQ(player.Center);
@@ -327,38 +324,29 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             targetPlayer = Main.player[NPC.target];
         }
 
-        /// <summary>
-        /// 离开沙漠满 3 秒或超出 150 格即失效,先找另一个合格的玩家,找不到才脱战
-        /// 客户端只看死活,脱战由权威端换态带过来
-        /// </summary>
+        /// <summary>目标出竞技场则切换框内最近玩家,全员出框满 5 秒脱战(服务端裁定)</summary>
         private void UpdateTargetValidity() {
             bool alive = targetPlayer != null && targetPlayer.active && !targetPlayer.dead;
             if (VaultUtils.isClient) {
                 Context.TargetValid = alive;
                 return;
             }
-            if (alive) {
-                bool inDesert = targetPlayer.ZoneDesert || targetPlayer.ZoneUndergroundDesert;
-                Context.LeaveDesertTimer = inDesert ? 0 : Context.LeaveDesertTimer + 1;
-                Context.FarTimer = NPC.Distance(targetPlayer.Center) > SandseaDirector.DisengageDistance ? Context.FarTimer + 1 : 0;
-                alive = Context.LeaveDesertTimer < SandseaDirector.LeaveDesertFrames && Context.FarTimer < SandseaDirector.DisengageGraceFrames;
-            }
-            if (!alive) {
-                int other = ClosestEligible();
-                if (other >= 0) {
+            int inside = ClosestEligible(true);
+            if (!alive || inside >= 0 && !InArena(targetPlayer)) {
+                int other = inside >= 0 ? inside : ClosestEligible(false);
+                if (other >= 0 && other != NPC.target) {
                     NPC.target = other;
                     targetPlayer = Main.player[other];
                     Context.Target = targetPlayer;
-                    Context.LeaveDesertTimer = 0;
-                    Context.FarTimer = 0;
                     NPC.netUpdate = true;
-                    alive = true;
                 }
+                alive = other >= 0;
             }
-            Context.TargetValid = alive;
+            Context.OutsideArenaTimer = inside >= 0 ? 0 : Context.OutsideArenaTimer + 1;
+            Context.TargetValid = alive && Context.OutsideArenaTimer < SandseaDirector.LeaveArenaFrames;
         }
 
-        /// <summary>全局转移只在权威端:死亡、脱战、转阶段,演出态不打断</summary>
+        /// <summary>仅服务端全局转移(死亡/脱战/转阶段,过场中不打断)</summary>
         private void EvaluateGlobalTransitions() {
             if (VaultUtils.isClient || stateMachine?.CurrentState == null) {
                 return;
@@ -455,7 +443,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
         }
         #endregion
 
-        #region 视觉推导(各端同算,不过线)
+        #region 视觉推导
         private void UpdateVisualState() {
             Alpha = float.IsNaN(Context.AlphaDeclared) ? MathHelper.Lerp(Alpha, 1f, 0.2f) : Context.AlphaDeclared;
             float glowBase = Context.Phase >= 3 ? SandseaDirector.GlowPhase3 : Context.Phase >= 2 ? SandseaDirector.GlowPhase2 : 0f;

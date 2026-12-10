@@ -167,7 +167,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                         for (int i = 0; i < 14; i++) {
                             Color smokeColor = CEUtils.MulticolorLerp(Main.rand.NextFloat(), new Color[3] { Color.White, Color.Gray, Color.LightGray });
                             smokeColor = Color.Lerp(smokeColor, Color.Gray, 0.6f) * 0.65f;
-                            //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                             PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center - Projectile.velocity.normalize() * 100, Projectile.velocity.SafeNormalize(Vector2.Zero).RotatedByRandom(1.2f) * -1 * Main.rand.NextFloat(16, 24), smokeColor, 1f).Configure(1f, 40, 0.03f, true, 0.075f);
                         }
                         CEUtils.PlaySound("SteamAAG", 1, Projectile.Center);
@@ -187,7 +186,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                             float sparkScale2 = Main.rand.NextFloat(0.6f, 1.4f);
                             var sparkColor2 = Color.Lerp(Color.Goldenrod, Color.Yellow, Main.rand.NextFloat(0, 1));
 
-                            //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                             PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                         }
                     }

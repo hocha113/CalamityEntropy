@@ -18,7 +18,6 @@ namespace CalamityEntropy.Content.Buffs
         }
 
         public override void Update(Player player, ref int buffIndex) {
-            // 灾厄潜行清零随潜行系统退役移除
             player.GetAttackSpeed(DamageClass.Generic) *= SpeedMult;
             player.pickSpeed -= 0.6f;
         }

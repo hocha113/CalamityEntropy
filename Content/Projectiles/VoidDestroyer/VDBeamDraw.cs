@@ -9,28 +9,20 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
 {
-    /// <summary>
-    /// 直射线走 VDVoidBeam;透视射线走 VDBeamTapered,顶点是像素单位的沿轴/横向仿射量
-    /// 归一化 UV 梯形会在共享对角线折断,偏 (hS-hE)/2
-    /// 两端可传 Z 做透视校正;着色器缺失退回加法贴图
-    /// </summary>
+    /// <summary>直射线与透视射线绘制工具,着色器缺失时回退至加法贴图</summary>
     public static class VDBeamDraw
     {
-        /// <summary>着色器里 uEnvelope 对应的是四边形半高;四边形比可见宽度宽 2.2 倍给辉光留位</summary>
+        //四边形比可见宽度宽 2.2 倍给辉光留余量
         private const float QuadWidthMult = 2.2f;
-        /// <summary>端帽默认渐隐比例(与 VDVoidBeam 内置的一致):起点 4%,终点 8%</summary>
         public const float DefaultCapStart = 0.04f;
         public const float DefaultCapEnd = 0.08f;
-        /// <summary>端帽下限:着色器里 smoothstep(0, 0, t) 是除零,顶进「枢」的那端也留这么一丁点</summary>
+        //smoothstep 端帽下限,防 0 除
         private const float CapMin = 0.002f;
 
         private static Effect Shader => CEEffectAssets.VDVoidBeam?.Value;
         private static Effect TaperedShader => CEEffectAssets.VDBeamTapered?.Value;
 
-        /// <summary>
-        /// 画一根从 start 沿 dir 长 length 的射线。width 为可见宽度(像素),envelope 是宽度包络 0..1,
-        /// color 主色、coreColor 核心热色,seed 让并存的多根射线湍流不同步
-        /// </summary>
+        /// <summary>沿 dir 绘制直射线,width 为可见宽(px),envelope 0..1</summary>
         public static void Draw(Vector2 start, Vector2 dir, float length, float width, Color color, Color coreColor, float envelope, float opacity, float seed = 0f) {
             if (envelope <= 0.001f || opacity <= 0.001f || length <= 1f) {
                 return;
@@ -70,7 +62,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
                 CEUtils.ReSetToEndShader();
             }
 
-            //起点光球:射线的「枢」
+            //起点光球
             Main.spriteBatch.UseAdditive();
             Texture2D glow = CEUtils.getExtraTex("Glow");
             float glowScale = width / 120f * envelope;
@@ -84,11 +76,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
         private static ColoredVertex[] fallbackStrip;
         private static Effect batchShader;
 
-        /// <summary>
-        /// start/end 是已投影的世界坐标;z 默认 0 只修折断
-        /// 调用方传了 Z 之后远端才起雾,Z 小于 0 的那端不衰减,接到枢上的一端 cap 传 0
-        /// 进出批次保持 Deferred/AlphaBlend
-        /// </summary>
+        /// <summary>绘制透视梯形射线,start/end 为已投影世界坐标,Z>0 起雾</summary>
         public static void DrawTapered(Vector2 start, Vector2 end, float widthStart, float widthEnd, Color color, Color coreColor, float envelope, float opacity, float seed = 0f, bool endGlow = true,
             float zStart = 0f, float zEnd = 0f, float capStart = DefaultCapStart, float capEnd = DefaultCapEnd) {
             if (envelope <= 0.001f || opacity <= 0.001f) {
@@ -113,7 +101,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             }
 
             if (endGlow) {
-                //粗端光球:光柱的「枢」在粗的那一端
+                //粗端光球
                 sb.UseAdditive();
                 Texture2D glow = CEUtils.getExtraTex("Glow");
                 bool startThick = widthStart >= widthEnd;
@@ -125,10 +113,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             }
         }
 
-        /// <summary>
-        /// 一批共用配色、不透明度和种子;返回 false 表示着色器缺失,改逐根 DrawTapered。
-        /// blend 缺省加法;传 AlphaBlend 配暗色就是垫在光束下的暗鞘(亮背景上光束不被冲成白线)
-        /// </summary>
+        /// <summary>开启共享参数的梯形射线批处理,着色器缺失返回 false</summary>
         public static bool BeginTapered(Color color, Color coreColor, float opacity, float seed = 0f, BlendState blend = null) {
             Effect shader = TaperedShader;
             if (shader == null) {
@@ -141,7 +126,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             return true;
         }
 
-        /// <summary>批次内画一根梯形射线(start / end 世界坐标,已投影;Z 与端帽语义同 <see cref="DrawTapered"/>);逐根重设梯形与纵深参数并 Apply,不切批次</summary>
         public static void TaperedQuad(Vector2 start, Vector2 end, float widthStart, float widthEnd, float envelope,
             float zStart = 0f, float zEnd = 0f, float capStart = DefaultCapStart, float capEnd = DefaultCapEnd) {
             if (batchShader == null || envelope <= 0.001f) {
@@ -155,7 +139,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             EndTaperedBatch(Main.spriteBatch);
         }
 
-        /// <summary>进入梯形着色器批次(调用方已 End):白条绑 s0 只为批次状态齐整,噪声绑 s1</summary>
         private static void BeginTaperedBatch(SpriteBatch sb, Effect shader, BlendState blend = null) {
             Texture2D strip = CEExtraAssets.white ?? CEUtils.getExtraTex("white");
             Texture2D noise = CEExtraAssets.TurbulentNoise ?? CEUtils.getExtraTex("TurbulentNoise");
@@ -171,7 +154,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
         }
 
-        /// <summary>一批共用的参数:时间 / 配色 / 不透明度 / 种子 / 雾色</summary>
         private static void ApplyShared(Effect shader, Color color, Color coreColor, float opacity, float seed) {
             shader.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly);
             shader.Parameters["uColor"]?.SetValue(color.ToVector3());
@@ -181,10 +163,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             shader.Parameters["uFogColor"]?.SetValue(VDVfx.FarFog.ToVector3());
         }
 
-        /// <summary>
-        /// 逐根:算几何、喂梯形与纵深参数、Apply、画四顶点 TriangleStrip。
-        /// 顶点纹理坐标 = (沿轴像素, 到轴线的有符号横向像素),两者都是屏幕位置的线性函数,着色器里再归一化,所以对角线两侧插值一致
-        /// </summary>
+        //顶点 UV 存像素级沿轴/横向坐标,在着色器内归一化以避免梯形对角线折断
         private static void DrawQuad(Effect shader, Vector2 start, Vector2 end, float widthStart, float widthEnd, float envelope, float zStart, float zEnd, float capStart, float capEnd) {
             Vector2 delta = end - start;
             float length = delta.Length();
@@ -199,7 +178,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             float halfE = Math.Max(widthEnd, 0.5f) * QuadWidthMult * 0.5f;
             float wS = VDDepth.W(zStart);
             float wE = VDDepth.W(zEnd);
-            //噪声瓦片数按世界长宽比铺:屏幕长 × 平均透视权重 ≈ 世界长,一格噪声约一个射线宽
             float avgWidth = Math.Max((widthStart + widthEnd) * 0.5f, 1f);
             float tile = length * (wS + wE) * 0.5f / avgWidth;
 
@@ -224,13 +202,9 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             Main.instance.GraphicsDevice.DrawUserPrimitives(PrimitiveType.TriangleStrip, quad, 0, 2);
         }
 
-        /// <summary>射线一端的深度透明度:远端按 VDDepth.Alpha 变暗(留 55% 地板);镜头前(Z &lt; 0)固定 1,光锥不随近景剪影衰减</summary>
         private static float DepthAlpha(float z) => z > 0f ? VDDepth.Alpha(z) : 1f;
 
-        /// <summary>
-        /// 退化(着色器缺失):沿轴分 BeamFallbackSegments 段的 TriangleStrip,BasicTrail 软边条贴图走原版精灵着色器加法叠两层(宽软晕 + 窄核心)。
-        /// 分段后每段的仿射误差只有总宽差的 1/16,中线不再折断;不再是 6 段阶梯折线
-        /// </summary>
+        //着色器缺失时按 BeamFallbackSegments 分段绘制双层加法条带
         private static void DrawTaperedFallback(Vector2 start, Vector2 end, float widthStart, float widthEnd, Color color, Color coreColor, float envelope, float opacity) {
             Texture2D glowBeam = CEExtraAssets.BasicTrail ?? CEUtils.getExtraTex("BasicTrail");
             SpriteBatch sb = Main.spriteBatch;

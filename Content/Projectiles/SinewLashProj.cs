@@ -66,7 +66,6 @@ namespace CalamityEntropy.Content.Projectiles
             for (int i = 0; i < 3; i++) {
                 Color impactColor = Main.rand.NextBool(3) ? Color.LightCoral : Color.Crimson;
                 float impactParticleScale = Main.rand.NextFloat(1f, 1.75f);
-                //PRT_SparkleCal bloom/color在Configure里,旧Calamity SparkleParticle两色构造
                 PRTLoader.NewParticle<PRT_SparkleCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.75f, target.height * 0.75f), Vector2.Zero, impactColor, impactParticleScale).Configure(Color.Red, 8, 0, 2.5f);
             }
 
@@ -77,7 +76,6 @@ namespace CalamityEntropy.Content.Projectiles
                 float sparkScale2 = Main.rand.NextFloat(0.95f, 1.8f);
                 Color sparkColor2 = Main.rand.NextBool(3) ? Color.Red : Color.IndianRed;
                 if (Main.rand.NextBool()) {
-                    //AltSpark Configure(bool,int)是Ports签名,不是opacity/glow/mode那套
                     PRTLoader.NewParticle<PRT_AltSpark>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f) - Projectile.velocity * 1.2f * 3, sparkVelocity2 * 1, sparkColor2, sparkScale2 * 1.4f).Configure(false, (int)(sparkLifetime2 * 1.2f));
                 }
                 else {

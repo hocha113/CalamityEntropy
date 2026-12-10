@@ -78,7 +78,6 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                     }
                     //P2转场120tick口部3向Void,Opacity 0.7,跟CruiserHead尾焰同款
                     var spawnPos = NPC.Center - Utils.ToRotationVector2(NPC.rotation) * -14f;
-                    //PRT_Void Opacity/vd spawn后赋,旧VoidParticles原值
                     var p2 = PRTLoader.NewParticle<PRT_Void>(spawnPos, Utils.ToRotationVector2(NPC.rotation) * -3f, Color.White, 1f);
                     p2.Opacity = 0.7f;
                     p2 = PRTLoader.NewParticle<PRT_Void>(spawnPos, Utils.RotatedBy(Utils.ToRotationVector2(NPC.rotation), (double)MathHelper.ToRadians(70f), default(Vector2)) * -3f, Color.White, 1f);
@@ -112,7 +111,6 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                 foreach (NPC j in Main.npc) {
                     if (j.realLife == NPC.whoAmI) {
                         j.defense = 4;
-                        // 段体的灾厄 DR=0.1 写入删除(灾厄减伤体系随脱钩退场,彩蛋本体保留)
                         if (j.ai[2] <= 8f && j.ai[2] > 4f) {
                             j.width = 26;
                             j.height = 26;
@@ -126,7 +124,6 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                     }
                 }
             }
-            // 原灾厄 Exo 巨石屏效(monolithExoShader)删除:纯灾厄视觉,天顶彩蛋本体保留
             if (NPC.ai[0] > 10f) {
                 Player player = Main.player[Main.myPlayer];
                 Vector2 mp = NPC.Center;
@@ -272,7 +269,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                             if (CEUtils.getDistance(NPC.Center, targetPlayerr.Center) < 240f) {
                                 targetPlayerr.velocity = Vector2.Zero;
                                 targetPlayerr.Center = NPC.Center + Utils.ToRotationVector2(NPC.rotation) * 120f;
-                                // 原灾厄全局屏震(逐帧置强度)改自有 ScreenShaker:仅受害者本端,复用实例逐帧刷新
+                                //受害者本端屏震,复用实例逐帧刷新
                                 if (targetPlayerr.whoAmI == Main.myPlayer && !Main.dedServ) {
                                     if (this.biteShake == null || !this.biteShake.active) {
                                         this.biteShake = new ScreenShaker.ScreenShake(Vector2.Zero, 0);

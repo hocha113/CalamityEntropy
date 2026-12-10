@@ -399,7 +399,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        //==================== 绘制 ====================
+        //绘制
 
         public override void Draw(SpriteBatch sb, in CEPortraitFrame frame) {
             DrawScene(sb, in frame);

@@ -52,11 +52,9 @@ namespace CalamityEntropy.Content.Projectiles
             for (int i = 0; i < 1; i++) {
                 Vector2 direction = new Vector2(0, 1).RotatedBy(Projectile.rotation);
                 Vector2 smokeSpeed = direction.RotatedByRandom(MathHelper.PiOver4 * 0.1f) * Main.rand.NextFloat(10f, 30f) * 0.9f;
-                //HeavySmokeCal Configure是Calamity原构造顺序,跟PRT/EParticle统一尾参不是一回事
                 PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center, smokeSpeed + Projectile.owner.ToPlayer().velocity, Color.Lerp(Color.Purple, Color.Indigo, (float)Math.Sin(Main.GlobalTimeWrappedHourly * 6f)), Main.rand.NextFloat(0.6f, 1.2f)).Configure(0.8f, 15, 0, false, 0, true);
 
                 if (Main.rand.NextBool(3)) {
-                    //HeavySmokeCal Configure是Calamity原构造顺序,跟EParticle统一尾参不是一回事
                     PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center, smokeSpeed + Projectile.owner.ToPlayer().velocity, Main.hslToRgb(0.85f, 1, 0.8f), Main.rand.NextFloat(0.4f, 0.7f)).Configure(0.8f, 10, 0.01f, true, 0.01f, true);
                 }
             }

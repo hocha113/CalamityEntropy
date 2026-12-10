@@ -8,48 +8,27 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Core
 {
-    /// <summary>
-    /// 移植减益（PortsDoT）的每类结算参数。
-    /// 语义对齐灾厄 DebuffData：LostRegen 为 lifeRegen 扣减，2 点 = 每秒 1 点伤害。
-    /// </summary>
+    /// <summary>PortsDoT 减益结算参数(LostRegen 每 2 点 = 1 点/秒)</summary>
     public class CEDoTEntry
     {
-        /// <summary>lifeRegen 扣减量（2 = 每秒 1 点伤害）</summary>
-        public int LostRegen;
-
-        /// <summary>跳字下限</summary>
-        public int MinTick = 1;
-
-        /// <summary>跳字 = LostRegen × TickMult 与 MinTick 取大</summary>
-        public float TickMult = 0.25f;
-
-        /// <summary>电系：目标横向移动中 DoT ×4</summary>
-        public bool ElectricMoving;
-
-        /// <summary>风寒：目标浸湿（wet/honeyWet/dripping 或身负水系移植减益）时 ×1.5</summary>
-        public bool WetBoost;
-
-        /// <summary>放逐之焰：lifeMax ≥ 100 万时改用 lifeMax / 500</summary>
-        public bool ScaleWithMaxLife;
+        public int LostRegen;          //lifeRegen 扣减量
+        public int MinTick = 1;        //跳字下限
+        public float TickMult = 0.25f; //跳字 = max(LostRegen * TickMult, MinTick)
+        public bool ElectricMoving;    //横向移动中 DoT ×4
+        public bool WetBoost;          //浸湿或水系减益时 ×1.5
+        public bool ScaleWithMaxLife;  //lifeMax>=100万时改用 lifeMax/500
     }
 
-    /// <summary>
-    /// 乘区按类型 FullName 字母序:EDamageOverTimeNPC,再 EGlobalNPC,再本类
-    /// EGlobalNPC 的全局放大跑在前面,盖不到这里的扣减,本类自乘 DebuffDamageMult
-    /// </summary>
+    /// <summary>FullName 晚于 EGlobalNPC,由本类自乘 DebuffDamageMult</summary>
     public class CEDoTGlobalNPC : GlobalNPC
     {
-        /// <summary>buffType → 结算参数；由 PortsDoT 各 ModBuff 在 SetStaticDefaults 注册</summary>
         public static readonly Dictionary<int, CEDoTEntry> Registry = new Dictionary<int, CEDoTEntry>();
 
         public static void Register(int buffType, CEDoTEntry entry) {
             Registry[buffType] = entry;
         }
 
-        /// <summary>
-        /// 原版带电对敌怪本无效果(NPC 没有对应字段);未装灾厄时按灾厄 DebuffData.Electrified 补上:静止 15/s,横向移动中 ×4。
-        /// 装了灾厄由它自己结算伤害与电火花,这里不重复注册,否则伤害与粒子都翻倍
-        /// </summary>
+        /// <summary>未装灾厄时补注册原版带电(静止 15/s,横向移动 ×4)</summary>
         public override void SetStaticDefaults() {
             if (!CERef.Has) {
                 Register(BuffID.Electrified, new CEDoTEntry { LostRegen = 30, ElectricMoving = true });
@@ -73,7 +52,6 @@ namespace CalamityEntropy.Core
                 if (npc.buffTime[i] <= 0 || !Registry.TryGetValue(npc.buffType[i], out var entry))
                     continue;
 
-                // 惰性求值：只在确有移植减益时取一次倍率
                 if (dotMult == 0f)
                     dotMult = npc.Entropy().DebuffDamageMult();
 

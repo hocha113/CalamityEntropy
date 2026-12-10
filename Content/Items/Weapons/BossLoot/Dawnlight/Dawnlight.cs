@@ -5,19 +5,18 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Dawnlight
 {
-    //日之女神宝藏袋掉落,没有配方;仆从是橙红色的泰拉棱镜剑
+    //日之女神宝藏袋掉落,无配方
     public class Dawnlight : ModItem
     {
-        //伤害175为策划定值;其余照原版泰拉棱镜(ItemID 5005)
+        //其余参数参原版泰拉棱镜(ItemID 5005)
         private const int BaseDamage = 250;
-        private const int UseFrames = 36;
-        private const int ReuseDelay = 2;
+        private const int UseFrames = 36;           //帧
+        private const int ReuseDelay = 2;           //帧
         private const float Knockback = 4f;
         private const int ManaCost = 10;
         private const int SellGold = 30;
-        //物品贴图尺寸(像素)
-        private const int IconWidth = 52;
-        private const int IconHeight = 52;
+        private const int IconWidth = 52;           //px
+        private const int IconHeight = 52;          //px
 
         public override void SetStaticDefaults() {
             ItemID.Sets.GamepadWholeScreenUseRange[Type] = true;

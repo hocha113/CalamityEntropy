@@ -75,7 +75,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 Projectile.velocity.Y += 0.06f;
             }
             if (Main.rand.NextBool(3)) {
-                //dedServ时NewParticle给孤儿实例不是null,后面字段赋值照常别挡
                 PRTLoader.NewParticle<PRT_MediumMistCal>(Projectile.Center, Projectile.velocity * 0.4f + CEUtils.randomPointInCircle(6), Color.LightBlue, Main.rand.NextFloat(0.8f, 1.2f)).Configure(Color.SkyBlue, 130 - Main.rand.Next(60), Main.rand.NextFloat(-0.06f, 0.06f));
             }
             Projectile.rotation += Projectile.velocity.X * 0.004f;
@@ -158,7 +157,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             if (Projectile.IsEmpowered()) {
                 CEUtils.PlaySound("LunarPlankExplode", 1, Projectile.Center);
 
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, Color.LightBlue, 0.02f).Configure(new Vector2(2f, 2f), 0, 1.36f, 32);
                 if (!Main.dedServ) {
                     for (int i = 0; i < 12; i++) {
@@ -182,7 +180,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 }
             }
             else {
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                 PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, Color.LightBlue, 0.02f).Configure(new Vector2(2f, 2f), 0, 0.85f * 0.4f, 18);
                 if (!Main.dedServ) {
                     for (int i = 0; i < 5; i++) {

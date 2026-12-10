@@ -9,10 +9,7 @@ using Terraria.Utilities;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 {
-    /// <summary>
-    /// 手持贴图的锚点换算:Pivot 是贴图像素坐标里的握点,绘制时落在 World。
-    /// FNA 的翻转只翻纹理坐标、不翻几何,所以翻转后原点与贴图内各点的相对位置都要按同一条轴镜像
-    /// </summary>
+    /// <summary>手持贴图锚点换算(Pivot 为贴图像素握点,翻转时镜像原点与局部点)</summary>
     public struct HeldSprite
     {
         public Texture2D Texture;
@@ -47,16 +44,14 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             Main.spriteBatch.Draw(tex, World - Main.screenPosition, null, color, Rotation, Origin, Scale, Effects, 0f);
         }
 
-        /// <summary>只画贴图的一块(与整图对齐);发光层局部加亮用</summary>
+        /// <summary>局部区域绘制(对齐整图锚点,供局部发光层用)</summary>
         public void DrawPart(Texture2D tex, Rectangle src, Color color) {
             float x0 = FlipH ? Texture.Width - (src.X + src.Width) : src.X;
             float y0 = FlipV ? Texture.Height - (src.Y + src.Height) : src.Y;
             Main.spriteBatch.Draw(tex, World - Main.screenPosition, src, color, Rotation, Origin - new Vector2(x0, y0), Scale, Effects, 0f);
         }
 
-        /// <summary>
-        /// 沿一条贴图轴线持握的长物(矛、杖):axisAngle 为贴图里握点→尖端方向的角度;facing 为 -1 时水平翻转,保证贴图上沿始终朝上
-        /// </summary>
+        /// <summary>沿贴图轴线持握的长物(axisAngle 为握点到尖端角,facing&lt;0 水平翻转)</summary>
         public static HeldSprite Along(Texture2D tex, Vector2 pivot, float axisAngle, Vector2 world, float aimRotation, int facing, float scale = 1f) {
             bool left = facing < 0;
             float shown = left ? MathHelper.Pi - axisAngle : axisAngle;
@@ -70,7 +65,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             };
         }
 
-        /// <summary>横放的枪械:贴图朝右,facing 为 -1 时垂直翻转</summary>
+        /// <summary>横向枪械(贴图朝右,facing&lt;0 垂直翻转)</summary>
         public static HeldSprite Gun(Texture2D tex, Vector2 pivot, Vector2 world, float rotation, int facing, float scale = 1f) {
             bool left = facing < 0;
             return new HeldSprite {
@@ -84,10 +79,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         }
     }
 
-    /// <summary>
-    /// 驱逐舰武器系列共用的绘制件。顶点带只走加法:BasicTrail 是不透明黑底的横向软带(V 方向横跨带宽),黑底在加法里不贡献。
-    /// 调用 <see cref="Ribbon"/> 前先 <see cref="BeginAdditive"/>,画完 <see cref="End"/> 回到 Deferred/AlphaBlend
-    /// </summary>
+    /// <summary>驱逐舰武器共用加法绘制件;调用前须 <see cref="BeginAdditive"/>,结束调 <see cref="End"/></summary>
     public static class VDWeaponFx
     {
         private static ColoredVertex[] strip = new ColoredVertex[64];
@@ -100,28 +92,25 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 
         public static void End() => CEUtils.ReSetToEndShader();
 
-        /// <summary>Glow 贴图按可见半径画(贴图边缘即半径);加法批次内调用</summary>
+        /// <summary>按可见半径绘 Glow(加法批次内调用)</summary>
         public static void Glow(Vector2 world, Color color, float radius) {
             Texture2D tex = GlowTex;
             Main.spriteBatch.Draw(tex, world - Main.screenPosition, null, color, 0f, tex.Size() / 2f, radius * 2f / tex.Width, SpriteEffects.None, 0f);
         }
 
-        /// <summary>Glow 贴图沿方向拉成椭圆光斑(枪口焰、尖端光);加法批次内调用</summary>
+        /// <summary>沿方向拉伸绘椭圆 Glow(加法批次内调用)</summary>
         public static void GlowStretched(Vector2 world, Color color, float rotation, float length, float width) {
             Texture2D tex = GlowTex;
             Main.spriteBatch.Draw(tex, world - Main.screenPosition, null, color, rotation, tex.Size() / 2f, new Vector2(length / tex.Width, width / tex.Height), SpriteEffects.None, 0f);
         }
 
-        /// <summary>BloomRing 等比缩放到给定环半径(贴图里环中线约在 0.38 倍边长处);加法批次内调用</summary>
+        /// <summary>按环半径等比绘 BloomRing(环中线约0.38倍边长,加法批次)</summary>
         public static void Ring(Vector2 world, Color color, float radius) {
             Texture2D tex = RingTex;
             Main.spriteBatch.Draw(tex, world - Main.screenPosition, null, color, 0f, tex.Size() / 2f, radius / (tex.Width * 0.38f), SpriteEffects.None, 0f);
         }
 
-        /// <summary>
-        /// 沿点列画一条顶点带(点列从头到尾)。width / color 按进度 0(首点)→1(末点)取值,法线取相邻两点的中心差,拐角不断开。
-        /// 必须在 <see cref="BeginAdditive"/> 开出的批次里调用
-        /// </summary>
+        /// <summary>沿点列绘加法顶点带(进度0→1取宽与色,须在 <see cref="BeginAdditive"/> 内调用)</summary>
         public static void Ribbon(IList<Vector2> points, Func<float, float> width, Func<float, Color> color, Texture2D tex = null) {
             int n = points.Count;
             if (n < 2) {
@@ -147,7 +136,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, strip, 0, n * 2 - 2);
         }
 
-        /// <summary>两点之间的锥形曳光:头亮尾淡、头宽尾细(子弹、三叉戟、虚空弹的短拖尾)</summary>
+        /// <summary>两点间锥形曳光(头宽亮尾细淡)</summary>
         public static void Streak(Vector2 head, Vector2 tail, float width, Color headColor, Color tailColor) {
             pair[0] = head;
             pair[1] = Vector2.Lerp(head, tail, 0.35f);
@@ -157,9 +146,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
 
         private static readonly Vector2[] pair = new Vector2[3];
 
-        /// <summary>
-        /// 在 a 到 b 之间生成一条锯齿电弧,两端固定,中段按正弦包络横向抖动,jitter 是最大横向偏移(像素)
-        /// </summary>
+        /// <summary>生成 a→b 锯齿电弧(中段正弦包络抖动,jitter 单位 px)</summary>
         public static void BuildArc(List<Vector2> into, Vector2 a, Vector2 b, int segments, float jitter, UnifiedRandom rand) {
             into.Clear();
             Vector2 d = b - a;
@@ -173,7 +160,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             }
         }
 
-        /// <summary>DrawArc 画出一条电弧,宽色晕加上细白热芯,调用时批次必须是加法</summary>
+        /// <summary>绘电弧(宽色晕+细白芯,须在加法批次内调用)</summary>
         public static void DrawArc(IList<Vector2> points, Color glow, Color core, float width, float opacity) {
             if (opacity <= 0.01f) {
                 return;
@@ -183,14 +170,11 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
         }
     }
 
-    /// <summary>
-    /// 等离子球(杖尖与飞出后共用):球体走 VDPlasmaOrb(AlphaBlend 真遮挡,亮背景上也读得出),
-    /// 其上加法叠锯齿电丝与偶发外跃电弧;电丝每 3 帧重抖,端点角度缓慢游走
-    /// </summary>
+    /// <summary>等离子球:主体走 VDPlasmaOrb(AlphaBlend),叠加加法电丝与外跃电弧</summary>
     public class PlasmaBall
     {
         public const int MaxFilaments = 6;
-        /// <summary>着色器里球壳的归一半径(uRadius),方块半边长 = 球半径 / 它;壳外到方块边是辉光</summary>
+        /// <summary>球壳归一半径(uRadius),壳外为辉光</summary>
         public const float OrbShellRadius = 0.6f;
         public static readonly Color Deep = new Color(22, 6, 46);
 
@@ -211,7 +195,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             seed = Main.rand.NextFloat(10f);
         }
 
-        /// <summary>每帧调一次(纯表现,只在客户端);charge 0..1 决定电丝数量与外跃电弧频率</summary>
+        /// <summary>每帧更新电丝与外跃电弧(仅客户端,charge 0-1)</summary>
         public void Update(float charge) {
             frame++;
             for (int i = 0; i < MaxFilaments; i++) {
@@ -236,9 +220,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             }
         }
 
-        /// <summary>
-        /// 画球:radius 为球壳半径(像素)。进出批次:进来时是默认 Deferred/AlphaBlend,出去时还原
-        /// </summary>
+        /// <summary>绘等离子球(radius 单位 px,进出保持 Deferred/AlphaBlend)</summary>
         public void Draw(Vector2 center, float radius, float charge, float opacity, Color main, Color core) {
             if (opacity <= 0.01f || radius < 1f) {
                 return;
@@ -271,7 +253,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             VDWeaponFx.End();
         }
 
-        /// <summary>球体:VDPlasmaOrb 着色器;缺失时退回真 alpha 暗底 Glow + 加法晕与核</summary>
+        /// <summary>VDPlasmaOrb 主体绘制(着色器缺失时回退 Glow+Ring)</summary>
         private void DrawBody(Vector2 center, float radius, float charge, float opacity, Color main, Color core) {
             Effect fx = CEEffectAssets.VDPlasmaOrb?.Value;
             Texture2D glow = VDWeaponFx.GlowTex;

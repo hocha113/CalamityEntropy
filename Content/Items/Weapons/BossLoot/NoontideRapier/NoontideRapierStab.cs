@@ -12,14 +12,14 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
 {
-    //按住期间常驻,照原版星光 927 的写法;ai[0] 8 帧刺击循环,ai[1] 刺击缩放(主人端算好再同步)
+    //按住常驻(仿原版星光927);ai[0]8帧刺击循环,ai[1]缩放(主人端同步)
     public class NoontideRapierStab : ModProjectile
     {
-        //帧、px、弧度
-        public const float SizeMult = 1.25f;            //策划,星光的 1.25 倍
-        public const float MaxSpeedScale = 2f;          //策划,攻速最多让大小翻倍
-        public const int HitCooldown = 4;               //策划,局部无敌帧
-        //以下照抄原版 927 的 AI 与绘制
+        //单位:帧,px,rad
+        public const float SizeMult = 1.25f;            //相对星光倍率
+        public const float MaxSpeedScale = 2f;          //攻速缩放上限
+        public const int HitCooldown = 4;               //局部无敌帧
+        //仿星光(927)AI与绘制参数
         public const int CycleFrames = 8;
         public const int HoldFrames = 9;
         public const float ArmJitter = 0.1f * MathHelper.Pi;
@@ -51,34 +51,18 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
         public const float EnvelopeFall = 0.5f;
         public const float CoreOpacity = 0.5f;
         public const float CoreShrink = 0.6f;
-        //以下本路自定,火花参数取自 TwinDragonsPearl
-        public const float ScaleResync = 0.02f;         //缩放变化超过它才同步
+        //刺剑本体命中不播额外特效
+        public const float ScaleResync = 0.02f;         //缩放变化超阈值才同步
         public const float StabVolume = 0.55f;
         public const float StabPitchVariance = 0.15f;
         public const int StabMaxSounds = 3;
-        public const int VfxInterval = 4;               //各端扫命中火花的间隔,与无敌帧一致
-        public const int HitSparkCount = 2;
-        public const float HitSparkSpread = 0.5f;
-        public const float HitSparkMinSpeed = 4f;
-        public const float HitSparkMaxSpeed = 11f;
-        public const float HitSparkScale = 0.05f;
-        public const int HitSparkLife = 14;
-        public const float HitFlashScale = 0.3f;
-        public const float HitFlashOpacity = 0.9f;
-        public const int HitFlashLife = 10;
-        public const float SpriteSelfLight = 0.6f;      //剑身半自发光,暗处也看得清
-        public const float EdgeOpacity = 0.6f;          //原版彩色层 0.5,金色偏淡略提
+        public const float SpriteSelfLight = 0.6f;      //剑身半自发光
+        public const float EdgeOpacity = 0.6f;          //彩色层不透明度
 
         public static readonly Color EdgeGold = new Color(255, 206, 72, 64);
         public static readonly Color EdgeOrange = new Color(255, 122, 24, 64);
         public static readonly Color CoreColor = new Color(255, 250, 222, 128);
-        public static readonly Color SparkGold = new Color(255, 220, 120);
-        public static readonly Color FlashGold = new Color(255, 170, 50);
         public static readonly Vector3 LightColor = new Vector3(0.75f, 0.55f, 0.2f);
-        public static readonly Vector2 SparkSquash = new Vector2(0.4f, 1f);
-
-        private int vfxTimer;
-        private int boltSide = 1;
 
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.PiercingStarlight;
 
@@ -145,21 +129,19 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
                 SoundEngine.PlaySound(SoundID.Item1 with { Volume = StabVolume * CEUtils.WeapSound, PitchVariance = StabPitchVariance, MaxInstances = StabMaxSounds }, Projectile.Center);
                 Projectile.soundDelay = SoundFrames;
             }
-            if (!Main.dedServ && ++vfxTimer >= VfxInterval) {
-                vfxTimer = 0;
-                HitSparks(dir);
-            }
         }
 
+        //左右各发一颗太阳火球
         private void FireBolt(Player owner, Vector2 dir) {
             Vector2 mouse = owner.mouseWorld();
             NPC target = CEUtils.FindTarget_HomingProj(Projectile, mouse, NoontideRapierBolt.SeekRadius);
-            boltSide = -boltSide;
-            float spread = boltSide * Main.rand.NextFloat(NoontideRapierBolt.SpreadMin, NoontideRapierBolt.SpreadMax);
-            Vector2 velocity = dir.RotatedBy(spread) * NoontideRapierBolt.LaunchSpeed;
             int damage = (int)(Projectile.damage * NoontideRapierBolt.DamageMult);
             float knockback = Projectile.knockBack * NoontideRapierBolt.KnockbackMult;
-            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + dir * NoontideRapierBolt.SpawnOffset, velocity, ModContent.ProjectileType<NoontideRapierBolt>(), damage, knockback, Projectile.owner, target?.whoAmI ?? -1, mouse.X, mouse.Y);
+            for (int side = -1; side <= 1; side += 2) {
+                float spread = side * Main.rand.NextFloat(NoontideRapierBolt.SpreadMin, NoontideRapierBolt.SpreadMax);
+                Vector2 velocity = dir.RotatedBy(spread) * NoontideRapierBolt.LaunchSpeed;
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + dir * NoontideRapierBolt.SpawnOffset, velocity, ModContent.ProjectileType<NoontideRapierBolt>(), damage, knockback, Projectile.owner, target?.whoAmI ?? -1, mouse.X, mouse.Y);
+            }
         }
 
         private bool StabHits(Rectangle box, Rectangle target) {
@@ -174,25 +156,6 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
                     return true;
             }
             return false;
-        }
-
-        //各端自己扫一遍,队友也看得到命中火花;判定框要加上本帧移动后的位移才与 Colliding 对齐
-        private void HitSparks(Vector2 dir) {
-            Rectangle box = Projectile.Hitbox;
-            box.Offset((int)Projectile.velocity.X, (int)Projectile.velocity.Y);
-            Vector2 start = box.Center.ToVector2();
-            float reach = BoxSize * ReachBoxes * Projectile.scale;
-            foreach (NPC npc in Main.ActiveNPCs) {
-                if (npc.friendly || npc.dontTakeDamage || !StabHits(box, npc.Hitbox))
-                    continue;
-                float along = MathHelper.Clamp(Vector2.Dot(npc.Center - start, dir), 0f, reach);
-                Vector2 at = npc.Hitbox.ClosestPointInRect(start + dir * along);
-                for (int i = 0; i < HitSparkCount; i++) {
-                    Vector2 vel = dir.RotatedByRandom(HitSparkSpread) * Main.rand.NextFloat(HitSparkMinSpeed, HitSparkMaxSpeed);
-                    PRTLoader.NewParticle<PRT_GlowSparkCal>(at, vel, SparkGold, HitSparkScale).Configure(false, HitSparkLife, SparkSquash, true);
-                }
-                PRTLoader.NewParticle<PRT_ShineParticle>(at, Vector2.Zero, FlashGold, HitFlashScale).Configure(HitFlashOpacity, true, PRTDrawModeEnum.AdditiveBlend, 0f, HitFlashLife);
-            }
         }
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => StabHits(projHitbox, targetHitbox);

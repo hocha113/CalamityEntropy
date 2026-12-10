@@ -134,11 +134,9 @@ namespace CalamityEntropy.Content.Projectiles
             Vector2 end = new Vector2(Projectile.ai[0], Projectile.ai[1]);
             if (Projectile.localAI[0] == 0) {
                 CEUtils.PlaySound("spark", 1, Projectile.Center, 1);
-                //PRT_ShineParticle FollowOwner字段spawn后赋,Configure只管Additive和lifetime
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White, 0.16f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 18);
                 PRTLoader.NewParticle<PRT_ShineParticle>(end, Vector2.Zero, Color.White, 0.16f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 18);
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White, 0.16f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 18);
-                //ShineParticle FollowOwner字段spawn后赋,Configure只管Additive和lifetime
                 PRTLoader.NewParticle<PRT_ShineParticle>(end, Vector2.Zero, Color.White, 0.16f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 18);
 
             }

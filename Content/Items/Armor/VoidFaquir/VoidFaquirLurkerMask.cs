@@ -32,7 +32,6 @@ namespace CalamityEntropy.Content.Items.Armor.VoidFaquir
         public override void UpdateArmorSet(Player player) {
             player.setBonus = VoidFaquirSet.BonusText(Mod, "helmvfl");
             player.GetArmorPenetration(DamageClass.Generic) += 20;
-            // 潜行体系退役:原潜行条(上限1.35)按容量×10%换算为大招充能速度
             player.GetModPlayer<CEChargePlayer>().ChargeRateMult += 0.135f;
             player.Entropy().VFSet = true;
             player.Entropy().VFHelmRogue = true;
@@ -40,7 +39,7 @@ namespace CalamityEntropy.Content.Items.Armor.VoidFaquir
 
         public override void UpdateEquip(Player player) {
             player.Entropy().rogueVF = true;
-            // 脱离灾厄:原盗贼伤害/暴击按「盗贼→全伤害」规则转通用
+            //脱灾:使用通用伤害与暴击
             player.GetDamage(DamageClass.Generic) += 0.25f;
             player.GetCritChance(DamageClass.Generic) += 25;
         }
@@ -50,7 +49,7 @@ namespace CalamityEntropy.Content.Items.Armor.VoidFaquir
         }
 
         public override void AddRecipes() {
-            // 2026-08-31 平衡案:暂时删去盗贼头盔的获取方式(不可合成,物品保留)
+            //暂不开放合成,保留物品
         }
     }
 }

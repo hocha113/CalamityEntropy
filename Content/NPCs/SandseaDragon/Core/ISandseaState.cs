@@ -39,10 +39,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         StormOrb = 16,
     }
 
-    /// <summary>
-    /// 拍点都是 Timer 的区间,子阶段用过线的 Combo 与 BeatMark,客户端只靠过线的事实就能重放
-    /// 运动助手各端都跑,弹幕、骰点、锁向和换子阶段只在权威端做
-    /// </summary>
+    /// <summary>沙海冥龙状态基类:移动全端执行,弹幕/随机/子阶段切换仅服务端执行并同步</summary>
     public abstract class SandseaStateBase : CEBossStateBase<SandseaStateContext>
     {
         public override int StateId => (int)StateIndex;
@@ -50,7 +47,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public override string StateName => StateIndex.ToString();
         public override int TimeoutFrames => SandseaDirector.AttackTimeoutFrames;
 
-        /// <summary>本招起手时头部想待的位置,连接段朝它游并停在那里;一阶段在沙里,二阶段起在空中</summary>
+        /// <summary>起手锚点(一阶段在沙下,二阶段起在空中)</summary>
         public virtual Vector2 AnchorFor(SandseaStateContext ctx) {
             if (ctx.Phase >= 2) {
                 return ctx.Target.Center + new Vector2(ctx.SideDir * SandseaDirector.AirAnchorOffset.X, SandseaDirector.AirAnchorOffset.Y);
@@ -59,11 +56,8 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
             return new Vector2(x, SurfaceAt(ctx, x) + SandseaDirector.CruiseDepth);
         }
 
-        /// <summary>上一帧的 Timer,拍点按越过判定,客户端收养计时跳帧也不漏拍</summary>
-        private int lastTimer = -1;
-        /// <summary>本地已经放过一次性表现的子阶段号</summary>
+        private int lastTimer = -1;  //上帧 Timer,用于跨帧区间判定
         private int cuedCombo = int.MinValue;
-        /// <summary>本地已经做过一次性运动设置的子阶段号</summary>
         private int sightCombo = int.MinValue;
 
         public override void OnEnter(SandseaStateContext ctx) {
@@ -71,7 +65,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
             lastTimer = -1;
             cuedCombo = int.MinValue;
             sightCombo = int.MinValue;
-            //客户端的换态包里已经带着本招的事实,只权威端清
+            //仅服务端清零,防覆盖客户端同步包
             if (IsServer) {
                 ctx.Combo = 0;
                 ctx.BeatMark = 0;
@@ -84,7 +78,6 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
             return next;
         }
 
-        /// <summary>状态本体,返回非 null 就换态</summary>
         protected abstract IVaultState<SandseaStateContext> Run(SandseaStateContext ctx);
 
         protected override IVaultState<SandseaStateContext> OnTimeout(SandseaStateContext ctx) {
@@ -95,16 +88,11 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
             return EndAttack(ctx);
         }
 
-        /// <summary>本帧 Timer 刚越过 beat</summary>
         protected bool At(int beat) => lastTimer < beat && Timer >= beat;
-
-        /// <summary>本帧刚越过子阶段内的第 offset 帧</summary>
         protected bool AtPhase(SandseaStateContext ctx, int offset) => At(ctx.BeatMark + offset);
-
-        /// <summary>子阶段已经过的帧数</summary>
         protected int PhaseTime(SandseaStateContext ctx) => Timer - ctx.BeatMark;
 
-        /// <summary>权威端换子阶段,BeatMark 记本帧,决策点同步</summary>
+        /// <summary>仅服务端切换子阶段并立即同步</summary>
         protected void SetPhase(SandseaStateContext ctx, int combo) {
             if (!IsServer) {
                 return;

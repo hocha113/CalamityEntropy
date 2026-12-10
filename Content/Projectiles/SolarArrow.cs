@@ -7,7 +7,6 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Projectiles
 {
-    //脱离灾厄死代码裁决:SolarArrowSpawner全仓零引用(WorshipRelic新效果直接生成SolarArrow),整类删除
     public class SolarArrow : ModProjectile
     {
         public override void SetStaticDefaults() {
@@ -39,7 +38,6 @@ namespace CalamityEntropy.Content.Projectiles
         }
         public override void AI() {
             if (spt == null) {
-                //StarTrailParticle星尘拖尾,旧EParticle StarTrail
                 spt = PRTLoader.NewParticle<PRT_StarTrailParticle>(Projectile.Center, Vector2.Zero, Color.OrangeRed, 1f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                 spt.maxLength = 18;
             }
@@ -72,7 +70,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             Projectile.ai[2] = 1;
             Projectile.netUpdate = true;
-            //DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, Color.OrangeRed, 0.02f).Configure(new Vector2(2f, 2f), 0, 0.6f * 0.4f, 18);
             CEUtils.PlaySound(Main.rand.NextBool() ? "scholarStaffImpact" : "scholarStaffImpact2", Main.rand.NextFloat(0.8f, 1.2f), Projectile.Center);
         }

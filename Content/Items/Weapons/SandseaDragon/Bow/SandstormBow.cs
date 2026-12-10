@@ -12,15 +12,15 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Bow
     /// </summary>
     public class SandstormBow : ModItem
     {
-        public const int BaseDamage = 130;              //面板,对齐 T4b 沙海龙远程档
+        public const int BaseDamage = 130;              //面板伤害
         public const int UseFrames = 40;                //使用间隔,帧
         public const float BaseKnockback = 3f;
         public const float ShootSpeed = 20f;            //弓自身弹速,像素每帧,弹药弹速另加
-        public const int SellGold = 8;                  //售价,金币,策划原文
-        public const int ArrowsPerShot = 2;             //每次射出的箭数,策划原文
+        public const int SellGold = 8;                  //售价(金币)
+        public const int ArrowsPerShot = 2;             //单次射箭数
         public const float ArrowPairOffset = 5f;        //普通箭离瞄准轴的距离,像素
         public const float GiantPairOffset = 8f;        //巨箭离瞄准轴的距离,像素
-        public const float GiantDamageRatio = 1.5f;     //巨箭伤害倍率,策划 150%
+        public const float GiantDamageRatio = 1.5f;     //巨箭伤害倍率
         public const float GiantSpeedRatio = 0.7f;      //巨箭初速相对普通箭的倍率
         private const int SpriteWidth = 48;             //物品图宽高,像素
         private const int SpriteHeight = 76;

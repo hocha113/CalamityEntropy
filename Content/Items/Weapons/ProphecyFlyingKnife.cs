@@ -204,11 +204,9 @@ namespace CalamityEntropy.Content.Items.Weapons
                         Projectile.velocity = Projectile.rotation.ToRotationVector2() * 40;
                         Projectile.MaxUpdates *= 2;
                     }
-                    //dedServ时NewParticle给孤儿实例不是null,后面字段赋值照常别挡
                     PRTLoader.NewParticle<PRT_RuneParticle>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(-0.34f, 0.34f), Color.Aqua, 0.5f).Configure(0.5f, true, PRTDrawModeEnum.AlphaBlend, 0);
                     if (!Main.dedServ) {
                         if (trail == null) {
-                            //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                             trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, Color.Aqua * 0.6f, Projectile.scale * 0.6f * (Projectile.IsEmpowered() ? 2 : 1));
                             trail.maxLength = 16;
                             trail.Configure(1, true, PRTDrawModeEnum.AdditiveBlend);
@@ -256,7 +254,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             CEUtils.PlaySound("VividClarityBeamAppear", Main.rand.NextFloat(1f, 1.3f), target.Center, volume: 0.5f);
 
             for (int i = 0; i < 5; i++)
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(target.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(0.6f, 1) * 8, Main.rand.NextBool() ? Color.Aqua : Color.SkyBlue, 0.04f * Main.rand.NextFloat(0.65f, 1f)).Configure(false, 11, new Vector2(2.4f, 0.6f), true);
         }
     }

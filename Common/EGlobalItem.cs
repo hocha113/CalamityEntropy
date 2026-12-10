@@ -152,8 +152,6 @@ namespace CalamityEntropy.Common
             NewName = origName;
             return false;
         }
-        // 盗贼饰品标记体系（RogueAccs / EquipedAnyRogueAcc）已随潜行系统整体退役，
-        // 自有 7 件盗贼饰品（护符与怀表同链两级）的新效果已按 rogue-weapons.md 实装
         public override void UpdateAccessory(Item item, Player player, bool hideVisual) {
             if (item.wingSlot != -1) {
                 player.Entropy().wing = item;
@@ -414,7 +412,7 @@ namespace CalamityEntropy.Common
             if (ModLoader.HasMod("MoreBoulders") && type == 540) {
                 return Mod.GetLocalization("AmmoBoulders").Value;
             }
-            // 原灾厄星耀煤灰弹药组（3728）按 material-map/misc-map 定稿改指自有星辉鳞尘，文案键复用
+            //星辉鳞尘弹药组(复用 AmmoStarblightSoot 文案键)
             if (type == ModContent.ItemType<StarlitScaleDust>()) {
                 return Mod.GetLocalization("AmmoStarblightSoot").Value;
             }
@@ -504,9 +502,6 @@ DeckEnd:
                     }
                 }
             }
-            // 虚渺套装的套装奖励文案原来在这里按 VFHelm* 旗标逐条注入。现在五顶头盔都写了 player.setBonus,
-            // 而原版本来就会把 setBonus 连同"套装奖励:"前缀加进穿戴中护甲的提示里(Main.cs 的 Lang.tip[48]),
-            // 两条通道同时开着会把同一段文案打印两遍,所以这里整段撤掉,只留 setBonus 一个出口
             if (armorPrefix != null) {
                 tooltips.Add(armorPrefix.getDescTooltipLine());
             }
@@ -515,7 +510,6 @@ DeckEnd:
                 tl.OverrideColor = new Microsoft.Xna.Framework.Color(Main.DiscoR, Main.DiscoG, Main.DiscoB);
                 tooltips.Add(tl);
             }
-            // 灾厄家族软集成（灾厄重制弱引用 tooltip 注入）已随脱钩整体移除
         }
 
         public override GlobalItem Clone(Item from, Item to) {
@@ -533,7 +527,6 @@ DeckEnd:
         }
 
         public override bool CanUseItem(Item item, Player player) {
-            // 潜行系统退役：原「换装清空灾厄潜行值」拦截已移除（ServerConfig.ClearStealthWhenChangeEquipSet 已一并删除）
             if (player.GetModPlayer<AtbmPlayer>().Active && item.ModItem is not AzafureTBMTerminal)
                 return false;
             if ((CalamityEntropy.EntropyMode && player.Entropy().HitTCounter > 0) && item.healLife > 0) {
@@ -545,7 +538,6 @@ DeckEnd:
             return base.CanUseItem(item, player);
         }
         public override bool Shoot(Item item, Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            // 影约/疾风腕刃/崇拜圣物的旧潜行接线已整体退役，新效果由饰品文件自含实现
             if (type == ModContent.ProjectileType<RockBulletShot>()) {
                 if (Main.rand.NextBool(6)) {
                     CEUtils.PlaySound("gunshot_small" + Main.rand.Next(1, 4).ToString(), 1, position);
@@ -616,8 +608,6 @@ DeckEnd:
         }
 
         public override void OnHitNPC(Item item, Player player, NPC target, NPC.HitInfo hit, int damageDone) {
-            // 2026-08-31 平衡案:瘟疫内燃机重做,原真近战效果退役(新效果统一挂 EModPlayer.OnHitNPC)
-            // 原对灾厄「星流brand」的 WeaponBoost 强化（追加星辰弹幕）已随灾厄脱钩移除
         }
 
         public override bool PreDrawTooltipLine(Item item, DrawableTooltipLine line, ref int yOffset) {
@@ -881,7 +871,7 @@ DeckEnd:
                     }
                     return false;
                 }
-                //本模组稀有度的名字统一在这里多态自绘;物品级 tooltipStyle 分支在前,稀有度在后
+                //稀有度名称多态自绘(位于物品级 tooltipStyle 之后)
                 if (CERarityNameEffects.TryDrawItemName(item, line)) {
                     return false;
                 }
@@ -1071,7 +1061,6 @@ DeckEnd:
             if (item.type == 3203 || item.type == 3204 || item.type == 3983 || item.type == 3982) {
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<ObscureCard>(), 5));
             }
-            // 灾厄宝袋掉落注入已整体拆除，按 bookmark-rehang.md 重挂（见本方法末尾重挂段）
             if (item.type == ItemID.QueenSlimeBossBag) {
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<Crystedge>(), 3));
             }
@@ -1094,12 +1083,10 @@ DeckEnd:
             if (item.Is<NihilityTwinBag>()) {
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookMarkGemini>()));
             }
-            // 灾厄家族联动模组（猎杀灾厄 / 星辉灾变）宝袋软集成已随脱钩整体移除
             if (item.type == ItemID.FairyQueenBossBag) {
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookMarkLibra>()));
             }
             if (item.type == ItemID.MoonLordBossBag) {
-                // 原 3/5 与 2/5 概率，CommonDrop 分子写法保持不化简
                 itemLoot.Add(new CommonDrop(ModContent.ItemType<BookMarkLunar>(), 5, 1, 1, 3));
                 itemLoot.Add(new CommonDrop(ModContent.ItemType<MoonlightCore>(), 5, 1, 1, 2));
             }
@@ -1145,19 +1132,14 @@ DeckEnd:
             if (item.type == ItemID.OasisCrate || item.type == ItemID.OasisCrateHard) {
                 itemLoot.Add(new CommonDrop(ModContent.ItemType<InspirationCard>(), 10, 1, 1, 3));
             }
-            // —— 以下为脱离灾厄重挂（bookmark-rehang.md：原灾厄宝袋掉落改挂原版宝袋 / 自有 Boss 袋）——
+            //无灾厄时的替代袋装掉落
             if (!CERef.Has && item.Is<ApsychosBag>()) {
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookMarkTaurus>(), 2));
             }
             if (item.Is<NihilityTwinBag>()) {
-                // 原灾厄神明使徒段位掉落集中重挂（书签 100%，武器/饰品 1/4，bookmark-rehang §四）
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<HellBohea>(), 4));
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<BottleDarkMatter>(), 4));
-                // 2026-08-31 平衡案:风暴之心改为合成(3星旋碎片+3夜明锭),袋装来源退役
             }
-            // 2026-08-31 平衡案:仙萤流光改为虚空井合成,巡游者袋来源退役
-            // —— 增补段（bookmark-rehang / misc-map §五 · 表外补充裁定的原无映射条目）——
-            // 2026-08-31 平衡案:苏西腕带改为海龟25%掉落,石巨人袋来源退役
             if (!CERef.Has && item.type == ItemID.MoonLordBossBag) {
                 itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<LavaPancake>(), 10));
             }

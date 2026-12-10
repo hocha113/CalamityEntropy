@@ -1,10 +1,7 @@
 ﻿using CalamityEntropy.Assets.Register;
-using CalamityEntropy.Content.Particles.CalamityPorts;
-using CalamityEntropy.Core.Graphics;
-using InnoVault.PRT;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
@@ -13,19 +10,17 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
 {
+    /// <summary>魂之挽歌,三段循环(两段挥砍放追踪灵魂,三段掷剑追斩)</summary>
     public class ElegyOfSouls : ModItem
     {
-        public const int TriggerHits = 3;
-        public const int TriggerWindow = 60;           //帧
-        public const float DomainDamageMult = 0.2f;
-        public const int DomainHitCooldown = 10;       //每秒 6 跳
-        public const float DomainRadius = 576f;        //36 格
-        public const int DomainLinger = 180;           //最后一次命中后维持的帧数
-        public const int DomainFade = 30;
-        public const float DomainSlow = 0.2f;
-        public const int DomainLifeRegen = 4;          //lifeRegen 2 点合 1 生命/秒
-        private const int BaseDamage = 235;
-        private const int UseFrames = 20;
+        public const int BaseDamage = 130;
+        public const int UseFrames = 24;
+        public const float SoulMult = 0.75f;
+        public const int SwingSouls = 3;
+        public const float SoulSpread = 0.35f;
+        public const float SoulLaunchSpeed = 12f;
+        public const float ThrowMinDistance = 160f;
+        public const float ThrowMaxDistance = 1000f;
         private const float BaseKnockback = 6f;
         private const int SpriteWidth = 96;
         private const int SpriteHeight = 92;
@@ -39,25 +34,34 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
             Item.DamageType = DamageClass.Melee;
             Item.useTime = UseFrames;
             Item.useAnimation = UseFrames;
-            Item.useStyle = ItemUseStyleID.Swing;
+            Item.useStyle = ItemUseStyleID.Shoot;
             Item.knockBack = BaseKnockback;
+            Item.noMelee = true;
+            Item.noUseGraphic = true;
             Item.autoReuse = true;
-            Item.UseSound = SoundID.Item1;
-            Item.shoot = ModContent.ProjectileType<ElegyOfSoulsSlash>();
-            Item.shootSpeed = 1f;
-            Item.shootsEveryUse = true;
+            Item.UseSound = null;
+            Item.shoot = ModContent.ProjectileType<ElegyOfSoulsHeld>();
+            Item.shootSpeed = 12f;
             Item.rare = ItemRarityID.Cyan;
             Item.value = Item.sellPrice(gold: SellGold);
         }
 
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            Projectile.NewProjectile(source, player.MountedCenter, new Vector2(player.direction, 0f), type, damage, knockback, player.whoAmI,
-                player.direction * player.gravDir, player.itemAnimationMax, player.GetAdjustedItemScale(Item));
-            return false;
-        }
+        public override bool MeleePrefix() => true;
 
-        public override void OnHitNPC(Player player, NPC target, NPC.HitInfo hit, int damageDone) {
-            player.GetModPlayer<ElegyOfSoulsPlayer>().RegisterSwordHit(Item);
+        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[ModContent.ProjectileType<ElegyOfSoulsThrown>()] < 1;
+
+        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
+            int step = player.GetModPlayer<ElegyOfSoulsPlayer>().NextStep();
+            if (step < 2) {
+                Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, step == 0 ? -1f : 1f);
+                return false;
+            }
+            float distance = MathHelper.Clamp(Main.MouseWorld.Distance(player.Center), ThrowMinDistance, ThrowMaxDistance);
+            Vector2 dir = velocity.SafeNormalize(Vector2.UnitX);
+            Projectile.NewProjectile(source, player.Center, dir * ElegyOfSoulsThrown.OutSpeed, ModContent.ProjectileType<ElegyOfSoulsThrown>(), damage, knockback,
+                player.whoAmI, 0f, 0f, distance);
+            CEUtils.PlaySound("sf_use", 0.6f, player.Center, volume: 0.8f * CEUtils.WeapSound);
+            return false;
         }
 
         public override void AddRecipes() {
@@ -68,285 +72,174 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         }
     }
 
+    /// <summary>三段计数(0/1挥砍,2掷剑)</summary>
     public class ElegyOfSoulsPlayer : ModPlayer
     {
-        private const int RegenRefresh = 2;            //ResetEffects 先减一
+        private int step;
 
-        private int regenTimer;
-        private readonly uint[] hitTicks = new uint[ElegyOfSouls.TriggerHits];   //新到旧
-        private int hitCount;
-
-        public void RefreshRegen() => regenTimer = RegenRefresh;
-
-        public void RegisterSwordHit(Item item) {
-            if (Player.whoAmI != Main.myPlayer || item.ModItem is not ElegyOfSouls)
-                return;
-            int panel = Player.GetWeaponDamage(item);
-            ElegyOfSoulsDomain domain = FindDomain();
-            if (domain != null) {
-                domain.Refresh(panel);
-                return;
-            }
-            uint now = Main.GameUpdateCount;
-            for (int i = hitTicks.Length - 1; i > 0; i--)
-                hitTicks[i] = hitTicks[i - 1];
-            hitTicks[0] = now;
-            if (hitCount < hitTicks.Length)
-                hitCount++;
-            if (hitCount < hitTicks.Length || now - hitTicks[^1] > ElegyOfSouls.TriggerWindow)
-                return;
-            hitCount = 0;
-            Projectile.NewProjectile(Player.GetSource_ItemUse(item), Player.Center, Vector2.Zero, ModContent.ProjectileType<ElegyOfSoulsDomain>(),
-                (int)(panel * ElegyOfSouls.DomainDamageMult), 0f, Player.whoAmI);
-        }
-
-        private ElegyOfSoulsDomain FindDomain() {
-            int type = ModContent.ProjectileType<ElegyOfSoulsDomain>();
-            foreach (Projectile proj in Main.ActiveProjectiles) {
-                if (proj.type == type && proj.owner == Player.whoAmI && proj.ModProjectile is ElegyOfSoulsDomain domain)
-                    return domain;
-            }
-            return null;
-        }
-
-        public override void ResetEffects() {
-            if (regenTimer > 0)
-                regenTimer--;
-        }
-
-        public override void UpdateLifeRegen() {
-            if (regenTimer > 0)
-                Player.lifeRegen += ElegyOfSouls.DomainLifeRegen;
+        public int NextStep() {
+            int s = step;
+            step = (step + 1) % 3;
+            return s;
         }
     }
 
-    public class ElegyOfSoulsSlash : ModProjectile
+    /// <summary>魂之挽歌挥砍,ai[0]挥向±1,时长吃近战攻速</summary>
+    public class ElegyOfSoulsHeld : ModProjectile
     {
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.NightsEdge;
+        public override string Texture => "CalamityEntropy/Content/Items/Weapons/Aftermath/ElegyOfSouls/ElegyOfSouls";
 
-        private const int SheetFrames = 4;             //末帧是高光
-        private const float SlashScale = 1.3f;         //剑图 96×92,比永夜刃长
-        private const float ScaleGrowth = 0.2f;        //到 BackConeTo 照原版 972
-        private const float ConeLength = 94f;
-        private const float ConeHalfAngle = MathHelper.PiOver4;
-        private const float ConeLead = MathHelper.TwoPi / 25f;
-        private const float BackConeFrom = 0.3f;
-        private const float BackConeTo = 0.5f;
-        private const float CutReach = 60f;
-        private const float OwnerHitCheckDistance = 300f;
-        private const float DrawScale = 1.1f;
-        private const float InnerScale = 0.975f;
-        private const float MistScale = 0.8f;
-        private const float PeakAt = 0.6f;
-        private const float ShineLead = 0.01f;
-        private const float SparkleInset = 4f;
-        private const float BodyAlpha = 0.75f;
-        private const float MistAlpha = 0.3f;
-        private const float EdgeAlpha = 0.7f;
-        private const float ShineAlpha = 0.5f;
-        private const float SparkleScale = 0.1f;       //StarTexture_White 边长 326
-        private const float SparkleGlowScale = 0.16f;
-        private const float DustRadius = 84f;
-        private const float DustSpread = 0.7f;
-        private const int DustOdds = 3;
-        private const float DustScale = 1.1f;
-        private const float DustDrift = 1.5f;
-        private const float DustInherit = 0.2f;
-        private const int HitSparks = 6;
-        private const float SparkSpread = 0.4f;
-        private const float SparkSpeedMin = 3f;
-        private const float SparkSpeedMax = 9f;
-        private const float SparkScale = 0.035f;
-        private const int SparkLife = 12;
-        private static readonly Vector2 SparkSquash = new(0.7f, 1f);
-        private static readonly Color BodyColor = new(118, 132, 168);
-        private static readonly Color MistColor = new(150, 190, 255);
-        private static readonly Color EdgeColor = new(214, 232, 255);
-        private static readonly Color ShineColor = new(255, 255, 255, 0);
-        private static readonly Color SparkleTint = new(150, 200, 255, 0);
-        private static readonly Color SparkColor = new(220, 236, 255);
+        private const float SwingArc = 4f;
+        private const float BladeLength = 130f;
+        private const int HitWidth = 64;
+        private const float SoulAt = 0.2f;
+        private static readonly Color SmearDark = new(52, 64, 104);
+        private static readonly Color SmearLight = new(222, 236, 255);
 
-        private float Dir => Projectile.ai[0];                       //朝向乘重力方向
-        private float Duration => Math.Max(Projectile.ai[1], 1f);    //挥剑帧数
-        private float Progress => Projectile.localAI[0] / Duration;
-        private readonly bool[] fxShown = new bool[Main.maxNPCs];
+        private float counter;
+        private bool init = true;
+        private bool soulsShot;
+        private bool hitSounded;
 
         public override void SetDefaults() {
-            Projectile.width = 16;
-            Projectile.height = 16;
-            Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Melee;
+            Projectile.width = 1;
+            Projectile.height = 1;
+            Projectile.friendly = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
-            Projectile.ignoreWater = true;
-            Projectile.ownerHitCheck = true;
-            Projectile.ownerHitCheckDistance = OwnerHitCheckDistance;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
+            Projectile.timeLeft = 100000;
+            Projectile.extraUpdates = 3;
+            Projectile.ownerHitCheck = true;
         }
 
         public override bool ShouldUpdatePosition() => false;
 
         public override void AI() {
-            Projectile.localAI[0]++;
-            Player owner = Main.player[Projectile.owner];
-            float t = Progress;
-            Projectile.rotation = MathHelper.Pi * Dir * t + Projectile.velocity.ToRotation() + Dir * MathHelper.Pi + owner.fullRotation;
-            Projectile.Center = owner.RotatedRelativePoint(owner.MountedCenter) - Projectile.velocity;
-            Projectile.scale = (1f + t * ScaleGrowth) * Projectile.ai[2] * SlashScale;
-            if (!Main.dedServ && Main.rand.NextBool(DustOdds))
-                Mist(owner);
-            if (Projectile.owner != Main.myPlayer)
-                RemoteHitFx();
-            if (Projectile.localAI[0] >= Duration)
+            Player owner = Projectile.GetOwner();
+            if (!owner.active || owner.dead) {
                 Projectile.Kill();
+                return;
+            }
+            float total = owner.itemTimeMax * Projectile.MaxUpdates;
+            float progress = counter / total;
+            counter++;
+            if (init) {
+                init = false;
+                float meleeScale = owner.HeldItem.scale;
+                owner.ApplyMeleeScale(ref meleeScale);
+                Projectile.scale *= meleeScale;
+                CEUtils.PlaySound("sf_use", 1f + Projectile.ai[0] * 0.12f, Projectile.Center, volume: 0.6f * CEUtils.WeapSound);
+            }
+            Projectile.timeLeft = 3;
+            float side = Projectile.velocity.X > 0f ? -1f : 1f;
+            Projectile.rotation = Projectile.velocity.ToRotation() + (SwingArc * -0.5f + SwingArc * CEUtils.GetRepeatedCosFromZeroToOne(progress, 3)) * Projectile.ai[0] * side;
+            Projectile.Center = owner.MountedCenter;
+            if (progress > SoulAt && !soulsShot) {
+                soulsShot = true;
+                if (Main.myPlayer == Projectile.owner) {
+                    Vector2 aim = Projectile.velocity.SafeNormalize(Vector2.UnitX);
+                    int damage = (int)(Projectile.damage * ElegyOfSouls.SoulMult);
+                    for (int i = 0; i < ElegyOfSouls.SwingSouls; i++) {
+                        float spread = (i - (ElegyOfSouls.SwingSouls - 1) * 0.5f) * ElegyOfSouls.SoulSpread;
+                        Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, aim.RotatedBy(spread) * ElegyOfSouls.SoulLaunchSpeed,
+                            ModContent.ProjectileType<ElegyOfSoulsSoul>(), damage, Projectile.knockBack * 0.3f, Projectile.owner);
+                    }
+                }
+            }
+            owner.direction = Projectile.velocity.X > 0f ? 1 : -1;
+            owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation - MathHelper.PiOver2);
+            owner.heldProj = Projectile.whoAmI;
+            owner.itemTime = 2;
+            owner.itemAnimation = 2;
+            if (counter > total) {
+                owner.itemTime = 1;
+                owner.itemAnimation = 1;
+                Projectile.Kill();
+            }
         }
 
-        private void Mist(Player owner) {
-            float f = Projectile.rotation + Main.rand.NextFloatDirection() * MathHelper.PiOver2 * DustSpread;
-            Vector2 vel = (f + Dir * MathHelper.PiOver2).ToRotationVector2() * DustDrift + owner.velocity * DustInherit;
-            Dust dust = Dust.NewDustPerfect(Projectile.Center + f.ToRotationVector2() * DustRadius * Projectile.scale, DustID.DungeonSpirit, vel, 0, default, DustScale);
-            dust.noGravity = true;
-        }
-
-        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
-            float length = ConeLength * Projectile.scale;
-            float cone = Projectile.rotation + ConeLead * Dir;
-            if (targetHitbox.IntersectsConeSlowMoreAccurate(Projectile.Center, length, cone, ConeHalfAngle))
-                return true;
-            float back = Utils.Remap(Projectile.localAI[0], Duration * BackConeFrom, Duration * BackConeTo, 1f, 0f);
-            return back > 0f && targetHitbox.IntersectsConeSlowMoreAccurate(Projectile.Center, length, cone - MathHelper.PiOver4 * Dir * back, ConeHalfAngle);
-        }
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+            => CEUtils.LineThroughRect(Projectile.Center, Projectile.Center + Projectile.rotation.ToRotationVector2() * BladeLength * Projectile.scale, targetHitbox, HitWidth);
 
         public override void CutTiles() {
-            float reach = CutReach * Projectile.scale;
-            Vector2 from = Projectile.Center + (Projectile.rotation - MathHelper.PiOver4).ToRotationVector2() * reach;
-            Vector2 to = Projectile.Center + (Projectile.rotation + MathHelper.PiOver4).ToRotationVector2() * reach;
-            Utils.PlotTileLine(from, to, reach, DelegateMethods.CutTiles);
+            Utils.PlotTileLine(Projectile.Center, Projectile.Center + Projectile.rotation.ToRotationVector2() * BladeLength * Projectile.scale, HitWidth, DelegateMethods.CutTiles);
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            Player owner = Main.player[Projectile.owner];
-            owner.GetModPlayer<ElegyOfSoulsPlayer>().RegisterSwordHit(owner.HeldItem);
-            HitFx(target);
-        }
-
-        private void RemoteHitFx() {
-            if (Main.dedServ)
-                return;
-            foreach (NPC npc in Main.ActiveNPCs) {
-                if (fxShown[npc.whoAmI] || !npc.CanBeChasedBy() || Colliding(Projectile.Hitbox, npc.Hitbox) != true)
-                    continue;
-                fxShown[npc.whoAmI] = true;
-                HitFx(npc);
+            if (!hitSounded) {
+                hitSounded = true;
+                CEUtils.PlaySound("sf_hit", 1f, Projectile.Center, volume: CEUtils.WeapSound);
             }
-        }
-
-        private void HitFx(NPC target) {
-            if (Main.dedServ)
-                return;
-            Vector2 sweep = (Projectile.rotation + Dir * MathHelper.PiOver2).ToRotationVector2();
-            for (int i = 0; i < HitSparks; i++) {
-                Vector2 vel = sweep.RotatedByRandom(SparkSpread) * Main.rand.NextFloat(SparkSpeedMin, SparkSpeedMax);
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(target.Center, vel, SparkColor, SparkScale).Configure(false, SparkLife, SparkSquash);
-            }
+            ExcaliburHitFx.Spawn(target.Center, new Color(0.85f, 0.9f, 1f, 0.5f), Color.White, DustID.SilverFlame);
         }
 
         public override bool PreDraw(ref Color lightColor) {
-            Texture2D tex = TextureAssets.Projectile[Type].Value;
-            Rectangle body = tex.Frame(1, SheetFrames);
-            Rectangle shine = tex.Frame(1, SheetFrames, 0, SheetFrames - 1);
-            Vector2 origin = body.Size() * 0.5f;
-            Vector2 pos = Projectile.Center - Main.screenPosition;
-            float t = Progress;
-            float fade = Utils.Remap(t, 0f, PeakAt, 0f, 1f) * Utils.Remap(t, PeakAt, 1f, 1f, 0f);
-            float scale = Projectile.scale * DrawScale;
-            SpriteEffects flip = Dir >= 0f ? SpriteEffects.None : SpriteEffects.FlipVertically;
-            Main.EntitySpriteDraw(tex, pos, body, BodyColor * (fade * BodyAlpha), Projectile.rotation - Dir * MathHelper.PiOver4 * (1f - t), origin, scale * InnerScale, flip);
-            Main.EntitySpriteDraw(tex, pos, body, MistColor * (fade * MistAlpha), Projectile.rotation, origin, scale * MistScale, flip);
-            Main.EntitySpriteDraw(tex, pos, body, EdgeColor * (fade * EdgeAlpha), Projectile.rotation, origin, scale * InnerScale, flip);
-            Main.EntitySpriteDraw(tex, pos, shine, ShineColor * (fade * ShineAlpha), Projectile.rotation + Dir * ShineLead, origin, scale, flip);
-            float tipRot = Projectile.rotation + Utils.Remap(t, 0f, 1f, 0f, MathHelper.PiOver2) * Dir;
-            DrawSparkle(pos + tipRot.ToRotationVector2() * (tex.Width * 0.5f - SparkleInset) * scale, fade);
-            return false;
-        }
+            Player owner = Projectile.GetOwner();
+            Texture2D tex = Projectile.GetTexture();
+            int dir = (int)Projectile.ai[0] * (Projectile.velocity.X > 0f ? -1 : 1);
+            Vector2 origin = dir > 0 ? new Vector2(0f, tex.Height) : new Vector2(tex.Width, tex.Height);
+            SpriteEffects effect = dir > 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            float rot = dir > 0 ? Projectile.rotation + MathHelper.PiOver4 : Projectile.rotation + MathHelper.Pi * 0.75f;
+            Vector2 pos = Projectile.Center + owner.gfxOffY * Vector2.UnitY - Main.screenPosition;
+            Main.EntitySpriteDraw(tex, pos, null, Color.Lerp(lightColor, Color.White, 0.3f), rot, origin, Projectile.scale, effect);
 
-        private static void DrawSparkle(Vector2 pos, float fade) {
-            Texture2D star = CEExtraAssets.StarTexture;
-            Vector2 origin = star.Size() * 0.5f;
-            Main.EntitySpriteDraw(star, pos, null, SparkleTint * fade, 0f, origin, SparkleGlowScale, SpriteEffects.None);
-            Main.EntitySpriteDraw(star, pos, null, ShineColor * fade, 0f, origin, SparkleScale, SpriteEffects.None);
+            float total = owner.itemTimeMax * Projectile.MaxUpdates;
+            float k = counter / total;
+            float smear = MathF.Cos(CEUtils.GetRepeatedCosFromZeroToOne(k, 3) * MathHelper.Pi - MathHelper.PiOver2);
+            Texture2D bs = CEExtraAssets.SemiCircularSmear;
+            Main.spriteBatch.UseBlendState(BlendState.Additive);
+            Main.spriteBatch.Draw(bs, pos, null, Color.Lerp(SmearDark, SmearLight, k) * smear, Projectile.rotation + MathHelper.ToRadians(32) * -dir, bs.Size() / 2f,
+                Projectile.scale * 1.9f, SpriteEffects.None, 0);
+            Main.spriteBatch.Draw(bs, pos, null, Color.Lerp(SmearLight, SmearDark, k) * smear, Projectile.rotation + MathHelper.ToRadians(32) * -dir, bs.Size() / 2f,
+                Projectile.scale * 1.7f, SpriteEffects.None, 0);
+            GodDraw.End();
+            return false;
         }
     }
 
-    public class ElegyOfSoulsDomain : ModProjectile
+    /// <summary>掷出剑刃,ai[0]0飞出/1追斩/2飞回,ai[1]已斩次数,ai[2]飞出距离</summary>
+    //localAI[0]已飞路程,localAI[1]追斩帧数,主人端定态同步
+    public class ElegyOfSoulsThrown : ModProjectile
     {
-        public override string Texture => "Terraria/Images/NPC_" + NPCID.DungeonSpirit;
+        public override string Texture => "CalamityEntropy/Content/Items/Weapons/Aftermath/ElegyOfSouls/ElegyOfSouls";
 
-        private const int GhostFrames = 3;             //NPC_288 竖排 3 帧
-        private const int GhostCount = 7;
-        private const float GhostOrbitMin = 0.45f;     //占领域半径
-        private const float GhostOrbitStep = 0.06f;
-        private const float GhostSpeedBase = 0.011f;   //弧度/帧
-        private const float GhostSpeedStep = 0.003f;
-        private const int GhostSpeedVariants = 3;
-        private const float GhostBob = 12f;
-        private const float GhostBobSpeed = 0.05f;
-        private const float GhostPhaseStep = 1.7f;
-        private const int GhostFrameTicks = 6;
-        private const float GhostAlpha = 0.42f;
-        private const float GhostGlowAlpha = 0.25f;
-        private const float GhostScale = 1.1f;
-        private const float GhostGlowScale = 1.15f;
-        private const float FlickerDepth = 0.15f;
-        private const float FlickerSpeed = 0.13f;
-        private const float RingAlpha = 0.22f;
-        private const int FadeInFrames = 24;
-        private const int SyncInterval = 15;           //刷新后最快隔多久同步
-        private const int SlowRefresh = 1;             //NPC 先于弹幕更新,续 1 帧正好
-        private const int DrainEvery = 8;
-        private const int DrainMaxTargets = 8;
-        private const float DrainSpeed = 3f;
-        private const float DrainScale = 1.2f;
-        private const float SpawnPitch = 1f;
-        private const float SpawnVolume = 0.8f;
-        private const float FadePitch = 1.2f;
-        private const float FadeVolume = 0.5f;
-        private const int SoundInstances = 2;
-        private static readonly Color GhostColor = new(170, 210, 255);
-        private static readonly Color GhostGlow = new(120, 170, 255, 0);
-        private static readonly Color RingColor = new(140, 190, 255);
+        public const float OutSpeed = 30f;
+        public const float SeekRange = 25f * 16f;
+        public const float StrikeSpeed = 34f;
+        public const float StrikeTurn = 0.25f;
+        public const float ReturnSpeed = 36f;
+        public const float CatchDistance = 50f;
+        public const int Strikes = 5;
+        public const int StrikeTimeout = 180;
+        public const int SoulsPerStrike = 2;
+        public const float SoulHeight = 30f * 16f;
+        public const float SoulSideOffset = 60f;
+        private const float Spin = 0.55f;
+        private const int SyncInterval = 10;
+        private const int TrailLength = 10;
 
-        private float SinceHit { get => Projectile.ai[0]; set => Projectile.ai[0] = value; }    //距上次剑命中的帧数
-        private float Age { get => Projectile.localAI[0]; set => Projectile.localAI[0] = value; }
-        private bool Active => SinceHit < ElegyOfSouls.DomainLinger;
+        private int State => (int)Projectile.ai[0];
 
-        private bool syncPending;
-        private int sinceSync;
-        private readonly Dictionary<int, float> lastHitAge = new();   //按 realLife 合并,蠕虫整条共用冷却
-
-        public void Refresh(int panelDamage) {
-            SinceHit = 0f;
-            Projectile.damage = (int)(panelDamage * ElegyOfSouls.DomainDamageMult);
-            syncPending = true;
+        public override void SetStaticDefaults() {
+            ProjectileID.Sets.TrailCacheLength[Type] = TrailLength;
+            ProjectileID.Sets.TrailingMode[Type] = 2;
         }
 
         public override void SetDefaults() {
-            Projectile.width = 32;
-            Projectile.height = 32;
+            Projectile.width = 60;
+            Projectile.height = 60;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Melee;
             Projectile.penetrate = -1;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 10;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
-            Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = ElegyOfSouls.DomainHitCooldown;
-            Projectile.timeLeft = 2;
-            Projectile.hide = true;
-            Projectile.netImportant = true;
+            Projectile.timeLeft = 600;
         }
-
-        public override bool ShouldUpdatePosition() => false;
 
         public override void AI() {
             Player owner = Main.player[Projectile.owner];
@@ -354,134 +247,169 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
                 Projectile.Kill();
                 return;
             }
-            Projectile.Center = owner.MountedCenter;
-            Projectile.timeLeft = 2;
-            if (Age == 0f)
-                CEUtils.PlaySound("SoulSpawn0", SpawnPitch, owner.Center, SoundInstances, CEUtils.WeapSound * SpawnVolume);
-            Age++;
-            SinceHit++;
-            if (SinceHit == ElegyOfSouls.DomainLinger)
-                CEUtils.PlaySound("soul", FadePitch, owner.Center, SoundInstances, CEUtils.WeapSound * FadeVolume);
-
-            //消散与同步只听拥有者,远端等击杀包
-            if (Projectile.owner == Main.myPlayer) {
-                sinceSync++;
-                if (syncPending && sinceSync >= SyncInterval) {
-                    syncPending = false;
-                    sinceSync = 0;
-                    Projectile.netUpdate = true;
-                }
-                if (SinceHit >= ElegyOfSouls.DomainLinger + ElegyOfSouls.DomainFade) {
-                    Projectile.Kill();
-                    return;
-                }
-            }
-            if (!Active)
-                return;
-            if (Projectile.owner == Main.myPlayer)
-                owner.GetModPlayer<ElegyOfSoulsPlayer>().RefreshRegen();
-            MarkSlow();
-            if (!Main.dedServ && Age % DrainEvery == 0)
-                Drain(owner);
-        }
-
-        private bool Inside(NPC npc) => Vector2.DistanceSquared(npc.Center, Projectile.Center) <= ElegyOfSouls.DomainRadius * ElegyOfSouls.DomainRadius;
-
-        private void MarkSlow() {
-            foreach (NPC npc in Main.ActiveNPCs) {
-                if (!npc.friendly && !npc.CountsAsACritter && Inside(npc))
-                    npc.GetGlobalNPC<ElegyOfSoulsSlowNPC>().SlowTimer = SlowRefresh;
-            }
-        }
-
-        private void Drain(Player owner) {
-            int shown = 0;
-            foreach (NPC npc in Main.ActiveNPCs) {
-                if (shown >= DrainMaxTargets)
+            bool mine = Projectile.owner == Main.myPlayer;
+            Projectile.rotation += Spin * (Projectile.velocity.X >= 0f ? 1f : -1f);
+            switch (State) {
+                case 0:
+                    Projectile.localAI[0] += Projectile.velocity.Length();
+                    if (Projectile.localAI[0] >= Projectile.ai[2] && mine) {
+                        SetState(1);
+                    }
                     break;
-                if (!npc.CanBeChasedBy() || !Inside(npc))
-                    continue;
-                shown++;
-                Vector2 vel = (owner.Center - npc.Center).SafeNormalize(Vector2.Zero) * DrainSpeed;
-                Vector2 at = npc.Center + Main.rand.NextVector2Circular(npc.width * 0.5f, npc.height * 0.5f);
-                Dust dust = Dust.NewDustPerfect(at, DustID.DungeonSpirit, vel, 0, default, DrainScale);
-                dust.noGravity = true;
+                case 1:
+                    Projectile.localAI[1]++;
+                    NPC target = Projectile.FindTargetWithinRange(SeekRange);
+                    if (target == null || Projectile.localAI[1] > StrikeTimeout) {
+                        if (mine) {
+                            SetState(2);
+                        }
+                        break;
+                    }
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, Projectile.DirectionTo(target.Center) * StrikeSpeed, StrikeTurn);
+                    break;
+                default:
+                    Vector2 toOwner = owner.Center - Projectile.Center;
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, toOwner.SafeNormalize(Vector2.UnitY) * ReturnSpeed, 0.2f);
+                    if (toOwner.Length() < CatchDistance && mine) {
+                        Projectile.Kill();
+                        return;
+                    }
+                    break;
+            }
+            if (mine && Projectile.timeLeft % SyncInterval == 0) {
+                Projectile.netUpdate = true;
+            }
+            Lighting.AddLight(Projectile.Center, 0.5f, 0.65f, 1f);
+            if (!Main.dedServ && Main.rand.NextBool(2)) {
+                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(30f, 30f), DustID.DungeonSpirit, -Projectile.velocity * 0.1f, 0, default, 1.1f);
+                d.noGravity = true;
             }
         }
 
-        public override bool? CanDamage() => Active ? null : false;
-
-        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => new Circle(Projectile.Center, ElegyOfSouls.DomainRadius).Intersects(targetHitbox);
-
-        private static int LifeKey(NPC npc) => npc.realLife >= 0 ? npc.realLife : npc.whoAmI;
-
-        public override bool? CanHitNPC(NPC target) {
-            if (lastHitAge.TryGetValue(LifeKey(target), out float last) && Age - last < ElegyOfSouls.DomainHitCooldown)
-                return false;
-            return null;
+        private void SetState(int state) {
+            Projectile.ai[0] = state;
+            Projectile.netUpdate = true;
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            lastHitAge[LifeKey(target)] = Age;
-        }
-
-        public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) {
-            behindNPCs.Add(index);
+            ExcaliburHitFx.Spawn(target.Center, new Color(0.85f, 0.9f, 1f, 0.5f), Color.White, DustID.SilverFlame, 1.2f);
+            CEUtils.PlaySound("sf_hit", 1.1f, target.Center, volume: 0.8f * CEUtils.WeapSound);
+            if (Projectile.owner != Main.myPlayer) {
+                return;
+            }
+            int damage = (int)(Projectile.damage * ElegyOfSouls.SoulMult);
+            for (int i = 0; i < SoulsPerStrike; i++) {
+                float side = i == 0 ? -1f : 1f;
+                Vector2 from = target.Center + new Vector2(side * SoulSideOffset, -SoulHeight);
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(), from, new Vector2(side * 2f, 8f), ModContent.ProjectileType<ElegyOfSoulsSoul>(), damage,
+                    Projectile.knockBack * 0.3f, Projectile.owner, 1f);
+            }
+            Projectile.ai[1]++;
+            if (Projectile.ai[1] >= Strikes) {
+                SetState(2);
+            }
         }
 
         public override bool PreDraw(ref Color lightColor) {
-            float grow = Utils.GetLerpValue(0f, FadeInFrames, Age, true);
-            float alpha = grow * Utils.GetLerpValue(ElegyOfSouls.DomainLinger + ElegyOfSouls.DomainFade, ElegyOfSouls.DomainLinger, SinceHit, true);
-            if (alpha <= 0f)
-                return false;
-            grow = 1f - (1f - grow) * (1f - grow);
-            Vector2 center = Projectile.Center - Main.screenPosition;
-            Texture2D ring = CEExtraAssets.HollowCircleSoftEdge;
-            Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied, SamplerState.LinearClamp);
-            Color ringColor = RingColor with { A = (byte)MathHelper.Clamp(255f * RingAlpha * alpha, 0f, 255f) };
-            Main.EntitySpriteDraw(ring, center, null, ringColor, 0f, ring.Size() * 0.5f, ElegyOfSouls.DomainRadius * 2f / ring.Width * grow, SpriteEffects.None);
-            Main.spriteBatch.ExitShaderRegion();
-
-            Texture2D ghost = TextureAssets.Projectile[Type].Value;
-            int frameHeight = ghost.Height / GhostFrames;
-            for (int i = 0; i < GhostCount; i++) {
-                float angle = Age * (GhostSpeedBase + GhostSpeedStep * (i % GhostSpeedVariants)) + MathHelper.TwoPi * i / GhostCount;
-                float orbit = ElegyOfSouls.DomainRadius * (GhostOrbitMin + GhostOrbitStep * i) * grow + MathF.Sin(Age * GhostBobSpeed + i * GhostPhaseStep) * GhostBob;
-                Vector2 pos = center + angle.ToRotationVector2() * orbit;
-                Rectangle frame = new(0, frameHeight * (((int)Age / GhostFrameTicks + i) % GhostFrames), ghost.Width, frameHeight);
-                Vector2 origin = frame.Size() * 0.5f;
-                float flicker = 1f - FlickerDepth + FlickerDepth * MathF.Sin(Age * FlickerSpeed + i);
-                //脸朝切线,旋转即极角
-                Main.EntitySpriteDraw(ghost, pos, frame, GhostColor * (GhostAlpha * alpha * flicker), angle, origin, GhostScale, SpriteEffects.None);
-                Main.EntitySpriteDraw(ghost, pos, frame, GhostGlow * (GhostGlowAlpha * alpha * flicker), angle, origin, GhostScale * GhostGlowScale, SpriteEffects.None);
+            Texture2D tex = Projectile.GetTexture();
+            Vector2 origin = tex.Size() / 2f;
+            Vector2 half = Projectile.Size / 2f;
+            GodDraw.BeginAdditive();
+            for (int i = Projectile.oldPos.Length - 1; i >= 1; i--) {
+                if (Projectile.oldPos[i] == Vector2.Zero) {
+                    continue;
+                }
+                float t = 1f - i / (float)Projectile.oldPos.Length;
+                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, null, GodDraw.Add(new Color(150, 190, 255), 0.5f * t), Projectile.oldRot[i], origin,
+                    Projectile.scale, SpriteEffects.None, 0f);
             }
+            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(new Color(140, 180, 255), 0.5f), 0f, 0.7f);
+            GodDraw.End();
+            Main.spriteBatch.Draw(tex, Projectile.Center - Main.screenPosition, null, Color.Lerp(lightColor, Color.White, 0.5f), Projectile.rotation, origin, Projectile.scale,
+                SpriteEffects.None, 0f);
             return false;
         }
     }
 
-    public class ElegyOfSoulsSlowNPC : GlobalNPC
+    /// <summary>追踪灵魂,ai[0]=1为蓝色灵魂,直飞10帧后索敌</summary>
+    public class ElegyOfSoulsSoul : ModProjectile
     {
-        private const float MaxStep = 160f;            //单帧位移超过视为传送,不压
+        public override string Texture => "Terraria/Images/NPC_" + NPCID.DungeonSpirit;
 
-        public override bool InstancePerEntity => true;
+        public const int CruiseFrames = 10;
+        public const float SeekRange = 900f;
+        public const float Speed = 15f;
+        public const float Turn = 0.12f;
+        private const int Frames = 3;
+        private const int FrameTicks = 6;
+        private const int TrailLength = 8;
+        private static readonly Color PaleSoul = new(210, 230, 255);
+        private static readonly Color BlueSoul = new(90, 140, 255);
 
-        public int SlowTimer;
+        private bool Blue => Projectile.ai[0] >= 1f;
 
-        public override bool PreAI(NPC npc) {
-            if (SlowTimer <= 0)
-                return true;
-            SlowTimer--;
-            //体节跟头走,只压头
-            if (npc.realLife >= 0 && npc.realLife != npc.whoAmI)
-                return true;
-            Vector2 moved = npc.position - npc.oldPosition;
-            if (moved.LengthSquared() > MaxStep * MaxStep)
-                return true;
-            //地面怪只压水平,竖直向回退会压进台阶
-            if (!npc.noGravity && !npc.noTileCollide)
-                moved.Y = 0f;
-            npc.position -= moved * ElegyOfSouls.DomainSlow;
-            return true;
+        public override void SetStaticDefaults() {
+            Main.projFrames[Type] = Frames;
+            ProjectileID.Sets.TrailCacheLength[Type] = TrailLength;
+            ProjectileID.Sets.TrailingMode[Type] = 2;
+        }
+
+        public override void SetDefaults() {
+            Projectile.width = 22;
+            Projectile.height = 22;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Melee;
+            Projectile.penetrate = 1;
+            Projectile.timeLeft = 180;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+        }
+
+        public override void AI() {
+            Projectile.localAI[0]++;
+            if (Projectile.localAI[0] > CruiseFrames) {
+                NPC target = Projectile.FindTargetWithinRange(SeekRange);
+                if (target != null) {
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, Projectile.DirectionTo(target.Center) * Speed, Turn);
+                }
+            }
+            Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+            if (++Projectile.frameCounter >= FrameTicks) {
+                Projectile.frameCounter = 0;
+                Projectile.frame = (Projectile.frame + 1) % Frames;
+            }
+            Color c = Blue ? BlueSoul : PaleSoul;
+            Lighting.AddLight(Projectile.Center, c.ToVector3() * 0.5f);
+        }
+
+        public override void OnKill(int timeLeft) {
+            if (Main.dedServ) {
+                return;
+            }
+            for (int i = 0; i < 8; i++) {
+                Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.DungeonSpirit, Main.rand.NextVector2Circular(3f, 3f), 0, default, 1.2f);
+                d.noGravity = true;
+            }
+        }
+
+        public override bool PreDraw(ref Color lightColor) {
+            Texture2D tex = TextureAssets.Projectile[Type].Value;
+            Rectangle frame = tex.Frame(1, Frames, 0, Projectile.frame);
+            Vector2 origin = frame.Size() / 2f;
+            Vector2 half = Projectile.Size / 2f;
+            Color c = Blue ? BlueSoul : PaleSoul;
+            GodDraw.BeginAdditive();
+            for (int i = Projectile.oldPos.Length - 1; i >= 1; i--) {
+                if (Projectile.oldPos[i] == Vector2.Zero) {
+                    continue;
+                }
+                float t = 1f - i / (float)Projectile.oldPos.Length;
+                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, frame, GodDraw.Add(c, 0.4f * t), Projectile.oldRot[i], origin, 0.9f, SpriteEffects.None, 0f);
+            }
+            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(c, 0.5f), 0f, 0.3f);
+            Main.spriteBatch.Draw(tex, Projectile.Center - Main.screenPosition, frame, GodDraw.Add(c, 0.9f), Projectile.rotation, origin, 1f, SpriteEffects.None, 0f);
+            GodDraw.End();
+            return false;
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.Particles;
 using InnoVault;
 using InnoVault.PRT;
@@ -85,9 +86,8 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
 
                     }
                     for (int i = 0; i < 64; i++) {
-                        //PRT_Void字段直赋对齐旧VoidParticles,Opacity/ad/multShrink Configure管不了
                         var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center, new Vector2(Main.rand.Next(0, 6), 0).RotatedBy(Main.rand.NextDouble() * Math.PI * 2), Color.White, 1f);
-                        p.Opacity = 1f;  //Opacity旧初始化器字段,Configure管不了
+                        p.Opacity = 1f;
                     }
 
                     Projectile.Kill();
@@ -115,7 +115,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
         public int counter = 0;
         public float scale2 = 1;
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
         }
         public override bool PreDraw(ref Color lightColor) {
             Main.spriteBatch.End();

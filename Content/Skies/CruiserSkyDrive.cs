@@ -38,7 +38,7 @@ namespace CalamityEntropy.Content.Skies
             leaseAlive = true;
         }
 
-        /// <summary>一次性闪电爆发(登场揭幕、二阶段转换等瞬间拍点)。</summary>
+        /// <summary>一次性闪电爆发(登场与转阶段触发)</summary>
         public static void PushBurst(int bolts) {
             if (Main.dedServ)
                 return;

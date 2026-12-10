@@ -52,10 +52,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
         }
     }
 
-    /// <summary>
-    /// 矩形在 UI 空间,批次已带 UIScaleMatrix
-    /// 不越出书矩形,书外不铺整屏,2026-09-19
-    /// </summary>
+    /// <summary>图鉴书本外观绘制(UI 空间,批次已带 UIScaleMatrix,不越出书矩形)</summary>
     internal static class CEBossLogSkin
     {
         //上游 BossLogUI 的版式常量(OnInitialize / ResetUIPositioning):反射拿不到页矩形时按此从书矩形推算
@@ -113,7 +110,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
             return t * t * (3f - 2f * t);
         }
 
-        //==================== 书本体 ====================
+        //书本体
 
         /// <summary>settle 是入场进度 0..1</summary>
         public static void DrawBook(SpriteBatch sb, CEBossLogTheme theme, Rectangle book, Rectangle left, Rectangle right,
@@ -184,7 +181,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
             Stroke(sb, Inflate(paper, -3), theme.Rule * 0.2f, 1);
         }
 
-        //==================== 左页:场景框与标题块 ====================
+        //左页:场景框与标题块
 
         public static void DrawSceneFrame(SpriteBatch sb, CEBossLogTheme theme, Rectangle canvas, float time, float settle) {
             if (Pixel == null) {
@@ -272,7 +269,7 @@ namespace CalamityEntropy.Core.Integrations.BossLog
             }
         }
 
-        //==================== 图元 ====================
+        //图元
 
         internal static void Fill(SpriteBatch sb, Rectangle r, Color c) {
             if (r.Width <= 0 || r.Height <= 0) {

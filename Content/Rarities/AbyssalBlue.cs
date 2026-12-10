@@ -26,7 +26,7 @@ namespace CalamityEntropy.Content.Rarities
 
         public override Color BaseColor => Abyss;
 
-        //前后缀降档只在自有阶梯内走(2026-09-19 撤掉灾厄 BurnishedAuric/CalamityRed 弱引用)
+        //前后缀降档只在自有阶梯内走
         public override int GetPrefixedRarity(int offset, float valueMult) => offset switch {
             -2 => ModContent.RarityType<Golden>(),
             -1 => ModContent.RarityType<VoidPurple>(),

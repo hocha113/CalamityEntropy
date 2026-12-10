@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using Terraria;
@@ -12,7 +13,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
     public class CruiserLaser2 : ModProjectile
     {
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
         }
         public override void SetStaticDefaults() {
             Main.projFrames[Projectile.type] = 1;

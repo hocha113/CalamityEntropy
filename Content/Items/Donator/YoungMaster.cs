@@ -119,7 +119,6 @@ namespace CalamityEntropy.Content.Items.Donator
             Color c = Mp.EnhancedTime > 0 ? new Color(255, 120, 120) : Color.Silver;
             for (int i = 0; i < 6; i++) {
                 float rot = 2;
-                //PRT_GlowSparkCal CalamityPorts,Configure签名对齐Calamity原构造
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + Projectile.velocity.normalize() * 60 * Projectile.scale, Projectile.velocity.normalize().RotatedBy(rot).RotatedByRandom(0.2f) * Main.rand.NextFloat(4, 14), c, Projectile.scale * 0.04f).Configure(false, 16, new Vector2(0.3f, 1), false, false);
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + Projectile.velocity.normalize() * 60 * Projectile.scale, Projectile.velocity.normalize().RotatedBy(-rot).RotatedByRandom(0.2f) * Main.rand.NextFloat(4, 14), c, Projectile.scale * 0.04f).Configure(false, 16, new Vector2(0.3f, 1), false, false);
             }

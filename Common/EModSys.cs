@@ -129,7 +129,6 @@ namespace CalamityEntropy.Common
         public override void PostSetupContent() {
             Fruitcake.ammoList = new();
             List<int> AmmoIds = new List<int>();
-            // 原对灾厄迫击炮弹药的排除已随灾厄脱钩移除（material-map 无对应条目：该排除仅服务灾厄弹药，脱钩后自然失效）
             for (int i = 0; i < ItemLoader.ItemCount; i++) {
                 if (ContentSamples.ItemsByType[i].ammo != AmmoID.None) {
                     if (!AmmoIds.Contains(ContentSamples.ItemsByType[i].ammo)) {
@@ -232,7 +231,6 @@ namespace CalamityEntropy.Common
             }
             Main.spriteBatch.End();
         }
-        // 原对灾厄「污秽」附魔适用谓词的注入已随灾厄脱钩整体删除（附魔系统属灾厄专有）
         public override void PostDrawTiles() {
             foreach (Player player in Main.ActivePlayers) {
                 if (player.dead)
@@ -653,7 +651,7 @@ namespace CalamityEntropy.Common
                 "CalamityEntropy: Dialog UI",
                 delegate {
                     if (Typer.activeTypers.Count > 0) {
-                        // 打字机音按 sound-map 定稿：改用自有音效池的三个打字音（文件本名大小写不一致，勿改）
+                        //打字机音效池(保留文件名原始大小写)
                         Typer.activeTypers[0].sound = Main.rand.Next(3) switch {
                             0 => new Terraria.Audio.SoundStyle("CalamityEntropy/Assets/Sounds/Typ1"),
                             1 => new Terraria.Audio.SoundStyle("CalamityEntropy/Assets/Sounds/typ2"),
@@ -729,7 +727,7 @@ namespace CalamityEntropy.Common
             }
             eowLast = eow;
 
-            //史莱姆之神四个身体的血条分母在开战第一帧记下 lifeMax,没有灾厄时集合是空的,和 4.0 一样不走进这段
+            //史莱姆之神四个身体的血条分母在开战首帧记下 lifeMax(未装灾厄时集合为空)
             if (sg && !slimeGodLast) {
                 slimeGodMaxLife = maxlifeSg;
             }

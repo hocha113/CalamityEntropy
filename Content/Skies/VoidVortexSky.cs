@@ -29,7 +29,7 @@ namespace CalamityEntropy.Content.Skies
         [VaultLoaden("CalamityEntropy/Assets/Extra/menu/VoidVortex")]
         private static Asset<Texture2D> vortexTex;
 
-        //七层漩涡的缩放与角速度(沿用旧实现)
+        //七层漩涡缩放与角速度
         private static readonly float[] LayerScales = { 1f, 0.8f, 0.5f, 0.3f, 0.2f, 0.15f, 0.1f };
         private static readonly float[] LayerSpeeds = { 0.1f, 0.2f, 0.3f, 0.5f, 0.7f, 1f, 2f };
 
@@ -76,7 +76,6 @@ namespace CalamityEntropy.Content.Skies
             //旋转漩涡与粒子走原始像素空间(粒子坐标按真实屏幕生成)
             Rectangle vp = CESkyDrawing.ViewportFullscreen;
             Vector2 center = new Vector2(vp.Width, vp.Height) / 2f;
-            //漩涡尺寸随屏高归一(旧实现固定像素尺寸,高分屏留边)
             float norm = vp.Height / 1080f;
 
             CESkyDrawing.BeginRawScreen(spriteBatch, BlendState.Additive, SamplerState.LinearWrap, SpriteSortMode.Deferred);

@@ -7,11 +7,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
-    /// <summary>
-    /// 先知 1 号冲刺:三次锁向、反向弹开后突进,第三次是重击并沿途向两侧撒侧弹,收尾闪到玩家周围
-    /// 按策划去掉预警线,也不先与玩家对齐:从当前位置朝玩家的提前点锁向;读招信号是起冲前 12 帧星光向嘴前收拢,和锁向那一帧的反向弹开
-    /// 推进窗由 Timer 推出,不另存;接触伤害整招都开,与先知一致
-    /// </summary>
+    /// <summary>三连冲刺(推力×1.2,起冲前12帧星光收拢作起手提示并散射洪流,第三次重击沿途撒侧弹)</summary>
     [VaultState((int)SageStateIndex.Dash, typeof(SageStateContext))]
     public class SageDashState : SageKitState
     {
@@ -22,7 +18,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
         protected override int TailFrom(SageStateContext ctx) => ProphetDirector.DashExitBeat;
         protected override bool Contact => true;
 
-        /// <summary>本帧所在的推进窗:返回已推进的帧数,不在窗里返回 -1;heavy 为第三冲</summary>
+        /// <summary>返回当前推进窗已推进帧数,不在窗内返回 -1</summary>
         private int ThrustElapsed(out bool heavy) {
             heavy = false;
             for (int k = 0; k < Beats.Length; k++) {
@@ -54,9 +50,22 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             int elapsed = ThrustElapsed(out bool heavy);
             if (elapsed >= 0) {
                 Vector2 dir = ctx.LockedAngle.ToRotationVector2();
-                npc.velocity += dir * difficult * (heavy ? ProphetDirector.DashThrustHeavyMult : ProphetDirector.DashThrust)
-                    * (phase == 1 ? 1f : ProphetDirector.DashThrustPhase2Mult);
-                npc.velocity *= ProphetDirector.DashDrag;
+                float maxOvershoot = heavy ? SageDirector.DashMaxOvershootHeavy : SageDirector.DashMaxOvershootNormal;
+                float along = Vector2.Dot(npc.Center - target.Center, dir);
+                if (along > maxOvershoot && Vector2.Dot(npc.velocity, dir) > 0f) {
+                    npc.velocity *= SageDirector.DashOvershootBrake;
+                }
+                else {
+                    npc.velocity += dir * difficult * (heavy ? ProphetDirector.DashThrustHeavyMult : ProphetDirector.DashThrust)
+                        * (phase == 1 ? 1f : ProphetDirector.DashThrustPhase2Mult) * SageDirector.DashSpeedMult;
+                    npc.velocity *= ProphetDirector.DashDrag;
+                    float cap = (heavy ? SageDirector.DashMaxSpeedHeavy : SageDirector.DashMaxSpeedNormal)
+                        * (phase == 1 ? 1f : SageDirector.DashMaxSpeedPhase2Mult) * Math.Min(difficult, 1.35f);
+                    float speedSq = npc.velocity.LengthSquared();
+                    if (speedSq > cap * cap) {
+                        npc.velocity *= cap / MathF.Sqrt(speedSq);
+                    }
+                }
                 FaceTo(ctx, ctx.LockedAngle);
                 ctx.WingSpread = -0.8f;
                 ctx.BodyGlow = 0.35f;
@@ -82,23 +91,20 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             }
         }
 
-        /// <summary>锁向那一拍:朝玩家提前点定航向,反向弹开;二阶段起手再打一把加速的扇形洪流</summary>
+        /// <summary>锁向反冲并齐射扇形符文洪流</summary>
         private static void Lock(SageStateContext ctx, bool heavy, float difficult, int phase) {
             NPC npc = ctx.Npc;
             Player target = ctx.Target;
-            //各端都算,权威端的值随包覆盖,客户端最多偏一帧
+            //各端同算,由服务端同步覆盖
             ctx.LockedAngle = (PredictTarget(ctx, ProphetDirector.DashLeadFrames) - npc.Center).ToRotation();
             MarkNetUpdate(ctx);
             npc.velocity += ctx.LockedAngle.ToRotationVector2() * -(heavy ? ProphetDirector.DashBackstepHeavy : ProphetDirector.DashBackstepNormal);
             ctx.CrestPulse = heavy ? 1f : 0.6f;
             ctx.Owner.KeepDashTrail();
             SageVfx.Cue("RuneDash", npc.Center, heavy ? 0.85f : 1f, 0.9f, 3);
-            if (phase <= 1) {
-                return;
-            }
             CrystalCue(npc);
             Vector2 aim = (target.Center - npc.Center).normalize();
-            int layers = heavy ? ProphetDirector.DashVolleyLayersHeavy : ProphetDirector.DashVolleyLayersNormal;
+            int layers = heavy && phase >= 2 ? ProphetDirector.DashVolleyLayersHeavy : ProphetDirector.DashVolleyLayersNormal;
             float speed = difficult * ProphetDirector.DashVolleySpeedMult;
             float maxSpeed = ProphetDirector.VolleyTorrentMaxSpeed * difficult;
             for (int i = 0; i <= layers; i++) {

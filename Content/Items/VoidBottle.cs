@@ -1,6 +1,8 @@
-﻿using CalamityEntropy.Content.NPCs.Cruiser;
+﻿using CalamityEntropy.Content.Items.VoidSlime;
+using CalamityEntropy.Content.NPCs.Cruiser;
 using CalamityEntropy.Content.Projectiles;
 using CalamityEntropy.Content.Rarities;
+using CalamityEntropy.Content.Tiles;
 using CalamityEntropy.Core.CalamityRef;
 using Terraria;
 using Terraria.ID;
@@ -45,9 +47,9 @@ namespace CalamityEntropy.Content.Items
         }
         public override void AddRecipes() {
             CreateRecipe().
-                AddCalOrOwn(CEID.Item_DarkPlasma, ModContent.ItemType<NihilityFragments>(), 3).
                 AddIngredient(ItemID.Bottle, 1).
-                AddTile(TileID.LunarCraftingStation).
+                AddIngredient<SupernovaGel>(5).
+                AddTile<GalaxySolidifierTile>().
                 Register();
         }
     }

@@ -7,18 +7,19 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 {
     public class ManmadeCalamity : ModItem
     {
-        public const float HeadDamageMult = 3f;        //锤头打 300% 面板,策划
-        public const float CellDamageMult = 0.25f;     //小细胞打 25% 面板,协调方定
-        public const float CellKnockbackMult = 0.25f;  //小细胞击退占面板击退
-        public const int VirusFrames = 600;            //虚空病变 10 秒,策划
-        public const int HealAmount = 2;               //策划
-        public const int HealCooldownFrames = 30;      //0.5 秒,策划
-        private const int BaseDamage = 285;            //对齐 T9 虚无双子近战档
-        private const float BaseKnockback = 7f;        //协调方建议
-        private const int UseFrames = 20;              //同猪鲨链球,飞行中由锤头续上
-        private const float ThrowSpeed = 20f;          //出手速度,像素每帧;原版 14
-        private const int SpriteSize = 68;             //物品图边长,像素
-        private const int SellGold = 30;               //BRIEF-B
+        public const float HeadDamageMult = 3f;        //锤头300%面板
+        public const float SpinDamageMult = 1f;        //右键甩动100%面板,掷出后300%
+        public const float CellDamageMult = 1f;        //小细胞100%面板
+        public const float CellKnockbackMult = 0.25f;  //小细胞击退倍率
+        public const int VirusFrames = 600;            //虚空病变(帧,10秒)
+        public const int HealAmount = 2;
+        public const int HealCooldownFrames = 30;      //回血冷却(帧,0.5秒)
+        private const int BaseDamage = 285;
+        private const float BaseKnockback = 7f;
+        private const int UseFrames = 20;              //帧,飞行中由锤头续上
+        private const float ThrowSpeed = 20f;          //出手速度(px/帧)
+        private const int SpriteSize = 68;             //px
+        private const int SellGold = 30;
 
         public override void SetDefaults() {
             Item.width = SpriteSize;
@@ -38,11 +39,15 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
             Item.value = Item.sellPrice(gold: SellGold);
         }
 
+        public override bool AltFunctionUse(Player player) => true;
+
         public override bool CanUseItem(Player player) => !ManmadeCalamityHead.HasFlyingHead(player);
 
+        //右键以甩动态出生,ai[0]随生成包同步
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             ManmadeCalamityHead.ClearResting(player);
-            Projectile.NewProjectile(source, player.MountedCenter, velocity, type, damage, knockback, player.whoAmI);
+            float state = player.altFunctionUse == 2 ? ManmadeCalamityHead.SpinState : 0f;
+            Projectile.NewProjectile(source, player.MountedCenter, velocity, type, damage, knockback, player.whoAmI, state);
             return false;
         }
     }

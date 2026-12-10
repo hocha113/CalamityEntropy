@@ -25,42 +25,29 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Prophet
 {
-    /// <summary>
-    /// 状态号写入 ai[3],阶段写入 ai[2],冲刺窗写入 ai[1]
-    /// 天顶整条 AI 委派给 OlderCruiserAIGNPC 并 return,状态机不初始化
-    /// </summary>
+    /// <summary>先知 Boss(ai[3]=状态号,ai[2]=阶段,ai[1]=冲刺窗,天顶世界委派给 OlderCruiserAIGNPC)</summary>
     [AutoloadBossHead]
     public partial class TheProphet : ModNPC
     {
         #region 字段
         private NpcStateMachine<ProphetStateContext> stateMachine;
-        /// <summary>状态上下文:过线事实 + 每帧重算事实</summary>
         public ProphetStateContext Context { get; private set; }
-        /// <summary>联机运动:客户端位置纠偏 + 状态计时收养</summary>
-        private readonly CEBossNetMotion netMotion = new();
+        private readonly CEBossNetMotion netMotion = new(); //联机纠偏与计时同步
         private Player targetPlayer;
-        /// <summary>本端上一帧显示的位置。收到瞬移流水号推进时拿它当「出发点」补放火花</summary>
-        private Vector2 lastSeenCenter;
+        private Vector2 lastSeenCenter; //上一帧位置,客户端瞬移补特效起点
 
-        /// <summary>绘制朝向:向真实朝向平滑收敛。纯表现,由已过线的 <c>NPC.rotation</c> 推导;骨架根的朝向就取它</summary>
-        public float rl = 0;
-        /// <summary>鳍摆动相位。纯表现,骨架每帧据它算翅骨张角</summary>
-        public float finRotCounter = 0;
-        /// <summary>二阶段换曲的单发闸(仅本端)</summary>
-        public bool music2 = false;
-        /// <summary>冲刺尾焰粒子,由 1 号招创建、宿主每帧续点。纯表现</summary>
-        public PRT_ProminenceTrail trail = null;
+        public float rl = 0; //绘制朝向(由NPC.rotation平滑插值)
+        public float finRotCounter = 0; //鳍摆动相位
+        public bool music2 = false; //二阶段切曲标记(仅本地)
+        public PRT_ProminenceTrail trail = null; //冲刺尾焰(1号招创建)
 
-        /// <summary>天顶世界的第二套 AI(旧巡洋舰彩蛋)。属于并行任务,只调用不改动</summary>
-        public OlderCruiserAIGNPC zenithAI = new OlderCruiserAIGNPC();
+        public OlderCruiserAIGNPC zenithAI = new OlderCruiserAIGNPC(); //天顶世界AI
 
-        /// <summary>当前招式。原 <c>AIStyle</c> 字段的等价读法,序号一一对应</summary>
         public ProphetStateIndex CurrentStateIndex => (ProphetStateIndex)(int)NPC.ai[3];
-        /// <summary>原 <c>AIStyle</c> 的对外读法</summary>
         public int AIStyle => (int)NPC.ai[3];
-        /// <summary>原 <c>phase</c> 字段:映射 <c>ai[2]</c>。天顶世界不建上下文,恒为 1(与原代码一致)</summary>
+        /// <summary>当前阶段(ai[2],天顶世界恒为1)</summary>
         public int phase => Context?.Phase ?? 1;
-        /// <summary>原 <c>spawnAnm</c> 字段:出生演出倒计时,绘制层要读</summary>
+        /// <summary>出生演出倒计时(帧)</summary>
         public int spawnAnm {
             get => Context?.SpawnAnim ?? ProphetDirector.SpawnAnimFrames;
             set {
@@ -70,8 +57,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             }
         }
 
-        /// <summary>原灾厄全局 DR 字段的本地等效。AI 每帧按当前招式重算</summary>
-        public float DamageReduction = ProphetDirector.BaseDamageReduction;
+        public float DamageReduction = ProphetDirector.BaseDamageReduction; //当前减伤(AI每帧重算)
         #endregion
 
         #region 定义
@@ -88,7 +74,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             };
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //冲刺稳态与瞬移都远超 10 px/f,原版 netOffset 平滑只会让它在联机里锯齿;关掉后纠偏器接管
+            //高速冲刺与瞬移关掉原版netOffset平滑,由netMotion接管
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
 
@@ -102,11 +88,11 @@ namespace CalamityEntropy.Content.NPCs.Prophet
 
         public override void SetDefaults() {
             NPC.boss = true;
-            //状态机把状态号写进 ai[3],原版 AI 不能占这个槽,模组 NPC 的默认值本来就是 -1,这里写明
+            //状态机占ai[3]
             NPC.aiStyle = -1;
             NPC.width = 80;
             NPC.height = 80;
-            //普通 / 专家 / 大师 = 78 / 156 / 234,血量 56000 / 112000 / 168000,原版缩放即是
+            //伤害78/156/234,血量56000/112000/168000
             NPC.damage = 78;
             DamageReduction = ProphetDirector.BaseDamageReduction;
             NPC.lifeMax = 56000;
@@ -134,7 +120,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             if (Main.zenithWorld) {
                 return zenithAI.aitype != 3f;
             }
-            //只有两支冲锋招带接触伤害
+            //仅两支冲锋招带接触伤害
             return CurrentStateIndex == ProphetStateIndex.Dash || CurrentStateIndex == ProphetStateIndex.AltRuneCharge;
         }
 
@@ -172,12 +158,11 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             stateMachine = new NpcStateMachine<ProphetStateContext>(Context);
             CEBossHost.HookStateSwapAdoption(netMotion, stateMachine);
 
-            //中途加入的客户端从 ai[3] 重建当前招,而不是默认回第一招
+            //中途加入客户端按ai[3]重建当前状态
             IVaultState<ProphetStateContext> initial = null;
             if (VaultUtils.isClient) {
                 initial = VaultStateRegistry<ProphetStateContext>.Create((int)NPC.ai[3]);
             }
-            //原代码 AIStyle 初值 0、AIChangeDelay 初值 0,所以首帧就会立刻选招并落到 0 号槽
             stateMachine.SetInitialState(initial ?? new ProphetRuneVolleyState());
         }
         #endregion
@@ -192,7 +177,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                 }
             }
 
-            //天顶世界:整条 AI 交给旧巡洋舰彩蛋,状态机不启动也不推进(与原代码逐字一致);骨架照常落地,只是本体件不画
+            //天顶世界交给旧巡洋舰AI,仅更新骨架
             if (Main.zenithWorld) {
                 zenithAI.PreAI(NPC);
                 UpdateRig();
@@ -213,15 +198,13 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             if (Context.DrRamp > 0) {
                 Context.DrRamp -= ProphetDirector.DrRampDecayPerFrame;
             }
-            // 原灾厄该条减伤上升提示位随灾厄退场,DR 改本地字段结算
             DamageReduction = ProphetDirector.DamageReductionFor(CurrentStateIndex, Context.DrRamp);
 
             if (Context.SpawnAnim > 0) {
                 NPC.dontTakeDamage = true;
                 NPC.rotation = ProphetDirector.SpawnAnimRotation;
             }
-            //原代码写的是 == 0。倒计时会一路穿过 0 往负数走,所以在原时间轴上两者等价;
-            //改成 <= 0 是因为这个计数现在会被客户端从包里收养,可能一步跨过 0 而永远解不开免伤
+            //<=0防止客户端收包跳帧跨过0导致免伤不解除
             if (Context.SpawnAnim <= 0) {
                 NPC.dontTakeDamage = false;
             }
@@ -233,8 +216,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
 
             if (Context.SpawnAnim <= 0) {
                 if (!NPC.HasValidTarget) {
-                    //脱战:上浮离场。原代码在各端都置 active = false,这里收归权威端
-                    //(原代码紧跟着就写 netUpdate,本意就是服务端驱动)
+                    //脱战上浮离场,仅服务端销毁
                     Context.Target = null;
                     Context.TargetValid = false;
                     NPC.localAI[0]++;
@@ -253,7 +235,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                 }
             }
 
-            //位移与朝向都已定,骨架落地。出生演出期间也跑:原尾迹那时不更新,但本体件从 spawnAnm < 60 起就要画
+            //更新骨架(出生期spawnAnm<60起需绘制)
             UpdateRig();
             lastSeenCenter = NPC.Center;
             if (client) {
@@ -264,7 +246,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             }
         }
 
-        /// <summary>阶段,难度,倒计时耗尽就选招并同帧跑新招,帧末再减</summary>
+        /// <summary>更新阶段与难度,倒计时归零选招并同帧执行</summary>
         private void RunAttackFrame(Player target) {
             if (NPC.life < NPC.lifeMax / ProphetDirector.Phase2LifeDivisor && Context.Phase < 2) {
                 Context.Phase = 2;
@@ -277,7 +259,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             Context.TargetValid = true;
             Context.Difficult = ProphetDirector.Difficult(NPC);
 
-            //选招只在权威端。原代码在客户端也会自己掷骰选招,于是两端的出招序列直接分叉
+            //仅服务端选招
             if (Context.Countdown <= 0 && !VaultUtils.isClient) {
                 IVaultState<ProphetStateContext> next = ProphetRotation.Pick(Context);
                 if (next != null) {
@@ -291,26 +273,24 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             trail?.AddPoint(NPC.Center + NPC.rotation.ToRotationVector2()
                 * (NPC.velocity.Length() + ProphetDirector.TrailPointForward));
             Context.Countdown--;
-            //原代码每帧清节流位。保留:本 Boss 的瞬移密度需要决策点当帧就发出去
+            //每帧清netSpam以保证高频瞬移即时同步
             if (Main.netMode == NetmodeID.Server) {
                 NPC.netSpam = 0;
             }
         }
 
         #region 表现:鳍相位
-        /// <summary>相位推进,张角在骨架里算</summary>
         public void UpdateFins() {
             finRotCounter += NPC.velocity.Length() * ProphetDirector.FinPhaseSpeedFactor + ProphetDirector.FinPhaseBase;
             if (finRotCounter > 1) {
                 finRotCounter--;
             }
-            //原代码会自增,但全仓库没人读这个残留量,原样保留
             NPC.localAI[1]++;
         }
         #endregion
 
         #region 瞬移
-        /// <summary>只权威端调,清速度、进出各两枚火花、落位后硬重建尾巴</summary>
+        /// <summary>仅服务端调用,清速度、播两端火花并重建尾巴骨架</summary>
         public void TeleportTo(Vector2 pos) {
             NPC.velocity *= 0;
             Color impactColor = Main.rand.NextBool(3) ? Color.SkyBlue : Color.White;
@@ -320,12 +300,12 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             TeleportSparkles(NPC.Center, impactColor);
 
             SnapRig();
-            //位置被直接改写,丢掉旧预测,免得下一包被纠偏器当成失步
+            //重置预测避免纠偏误判
             netMotion.ForgetPrediction();
             lastSeenCenter = NPC.Center;
         }
 
-        /// <summary>客户端补演:包里的位置已经是落点,这里只补两端火花、重建尾巴、复位预测</summary>
+        /// <summary>客户端收到瞬移后补两端火花、重建尾巴并重置预测</summary>
         private void ReplayTeleport(Vector2 pos) {
             Color impactColor = Main.rand.NextBool(3) ? Color.SkyBlue : Color.White;
             TeleportSparkles(lastSeenCenter, impactColor);
@@ -335,7 +315,6 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             lastSeenCenter = pos;
         }
 
-        //TeleportTo 进出各 2 枚 SparkleCal
         private static void TeleportSparkles(Vector2 at, Color impactColor) {
             float impactParticleScale = ProphetDirector.TeleportSparkleScale;
             PRTLoader.NewParticle<PRT_SparkleCal>(at, Vector2.Zero, Color.White, impactParticleScale * 1.2f)
@@ -346,7 +325,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
         #endregion
 
         #region 同步
-        /// <summary>包是定长的,天顶分支两端同真同假,不会让读写流错位,除此之外不能按条件省略字段</summary>
+        /// <summary>定长同步包(天顶分支两端一致)</summary>
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -359,7 +338,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             }
             CEBossNetMotion.WriteTiming(writer, stateId, timer, counter);
 
-            //持久累加量:SyncNPC case 23 不带 rotation,而 1 / 11 号招会把朝向一帧压进速度
+            //SyncNPC不含rotation,需显式同步
             writer.Write(NPC.rotation);
 
             writer.Write(Context.Countdown);
@@ -375,7 +354,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             }
         }
 
-        /// <summary>客户端收包:position/velocity/ai 已是服务端值,先据计时差纠偏,再读事实</summary>
+        /// <summary>客户端解包并按计时差纠偏</summary>
         public override void ReceiveExtraAI(BinaryReader reader) {
             EnsureContext();
             int localStateId = -1;
@@ -386,13 +365,13 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             }
             netMotion.ReceiveTiming(reader, NPC, localStateId, localTimer);
 
-            //天顶路径自己每帧算朝向,不在本轮范围内,读出来但不落盘(定长块仍然对齐)
+            //天顶世界自行算朝向,读取但忽略
             float syncedRotation = reader.ReadSingle();
             if (!Main.zenithWorld) {
                 NPC.rotation = syncedRotation;
             }
 
-            //倒计时与出生演出都是「== N」型节拍的判据,硬对齐会跳过或重放拍子,一律带 ±2 容差
+            //带±2容差同步倒计时避免跳过关键帧
             Context.Countdown = CEBossNetMotion.AdoptTimer(Context.Countdown, reader.ReadInt32());
             Context.SpawnAnim = CEBossNetMotion.AdoptTimer(Context.SpawnAnim, reader.ReadInt32());
             Context.DrRamp = reader.ReadSingle();
@@ -412,7 +391,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                 zenithAI.ReceiveExtraAI(NPC, reader);
             }
 
-            //快速移动的实体不吃原版平滑,收包后的位置就是最终位置
+            //清netOffset避免原版平滑拉扯
             NPC.netOffset = Vector2.Zero;
         }
         #endregion
@@ -425,7 +404,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
         public override void ModifyNPCLoot(NPCLoot npcLoot) {
             npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<ProphetBag>()));
 
-            // 治疗药水按人 5-15 瓶,隐藏图鉴条目(承接原灾厄 PerPlayer 语义)
+            //按人掉落5-15瓶超级治疗药水(图鉴隐藏)
             npcLoot.Add(new DropPerPlayerOnThePlayer(ItemID.SuperHealingPotion, 1, 5, 15, new HiddenDropCondition()));
 
             LeadingConditionRule normalOnly = new LeadingConditionRule(new Conditions.NotExpert());
@@ -442,16 +421,16 @@ namespace CalamityEntropy.Content.NPCs.Prophet
                 normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<CursedThread>(), 1));
             }
             npcLoot.Add(normalOnly);
-            // 遗物:原灾厄复仇→大师条件对齐原版大师掉落惯例(difficulty-map)
+            //大师模式遗物
             npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ModContent.ItemType<ProphetRelic>()));
 
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ProphetTrophy>(), 10));
 
-            // 首杀传说:承接原灾厄按人实例掉落语义
+            //首杀按人掉落传说
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<ProphetLore>(), 1, 1, 1, new LoreFirstKill()));
         }
 
-        // 恒真但隐藏图鉴条目的条件:对应原 hideLootReport 语义
+        //恒真但隐藏图鉴条目
         private class HiddenDropCondition : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => true;
@@ -459,7 +438,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             public string GetConditionDescription() => null;
         }
 
-        // 首杀传说条件:对应 downed 旗标未置位时每名玩家各掉一份
+        //首杀条件(未击败时每名玩家各掉一份)
         private class LoreFirstKill : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => !EDownedBosses.downedProphet;

@@ -29,8 +29,7 @@ namespace CalamityEntropy.Content.Items.Weapons.CrystalBalls
             Item.DamageType = DamageClass.Magic;
         }
         public override void AddRecipes() {
-            // 3.33 没有配方,唯一来源是白金星舰的宝藏袋(已在 EGlobalItem 的灾厄宝袋段补回)。
-            // 这条是脱灾期的补偿合成,装灾厄时整条不注册
+            //装灾厄时由白金星舰宝藏袋掉落,仅无灾厄注册补偿配方
             if (CERef.Has) {
                 return;
             }

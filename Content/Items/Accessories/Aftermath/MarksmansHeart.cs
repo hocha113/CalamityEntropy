@@ -7,10 +7,10 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
-    /// <summary>神射手之心(射手):只做策划列出的效果,不继承星灵箭袋与侦察镜</summary>
+    /// <summary>神射手之心,仅生效自身属性,不继承合成材料效果</summary>
     public class MarksmansHeart : ModItem
     {
-        public const float RangedDamage = 0.18f;
+        public const float RangedDamage = 0.20f;
         public const float RangedCrit = 12f;
         public const float ShotSpeedMult = 1.5f;
         public const float AmmoSaveChance = 0.2f;

@@ -82,8 +82,7 @@ namespace CalamityEntropy.Content.Particles
         }
 
         public override void PostDraw(SpriteBatch sb) {
-            //第二遍PostDraw:旧DrawEffect,colorInside黑色内芯叠在PreDraw外圈上面
-            //两趟的顺序反了,内芯会被八瓣盖住,池化复用如果带着脏的 sW 和 scw 也会画错,所以不开 CanPool
+            //PostDraw 在 PreDraw 外圈上叠加黑色内芯;不池化以避免残留 sW/scw 状态
             Color clr = Color;
             if (!Glow)
                 clr = Lighting.GetColor((int)(Position.X / 16), (int)(Position.Y / 16), clr);

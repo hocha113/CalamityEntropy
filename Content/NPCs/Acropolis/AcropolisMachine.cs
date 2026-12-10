@@ -24,11 +24,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Acropolis
 {
-    /// <summary>
-    /// 原三个并行开关抽成互斥状态,走路、冷却、腿、鱼叉留在宿主每帧跑
-    /// 未晋升、脱战或死亡时不进战斗状态机,状态号写入 ai[3],形态写入 ai[2]
-    /// 腿和臂是本地骨架,着地腿数和枪口从骨骼读,弹幕和骰点只在权威端
-    /// </summary>
+    /// <summary>卫城机器主控:状态号写入 ai[3],形态写入 ai[2],服务端选招并生成弹幕</summary>
     [AutoloadBossHead]
     public partial class AcropolisMachine : ModNPC
     {
@@ -38,39 +34,23 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
 
-        //四条腿与两条臂:Rigs2D 骨架实例、句柄与门面见 AcropolisMachine.Rig.cs(Cannon / HarpoonArm / LegOnTile / HarpoonPos)
-        /// <summary>鱼叉实体索引,-1 表示还没生成</summary>
         public int _harpoon = -1;
-
-        /// <summary>腾空标记是持久量,腿组和鱼叉实体都读它,三个招式或事件都能把它置位</summary>
         public bool Jumping = false;
-        /// <summary>落地锁存:腾空期间置位,踩实的那一帧消费掉并把下坠速度清零</summary>
         public bool JFlag = false;
-        /// <summary>跳跃冷却。每帧无条件自减,允许跌成负数——追高跳靠它透支 260 帧来限频</summary>
-        public int JumpCD = 0;
-        /// <summary>朝向。翻转时把 <c>NPC.rotation</c> 转半圈,所以它是累加量,必须过线</summary>
-        public int dir = 1;
-        /// <summary>未晋升且腾空:腿贴着本体、机体按横速倾斜。每帧重算</summary>
+        public int JumpCD = 0;  //允许跌至负数供追高跳判断
+        public int dir = 1;     //翻转时 NPC.rotation 加 π,需同步
         public bool Dummy = false;
-        /// <summary>晋升闸,只放行一次</summary>
-        public bool SetBoss = true;
-        /// <summary>已进入死亡演出</summary>
+        public bool SetBoss = true;  //本地晋升切歌标记,不同步
         public bool Defeated = false;
-        /// <summary>死亡演出倒计时</summary>
         public int DeathCounter = AcropolisDirector.DeathCounterInit;
-        /// <summary>脱战累计帧数</summary>
         public int dcounter = 0;
-        /// <summary>死亡演出的充能音</summary>
         public LoopSound chargeSnd = null;
 
-        /// <summary>死亡演出的本地帧计数。原代码用 <c>Main.GameUpdateCount % 2</c>,那是各端各走的计数</summary>
         private int deathFrame = 0;
-        /// <summary>开火计数是否已经对齐过,用来抑制中途加入时的假边沿</summary>
         private bool shotCueReady = false;
-        /// <summary>本帧的落地探测结果(本体盒子压到实心块或平台),朝向结算要用</summary>
         private bool groundProbe = false;
 
-        /// <summary>形态编号写入 <c>ai[2]</c> 同步槽,1 是未晋升,2 是已晋升为 Boss</summary>
+        /// <summary>形态编号(写入 ai[2],1 未晋升,2 已晋升)</summary>
         public int phase {
             get => Context == null ? (int)NPC.ai[2] : Context.Phase;
             set {
@@ -100,22 +80,19 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.OnFire] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.OnFire3] = true;
-            //跳跃 24×scale、被鱼叉拽拉 40 px/f,都远超原版平滑能消化的 2~4 px/f;
-            //而且锁链是从本体的枪口画到鱼叉实体的,两端必须读同一个平滑层级(都清零)
+            //高速跳跃/鱼叉拉拽禁用原版联机平滑,使锁链两端读同一坐标层
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry) {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                // 群系迁移:原灾厄硫火之崖图鉴背景改原版地狱(biome-map)
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.TheUnderworld,
                 new FlavorTextBestiaryInfoElement("Mods.CalamityEntropy.Acropolis")
             });
         }
 
         public override void SetDefaults() {
-            //状态号在 ai[3],模组 NPC 默认 -1,原版不占这个槽
             NPC.aiStyle = -1;
             NPC.width = 142;
             NPC.height = 132;
@@ -139,7 +116,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                 NPC.scale += 0.8f;
             }
             NPC.boss = true;
-            // 灾厄元素易伤体系不移植(debuff-map:等效取基准值);原硫火之崖群系归属改原版地狱层(biome-map)
         }
 
         public override bool CheckActive() {
@@ -183,10 +159,8 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
         #endregion
 
         #region 鱼叉实体
-        /// <summary>鱼叉实体。索引无效时返回 null(原代码直接 <c>Main.npc[-1]</c>,那是会崩的)</summary>
         public NPC HarpoonEntity => _harpoon >= 0 && _harpoon < Main.maxNPCs ? Main.npc[_harpoon] : null;
 
-        /// <summary>鱼叉是否在发射架上。走位、追高、装填冷却都读它</summary>
         public bool HarpoonOnLauncher {
             get {
                 NPC hp = HarpoonEntity;
@@ -205,12 +179,10 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                 spawned.netSpam = 9;
                 spawned.netUpdate = true;
             }
-            //部件索引是决策,必须立刻过线
             NPC.netUpdate = true;
             NPC.netSpam = 0;
         }
 
-        /// <summary>鱼叉扎墙后每帧调用:把本体拽过去。由鱼叉实体在各端同步驱动</summary>
         public void RequestHarpoonPull() {
             EnsureContext();
             Context.PullTimer = AcropolisDirector.PullTimerRefill;
@@ -218,7 +190,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             JumpCD = AcropolisDirector.PullJumpCD;
         }
 
-        /// <summary>鱼叉松钩:本体落回地面</summary>
         public void ReleaseHarpoonPull() {
             JumpCD = AcropolisDirector.PullJumpCD;
             Jumping = false;
@@ -240,7 +211,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
 
             NPC.chaseable = NPC.boss;
             JumpCD--;
-            //骨架首帧惰性建好,鱼叉实体的停靠点要从它读
             EnsureRig();
             EnsureHarpoonEntity();
 
@@ -263,8 +233,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             UpdateContextFacts();
             EvaluateGlobalTransitions();
 
-            //脱战与未晋升形态也要走 Update:客户端靠这里的 NetSync 收到权威端的换态。
-            //状态体本身由 RequiresTarget 把关,没接战就不跑
+            //未接战期仍调用 Update 以收状态同步包
             Context.BeginFrameDefaults();
             stateMachine.Update();
 
@@ -288,7 +257,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             UpdateDummyFlag();
             ApplyRotation();
 
-            //骨架在位移与朝向都结算完之后落地;开火要读转过去之后的枪口,所以排在它后面
+            //骨架先步进再开火,使出膛位姿与本帧瞄准一致
             UpdateRig();
             FireQueuedShots();
 
@@ -304,7 +273,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             targetPlayer = NPC.HasValidTarget ? Main.player[NPC.target] : null;
         }
 
-        /// <summary>每帧事实重算。跨招冷却也在这里扣:它是背景冷却,出招期间照常流逝</summary>
         private void UpdateContextFacts() {
             Context.Npc = NPC;
             Context.Owner = this;
@@ -313,7 +281,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             Context.TargetDistance = targetPlayer == null ? 0f : CEUtils.getDistance(targetPlayer.Center, NPC.Center);
             Context.HarpoonOnLauncher = HarpoonOnLauncher;
 
-            //着地腿数读上一帧的步态解(骨架在 AI 末尾才 Step),与原代码「腿组在 AI 开头按上一帧数据更新」同一时序
             int onTile = 0;
             for (int i = 0; i < LegCount; i++) {
                 if (LegOnTile(i)) {
@@ -329,12 +296,10 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             Context.TargetValid = Context.Engaged;
 
             if (Context.Engaged) {
-                //原代码在 AttackPlayer 中段扣它,再立刻判到点;这里提前到状态机之前,判定仍在同一帧
                 Context.TeslaCD -= Context.Enrange;
             }
         }
 
-        /// <summary>晋升 / 脱战 / 形态开关。原代码写在 AI() 的血量分叉里</summary>
         private void EvaluateGlobalTransitions() {
             if ((float)NPC.life / NPC.lifeMax < AcropolisDirector.BossPromoteLifeRatio) {
                 if (SetBoss) {
@@ -355,13 +320,12 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
         }
         #endregion
 
-        #region 背景行为:炮口 / 鱼叉 / 走位 / 朝向 / 拽拉
-        /// <summary>原 <c>AttackPlayer</c> 里不属于任何一招的行为按原顺序保留,臂的瞄点只做声明,骨架 Step 时落地</summary>
+        #region 战斗背景行为
         private void SettleCombatFrame() {
             Player player = Context.Target;
             float enrange = Context.Enrange;
 
-            //炮口:状态没声明就走常态瞄准(玩家身位抬 14,超过 500 再按平方补抛物线落差)
+            //默认炮口瞄准玩家并按距离补抛物线落差
             if (Context.CannonAim == null) {
                 float d = Context.TargetDistance;
                 float drop = d > AcropolisDirector.IdleAimDropDistance
@@ -371,12 +335,10 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                 Context.CannonAim = player.Center + new Vector2(0, AcropolisDirector.IdleAimRise) + new Vector2(0, drop);
             }
 
-            //宿主落地时清掉跳射计数
             if (!Jumping) {
                 Context.JumpAndShoot = -1;
             }
 
-            //鱼叉臂:蓄力到 0.8 之前追瞄玩家,发射出去之后改为跟着鱼叉实体
             NPC harpoonEntity = HarpoonEntity;
             if (Context.HarpoonCharge <= AcropolisDirector.HarpoonAimChargeCap && Context.HarpoonOnLauncher) {
                 harpoonAimTarget = player.Center;
@@ -388,7 +350,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             ConsumeShotCue();
             UpdateHarpoonCycle(enrange, harpoonEntity);
 
-            //追高跳的起跳帧仍按地面结算:原代码那一支写在地面推进块内部,起跳后悬停控制照样跑完
             if (!Jumping || Context.KeepGroundedThisFrame) {
                 UpdateGroundedMovement(player, enrange);
             }
@@ -398,16 +359,12 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
 
             UpdateFacing();
 
-            //鱼叉拽拉:只要鱼叉还卡着,它每帧把计时刷成 2,本体就被按 40 px/f 拽过去
             if (Context.PullTimer-- > 0 && harpoonEntity != null) {
                 NPC.velocity = (harpoonEntity.Center - NPC.Center).normalize() * AcropolisDirector.PullSpeed;
             }
         }
 
-        /// <summary>
-        /// 骰点只在权威端,ShotCue 过线,各端补反冲和音效,判据是计数变了,不是等于某值
-        /// 弹先进入本帧队列,骨架 Step 后再出膛,和原先一样先转再打
-        /// </summary>
+        //按 ShotCue 边沿变化触发单发电球排队
         private void ConsumeShotCue() {
             if (Context.LocalShotCue == Context.ShotCue) {
                 return;
@@ -416,10 +373,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             Context.QueueCannonShot(AcropolisDirector.SingleShotSpread, AcropolisDirector.SingleShotSpeed, 0f, AcropolisDirector.SingleShotRecoil);
         }
 
-        /// <summary>
-        /// 结算本帧排队的炮击(单发 / 炮击 / 跳射都走这里):骨架已经 Step,枪口与枪管朝向是本帧转过去之后的值。
-        /// 弹幕只在权威端生成(散布的随机数也只在那里摇);后坐与音效各端都补,开火帧由已过线的节拍量决定,所以各端同帧
-        /// </summary>
+        //骨架步进后统一出膛:服务端生成弹幕,双端补后坐与音效
         private void FireQueuedShots() {
             List<AcropolisCannonShot> shots = Context.PendingShots;
             if (shots.Count == 0) {
@@ -438,7 +392,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             shots.Clear();
         }
 
-        /// <summary>鱼叉装填与发射。与任何招式并行,原代码就是这样</summary>
         private void UpdateHarpoonCycle(float enrange, NPC harpoonEntity) {
             if (Context.HarpoonOnLauncher) {
                 Context.HarpoonCD -= enrange;
@@ -446,8 +399,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             if (Context.HarpoonCD > 0f) {
                 return;
             }
-            //防二次发射:收到一包比本地慢的蓄力值时,若鱼叉已经出膛就不再累积
-            //(原代码靠「出膛后冷却写成 160」隐式挡住,过线之后那道隐式闸不再可靠)
             if (!Context.HarpoonOnLauncher) {
                 return;
             }
@@ -460,7 +411,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             if (harpoonEntity == null || harpoonEntity.ModNPC is not Harpoon hp) {
                 return;
             }
-            //发射是确定性的(蓄力与冷却都过线),各端同帧执行;权威端再补一个决策点同步
             hp.Back = AcropolisDirector.HarpoonBackFrames;
             hp.OnLauncher = false;
             harpoonEntity.velocity = HarpoonArm.BarrelDir.ToRotationVector2() * AcropolisDirector.HarpoonLaunchSpeed * NPC.scale;
@@ -472,7 +422,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>地面推进:落地锁存、悬停高度控制、横向接近。追高跳的触发已移进行走态</summary>
         private void UpdateGroundedMovement(Player player, float enrange) {
             bool flag = false;
             if (Context.LegsOnTile >= AcropolisDirector.LegsOnTileForGround) {
@@ -548,10 +497,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>
-        /// 落地判定在起跳后 50 帧内不能收招,被鱼叉拽着时也不能收招
-        /// 原代码在这里还算了一遍着地腿数,但算完没人用,已删
-        /// </summary>
         private void UpdateAirborneMovement() {
             if (Context.JumpAndShoot <= AcropolisDirector.JumpEndCounterGate && Context.PullTimer <= 0) {
                 if (JumpCD < AcropolisDirector.JumpEndJumpCD
@@ -585,7 +530,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
         #endregion
 
         #region 形态分叉
-        /// <summary>脱战漂移:向右加速,贴到实心块就上浮,超时直接消失</summary>
         private void RunDisengage() {
             dcounter++;
             NPC.velocity.X += AcropolisDirector.DriftAccelX;
@@ -601,7 +545,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>未晋升形态:普通重力 + 贴地清零。不跑战斗状态机</summary>
         private void RunNonBossForm() {
             NPC.velocity.Y += AcropolisDirector.DummyGravity;
             if (CEUtils.CheckSolidTile(NPC.getRect())) {
@@ -609,7 +552,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>腾空走重力,落地走整体阻尼。三个形态共用</summary>
         private void ApplyBodyPhysics() {
             if (Jumping) {
                 NPC.velocity.Y += AcropolisDirector.JumpGravity * NPC.scale;
@@ -619,7 +561,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>未晋升形态的腾空姿态。<see cref="groundProbe"/> 供朝向结算复用</summary>
         private void UpdateDummyFlag() {
             Dummy = false;
             groundProbe = CEUtils.CheckSolidTileOrPlatform(GroundProbeRect());
@@ -636,7 +577,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>朝向:腾空按横速倾斜,落地按左右腿落点的连线找地形倾角</summary>
+        //腾空按横速倾斜,落地按左右支撑点连线对齐地形倾角
         private void ApplyRotation() {
             if (Jumping) {
                 NPC.rotation = (Math.Abs(NPC.velocity.X * AcropolisDirector.AirRotationFactor).ToRotationVector2()
@@ -721,10 +662,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             return false;
         }
 
-        /// <summary>
-        /// 死亡演出:充能音升调、每两帧一次震屏与充能粒子,倒计时跑完自爆。
-        /// 宿主前置分叉,直接 return,不进状态机——原代码也是这么跳过全部战斗逻辑的
-        /// </summary>
+        //死亡过场:充能音升调、隔帧震屏与充能粒子,倒计时归零自爆
         private void RunDeathSequence() {
             NPC.netUpdate = true;
             if (NPC.netSpam >= 10) {
@@ -759,7 +697,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                     ScreenShaker.AddShake(new ScreenShaker.ScreenShake(Vector2.Zero,
                         Utils.Remap(Main.LocalPlayer.Center.Distance(NPC.Center),
                             AcropolisDirector.DeathShakeFarDistance, AcropolisDirector.DeathShakeNearDistance, 0, AcropolisDirector.DeathShakeMaxPower)));
-                    //DeathCounter充电每2tick ShockParticle,NonPremultiplied是旧ShockParticle默认桶
                     PRTLoader.NewParticle<PRT_ShockParticle>(NPC.Center, Vector2.Zero, Color.White, AcropolisDirector.DeathParticleScale * NPC.scale)
                         .Configure(1, true, PRTDrawModeEnum.NonPremultiplied, CEUtils.randomRot());
                 }
@@ -776,7 +713,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
                 }
             }
             if (Main.netMode == NetmodeID.Server) {
-                //死亡演出期间逐帧强推:240 帧的定时演出,各端必须同拍
                 NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, NPC.whoAmI);
             }
         }
@@ -818,10 +754,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
         #endregion
 
         #region 同步
-        /// <summary>
-        /// 包是定长的,不能按条件省略字段,先写计时,再写朝向和锁存,再写标量,最后写部件索引
-        /// 腿和臂不过线
-        /// </summary>
+        //定长同步块:计时、朝向、冷却/状态标量与鱼叉索引(SetBoss 本地保留,避免中途加入跳过切歌)
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
 
@@ -835,7 +768,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
             CEBossNetMotion.WriteTiming(writer, stateId, timer, counter);
 
-            //持久累加量:原版 SyncNPC case 23 不带 rotation,原 ExtraAI 也漏了它与 dir
             writer.Write(NPC.rotation);
             writer.Write((sbyte)dir);
 
@@ -850,8 +782,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             writer.Write(Jumping);
             writer.Write(JFlag);
 
-            //SetBoss 故意不过线:它是「本端有没有放过晋升演出」的本地闸,
-            //过线会让中途加入的客户端拿到 false,从此再也不切 Boss 音乐
             writer.Write(NPC.boss);
             writer.Write(Defeated);
             writer.Write(DeathCounter);
@@ -920,18 +850,15 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
 
         public override void ModifyNPCLoot(NPCLoot npcLoot) {
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<HellIndustrialComponents>(), 1, 48, 64));
-            //掉落把灾厄可疑镀层换成阿扎弗镀层,数量原样保留(material-map §一)
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<AzafurePlating>(), 1, 18, 36));
             npcLoot.Add(new CommonDrop(ModContent.ItemType<MottledSpear>(), 5, 1, 1, 2));
-            // 遗物:原灾厄复仇/大师条件对齐原版大师掉落惯例(difficulty-map)
             npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ModContent.ItemType<AcropolisRelic>()));
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<AcropolisTrophy>(), 10));
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<AzafurePhonograph>(), 8));
-            // 首杀传记:承接原灾厄按人实例掉落语义
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<LoreAcropolis>(), 1, 1, 1, new LoreFirstKill()));
         }
 
-        // 首杀传记条件:对应 downed 旗标未置位时每名玩家各掉一份
+        //首杀每人掉落一份传记
         private class LoreFirstKill : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => !EDownedBosses.downedAcropolis;

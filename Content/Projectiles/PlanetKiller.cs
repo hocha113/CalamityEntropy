@@ -94,7 +94,7 @@ namespace CalamityEntropy.Content.Projectiles
         public Item FalseGun = null;
         public Item Pk = null;
         private void DefineFalseGun(int baseDamage) {
-            // 模板枪只取"消耗子弹"的弹药口径，其余属性全部被下方覆写，用原版乌兹等效
+            //仅借原版乌兹作为消耗子弹的弹药模板,其余属性下方覆写
             int p90ID = ItemID.Uzi;
             int CVEID = ModContent.ItemType<PhantomPlanetKillerEngine>();
             FalseGun = new Item();

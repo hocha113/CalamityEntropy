@@ -8,14 +8,14 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Dawnlight
 {
-    //晨曦之刃:原版泰拉棱镜(弹幕946,AI_156)的移植,只改两处:锁敌半径翻倍,索敌不查视线
-    //ai[0]=计时(-1回位 0待机 1~40横斩 41~80突刺,出招时逐帧递减) ai[1]=目标NPC下标 ai[2]=下一招(0横斩 1突刺)
-    //ai[2]由主人端出招时预掷,各端换招时照它取;localAI[0..1]=本招起点,各端在出招首帧自己记
+    //晨曦之刃,仿原版泰拉棱镜(946),锁敌翻倍且不查视线
+    //ai[0]计时(-1回位/0待机/1~40横斩/41~80突刺),ai[1]目标NPC
+    //ai[2]下一招(0横斩/1突刺,主人端预掷同步),localAI[0..1]本招起点
     public class DawnlightBlade : ModProjectile
     {
         private const float StateReturn = -1f;
         private const float StateIdle = 0f;
-        //招式计时(帧):横斩40递减到0,突刺80递减到41;计时不低于41即突刺
+        //招式计时(帧):横斩40→0,突刺80→41
         private const int SlashStart = 40;
         private const int SlashEnd = 0;
         private const int ThrustStart = 80;
@@ -23,37 +23,37 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Dawnlight
         private const float NextSlash = 0f;
         private const float NextThrust = 1f;
 
-        //锁敌半径(像素,以玩家为圆心):原版1000,翻倍
+        //锁敌半径(px,以玩家为中心)
         private const float LockRange = 2000f;
-        //离玩家超过此距离强制回待机(像素):原版2000,随锁敌半径翻倍
+        //强制回位距离(px)
         private const float LeashRange = 4000f;
-        //待机时每帧1/N概率尝试出击
+        //待机每帧出击概率(1/N)
         private const int AttackChance = 20;
-        //回位速度(像素/帧)、到位距离(像素)、转角插值;待机贴位与转角插值
+        //回位速度(px/帧)、到位距离(px)与转角插值
         private const float ReturnSpeed = 32f;
         private const float ReturnArrive = 2f;
         private const float ReturnTurn = 0.2f;
         private const float IdleLerp = 0.45f;
-        //待机扇面:每把错开1/60圈、离挂点10像素;挂点在玩家身后16+6×序号、头顶15像素
+        //待机扇面与挂点偏移(px)
         private const float FanSteps = 60f;
         private const float FanRadius = 10f;
         private const float FanBack = 16f;
         private const float FanSpacing = 6f;
         private const float FanHeight = 15f;
-        //待机浮动:半径2像素的小圆,转速随序号递增(圈/miscCounter周期)
+        //待机小圆浮动(px)
         private const float BobRadius = 2f;
         private const float BobSpeed = 2f;
         private const float BobPhase = 0.5f;
         private const float BobFacing = 1.3f;
-        //横斩:前半程绕起点与目标的中点,后半程换成目标与玩家的中点;椭圆短轴按identity起伏
+        //横斩椭圆轨迹参数
         private const float SlashSwitch = 0.5f;
         private const float SlashFlatten = 0.5f;
         private const float SlashWobbleBase = 0.8f;
         private const float SlashWobble = 0.2f;
         private const float SlashWobbleSeed = 2.3f;
-        //横斩时的名义速度(像素/帧),供拖尾用,位置已预先减掉
+        //横斩名义速度(px/帧),供拖尾用
         private const float SlashSpeed = 10f;
-        //突刺:前40%进度上抬100像素,40%~60%刺到目标,其后穿出60~150像素;转向上限(弧度/帧)
+        //突刺上抬(px)、阶段进度与转向上限(rad/帧)
         private const float ThrustRise = 100f;
         private const float ThrustAim = 0.4f;
         private const float ThrustHit = 0.6f;
@@ -61,21 +61,21 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Dawnlight
         private const float ThrustPassMax = 150f;
         private const float ThrustTurn = MathHelper.Pi / 5f;
 
-        //日耀爆炸伤害倍率(策划定值)
+        //日耀爆炸伤害倍率
         private const float BlastRatio = 0.4f;
-        //判定边长(像素)、绘制缩放、拖尾长度(帧),同原版946
+        //判定边长(px)、缩放与拖尾帧数
         private const int HitboxSize = 10;
         private const float BladeScale = 0.75f;
         private const int TrailLength = 20;
-        //色相流动周期(秒);拖尾尾端取相差半圈的颜色
+        //色相周期(秒)与拖尾尾端偏移
         private const float HueCycle = 3f;
         private const float TrailHueOffset = 0.5f;
-        //本体alpha系数;光晕总强度与颜色alpha;贴身光晕强度
+        //本体与光晕alpha
         private const float BodyAlpha = 0.7f;
         private const float GlowStrength = 0.3f;
         private const float GlowAlpha = 0.5f;
         private const float CoreGlow = 0.5f;
-        //突刺残影:计时70→50淡入、45→40淡出,60→50间拉长到120像素;6层,1.5倍大
+        //突刺残影淡入淡出与拉伸(px)
         private const float StreakInFrom = 70f;
         private const float StreakInTo = 50f;
         private const float StreakOutFrom = 45f;
@@ -85,7 +85,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Dawnlight
         private const float StreakLength = 120f;
         private const int StreakLayers = 6;
         private const float StreakScale = 1.5f;
-        //四向描边光晕的偏移(像素,随缩放)
+        //四向描边光晕偏移(px)
         private const int RimLayers = 4;
         private const float RimOffset = 4f;
 

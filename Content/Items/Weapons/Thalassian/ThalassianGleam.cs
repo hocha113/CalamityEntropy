@@ -193,7 +193,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Thalassian
         }
         #endregion
         public static int Level() {
-            // 装灾厄走 3.33 细档(含 14/13/12/10 死档回生),无灾厄保持 4.0 形状
+            //按世界与灾厄Boss进度返回0-15档位
             if (CECal.DownedExoMechs(EDownedBosses.downedCruiser) && CECal.DownedCalamitas(EDownedBosses.downedCruiser))
                 return 15;
             if (CECal.DownedExoMechs(false) || CECal.DownedCalamitas(false))

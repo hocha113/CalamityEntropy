@@ -8,10 +8,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
 {
-    /// <summary>
-    /// 死亡演出:每 10 帧从尾到身炸散一节,60 帧时只剩的头部化成黯淡的尸块滚落,随后走 StrikeInstantKill 掉落战利品
-    /// 联机靠击杀包把真死带到各端,尸块和沙尘由各客户端按过线的计时自己放
-    /// </summary>
+    /// <summary>死亡过场:逐节爆散后走 StrikeInstantKill 结算掉落,各客户端按同步计时播特效</summary>
     [VaultState((int)SandseaStateIndex.Death, typeof(SandseaStateContext))]
     public class SandseaDeathState : SandseaStateBase
     {

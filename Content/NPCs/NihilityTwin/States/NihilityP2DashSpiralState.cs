@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>侧刺原代码漏在 !client 守卫外面,客户端会造幽灵弹,这里走带守卫的出手口</summary>
+    /// <summary>二阶段螺旋冲刺:三次冲刺配合细胞螺旋弹墙与本体侧刺</summary>
     [VaultState((int)NihilityStateIndex.P2DashSpiral, typeof(NihilityStateContext))]
     public class NihilityP2DashSpiralState : NihilityStateBase
     {

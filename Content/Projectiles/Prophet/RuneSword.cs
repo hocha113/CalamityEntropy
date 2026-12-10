@@ -69,7 +69,7 @@ namespace CalamityEntropy.Content.Projectiles.Prophet
             return MathHelper.Lerp(0f, 12 * Projectile.scale * 1, expansionCompletion);
         }
         public override bool PreDraw(ref Color lightColor) {
-            // texture-map未落盘,暂用自有渐隐条带近似原ScarletDevilStreak(TrailStreak只采样红通道)
+            //TrailStreak 只采样红通道
             GameShaders.Misc["CalamityEntropy:TrailStreak"].SetShaderTexture(CEExtraAssets.StreakFadedAsset);
             CEPrimitiveRenderer.RenderTrail(Projectile.oldPos, new CEPrimitiveSettings(WidthFunction, ColorFunction, (_, _) => Projectile.Size * 0.5f, shader: GameShaders.Misc["CalamityEntropy:TrailStreak"]), 30);
 

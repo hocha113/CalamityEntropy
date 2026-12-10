@@ -33,7 +33,6 @@ namespace CalamityEntropy.Content.Items.Armor.Azafure
         public override void UpdateArmorSet(Player player) {
             player.setBonus = Mod.GetLocalization("AzafureSet").Value;
             player.GetModPlayer<AzafureHeavyArmorPlayer>().ArmorSetBonus = true;
-            // 脱离灾厄:灾厄肾上腺素抑制随 ripper 系统退役删除
         }
         public override void UpdateEquip(Player player) {
         }
@@ -121,7 +120,7 @@ namespace CalamityEntropy.Content.Items.Armor.Azafure
                 if (DeathExplosion < 70 && DeathExplosion % 8 == 0) {
                     ScreenShaker.AddShake(new ScreenShaker.ScreenShake(Vector2.Zero, Utils.Remap(Main.LocalPlayer.Center.Distance(Player.Center), 4000, 1000, 0, 12)));
 
-                    //ShockParticle旧代码就是NonPremultiplied,别改Additive
+                    //ShockParticle需使用NonPremultiplied混合
                     PRTLoader.NewParticle<PRT_ShockParticle>(Player.Center, Vector2.Zero, Color.White, 0.1f).Configure(1, true, PRTDrawModeEnum.NonPremultiplied, CEUtils.randomRot());
                 }
                 if (DeathExplosion == 0 || DeathExplosion == 6 || DeathExplosion == 12) {
@@ -202,7 +201,7 @@ namespace CalamityEntropy.Content.Items.Armor.Azafure
         internal static Asset<Texture2D> DuraBarBackTex;
         public static void DrawDuraBar(float dura) {
             Main.spriteBatch.UseSampleState_UI(SamplerState.PointClamp);
-            // 脱离灾厄:灾厄客户端配置不可用,耐久条固定挂在原肾上腺素条默认屏幕位
+            //耐久条固定屏幕位置(百分比坐标)
             Vector2 pos = new Vector2(35.77f, 8.85f);
             pos.X = (int)(pos.X * 0.01f * Main.screenWidth);
             pos.Y = (int)(pos.Y * 0.01f * Main.screenHeight);

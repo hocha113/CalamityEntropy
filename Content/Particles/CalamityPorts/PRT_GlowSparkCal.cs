@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //灾厄GlowSparkParticle的移植,Update一行没动,贴图走PRTSharedAssets
+    //发光火花粒子(贴图取自 PRTSharedAssets)
     public class PRT_GlowSparkCal : BasePRT
     {
         public Color InitialColor;
@@ -84,7 +84,7 @@ namespace CalamityEntropy.Content.Particles.CalamityPorts
             if (Main.zenithWorld) {
                 DateTime day = DateTime.Now;
                 if (day.DayOfWeek == DayOfWeek.Tuesday) {
-                    //天顶周二猛犸象,Calamity原版彩蛋,照搬,不是bug别删
+                    //天顶世界周二猛犸象彩蛋
                     Texture2D joke = PRTSharedAssets.MammothParticle.Value;
                     scaleMult = MathHelper.Lerp(texture.Size().X / joke.Size().X, texture.Size().Y / joke.Size().Y, 0.5f);
                     texture = joke;

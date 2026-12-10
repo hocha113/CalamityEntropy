@@ -176,7 +176,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             base.Projectile.Damage();
             SoundEngine.PlaySound(in SoundID.Item14, base.Projectile.Center);
             if (!Main.dedServ) {
-                //dedServ守卫:批量spawn时孤儿实例语义,别用null判断
                 for (int i = 0; i < 32; i++)
                     PRTLoader.NewParticle<PRT_GlowLightParticle>(Projectile.Center, CEUtils.randomPointInCircle(16), Color.LightBlue, Main.rand.NextFloat(0.6f, 1f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 22);
                 float scale = 3f;

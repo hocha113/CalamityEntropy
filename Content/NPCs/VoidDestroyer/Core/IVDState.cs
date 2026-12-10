@@ -7,94 +7,58 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
 {
-    /// <summary>状态索引,写入 npc.ai[3] 网络同步。0~9 演出/连接段,10~19 既有招式,20~26 第二批</summary>
+    /// <summary>虚空驱逐舰状态索引,写入 npc.ai[3] 同步</summary>
     public enum VDStateIndex
     {
-        /// <summary>传送门出场</summary>
         Entrance = 0,
-        /// <summary>选招 hub(连接段 + 四角闪现)</summary>
         Hub = 1,
-        /// <summary>75% 变形(能量翼展开)</summary>
         Transform = 2,
-        /// <summary>30% 护盾展开连接段</summary>
         ShieldUp = 3,
-        /// <summary>死亡演出</summary>
         Death = 4,
-        /// <summary>脱战撤离</summary>
         Despawn = 5,
 
-        /// <summary>弧形火球:斜上逼近,三轮直射 + 弧弹包抄</summary>
         ArcFireball = 10,
-        /// <summary>追踪导弹:核心激光流 + 导弹环 + 核弹</summary>
         HomingMissiles = 11,
-        /// <summary>幻影冲刺:传送门后沿锁死的航道连冲</summary>
         PhantomDash = 12,
-        /// <summary>虚空火焰:压到玩家下方向下扇散再转向上加速</summary>
         VoidFlame = 13,
-        /// <summary>相位激光:带安全口的无人机纵列 + 井字网</summary>
         PhaseLaser = 14,
-        /// <summary>传送火弹:四角依次闪现扇射</summary>
         TeleportFire = 15,
-        /// <summary>支援投送:地面开门投下前卫教徒</summary>
         Reinforcement = 16,
-        /// <summary>红色地狱:全息红恶魔 + 红射线 + 三叉戟排</summary>
         RedHell = 17,
-        /// <summary>绿色丛林:全息陆龟横冲</summary>
         GreenJungle = 18,
-        /// <summary>蓝色天空:全息小白龙绕圈 + 形状弹幕</summary>
         BlueSky = 19,
 
-        /// <summary>裂隙斩:空间缝线预告后拉开,两侧喷弹</summary>
         RiftCut = 20,
-        /// <summary>轨道轰炸:退入背景标记落点,虚空光柱砸落</summary>
         OrbitalStrike = 21,
-        /// <summary>虚空奇点:引力透镜牵引后塌缩环爆</summary>
         Singularity = 22,
-        /// <summary>幻影舰队:四门四舰同步齐冲,真身有破绽</summary>
         PhantomFleet = 23,
-        /// <summary>湮灭主炮:P3 压轴蓄力扫射</summary>
         AnnihilationCannon = 24,
-
-        /// <summary>收缩环门:带缺口的能量环逐个以玩家为心收拢,缺口逐环转向</summary>
         ClosingGates = 25,
-        /// <summary>轰炸掠袭:带两艘幻影护航从一侧低空横越,一路投弹</summary>
         BombingRun = 26,
     }
 
-    /// <summary>招式家族:轮换表的防复读按家族判同类相邻</summary>
+    /// <summary>招式家族(轮换防同类相邻)</summary>
     public enum VDAttackFamily : byte
     {
         None = 0,
-        /// <summary>冲刺压迫</summary>
         Dash,
-        /// <summary>弹幕齐射</summary>
         Barrage,
-        /// <summary>区域封锁</summary>
         Zone,
-        /// <summary>引力</summary>
         Gravity,
-        /// <summary>全息投影</summary>
         Hologram,
-        /// <summary>召唤</summary>
         Summon,
-        /// <summary>压轴</summary>
         Finale,
     }
 
-    /// <summary>描边风格:决定外扩叠画的偏移几何与噪声侵蚀比例,按招式家族分派(<see cref="VDDirector.RimStyleFor"/>)</summary>
+    /// <summary>描边风格,按招式家族分派(<see cref="VDDirector.RimStyleFor"/>)</summary>
     public enum VDRimStyle : byte
     {
-        /// <summary>往外逸散:偏移绕圈匀布,半径随强度外扩(弹幕/区域/支援/演出的默认)</summary>
         Dissipate,
-        /// <summary>塌缩:半径随蓄力收紧到贴边,读成能量被吸回(奇点)</summary>
         Collapse,
-        /// <summary>拖尾:偏移沿速度反向拉开,与高速残影叠成一条(幻影冲刺/舰队)</summary>
         Streak,
-        /// <summary>过热:噪声几乎不侵蚀、整圈实心白热、高频闪(湮灭主炮)</summary>
         Overheat,
     }
 
-    /// <summary>虚空驱逐舰状态接口</summary>
     public interface IVDState : IVaultState<VDStateContext>
     {
         VDStateIndex StateIndex { get; }
@@ -103,25 +67,19 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         void OnExit(VDStateContext context);
     }
 
-    /// <summary>Timer 是拍内计时,换拍时归零,Counter 是总龄,二者都过线</summary>
+    /// <summary>虚空驱逐舰状态基类:Timer 为子段计时(切段归零),Counter 为状态总龄,均同步</summary>
     public abstract class VDStateBase : VaultState<VDStateContext>, IVDState, ICEBossNetTiming
     {
         public override int StateId => (int)StateIndex;
         public abstract override string StateName { get; }
         public abstract VDStateIndex StateIndex { get; }
 
-        /// <summary>本状态默认开接触伤害窗;冲刺类/演出类关掉后按拍自行声明</summary>
         public virtual bool ContactByDefault => true;
-        /// <summary>必须闪到 AnchorFor 才起手,其余飞过去,超 ConnectorBlinkDistance 也闪,自带传送返回 false</summary>
         public virtual bool NeedsRepositionBlink => false;
-        /// <summary>本招起手时本体想待的位置:hub 连接段里飞向它(或闪现到它)。默认玩家斜上方的通用悬停点</summary>
         public virtual Vector2 AnchorFor(VDStateContext ctx)
             => ctx.Target.Center + new Vector2(ctx.SideDir * VDDirector.ConnectorDefaultAnchor.X, VDDirector.ConnectorDefaultAnchor.Y);
-        /// <summary>闪现进行中是否仍推进本状态(只有演出/hub 需要)</summary>
         public virtual bool RunsDuringBlink => false;
-        /// <summary>状态总龄的超时上限,单位是帧,超过就强制收招,演出态返回 int.MaxValue</summary>
-        public virtual int TimeoutFrames => VDDirector.AttackTimeoutFrames;
-        /// <summary>连接段落定拍把 Depth 朝这里爬,进入后自己声明</summary>
+        public virtual int TimeoutFrames => VDDirector.AttackTimeoutFrames;  //过场状态返回 int.MaxValue
         public virtual float StartDepth(VDStateContext ctx) => 0f;
 
         public virtual void OnEnter(VDStateContext context) {
@@ -139,7 +97,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         }
 
         public sealed override IVaultState<VDStateContext> OnUpdate(VaultStateMachine<VDStateContext> machine, VDStateContext ctx) {
-            //闪现期间状态计时暂停(落地后再接着出手),演出态例外
+            //闪现期间暂停状态计时(过场与 hub 除外)
             if (ctx.BlinkTimer > 0 && !RunsDuringBlink) {
                 return null;
             }
@@ -148,7 +106,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
             }
             Counter++;
             IVDState next = OnUpdate(ctx);
-            //超时兜底让状态机不能停在这里,然后靠惯性飘走
             if (next == null && Counter > TimeoutFrames) {
                 ctx.Npc.velocity *= 0.6f;
                 next = EndAttack(ctx);
@@ -160,24 +117,22 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
             OnExit(ctx);
         }
 
-        /// <summary>收养过线计时,容差内不动,硬对齐会跳过 Timer == X 的一次性拍</summary>
+        /// <summary>带容差采纳同步计时,避免跳过等值触发帧</summary>
         public void AdoptNetTiming(int timer, int counter) {
             Timer = CEBossNetMotion.AdoptTimer(Timer, timer);
             Counter = counter;
         }
 
-        /// <summary>换拍:Timer 归零,不在一个计时器上串烧</summary>
         protected void ResetTimer() {
             Timer = 0;
         }
 
-        #region 公共小件
+        #region 公共辅助
         protected static bool IsServer => !VaultUtils.isClient;
 
-        /// <summary>结束攻击:回 hub 走连接段三拍,招与招之间不连段</summary>
         protected static IVDState EndAttack(VDStateContext ctx) => new States.VDHubState();
 
-        /// <summary>本 Boss 存活的敌对弹幕数(不计演出弹幕):杂波阀的判据</summary>
+        /// <summary>统计当前 Boss 存活敌对弹幕数</summary>
         protected static int CountHostileProjectiles() {
             int n = 0;
             foreach (Projectile p in Main.ActiveProjectiles) {
@@ -346,7 +301,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
             VDVfx.Spark(from, v, VDDepth.Fog(color, ctx.Owner.Depth), Main.rand.NextFloat(0.5f, 0.9f) * Math.Max(depthScale, 0.4f), 1f, 12);
         }
 
-        /// <summary>决策点同步(权威端)</summary>
+        /// <summary>仅服务端标记同步</summary>
         protected static void MarkNetUpdate(VDStateContext ctx) {
             if (IsServer) {
                 ctx.Npc.netUpdate = true;

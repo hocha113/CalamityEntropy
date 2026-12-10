@@ -176,7 +176,6 @@ namespace CalamityEntropy.Content.Items.Weapons.AzafureLightMachineGun
                     float sparkScale2 = Main.rand.NextFloat(0.6f, 1.4f);
                     var sparkColor2 = Color.Lerp(Color.Goldenrod, Color.Yellow, Main.rand.NextFloat(0, 1));
 
-                    //dedServ时NewParticle给孤儿实例不是null,后面字段赋值照常别挡
                     PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                 }
 
@@ -211,7 +210,6 @@ namespace CalamityEntropy.Content.Items.Weapons.AzafureLightMachineGun
                     float sparkScale2 = Main.rand.NextFloat(0.6f, 1.4f);
                     var sparkColor2 = Color.Lerp(Color.Goldenrod, Color.Yellow, Main.rand.NextFloat(0, 1));
 
-                    //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                     PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                 }
 
@@ -288,7 +286,6 @@ namespace CalamityEntropy.Content.Items.Weapons.AzafureLightMachineGun
 
                     PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                 }
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                 trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, new Color(255, 120, 120), 0.6f);
                 trail.maxLength = 40;
                 trail.Configure(1, true, PRTDrawModeEnum.AdditiveBlend);

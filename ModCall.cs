@@ -472,7 +472,6 @@ namespace CalamityEntropy
                 //下面返回基础数值
                 case "brilliancecard":
                     return modPlayer.brillianceCard;
-                //脱离灾厄:shadowpact键随潜行退役删除
 
                 //下面返回装备效果
                 case "heartofstorm":
@@ -527,7 +526,6 @@ namespace CalamityEntropy
                 case "meleedamagereduce":
                     return modPlayer.meleeDamageReduce;
 
-                //脱离灾厄:潜行相关键(roguestealthregen/roguestealthregenmult/nostealthregen/extrastealthbar/extrastealth/shadowstealth)随盗贼系统退役删除
 
                 //下面返回武器状态
                 case "weaponboost":
@@ -685,7 +683,6 @@ namespace CalamityEntropy
                         throw new ArgumentException("WeaponBoost requires int value");
                     break;
 
-                //脱离灾厄:extrastealth/shadowstealth写入键随盗贼系统退役删除
 
                 default:
                     throw new ArgumentException($"Unknown or read-only player data key: {key}");

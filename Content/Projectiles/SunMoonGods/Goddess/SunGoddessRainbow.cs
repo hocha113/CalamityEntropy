@@ -1,4 +1,6 @@
 using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
+using CalamityEntropy.Content.Particles.CalamityPorts;
+using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -6,20 +8,20 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 {
-    /// <summary>
-    /// 永恒彩虹的金橙版:速度每帧偏转 ai[0],偏转量 30 帧爬到 π/360,画出外扩的螺旋火带
-    /// 照原版 872:寿命 660,前后各 60 帧淡入淡出,拖尾 80 个旧位置都参与判定
-    /// ai[0] 当前每帧偏转角,ai[1] 色相进度 0..1
-    /// </summary>
+    /// <summary>永恒彩虹金橙火带(ai[0]=每帧偏转角,ai[1]=色相0..1;前30帧虚影无伤,拖尾80点参与判定)</summary>
     public class SunGoddessRainbow : GodHostileProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.HallowBossLastingRainbow;
         public override GodKind Kind => GodKind.Sun;
         public override int DefaultTimeLeft => SunDirector.RainbowLife;
 
-        /// <summary>火带头部可见半宽,尾端收到 HalfWidthTail</summary>
-        private const float HalfWidthHead = 15f;
-        private const float HalfWidthTail = 3f;
+        private const float HalfWidthHead = 15f; //px,头部半宽
+        private const float HalfWidthTail = 3f; //px,尾部半宽
+        private const float GhostOpacity = 0.3f; //虚影期透明度
+        private const int ArmFrames = 10; //帧,亮起过渡
+
+        private float Age => SunDirector.RainbowLife - Projectile.timeLeft;
+        private bool Armed => Age >= SunDirector.RainbowHarmlessFrames;
 
         public override void SetStaticDefaults() {
             ProjectileID.Sets.TrailCacheLength[Type] = SunDirector.RainbowTrailLength;
@@ -33,17 +35,24 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
         }
 
         public override void AI() {
-            int life = SunDirector.RainbowLife;
-            Projectile.Opacity = Utils.GetLerpValue(0f, 60f, Projectile.timeLeft, true) * Utils.GetLerpValue(life, life - 60f, Projectile.timeLeft, true);
+            float age = Age;
+            float arm = Utils.GetLerpValue(SunDirector.RainbowHarmlessFrames, SunDirector.RainbowHarmlessFrames + ArmFrames, age, true);
+            float ghost = GhostOpacity * Utils.GetLerpValue(0f, 12f, age, true);
+            Projectile.Opacity = MathHelper.Lerp(ghost, 1f, arm) * Utils.GetLerpValue(0f, 60f, Projectile.timeLeft, true);
             Projectile.velocity = Projectile.velocity.RotatedBy(Projectile.ai[0]);
             if (Projectile.ai[0] < SunDirector.RainbowTurnMax) {
                 Projectile.ai[0] += SunDirector.RainbowTurnMax / SunDirector.RainbowTurnRamp;
             }
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
             Lighting.AddLight(Projectile.Center, 0.9f * Projectile.Opacity, 0.55f * Projectile.Opacity, 0.2f * Projectile.Opacity);
+            if (!Main.dedServ && (int)age == SunDirector.RainbowHarmlessFrames) {
+                PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, SunGoddessFx.WhiteHot, 1.1f).Configure(SunGoddessFx.Gold, 14, 0f, 1.6f);
+            }
         }
 
-        public override bool? CanDamage() => Projectile.Opacity > 0.4f ? null : false;
+        public override bool? CanDamage() => Armed && Projectile.Opacity > 0.4f ? null : false;
+
+        public override bool CanHitPlayer(Player target) => Armed;
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
             if (projHitbox.Intersects(targetHitbox)) {
@@ -74,7 +83,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             int count = Projectile.oldPos.Length;
             Color hue = SunGoddessFx.Band(0.35f + 0.35f * Projectile.ai[1]);
 
-            //火带:暗琥珀衬底 → 橙色主体 → 金白芯,两两相邻旧位置拉一段,头宽尾窄
+            //分段火带(暗琥珀底+橙主体+白热芯)
             Vector2 prev = Projectile.Center;
             for (int i = 0; i < count; i += 2) {
                 Vector2 old = Projectile.oldPos[i];
@@ -91,7 +100,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
                 prev = point;
             }
 
-            //头部:原版左半是星芒头,右半是拖光,先压暗点再叠
+            //头部(左半星芒+右半拖光)
             Texture2D tex = SunGoddessFx.Vanilla(ProjectileID.HallowBossLastingRainbow);
             Rectangle head = new Rectangle(0, 0, tex.Width / 2, tex.Height);
             Rectangle tail = new Rectangle(tex.Width / 2, 0, tex.Width / 2, tex.Height);

@@ -33,7 +33,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             if (CEPortraitDraw.Pixel == null) {
                 return;
             }
-            //书脊电弧:沿脊心的抖动折线,按 8 帧一换的时间桶取随机,读作持续跳动的弧光
+            //书脊电弧,每 8 帧刷新折线抖动
             if (spine.Height > 30) {
                 int bucket = (int)(time * 8f);
                 float cx = spine.Center.X;

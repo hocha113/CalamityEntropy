@@ -19,8 +19,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>泰拉书签(2026-08-31 平衡案重做):命中后在目标头顶召唤智能弹跳的泰拉巨石
-    /// (固定基伤180),持书期间+10防御。</summary>
+    /// <summary>泰拉书签,命中在目标头顶召唤泰拉巨石(固定基伤180),持书+10防御</summary>
     public class TerraBMEffect : EBookProjectileEffect
     {
         public override void BookUpdate(Projectile projectile, bool ownerClient) {
@@ -54,7 +53,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
                 Projectile.rotation -= 0.1f;
             }
         }
-        // 2026-08-31 平衡案:叶绿箭式智能弹跳——碰撞后弹向最近的敌怪
+        //碰撞后自动弹向最近敌怪
         public override bool OnTileCollide(Vector2 oldVelocity) {
             NPC target = Projectile.FindTargetWithinRange(600, false);
             if (target != null) {

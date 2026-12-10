@@ -77,7 +77,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnKill(int timeLeft) {
             base.OnKill(timeLeft);
             for (int i = 0; i < 10; i++) {
-                //GlowSpark旧PRT/EParticle,Configure尾参统一签名那套
                 PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 7), Color.LightBlue, Main.rand.NextFloat(0.06f, 0.1f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
             }
         }
@@ -87,7 +86,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             base.OnHitNPC(target, hit, damageDone);
             for (int i = 0; i < 10; i++) {
-                //GlowSpark旧EParticle,Configure尾参统一签名那套
                 PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 7), Color.LightBlue, Main.rand.NextFloat(0.06f, 0.1f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
             }
         }

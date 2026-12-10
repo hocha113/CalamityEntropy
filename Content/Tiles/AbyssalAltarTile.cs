@@ -57,7 +57,7 @@ namespace CalamityEntropy.Content.Tiles
 
         public override bool RightClick(int i, int j) {
             if (Main.LocalPlayer.HeldItem.type == ModContent.ItemType<WyrmTooth>()) {
-                // 脱离灾厄:原召唤灾厄渊海灾虫,其进度槽位已并入自有巡游者(progression-map)
+                //脱灾:召唤巡游者
                 Player player = Main.LocalPlayer;
                 int type = ModContent.NPCType<CruiserHead>();
                 if (NPC.AnyNPCs(type)) {

@@ -29,11 +29,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.Transform);
         }
 
-        /// <summary>进入和返回都不持有批次</summary>
-        /// <param name="dye">非 0 时用该染料物品的护甲着色器再过一遍</param>
-        /// <param name="dyeEnt">历史参数,当前实现不读取,保留以免改动调用点</param>
-        /// <param name="GameZoom">像素尺寸按原始屏幕算而不是除以游戏缩放</param>
-        /// <param name="state">最终叠回主屏时用的混合状态,默认 AlphaBlend</param>
+        /// <summary>进入和返回都不持有批次(dyeEnt 保留签名未读)</summary>
         public static void ApplyPixelShader(GraphicsDevice graphicsDevice, int dye = 0, Entity dyeEnt = null, bool GameZoom = false, BlendState state = null) {
             if (!CEScreenPipeline.PixelPassActive) {
                 return;
@@ -116,10 +112,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
             }
         }
 
-        /// <summary>
-        /// IPixelPassPRT 画进 Screen2 RT，之后 <see cref="ApplyPixelShader"/> 过 Pixel shader
-        /// 三桶顺序 AlphaBlend → NonPremultiplied → Additive，对齐旧 PixelParticle 绘制序
-        /// </summary>
+        /// <summary>IPixelPassPRT 画进 Screen2,按 AlphaBlend -> NonPremultiplied -> Additive 分桶</summary>
         private static void DrawPixelPassPRT() {
             List<IPixelPassPRT> alphaBlendDraw = new();
             List<IPixelPassPRT> nonPremultipliedDraw = new();
@@ -141,7 +134,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
                         alphaBlendDraw.Add(pixelPRT);
                         break;
                     default:
-                        nonPremultipliedDraw.Add(pixelPRT);   //非 Additive 也非 AlphaBlend 的粒子全进这桶,沿用旧 EParticle 的三分支
+                        nonPremultipliedDraw.Add(pixelPRT);  //其余混合模式归入 NonPremultiplied 桶
                         break;
                 }
             }

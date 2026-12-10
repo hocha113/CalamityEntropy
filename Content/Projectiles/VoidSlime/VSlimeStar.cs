@@ -8,11 +8,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.Projectiles.VoidSlime
 {
     /// <summary>
-    /// 彩色辉星:白色四芒十字星芒,身后一小段七彩拖尾,和玩家差不多大;满屏可能上百颗,由 VSlimeRenderer 合批画
-    /// ai[0] 运动方式,ai[1] ai[2] 按方式解读:
-    /// 0 扩散:速度每帧乘 ai[1](0 当 1),到 ai[2] 封顶(0 当 30);1 坠落:原地凝出后向下加速;2 追踪:蓝色,追最近的玩家一段时间
-    /// 3 吸入:ai[1] 本体下标,被拉向本体并在 ai[2] 半径内没入;4 天降:直接向下加速
-    /// 色相按 identity 取,各端一致;伤害 128 / 256 / 384
+    /// 彩色辉星(128/256/384,VSlimeRenderer合批,色相按identity各端一致)
+    /// ai[0]:0扩散(ai[1]倍率,ai[2]上限),1坠落,2蓝追踪,3吸入(ai[1]本体,ai[2]半径),4天降
     /// </summary>
     public class VSlimeStar : VSlimeBatchedProjectile
     {
@@ -22,11 +19,10 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public const int ModeFeed = 3;
         public const int ModeSky = 4;
 
-        public const float HitRadius = 14f;
+        public const float HitRadius = 21f;
         private const int TrailLength = 10;
-        private const float TrailWidth = 8f;
-        /// <summary>Star2 贴图 128 像素,星芒约 54 像素</summary>
-        private const float CrossScale = 0.42f;
+        private const float TrailWidth = 12f;
+        private const float CrossScale = 0.63f; //Star2(128px)缩放后星芒约81px
 
         public override string Texture => "CalamityEntropy/Assets/Extra/Star2";
 
@@ -41,12 +37,12 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         }
 
         public override void SetExtraDefaults() {
-            Projectile.width = 28;
-            Projectile.height = 28;
+            Projectile.width = 42;
+            Projectile.height = 42;
         }
 
         public override void AI() {
-            //timeLeft 不过线,首帧各端按方式自己定
+            //timeLeft不同步,首帧按模式初始化
             if (Projectile.localAI[1] == 0f) {
                 Projectile.localAI[1] = 1f;
                 Projectile.timeLeft = Mode switch {
@@ -95,16 +91,16 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                         Projectile.Kill();
                         return;
                     }
-                    //引力随距离变强:外圈只拐出一道弧,越靠近越快,最后拉成一根丝没进视界
+                    //近距引力增强拉丝没入视界
                     Vector2 to = boss.NPC.Center - Projectile.Center;
                     float d = to.Length();
                     if (d < Projectile.ai[2] * 0.85f) {
                         Projectile.Kill();
                         return;
                     }
-                    v += to / Math.Max(d, 1f) * (0.45f + 900f / Math.Max(d, 120f));
-                    if (v.LengthSquared() > 34f * 34f) {
-                        v = v.SafeNormalize(Vector2.Zero) * 34f;
+                    v += to / Math.Max(d, 1f) * (VSlimeDirector.HoleFeedPull + VSlimeDirector.HoleFeedPullNear / Math.Max(d, 120f));
+                    if (v.LengthSquared() > VSlimeDirector.HoleFeedMaxSpeed * VSlimeDirector.HoleFeedMaxSpeed) {
+                        v = v.SafeNormalize(Vector2.Zero) * VSlimeDirector.HoleFeedMaxSpeed;
                     }
                     break;
                 }
@@ -132,7 +128,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
         }
 
-        /// <summary>光晕、主星芒、斜向小星芒,白芯压在最上面</summary>
+        /// <summary>光晕、星芒与白芯叠加绘制</summary>
         internal override void DrawLight(SpriteBatch sb) {
             float a = Appear;
             if (a <= 0.01f) {
@@ -143,10 +139,10 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Vector2 pos = Projectile.Center - Main.screenPosition;
             Color hue = Mode == ModeHoming ? new Color(110, 170, 255) : Main.hslToRgb(Hue, 1f, 0.62f);
             float twinkle = 0.85f + 0.15f * MathF.Sin(Age * 0.4f + Projectile.identity);
-            sb.Draw(glow, pos, null, GodDraw.Add(hue, 0.55f * a), 0f, glow.Size() / 2f, 0.3f, SpriteEffects.None, 0f);
+            sb.Draw(glow, pos, null, GodDraw.Add(hue, 0.55f * a), 0f, glow.Size() / 2f, 0.45f, SpriteEffects.None, 0f);
             sb.Draw(cross, pos, null, GodDraw.Add(hue, 0.8f * a), Projectile.rotation + MathHelper.PiOver4, cross.Size() / 2f, CrossScale * 0.5f, SpriteEffects.None, 0f);
             sb.Draw(cross, pos, null, GodDraw.Add(Color.White, a * twinkle), 0f, cross.Size() / 2f, new Vector2(CrossScale * 0.8f, CrossScale), SpriteEffects.None, 0f);
-            sb.Draw(glow, pos, null, GodDraw.Add(Color.White, 0.7f * a), 0f, glow.Size() / 2f, 0.07f, SpriteEffects.None, 0f);
+            sb.Draw(glow, pos, null, GodDraw.Add(Color.White, 0.7f * a), 0f, glow.Size() / 2f, 0.105f, SpriteEffects.None, 0f);
         }
     }
 }

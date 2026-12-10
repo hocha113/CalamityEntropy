@@ -6,29 +6,23 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
-    /// <summary>
-    /// 连接段,对应原版 case 1:开头权威端选招写入 PendingState,前 10 帧冲向新招的锚点,之后减速
-    /// 停顿长度照原版 45 / 20 乘 0.75(ftw 0.5);出手时照原版专家档给一个横向侧闪速度(永恒彩虹、凤凰环、超速长枪除外)
-    /// 锚点太远就化光闪过去;场上弹幕太密就多等一会
-    /// </summary>
+    /// <summary>选招连接段(服务端开头写入 PendingState,超距闪现,三阶段原地停顿1秒)</summary>
     [VaultState((int)SunStateIndex.Hub, typeof(SunStateContext))]
     public class SunHubState : SunStateBase
     {
         public override SunStateIndex StateIndex => SunStateIndex.Hub;
         public override int TimeoutFrames => 60 * 8;
 
-        /// <summary>原版出手侧闪速度</summary>
-        private const float SidestepSpeed = 20f;
+        private const float SidestepSpeed = 20f; //出手侧闪速度
 
-        /// <summary>按 PendingState 缓存的下一招实例,只用来问锚点,不进状态机</summary>
-        private SunStateBase probe;
+        private SunStateBase probe; //缓存下一招以查询锚点
         private int probeId = -1;
 
         public override void OnEnter(SunStateContext ctx) {
             base.OnEnter(ctx);
             probe = null;
             probeId = -1;
-            //客户端往往晚于带 PendingState 的包,只权威端清
+            //仅服务端清理避免覆盖早到的同步包
             if (IsServer) {
                 ctx.PendingState = -1;
             }
@@ -42,12 +36,17 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 PickAndPosition(ctx);
             }
 
+            bool still = ctx.Phase >= 3;
             SunStateBase next = Probe(ctx.PendingState);
             Vector2 anchor = next != null
                 ? next.AnchorFor(ctx)
                 : ctx.Target.Center + SunDirector.DefaultAnchor;
 
-            if (Timer < SunDirector.ConnectorDashFrames) {
+            if (still) {
+                Direct(ctx);
+                npc.velocity *= 0.8f;
+            }
+            else if (Timer < SunDirector.ConnectorDashFrames) {
                 Hover(ctx, anchor, SunDirector.ConnectorFlySpeed + 8f, 0.22f, 200f);
             }
             else {
@@ -61,8 +60,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             if (!IsServer || Timer < total || ctx.BlinkTimer > 0) {
                 return null;
             }
-            //杂波阀:上一招的弹幕还密就再等一会
-            if (GodHostileProjectile.CountAlive(GodKind.Sun) > SunDirector.ClutterThreshold && Timer < total + SunDirector.ClutterWaitMax) {
+            //弹幕过密时延后切招
+            if (!still && GodHostileProjectile.CountAlive(GodKind.Sun) > SunDirector.ClutterThreshold && Timer < total + SunDirector.ClutterWaitMax) {
                 return null;
             }
             if (ctx.PendingState < 0) {
@@ -72,7 +71,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             SunStateIndex chosen = (SunStateIndex)ctx.PendingState;
             SunStateBase state = SunRotation.Create(chosen);
             ctx.PendingState = -1;
-            if (chosen is not (SunStateIndex.Rainbow or SunStateIndex.PhoenixRing or SunStateIndex.Overdrive or SunStateIndex.Dash)) {
+            if (!still && chosen is not (SunStateIndex.Rainbow or SunStateIndex.PhoenixRing or SunStateIndex.Dash or SunStateIndex.LanceDash)) {
                 Vector2 away = (npc.Center - ctx.Target.Center).SafeNormalize(-Vector2.UnitY);
                 npc.velocity = away.RotatedBy(MathHelper.PiOver2 * (ctx.Target.Center.X > npc.Center.X ? 1 : -1)) * SidestepSpeed;
             }
@@ -80,7 +79,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             return state;
         }
 
-        /// <summary>权威端选招,每手翻转侧向,新招锚点太远就闪过去</summary>
+        /// <summary>服务端选招并翻转侧向,超距时触发闪现</summary>
         private void PickAndPosition(SunStateContext ctx) {
             SunStateIndex pick = SunRotation.Pick(ctx);
             ctx.SideDir = -ctx.SideDir;
@@ -92,7 +91,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             }
             next.OnPicked(ctx);
             Vector2 anchor = next.AnchorFor(ctx);
-            if (Vector2.Distance(anchor, ctx.Npc.Center) > SunDirector.ConnectorBlinkDistance) {
+            if (ctx.Phase < 3 && Vector2.Distance(anchor, ctx.Npc.Center) > SunDirector.ConnectorBlinkDistance) {
                 ctx.Owner.StartBlink(anchor);
             }
             ctx.Npc.netUpdate = true;

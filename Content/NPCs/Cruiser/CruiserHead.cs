@@ -19,10 +19,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Cruiser
 {
-    /// <summary>
-    /// 纠偏和收养之后才跑死亡、骑瓶、选目标、阶段和状态机,骨架放在最后
-    /// 状态号写入 ai[3],阶段写入 ai[2],头、体、尾都关掉 netOffset,留着平滑的话接缝会在每个包上崩开
-    /// </summary>
+    /// <summary>巡游者头部主控:ai[3] 存状态号,ai[2] 存阶段,关闭原版联机插值平滑防体节脱节</summary>
     [AutoloadBossHead]
     public partial class CruiserHead : ModNPC
     {
@@ -31,68 +28,50 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
         public CruiserStateContext Context { get; private set; }
         private readonly CEBossNetMotion netMotion = new();
 
-        /// <summary>当前状态号。读的是已同步的 <c>ai[3]</c>,所以判定在各端一致</summary>
+        /// <summary>当前状态号(读已同步 ai[3])</summary>
         public CruiserStateIndex CurrentState => (CruiserStateIndex)(int)NPC.ai[3];
 
-        /// <summary>
-        /// 阶段 1 或 2。映射到已同步的 <c>ai[2]</c>,不再是单独同步的字段。
-        /// <c>CEEntityOverlay</c> 的二阶段代绘读它,名字与可见性都不能改
-        /// </summary>
+        /// <summary>阶段 1 或 2(读 ai[2]),CEEntityOverlay 依赖此字段名</summary>
         public int phase => System.Math.Max(1, (int)NPC.ai[2]);
         #endregion
 
         #region 战斗状态字段
-        // 原灾厄全局 DR 字段的本地等效:承伤按 (1-DR) 结算,随阶段调整并走 SendExtraAI 同步
-        public float DamageReduction = CruiserDirector.DRPhase1;
+        public float DamageReduction = CruiserDirector.DRPhase1;  //承伤减伤,随包同步
 
-        /// <summary>登场倒计时。>0 期间骑在虚空之瓶上蓄力(无敌、不绘制),归零那一帧揭幕</summary>
-        public int noaitime = CruiserDirector.IntroFrames;
-        /// <summary>转阶段进度 0~122。二阶段贴图、图鉴头像、体节 Phase2 判定都读它,所以必须过线</summary>
-        public int phaseTrans = 0;
-        /// <summary>无目标累计帧数。<b>原代码从不清零</b>,是全场累计值</summary>
-        public int notargettime = 0;
-        /// <summary>战场半径与其目标值,越界玩家每帧续虚空侵蚀</summary>
-        public float maxDistance = CruiserDirector.ArenaRadiusStart;
+        public int noaitime = CruiserDirector.IntroFrames;  //登场骑瓶倒计时(帧),归零揭幕
+        public int phaseTrans = 0;  //转阶段进度 0~122,须同步
+        public int notargettime = 0;  //无目标累计帧数(不清零)
+        public float maxDistance = CruiserDirector.ArenaRadiusStart;  //战场半径(px)
         public float maxDistanceTarget = CruiserDirector.ArenaRadiusTargetStart;
-        /// <summary>战场中心:本体与尾节的中点,转阶段期间改成玩家所在</summary>
-        public Vector2 SpaceCenter = Vector2.Zero;
-        /// <summary>尾节实体索引(原 <c>tail</c>)。原代码只写不读,过线保留以免留下各端不一致的公开字段</summary>
-        public int tail = -1;
+        public Vector2 SpaceCenter = Vector2.Zero;  //战场中心
+        public int tail = -1;  //尾节索引
 
         public bool DeathAnm = false;
         public int DeathAnmCount = CruiserDirector.DeathAnmFrames;
 
         private int length = CruiserDirector.ChainSegments;
         private bool b_added = false;
-        /// <summary>转阶段的体节增删只做一次(纯本地闩锁,判据 <c>phaseTrans &gt;= 122</c> 本身是同步量)</summary>
         private bool phase2SegmentsDone = false;
-        /// <summary>揭幕和转阶段首帧原来是等值判定,计数过线会被直接改写,等值可能被跨过,所以改成闩锁</summary>
-        private bool introRevealed = false;
+        private bool introRevealed = false;  //防同步改写跳过 0
         private bool phaseTransCued = false;
         #endregion
 
         #region 链条与表现字段
-        //整链骨架(Rigs2D 实例、链骨句柄、绘制)在 CruiserChainRig.cs:由已过线的本体坐标与朝向确定性重算,不过线
+        //链条骨架在 CruiserChainRig.cs 中按已同步坐标本地解算
 
-        /// <summary>鞭毛张角(原 <c>da</c>)。它同时是尾部新星的触发判据,所以要过线</summary>
-        public float flagellumAngle = 50;
-        /// <summary>鞭毛静息角(原 <c>ja</c>),每帧由速度推出,纯中间量</summary>
+        public float flagellumAngle = 50;  //鞭毛张角(触发新星,须同步)
         private float flagellumRest = 50;
-        /// <summary>鞭击角速度(原 <c>tail_vj</c>)与鞭击进行中闩锁(原 <c>jv</c>),都要过线</summary>
-        public float whipSpeed = 0;
-        public bool whipActive = false;
+        public float whipSpeed = 0;  //鞭击角速度(须同步)
+        public bool whipActive = false;  //鞭击中标志(须同步)
 
         public float alpha = 1;
         public float whiteLerp = 0;
         public float camLerp = 0;
         public float WarningAlpha = 0;
-        /// <summary>二阶段像素通道用:只有 <c>CEEntityOverlay</c> 代调 <see cref="PreDraw"/> 时才为真</summary>
-        public bool candraw = false;
+        public bool candraw = false;  //CEEntityOverlay 代绘标记
         #endregion
 
-        #region 遗留字段(仅为保持对外形状,AI 不再读写)
-        // 以下字段是从旧天顶 AI 抄过来的残留,迁移前就已经只在 SendExtraAI 里来回搬、没有任何读点。
-        // 本轮把它们从同步块里摘掉,字段本身保留(全仓 grep 无外部引用,但它们是 public)
+        #region 兼容公开字段
         public float ProgressDraw = 0;
         public float speedMuti = 1;
         public float speed = 18;
@@ -105,7 +84,6 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
         public bool flag = false;
         public int counterc = 0;
         public float jaslowdown = 0;
-        /// <summary>从未被赋值,所以 <see cref="ModifyCollisionData"/> 与 <see cref="ModifyHitPlayer"/> 的两条分支到不了,原样保留</summary>
         public float aitype = 0;
         #endregion
 
@@ -124,8 +102,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
-            //原版豁免只有按类型,或 aiStyle >= 0 且在 NoMultiplayerSmoothingByAI
-            //模组 NPC 默认 aiStyle -1,过不了 >= 0。头、体、尾都要按类型关掉
+            //头体尾均按类型禁用联机插值平滑
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
 
@@ -261,14 +238,12 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
             noaitime--;
 
-            //原判据是 noaitime 等于 0,过线后直接改写可能跨过 0,揭幕拍会丢,所以改成闩锁加区间
+            //用闩锁+区间防同步改写跳过 0
             if (!introRevealed && noaitime <= 0) {
                 introRevealed = true;
-                //中途加入的客户端 noaitime 已经是很大的负数,这一拍静默跳过,它既不该补揭幕闪电,
-                //更不该把 dontTakeDamage 写成 false,那会覆盖刚从包里读到的转阶段免伤
+                //中途加入客户端跳过揭幕闪电与免伤覆写
                 if (noaitime > -CruiserStateBase.CueCatchUpGrace) {
                     NPC.dontTakeDamage = false;
-                    //登场揭幕拍点:天幕闪电齐发
                     CruiserSkyDrive.PushBurst(CruiserDirector.SkyIntroBurstBolts);
                     if (!client) {
                         NPC.netUpdate = true;
@@ -279,11 +254,8 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             if (noaitime < 0) {
                 EnsureChainParts();
                 Main.LocalPlayer.Entropy().crSky = CruiserDirector.LegacySkyTimer;
-                //选目标唯一一处,faceTarget true。aiStyle -1,原版那层的 TargetClosest 从未跑过
                 int lastTarget = NPC.target;
                 NPC.TargetClosest();
-                //纯联机记账:原代码每帧无条件 netUpdate,本轮换成决策点,换目标是其中一个。
-                //只影响发包时机,不写任何 gameplay 字段
                 if (!VaultUtils.isClient && NPC.target != lastTarget) {
                     NPC.netUpdate = true;
                 }
@@ -296,13 +268,12 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                     EvaluatePhaseTransition();
                     SettleArena();
                 }
-                //脱战也要走 Update:客户端靠这里的 NetSync 收到权威端的换态。
-                //状态体本身见 RequiresTarget,没目标不跑
+                //脱战仍须跑状态机以接收服务端状态同步
                 Context.BeginFrameDefaults();
                 stateMachine.Update();
 
                 if (Context.TargetValid) {
-                    //虚空激光自管朝向,其余状态朝向跟速度走
+                    //虚空激光自管朝向
                     if (CurrentState != CruiserStateIndex.VoidLaser) {
                         NPC.rotation = NPC.velocity.ToRotation();
                     }
@@ -311,7 +282,6 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                     notargettime++;
                     NPC.velocity.Y += CruiserDirector.NoTargetRise;
                     if (notargettime > CruiserDirector.DespawnNoTargetFrames && !client) {
-                        //实体生死收归权威端(原代码各端都写,客户端那一次会被下一个快照打回来)
                         NPC.active = false;
                         NPC.netUpdate = true;
                     }
@@ -373,7 +343,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
         }
 
-        /// <summary>生成整条链的实体。骨架各端都建(节数由已同步的世界难度决定,见 EnsureRig),实体只在权威端生成</summary>
+        /// <summary>仅服务端生成体节与尾节实体,并同步 ai 槽位</summary>
         private void EnsureChainParts() {
             if (b_added) {
                 return;
@@ -389,19 +359,17 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
 
                 Main.npc[bodyIndex].ai[1] = syg;
                 Main.npc[bodyIndex].ai[2] = i;
-                //体节自己的 ai[3] 存头部索引,这一处保留:体节不跑状态机,槽位不冲突。
-                //被摘掉的是原代码紧接着那句 NPC.ai[3] = syg(头部自己的 ai[3]),它已让位给状态号
+                //体节 ai[3] 存头部索引
                 Main.npc[bodyIndex].ai[3] = NPC.whoAmI;
                 Main.npc[bodyIndex].realLife = NPC.whoAmI;
                 syg = bodyIndex;
-                //NewNPC 的首包在 ai 槽赋值之前就发了,所以这里必须补一包
+                //NewNPC 首包早于 ai 赋值,须补同步
                 if (Main.netMode == NetmodeID.Server) {
                     NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, bodyIndex);
                     Main.npc[bodyIndex].netUpdate = true;
                 }
             }
             tail = syg;
-            //生成部件是决策点
             NPC.netUpdate = true;
         }
 
@@ -442,9 +410,8 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
         }
 
-        /// <summary>写在状态判定之前,每帧强制 PhaseTransing,被打断那手当帧不再执行</summary>
+        /// <summary>阶段判定与转阶段推进</summary>
         private void EvaluatePhaseTransition() {
-            //原代码是整数除法 lifeMax / 2,每帧重算一次
             int phaseNow = NPC.life < NPC.lifeMax / CruiserDirector.Phase2LifeDivisor ? 2 : 1;
             if (Context.Phase != phaseNow) {
                 Context.Phase = phaseNow;
@@ -461,8 +428,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                     stateMachine.ChangeState(new CruiserPhaseTransingState());
                 }
                 phaseTrans++;
-                //二阶段转换拍点:一次性闪电爆发。原判据 phaseTrans == 1,同样是过线计数器上的等值判定,
-                //改成闩锁 + 区间;中途加入(phaseTrans 已越过宽限窗)只静默记账
+                //转阶段首帧触发闪电爆发,中途加入跳过
                 if (!phaseTransCued && phaseTrans >= 1) {
                     phaseTransCued = true;
                     if (phaseTrans <= 1 + CruiserStateBase.CueCatchUpGrace) {
@@ -484,14 +450,14 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                 return;
             }
 
-            //转阶段收尾。原代码只在越线那一帧做一次,这里每帧幂等重申(判据 phaseTrans 已过线,各端同值)
+            //转阶段结束,应用二阶段属性与体节
             NPC.Entropy().VoidTouchDR = CruiserDirector.VoidTouchDRPhase2;
             NPC.dontTakeDamage = false;
             NPC.width = CruiserDirector.WidthPhase2;
             NPC.height = CruiserDirector.HeightPhase2;
             ApplyPhase2Segments();
             if (!VaultUtils.isClient && CurrentState == CruiserStateIndex.PhaseTransing) {
-                //转阶段收尾直接写入 VoidSpike,不走选招口,不清 ChangeCounter,也不动 AttackIndex
+                //直接切 VoidSpike,不清 ChangeCounter 与 AttackIndex
                 stateMachine.ChangeState(new CruiserVoidSpikeState());
                 NPC.netUpdate = true;
             }
@@ -503,7 +469,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
         }
 
-        /// <summary>缩尺寸各端都做,摘体节只权威端并补包,认亲改用体节 ai[3],realLife 不过线</summary>
+        /// <summary>二阶段体节缩尺寸(全端)与裁除(仅服务端);按体节 ai[3] 识别归属</summary>
         private void ApplyPhase2Segments() {
             if (phase2SegmentsDone) {
                 return;
@@ -543,7 +509,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
         }
 
-        /// <summary>咬合结算(纯绘制)。写在接战分支之外,无目标时也照跑,原代码如此</summary>
+        /// <summary>嘴部咬合动画结算(纯绘制)</summary>
         private void SettleMouth() {
             if (Context.Biting) {
                 Context.MouthRot += CruiserDirector.BiteCloseRate;
@@ -559,7 +525,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
         }
 
-        /// <summary>二阶段尾焰与全场无限飞行。前者纯绘制,后者是原灾厄无限飞行改成每帧回满翅膀时间</summary>
+        /// <summary>二阶段尾焰与全场无限飞行(每帧回满翅膀时间)</summary>
         private void UpdatePhase2Exhaust() {
             if (phaseTrans <= CruiserDirector.PhaseTransDrawSwitch) {
                 return;
@@ -589,10 +555,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
         #endregion
 
         #region 同步
-        /// <summary>
-        /// 包是定长的,不能按条件省略字段,先写计时,再写累加量,再写标量,最后写部件索引
-        /// 新增过线:朝向、鞭毛角、鞭击角速度和闩锁、战场半径、激光瞄准计时、轮换序号
-        /// </summary>
+        /// <summary>定长额外同步包,字段顺序须与 ReceiveExtraAI 严格一致</summary>
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -646,7 +609,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             maxDistance = reader.ReadSingle();
             SpaceCenter = reader.ReadVector2();
 
-            //两个都是帧计数,且各状态都对它们做 `== N` 型等值判定:硬对齐会让那一拍被跳过或重放
+            //帧计数被各状态做 == N 判定,需用容差采纳避免关键帧跳过或重放
             Context.ChangeCounter = CEBossNetAdopt.AdoptFrameCounter(Context.ChangeCounter, reader.ReadInt32());
             Context.LaserAim = CEBossNetAdopt.AdoptFrameCounter(Context.LaserAim, reader.ReadInt32());
             Context.AttackIndex = reader.ReadInt32();

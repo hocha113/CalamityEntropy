@@ -120,7 +120,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                     Projectile.velocity.X *= 0.98f;
                 }
                 if (Projectile.ai[0] == 0)
-                    //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                     PRTLoader.NewParticle<PRT_CrystalGlow>(Projectile.Center, Vector2.Zero, Color.MediumPurple, 0.6f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 20);
                 else
                     PRTLoader.NewParticle<PRT_CrystalGlow>(Projectile.Center, Vector2.Zero, Color.MediumPurple, 0.36f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 8);

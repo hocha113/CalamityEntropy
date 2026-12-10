@@ -37,7 +37,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         private const float ShadowReach = 2.4f;
         /// <summary>失去本体后多少帧散尽</summary>
         private const int FizzleFrames = 20;
-        /// <summary>球内深底与芯色:芯压成暗紫,球体读作暗影旋涡而不是白光球(沙盒 Sandsea_orb_curse 比过)</summary>
+        /// <summary>球内深底与暗紫芯色</summary>
         private static readonly Color Deep = new Color(10, 1, 18);
         private static readonly Color CoreTint = new Color(130, 70, 180);
 

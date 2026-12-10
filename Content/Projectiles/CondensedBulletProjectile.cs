@@ -57,7 +57,6 @@ namespace CalamityEntropy.Content.Projectiles
                 if (Main.rand.NextBool(4)) {
                     sparkColor.B = org.B;
                 }
-                //PRT_AltSpark跟LineCal随机混用,旧Calamity spark/Lines二选一
                 PRTLoader.NewParticle<PRT_AltSpark>(center, sparkVelo, sparkColor, sparkScale).Configure(false, sparkLifetime);
                 PRTLoader.NewParticle<PRT_LineCal>(center, sparkVelo, sparkColor, sparkScale * 0.8f).Configure(false, (int)(sparkLifetime));
             }
@@ -86,7 +85,6 @@ namespace CalamityEntropy.Content.Projectiles
                 if (Main.rand.NextBool(4)) {
                     sparkColor.B = org.B;
                 }
-                //AltSpark Configure(bool,int)是Ports签名,不是opacity/glow/mode那套
                 PRTLoader.NewParticle<PRT_AltSpark>(center, sparkVelo, sparkColor, sparkScale).Configure(false, sparkLifetime);
                 PRTLoader.NewParticle<PRT_LineCal>(center + sparkVelo * 2, sparkVelo, sparkColor, sparkScale * 0.8f).Configure(false, (int)(sparkLifetime));
             }

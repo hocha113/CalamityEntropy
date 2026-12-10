@@ -20,8 +20,8 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Sharkbite
         public const int UseTime = 30;                  //帧,每秒 2 发
         public const int ManaCost = 12;                 //每发魔力
         public const float ShootSpeed = 16f;            //像素/帧,导弹巡航速度
-        public const float Knockback = 4f;              //任务说明建议值
-        public const int SellGold = 8;                  //金币,策划售价
+        public const float Knockback = 4f;
+        public const int SellGold = 8;                  //售价(金币)
         public const int SpriteWidth = 40;              //像素,物品贴图宽
         public const int SpriteHeight = 66;             //像素,物品贴图高
         public const float MuzzleReach = 54f;           //像素,出膛点离玩家中心,落在杖头里
@@ -549,9 +549,9 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Sharkbite
     public class AncientSharkbiteMist : ModProjectile
     {
         #region 数值
-        public const float DamageRatio = 1f;            //毒雾伤害占导弹伤害(即面板)的比例,11.30 由 50% 提到 100%
-        public const int Lifetime = 75;                 //帧,1.25 秒,11.30 减半
-        public const int HitCooldown = 30;              //帧,局部无敌帧,11.30 翻倍
+        public const float DamageRatio = 1f;            //毒雾伤害倍率(相对导弹面板)
+        public const int Lifetime = 75;                 //存在时长(帧)
+        public const int HitCooldown = 30;              //局部无敌帧
         public const int VenomTime = 600;               //帧,酸性毒液 10 秒
         public const float DriftSpeed = 1.6f;           //像素/帧,初始飘散速度
         public const float DriftDrag = 0.985f;          //速度每帧保留,全程约飘 72 像素

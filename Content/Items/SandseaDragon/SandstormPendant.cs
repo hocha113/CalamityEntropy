@@ -8,9 +8,7 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.SandseaDragon
 {
     /// <summary>
-    /// 沙暴吊坠,不消耗:左键在沙漠或地下沙漠召唤沙海冥龙,右键召来沙尘暴
-    /// 沙尘暴是世界状态,只由权威端开;联机客户端发一个空载荷的请求,服务器校验后执行
-    /// 本体在场时两个功能都不可用,战斗中的天气归本体管
+    /// 沙暴吊坠:左键召唤沙海冥龙,右键开启沙尘暴(联机由客户端发请求、服务端校验执行)
     /// </summary>
     public class SandstormPendant : ModItem
     {

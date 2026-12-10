@@ -61,7 +61,7 @@ namespace CalamityEntropy.Content.Items.Donator
         public int SpeedUpTime = 0;
         /// <summary>仅与灾厄双开才有成长,单开锁定最强形态,下方各门槛恒为真</summary>
         public static bool CanGrow => CERef.Has;
-        /// <summary>装灾厄走 3.33 的 16 段细档阶梯,单开锁定 16 级</summary>
+        /// <summary>装灾厄走16档进度阶梯,单开锁定16级</summary>
         public static int GetLevel() {
             if (!CanGrow) {
                 return 16;
@@ -161,14 +161,14 @@ namespace CalamityEntropy.Content.Items.Donator
             if (CanGrow)
                 HandleLoreAndLevel(tooltips, pathLore);
         }
-        /// <summary>Shift 详表:装灾厄读 *Cal 键(3.33 灾厄 Boss 名),无灾厄读 4.0 原键</summary>
+        /// <summary>Shift 详表:装灾厄读 *Cal 键,无灾厄读原键</summary>
         private string GetGate(string key) {
             if (CERef.Has) {
                 return Mod.GetLocalization(key + "Cal").Value;
             }
             return Mod.GetLocalization(key).Value;
         }
-        /// <summary>Alt 翻页锁定句同样按 CERef.Has 分发;无对应 Cal 键时保持 4.0</summary>
+        /// <summary>Alt 翻页锁定句按 CERef.Has 分发,无 Cal 键时读原键</summary>
         private static string GateDowned(string pathCondition, string suffix) {
             bool useCal = CERef.Has && (suffix == "1B" || suffix == "2B" || suffix == "5" || suffix == "6" || suffix == "7" || suffix == "9");
             return (pathCondition + suffix + (useCal ? "Cal" : "")).ToLangValue();
@@ -278,7 +278,6 @@ namespace CalamityEntropy.Content.Items.Donator
                     + "\n" + DyeText($"{pathAbility}5Solo".ToLangValue(), Color.Yellow);
             }
             string lockedValue = lockedPath.ToLangValue();
-            //冷却30/20秒已写进A2B文案本体;原ToFormatValue无占位符是no-op且携带错误数值(10/15),一并移除
             string allowTeleportSlice = $"{pathAbility}2B".ToLangValue();
             string downedBrimmyText = $"{lockedValue} {GateDowned(pathCondition, "2B")}";
 
@@ -569,7 +568,6 @@ namespace CalamityEntropy.Content.Items.Donator
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             CEUtils.PlaySound("slice", 1, target.Center);
-            //PRT_MultiSlash xadd spawn后赋,旧MultiSlash原值
             var p = PRTLoader.NewParticle<PRT_MultiSlash>(target.Center, Vector2.Zero, Color.IndianRed, 1);
             p.xadd = 1f;
             p.lx = 1f;
@@ -678,7 +676,6 @@ namespace CalamityEntropy.Content.Items.Donator
                 Projectile.GetOwner().AddBuff(ModContent.BuffType<VoidEmpowerment>(), VETime);
             }
             if (target.townNPC && target.life <= 0) {
-                //原灾厄穿孔者巢死亡音（血腥爆裂），用原版近似
                 SoundEngine.PlaySound(SoundID.NPCDeath1, target.Center);
                 var player = Projectile.GetOwner();
                 player.QuickSpawnItem(target.GetSource_Death(), new Item(73, 20), 20);
@@ -704,7 +701,6 @@ namespace CalamityEntropy.Content.Items.Donator
             if (TlipocasScythe.CruiserBonus()) {
                 EGlobalNPC.AddVoidTouch(target, 60, 3, 1000, 12);
             }
-            // 2026-08-31 平衡案:不再造成孱弱巫咒/血管爆裂/燃烧/重度出血
             if (TlipocasScythe.AllowDebuff()) {
                 if (TlipocasScythe.AllowLifeOppress()) {
                     target.AddBuff<LifeOppress>(60 * 3);
@@ -1056,7 +1052,6 @@ namespace CalamityEntropy.Content.Items.Donator
             if (TlipocasScythe.CruiserBonus()) {
                 EGlobalNPC.AddVoidTouch(target, 60, 3, 1000, 12);
             }
-            // 2026-08-31 平衡案:不再造成孱弱巫咒/血管爆裂/燃烧/重度出血
             if (TlipocasScythe.AllowDebuff()) {
                 if (TlipocasScythe.AllowLifeOppress()) {
                     target.AddBuff<LifeOppress>(60 * 3);

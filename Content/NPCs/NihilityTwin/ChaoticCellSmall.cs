@@ -14,10 +14,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin
 {
-    /// <summary>
-    /// 小混沌细胞。通往母体的绳是一副 Rigs2D 骨架(<c>Assets/Rigs/ChaoticCellSmall.rig.json</c>):
-    /// 29 节 <c>VerletStrand</c>,末端每帧钉到母体中心,节长贴合两端距离 × 29/35,与迁移前的 <c>Utilities.Rope</c> 参数逐项对应。纯绘制
-    /// </summary>
+    /// <summary>小混沌细胞:29 节 VerletStrand 绳索连接母体</summary>
     public class ChaoticCellSmall : ModNPC
     {
         private Rig2DInstance rig;
@@ -48,7 +45,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                 NPC.damage += 2;
             }
             NPC.lifeMax = 2200;
-            //拆回 3.33 两条:死亡与复仇加成同值,无灾厄时兜底大师/专家
             if (CECal.IsDeathMode) {
                 NPC.damage += 2;
             }
@@ -80,7 +76,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             rig.Bind(this, null);
         }
 
-        /// <summary>绳骨架落地:锚在自身中心,末端钉到母体中心(两端都是已同步坐标)</summary>
         private void UpdateRopeRig() {
             EnsureRopeRig();
             if (rig == null || !rig.Bound) {
@@ -133,7 +128,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                 Main.EntitySpriteDraw(fallback, NPC.Center - Main.screenPosition, null, Color.White, NPC.rotation, fallback.Size() / 2, NPC.scale, SpriteEffects.None);
                 return false;
             }
-            //绳带在下、本体件在上;带状件会自己切一轮批次再回到 Deferred / AlphaBlend
             Rig2DDrawContext ctx = Rig2DDrawContext.World().Flat(Color.White);
             Rig2DRenderer.DrawAll(spriteBatch, rig, in ctx);
             return false;

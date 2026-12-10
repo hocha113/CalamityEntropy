@@ -5,10 +5,7 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon
 {
-    /// <summary>
-    /// 沙尘暴的开关,只在权威端生效,结果由原版的世界数据包带给客户端
-    /// 原版沙尘暴在风速不到 0.6 时以十六倍速流逝,风速为零时当帧结束,所以开之前先把风补够
-    /// </summary>
+    /// <summary>沙尘暴开关(仅服务端生效);开启前补足风速防原版立刻结束</summary>
     public static class SandseaWeather
     {
         /// <summary>补到的目标风速,原版的门槛是 0.6</summary>

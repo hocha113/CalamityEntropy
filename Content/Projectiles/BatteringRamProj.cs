@@ -92,7 +92,6 @@ namespace CalamityEntropy.Content.Projectiles
                         int sparkLifetime2 = Main.rand.Next(36, 48);
                         float sparkScale2 = Main.rand.NextFloat(1f, 1.8f);
                         Color sparkColor2 = Color.Lerp(Color.OrangeRed, Color.Firebrick, Main.rand.NextFloat(0, 1));
-                        //PRT_LineCal Configure(false,lifetime)对齐Calamity LineParticle
                         PRTLoader.NewParticle<PRT_LineCal>(top, -Projectile.velocity.RotatedBy(0.2f) * 3.2f, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                         PRTLoader.NewParticle<PRT_LineCal>(top, -Projectile.velocity.RotatedBy(-0.2f) * 3.2f, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                         if (Projectile.timeLeft % 3 == 0) {
@@ -188,7 +187,7 @@ namespace CalamityEntropy.Content.Projectiles
             FalseGun = new Item();
             FalseGun.SetDefaults(gunID, true);
             FalseGun.damage = Projectile.damage / 10;
-            // 数值模板原为灾厄 CosmicViperEngine（击退 6、弹速 10），常数内联
+            //虚拟枪械击退与弹速常数
             FalseGun.knockBack = 6f;
             FalseGun.shootSpeed = 10f * 1.25f;
             FalseGun.consumeAmmoOnFirstShotOnly = false;
@@ -225,7 +224,6 @@ namespace CalamityEntropy.Content.Projectiles
                 int sparkLifetime2 = Main.rand.Next(20, 28);
                 float sparkScale2 = Main.rand.NextFloat(1f, 1.8f);
                 Color sparkColor2 = Color.Lerp(Color.OrangeRed, Color.LightGoldenrodYellow, Main.rand.NextFloat(0, 1));
-                //这粒跟 AltSpark 成对出现时,寿命和速度系数沿用旧代码
                 PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
             }
             for (int i = 0; i < 32; i++) {

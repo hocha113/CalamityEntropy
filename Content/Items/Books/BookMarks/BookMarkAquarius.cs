@@ -25,8 +25,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>宝瓶座书签(2026-08-31 平衡案重做):击中敌人爆出的水滴不再造成伤害,
-    /// 而是飞向玩家,接触时消失并回复1生命值与3魔力值。</summary>
+    /// <summary>宝瓶座书签,命中爆出飞向玩家的水滴,接触回复1生命与3魔力</summary>
     public class AquariusBMEffect : EBookProjectileEffect
     {
         public override void OnHitNPC(Projectile projectile, NPC target, int damageDone) {
@@ -37,7 +36,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    // 治疗水滴:短暂飞散后追向主人,接触回复1生命/3魔力
+    //治疗水滴,飞散后追向主人并回复1生命/3魔力
     public class AquariusWaterBolt : ModProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;

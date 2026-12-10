@@ -20,7 +20,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>星辉书签(2026-08-31 平衡案重做):命中目标时召唤星蛾的追踪幻星弹(固定基伤28)。</summary>
+    /// <summary>星辉书签,命中召唤追踪幻星弹(固定基伤28)</summary>
     public class AstralBMEffect : EBookProjectileEffect
     {
         public override void OnHitNPC(Projectile projectile, NPC target, int damageDone) {

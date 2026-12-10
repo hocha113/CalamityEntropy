@@ -91,8 +91,7 @@ namespace CalamityEntropy.Common
             bossbarColor[NPCID.GolemHead] = new Color(225, 106, 9);
             bossbarColor[325] = new Color(255, 206, 106);
             bossbarColor[327] = new Color(244, 184, 106);
-            //TODO 3.33 遗留:344 号连写两次,前一行是死赋值,最终生效的是 (240,28,28)。
-            //不确定原意是不是想写另一个 ID,原样保留待作者裁决
+            //TODO 344 号重复赋值,生效值为 (240,28,28)
             bossbarColor[344] = new Color(0, 255, 172);
             bossbarColor[344] = new Color(240, 28, 28);
             bossbarColor[345] = new Color(200, 244, 246);

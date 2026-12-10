@@ -27,7 +27,6 @@ namespace CalamityEntropy.Content.Projectiles
             base.AI();
             Projectile.rotation = Projectile.velocity.ToRotation();
             if (Main.GameUpdateCount % 5 == 0) {
-                //WindParticle旧EParticle,velocity/scale原值
                 var __prt = PRTLoader.NewParticle<PRT_WindParticle>(Projectile.Center + Projectile.velocity * 4, Vector2.Zero, new Color(240, 245, 255), 1f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, Projectile.rotation + MathHelper.Pi);
                 __prt.v1 = 9;
                 __prt.v2 = 3;
@@ -68,7 +67,6 @@ namespace CalamityEntropy.Content.Projectiles
             if ((target.knockBackResist != 0 || target.velocity.Length() > 0.1f) && !target.boss) {
                 target.velocity += Projectile.velocity * (0.6f + 0.4f * target.knockBackResist);
             }
-            //AdditiveBlend走Configure分桶,旧版粒子系统 Before层那套
             PRTLoader.NewParticle<PRT_HadCircle2>(target.Center, Vector2.Zero, new Color(170, 170, 255), 0).Configure(0, true, PRTDrawModeEnum.AdditiveBlend, 0);
             PRTLoader.NewParticle<PRT_WindParticle>(Projectile.Center, Vector2.Zero, new Color(240, 245, 255), 2).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
         }

@@ -8,9 +8,9 @@ namespace CalamityEntropy.Content.Items.SandseaDragon.Loot
     public class DesertGladiatorNecklace : ModItem
     {
         #region 数值
-        public const float DamageBonus = 0.08f;  //全伤害加成(策划 8%)
-        public const int ArmorPenetration = 10;  //护甲穿透(策划 10 点)
-        public const float SandAccelMult = 1.3f;  //站在沙地上时的加速度倍率(策划 +30%)
+        public const float DamageBonus = 0.08f;
+        public const int ArmorPenetration = 10;
+        public const float SandAccelMult = 1.3f;  //沙地加速度倍率
         public const float SandTopSpeedMph = 40f;  //站在沙地上时补到的最大移速(秒表读数,mph)
         public const float MphPerSpeed = 216000f / 42240f;  //原版秒表换算(Main.cs 的 InfoDisplay.Stopwatch),mph = 像素/帧 x 此值
         public const float SandTopSpeed = SandTopSpeedMph / MphPerSpeed;  //40 mph 折合约 7.82 像素/帧

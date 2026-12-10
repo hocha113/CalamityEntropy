@@ -30,7 +30,6 @@ namespace CalamityEntropy.Content.Items.Armor.Azafure
         public override void UpdateArmorSet(Player player) {
             player.setBonus = Mod.GetLocalization("AzafureSet2").Value;
             player.GetModPlayer<AzafureSteamKnightArmorPlayer>().ArmorSetBonus = true;
-            // 潜行体系退役:原潜行条(上限0.8)按容量×10%换算为大招充能速度;灾厄肾上腺素抑制随 ripper 系统退役删除
             player.GetModPlayer<CEChargePlayer>().ChargeRateMult += 0.08f;
             player.maxMinions += 1;
         }
@@ -119,7 +118,7 @@ namespace CalamityEntropy.Content.Items.Armor.Azafure
                     if (DeathExplosion % 6 == 0)
                         ScreenShaker.AddShake(new ScreenShaker.ScreenShake(Vector2.Zero, Utils.Remap(Main.LocalPlayer.Center.Distance(Player.Center), 4000, 1000, 0, 12)));
 
-                    //SteamKnight自爆环,ShockParticle2+PulseRing照搬Azafure甲那套
+                    //自爆环特效
                     PRTLoader.NewParticle<PRT_ShockParticle2>(Player.Center, Vector2.Zero, Color.White, 0.1f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot());
                 }
                 if (DeathExplosion == 0 || DeathExplosion == 3 || DeathExplosion == 6 || DeathExplosion == 9 || DeathExplosion == 12 || DeathExplosion == 15 || DeathExplosion == 18 || DeathExplosion == 21) {
@@ -199,7 +198,7 @@ namespace CalamityEntropy.Content.Items.Armor.Azafure
         }
         public static void DrawDuraBar(float dura) {
             Main.spriteBatch.UseSampleState_UI(SamplerState.PointClamp);
-            // 脱离灾厄:灾厄客户端配置不可用,耐久条固定挂在原肾上腺素条默认屏幕位
+            //耐久条固定屏幕位置(百分比坐标)
             Vector2 pos = new Vector2(35.77f, 8.85f);
             pos.X = (int)(pos.X * 0.01f * Main.screenWidth);
             pos.Y = (int)(pos.Y * 0.01f * Main.screenHeight);

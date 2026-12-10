@@ -127,30 +127,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
         }
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers) {
             if (Main.npc[(int)NPC.ai[3]].ModNPC is CruiserHead ch) {
-                bool flag = false;
-                HitRecord hr = null;
-                foreach (var hrc in ch.hitRecords) {
-                    if (hrc.ProjID == projectile.whoAmI) {
-                        flag = true;
-                        hr = hrc;
-                        break;
-                    }
-                }
-                if (flag) {
-                    modifiers.FinalDamage *= hr.dmgMult;
-                    hr.dmgMult *= CruiserHead.ProjDamageReduce;
-                    if (!projectile.minion && (projectile.penetrate == -1 || projectile.penetrate > 4))
-                        hr.dmgMult *= CruiserHead.ProjDamageReduce;
-                    if (!projectile.minion) {
-                        hr.Timeleft += 20;
-                        if (hr.Timeleft > 250) {
-                            hr.Timeleft = 250;
-                        }
-                    }
-                }
-                else {
-                    ch.hitRecords.Add(new HitRecord(projectile.whoAmI));
-                }
+                ch.ApplyProjectileHitModifiers(projectile, ref modifiers, true);
             }
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {

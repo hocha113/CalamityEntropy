@@ -188,7 +188,6 @@ namespace CalamityEntropy.Content.Items.Weapons.PeaceKey
                     }
                 }
                 CEUtils.PlaySound("shootMissileLarge", 1, Projectile.GetOwner().Center);
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 particle = PRTLoader.NewParticle<PRT_APRCAlarm>(new Vector2(Projectile.ai[0], Projectile.ai[1]), Vector2.Zero, Color.White, 1f);
                 particle.stick = target;
                 particle.Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0, Projectile.timeLeft / Projectile.MaxUpdates);
@@ -218,7 +217,6 @@ namespace CalamityEntropy.Content.Items.Weapons.PeaceKey
                     p.Configure(0.5f, true, PRTDrawModeEnum.AdditiveBlend, CEUtils.randomRot(), 18);
                 }
                 for (float i = 0; i < 1; i += 0.1f) {
-                    //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                     var p = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center - Projectile.velocity * i, CEUtils.randomPointInCircle(0.5f), Color.OrangeRed, Main.rand.NextFloat(0.05f, 0.07f));
                     p.timeleftmax = 18;
                     p.Lifetime = 18;
@@ -252,7 +250,6 @@ namespace CalamityEntropy.Content.Items.Weapons.PeaceKey
             CEUtils.PlaySound("pulseBlast", 0.3f, Projectile.Center, 4, 1.4f);
             int lifetime = 20;
             Vector2 center = Projectile.Center;
-            //旧对象初始化器拆成字段直赋+Configure,顺序别反
             var ring = PRTLoader.NewParticle<PRT_ERing>(center, Vector2.Zero, new Color(255, 30, 30), 300f);
             ring.LineWidth = 120;
             ring.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);

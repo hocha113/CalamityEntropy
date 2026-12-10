@@ -10,9 +10,8 @@ namespace CalamityEntropy.Content.Items.Accessories.Cards
     public class OracleDeck : ModItem, IDeck
     {
 
-        // 2026-08-31 平衡案重做:5防,+5%伤害/暴击/减伤,+10%移速/近战攻速/魔力减耗,
-        // +1召唤栏,100%光照,每10秒团队回20血,单次受伤≤最大生命66.7%(5秒CD)。
-        // 减伤/移速/魔耗/光照/治疗/伤害上限分别挂在 EModPlayer 与 CalamityEntropy 的 oracleDeck 站点。
+        //其余效果(减伤/魔耗/光照/每10秒团队回20血/单次受伤≤66.7%上限5秒CD)
+        //挂在 EModPlayer 与 CalamityEntropy 的 oracleDeck 逻辑
         public override void SetDefaults() {
             Item.width = 22;
             Item.defense = 5;

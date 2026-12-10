@@ -45,8 +45,7 @@ namespace CalamityEntropy.Content.Projectiles
 
         public override void OnKill(int timeLeft) {
             for (int i = 0; i < 12; i++) {
-                //GlowSpark旧PRT/EParticle,Configure尾参统一签名那套
-                PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 7), Color.LightGoldenrodYellow, Main.rand.NextFloat(0.06f, 0.1f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);  //GlowSpark旧EParticle,Configure尾参统一签名那套
+                PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 7), Color.LightGoldenrodYellow, Main.rand.NextFloat(0.06f, 0.1f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
             }
         }
         public override bool PreDraw(ref Color lightColor) {

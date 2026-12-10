@@ -44,8 +44,7 @@ namespace CalamityEntropy.Content.Projectiles.BNE
             int sparkLifetime2 = Main.rand.Next(20, 24);
             float sparkScale2 = Main.rand.NextFloat(1f, 1.8f);
             Color sparkColor2 = Color.Lerp(Color.OrangeRed, Color.Gold, Main.rand.NextFloat(0, 1));
-            //PRT_LineCal Configure(false,lifetime)对齐Calamity LineParticle
-            PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));  //这粒跟 AltSpark 成对出现时,寿命和速度系数沿用旧代码
+            PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
         }
         public float alpha = 1;
         public override bool? CanHitNPC(NPC target) {

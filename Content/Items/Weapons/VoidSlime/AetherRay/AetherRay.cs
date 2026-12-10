@@ -7,23 +7,20 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
 {
-    /// <summary>
-    /// 以太射线,按住时每次使用发两道并排的伽玛射线,前后两对接成一道持续光束;使用时带出一架浮游炮,同频索敌开火
-    /// 开火时按住右键过载,浮游炮回身边供能,射线变彩虹并加伤;持握弹幕与浮游炮在 HoldItem 里生成,朋友盒只复制射线
-    /// </summary>
+    /// <summary>以太射线,双伽玛射线无缝衔接并带浮游炮,右键过载转彩虹增伤</summary>
     public class AetherRay : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 440;          //对齐 T10 虚空史莱姆魔法档
-        public const int UseTime = 36;              //帧,与射线判伤寿命相同才无缝
-        public const int ManaCost = 10;             //任务建议约 10
+        public const int BaseDamage = 440;
+        public const int UseTime = 36;              //帧,与射线判伤寿命一致
+        public const int ManaCost = 10;
         public const float Knockback = 2f;
-        public const float ShootSpeed = 1f;         //射线不飞行,只取方向
-        public const int SellGold = 32;             //策划 32 金
-        public const int SpriteWidth = 76;          //物品图尺寸,像素
-        public const int SpriteHeight = 34;
-        public const int GelCost = 8;               //策划 8 超新星凝胶
-        public const int NebulaCost = 8;            //策划 8 星云碎片
+        public const float ShootSpeed = 1f;         //射线不位移,仅取方向
+        public const int SellGold = 32;
+        public const int SpriteWidth = 76;          //px
+        public const int SpriteHeight = 34;         //px
+        public const int GelCost = 8;
+        public const int NebulaCost = 8;
         #endregion
 
         public override void SetDefaults() {
@@ -44,7 +41,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             Item.value = Item.sellPrice(gold: SellGold);
         }
 
-        //原版先跑 HoldItem 再跑 Shoot,第一次使用当帧就有浮游炮接开火请求
+        //HoldItem早于Shoot,首帧即有浮游炮接开火请求
         public override void HoldItem(Player player) {
             if (player.itemAnimation <= 0) {
                 return;
@@ -54,7 +51,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            //朋友盒复制时 twinSpawnIndex 是双子编号,本体与双子的射线各自衔接
+            //twinSpawnIndex区分本体与朋友盒双子,各自衔接
             int twin = player.Entropy().twinSpawnIndex;
             foreach (int side in AetherRayBeam.Sides) {
                 float chained = AetherRayBeam.CanChain(player.whoAmI, side, twin) ? 1f : 0f;

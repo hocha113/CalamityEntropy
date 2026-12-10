@@ -39,7 +39,6 @@ namespace CalamityEntropy.Content.Projectiles
                         int sparkLifetime2 = Main.rand.Next(18, 22);
                         float sparkScale2 = Main.rand.NextFloat(1f, 1.8f);
                         Color sparkColor2 = Color.Lerp(Color.Blue, Color.DeepSkyBlue, Main.rand.NextFloat(0, 1));
-                        //PRT_LineCal Configure(false,lifetime)对齐Calamity LineParticle
                         PRTLoader.NewParticle<PRT_LineCal>(top, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
                     }
                     if (!Main.dedServ) {
@@ -55,7 +54,6 @@ namespace CalamityEntropy.Content.Projectiles
                 Vector2 vel = Projectile.velocity.normalize();
                 Color clr = new Color(Main.rand.Next(40, 100), Main.rand.Next(40, 100), 255);
                 float scale = Main.rand.NextFloat(0.7f, 1) * 0.05f;
-                //GlowSparkCal Configure里stretch/glow是Calamity原参,别当EParticle尾参
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(pos, vel, clr, scale).Configure(false, 8, new Vector2(0.2f, 1));
             }
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;

@@ -10,12 +10,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 {
-    /// <summary>
-    /// 先知 8 号大激光:清掉场上的晶体,离玩家太远就闪到玩家身边,把范围内的玩家拖到炮口前,第 80 帧放出预言之眼激光
-    /// 炮口四周有实心物块就作废,30 帧后收招;拖人各端都写,只有玩家自己那端算数;激光伤害取接触的 100%
-    /// 先知原招会先瞬移到禁忌档案馆,那个坐标只属于先知,这里不照搬
-    /// 激光本身就是整招,收尾空档不缩
-    /// </summary>
+    /// <summary>大激光(清晶体、超距闪近、拖人后第80帧放预言之眼激光,遇实心块30帧后中止,激光存在期减伤70%)</summary>
     [VaultState((int)SageStateIndex.GrandLaser, typeof(SageStateContext))]
     public class SageGrandLaserState : SageKitState
     {
@@ -23,8 +18,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
         protected override int Duration => ProphetDirector.DurationFor(ProphetStateIndex.GrandLaser);
         protected override int TailFrom(SageStateContext ctx) => 0;
 
-        /// <summary>作废那一帧的 Timer,只权威端用,-1 为没作废</summary>
-        private int abortedAt = -1;
+        private int abortedAt = -1; //仅服务端记录中止帧,-1未中止
 
         public override void OnEnter(SageStateContext ctx) {
             base.OnEnter(ctx);
@@ -91,7 +85,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
             }
         }
 
-        /// <summary>作废后照先知把倒计时压到 30:再等 30 帧收招</summary>
-        protected override bool EndEarly => abortedAt >= 0 && Timer >= abortedAt + ProphetDirector.LaserAbortCountdown;
+        protected override bool EndEarly => abortedAt >= 0 && Timer >= abortedAt + ProphetDirector.LaserAbortCountdown; //中止后30帧收招
     }
 }

@@ -19,9 +19,8 @@ namespace CalamityEntropy.Content.Items.Accessories
 
         }
 
-        // 2026-08-31 平衡案重做:+40魔力上限与10%魔法伤害;每30秒获得魔力护盾
-        // (取最大魔力50%,上限250);护盾存在时魔力病减半;护盾接触伤害与耗尽爆炸保留;
-        // 护盾冷却期间按魔力吸血(100:1,45帧CD,单次上限5)。
+        //魔力护盾每30秒刷新(最大魔力50%,上限250),存续期魔力病减半,接触伤害并耗尽爆炸
+        //护盾冷却期间按魔力吸血(100:1,45帧CD,单次上限5),均在 EModPlayer 结算
         public override void UpdateAccessory(Player player, bool hideVisual) {
             player.statManaMax2 += 40;
             player.GetDamage(DamageClass.Magic) += 0.10f;

@@ -27,24 +27,20 @@ namespace CalamityEntropy.Content.Items.Armor.Marivinium
         }
 
 
-        // 2026-08-31 平衡案:套装奖励重做。水中畅行+无限飞行走 MariviniumSet 的 WaterCollision 钩子,
-        // 渊海护盾(两层/36s/第二层减半/破盾给深渊狂怒)走 EModPlayer 的既有护盾计时。
+        //水中畅行与无限飞行见 MariviniumSet 的 WaterCollision 钩子
+        //渊海护盾(2层/36秒/次层减半/破盾给深渊狂怒)见 EModPlayer
         public override void UpdateArmorSet(Player player) {
             player.setBonus = Mod.GetLocalization("MariviniumSet").Value
                 .Replace("[MINION]", (CERef.Has ? MinionSlotsCal : MinionSlotsOwn).ToString());
             player.Entropy().MariviniumSet = true;
-            // 降低20%敌怪接触伤害
+            //降低20%敌怪接触伤害
             player.Entropy().meleeDamageReduce += 0.20f;
-            // 大幅提升自然生命再生(4hp/s)
+            //自然生命再生+4/s
             player.lifeRegen += 8;
-            // 仆从栏与+20%近战攻速。联动灾厄时对手的是灾厄末期召唤流,+3 撑不住,给 +8
+            //装灾厄+8仆从栏,无灾厄+5
             player.maxMinions += CERef.Has ? MinionSlotsCal : MinionSlotsOwn;
             player.GetAttackSpeed(DamageClass.Melee) += 0.20f;
         }
-        // 2026-08-31 平衡案把 ApplyBuffImmune 的调用连同 +10 仆从栏、+75% 召唤伤害、
-        // 静止回血与真近战加成一起从套装奖励里删掉,同笔提交还把三件的防御、暴击、
-        // 生命上限成套下调,是有意削弱而非漏改,故那 30 行减益免疫表在此一并移除。
-        // 套装文案仍写着"免疫绝大多数减益",需由本地化批次删除该承诺。
         public override void UpdateEquip(Player player) {
             player.GetDamage(DamageClass.Generic) += 0.2f;
             player.GetCritChance(DamageClass.Generic) += 10;

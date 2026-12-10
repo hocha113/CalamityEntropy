@@ -14,10 +14,8 @@ using Terraria.Utilities;
 namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 {
     /// <summary>
-    /// 雷暴的落雷区:沙面上一条向上延伸 ZoneHeight 的竖直区,预警段画半透明的区与收拢的边,到点从天上劈下一道电弧,劈中区内的玩家
-    /// ai[0] 模式(ModeSmall 6 格宽的蓝金色落雷,ModeBig 10 格宽、追着玩家预判点走 1.5 秒后停住的金色大闪电),ai[1] 出生时的沙面 Y,ai[2] 大区追的玩家下标
-    /// 小区不动;大区追踪期间权威端每 10 帧对一次账,停住那一帧再对一次,劈下前各端的位置已经一致
-    /// 电弧的形状是纯表现,各端按自己的种子生成;绘制由 SandseaZoneRenderer 把所有区集中画在两个批次里
+    /// 雷暴落雷区:ai[0]=模式(ModeSmall/ModeBig),ai[1]=出生沙面 Y,ai[2]=追踪玩家下标;
+    /// 大区追踪期服务端每 10 帧及停住时同步,由 SandseaZoneRenderer 集中绘制
     /// </summary>
     public class SandseaStrikeZone : SandseaHostileProjectile
     {
@@ -36,12 +34,12 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         private const int FlickerFrames = 8;
         /// <summary>大区追踪期间的对账间隔</summary>
         private const int SyncInterval = 10;
-        /// <summary>劈下后这么多帧内电弧每 3 帧重抖一次,读作连闪</summary>
-        private const int RestrikeFrames = 9;
+        private const int RestrikeFrames = 9;  //劈下后电弧每 3 帧重抖持续帧数
         /// <summary>电弧从区顶以上这么高处劈下来</summary>
         private const float BoltOverhead = 160f;
-        /// <summary>沙面重新探测的范围,大区移动时底边贴地</summary>
-        private const float GroundProbeLift = 200f;
+        /// <summary>大区移动时底边重新贴地的范围;只从沙面上方 3 格起往下探,头顶的屋顶与平台不会被当成地面</summary>
+        private const float GroundProbeRange = 200f;
+        private const float GroundProbeAbove = 48f;
         /// <summary>劈下后整列闪白的帧数</summary>
         private const int FlashFrames = 14;
         private const int MaxBranches = 6;
@@ -89,8 +87,8 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             Projectile.velocity = Vector2.Zero;
             if (Big && Age <= SandseaDirector.BigTrack) {
                 Track();
+                ground = ProbeGround(Projectile.Center.X);
             }
-            ground = ProbeGround(Projectile.Center.X);
             Projectile.Center = new Vector2(Projectile.Center.X, ground - SandseaDirector.ZoneHeight / 2f);
 
             if (Main.dedServ) {
@@ -131,8 +129,8 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         }
 
         private float ProbeGround(float x) {
-            float g = SandseaTerrain.Surface(x, SpawnGround - GroundProbeLift, true);
-            return MathHelper.Clamp(g, SpawnGround - GroundProbeLift, SpawnGround + GroundProbeLift);
+            float g = SandseaTerrain.Surface(x, SpawnGround - GroundProbeAbove, true);
+            return MathHelper.Clamp(g, SpawnGround - GroundProbeRange, SpawnGround + GroundProbeRange);
         }
 
         /// <summary>劈下:电弧、落点溅射、音效与震屏,纯本地</summary>
@@ -177,10 +175,13 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
 
         public override bool? CanDamage() => Age >= StrikeAge && Age < StrikeAge + HitFrames ? null : false;
 
+        //判定贯穿整个竞技场高度,不受物块阻挡
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
             float x = Projectile.Center.X;
+            float top = Math.Min(ground, SpawnGround) - SandseaDirector.ZoneReachUp;
+            float bottom = Math.Max(ground, SpawnGround) + SandseaDirector.ZoneReachDown;
             return targetHitbox.Right > x - Half && targetHitbox.Left < x + Half
-                && targetHitbox.Bottom > ground - SandseaDirector.ZoneHeight && targetHitbox.Top < ground;
+                && targetHitbox.Bottom > top && targetHitbox.Top < bottom;
         }
 
         public override bool PreDraw(ref Color lightColor) => false;

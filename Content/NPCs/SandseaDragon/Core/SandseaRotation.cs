@@ -2,10 +2,7 @@ using InnoVault.StateMachines;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
 {
-    /// <summary>
-    /// 策划定死的顺序 1 2 1 3 1 4:一阶段一张表,二、三阶段共用一张表,没有随机也没有替补
-    /// 转阶段时序号归零;只权威端调
-    /// </summary>
+    /// <summary>固定顺序出招表(1-2-1-3-1-4),转阶段序号归零,仅服务端调用</summary>
     public static class SandseaRotation
     {
         private static readonly SandseaStateIndex[] Phase1 =

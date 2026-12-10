@@ -57,7 +57,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
             return Vector2.DistanceSquared(center, new Vector2(x, y)) <= radius * radius;
         }
 
-        /// <summary>只在权威端清,Kill 自带同步</summary>
+        /// <summary>仅服务端清场(Kill 自带同步)</summary>
         public static void ClearAll() {
             if (VaultUtils.isClient) {
                 return;

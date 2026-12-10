@@ -131,7 +131,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             CEUtils.SpawnExplotionFriendly(Projectile.GetSource_FromThis(), Projectile.GetOwner(), target.Center, Projectile.damage / 2, 180, DamageClass.Melee);
             for (int i = 0; i < 24; i++)
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(target.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(0.6f, 1) * 14, Main.rand.NextBool() ? Color.Firebrick : Color.Red, 0.06f * Main.rand.NextFloat(0.65f, 1f)).Configure(false, 11, new Vector2(3f, 0.4f), true);
             SoundEngine.PlaySound(SoundID.DD2_BetsyFireballImpact with { Pitch = 1.4f }, target.Center);
             for (int i = 0; i < 12; i++) {
@@ -169,7 +168,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             if (Projectile.velocity.Y == 0) {
                 Projectile.velocity.Y = -oldVelocity.Y;
             }
-            //CustomPulse贴图路径Configure现传,Texture属性填白图应付框架
             var p = PRTLoader.NewParticle<PRT_HadCircle2>(Projectile.Center, Vector2.Zero, Color.Firebrick, 0.16f);
             p.scale2 = 0.16f;
             p.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
@@ -187,7 +185,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             NPC target = CEUtils.FindTarget_HomingProj(Projectile, Projectile.Center, 1200);
             if (target != null) {
                 for (int i = 0; i < 8; i++) {
-                    //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                     PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center, (target.Center - Projectile.Center).normalize().RotatedByRandom(1f) * -Main.rand.NextFloat(4, 16), Color.OrangeRed, Projectile.scale * 0.04f).Configure(false, 16, new Vector2(0.3f, 1), false, false);
                 }
                 if (Main.myPlayer == Projectile.owner)

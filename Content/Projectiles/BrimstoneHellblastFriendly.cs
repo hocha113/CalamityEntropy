@@ -195,7 +195,6 @@ namespace CalamityEntropy.Content.Projectiles
                 base.Projectile.velocity *= 0f;
                 for (int j = 0; j < 2; j++) {
                     if (base.Projectile.ai[2] != 1f)
-                        //BloomCal opacity+lifetime+shrink,BrimstoneHellblast那套Calamity bloom
                         PRTLoader.NewParticle<PRT_BloomCal>(base.Projectile.Center, Vector2.Zero, new Color(121, 21, 77), 0.1f).Configure(0.85f, 30, false);
                 }
             }

@@ -106,7 +106,6 @@ namespace CalamityEntropy.Content.Items.Books
             }
             if (HideTime == 0) {
                 for (int i = 0; i < 12; i++) {
-                    //CritSparkCal CalamityPorts,Configure(color,lifetime,scale)不是统一五参
                     PRTLoader.NewParticle<PRT_CritSparkCal>(Projectile.Center, CEUtils.randomPointInCircle(9), color * 4, Main.rand.NextFloat(0.5f, 1.2f) * Projectile.scale).Configure(color, 18, 0.3f);
                 }
             }

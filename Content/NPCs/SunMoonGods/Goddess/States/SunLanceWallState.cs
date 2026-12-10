@@ -7,17 +7,12 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
-    /// <summary>
-    /// 空灵长枪二(长枪墙),对应原版专家档 case 7:每 40 帧一排,6 排依次从 左、右、左上、右上、左下、右下 压来
-    /// 每排 23 支、间距 72,排长 1584,离玩家 792 起(原版 19 支、间距 54、排长 975);每支朝玩家速度 20 帧后的预判点偏 75%
-    /// 公平阀:每支定 60 帧再飞,排与排的方向固定轮换,枪间缺口 64 像素
-    /// </summary>
+    /// <summary>长枪墙(每40帧按6方向轮换生成23支一排的预判长枪墙)</summary>
     [VaultState((int)SunStateIndex.LanceWall, typeof(SunStateContext))]
     public class SunLanceWallState : SunStateBase
     {
         public override SunStateIndex StateIndex => SunStateIndex.LanceWall;
-        /// <summary>原版墙招跟随只用 0.4 倍速度</summary>
-        public const float WallFollowMult = 0.4f;
+        public const float WallFollowMult = 0.4f; //跟随速度倍率
 
         public override Vector2 AnchorFor(SunStateContext ctx) => ctx.Target.Center + SunDirector.LanceAnchor;
 
@@ -40,8 +35,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             return Timer >= active + SunDirector.WallTail(ctx.Phase) ? EndAttack(ctx) : null;
         }
 
-        /// <summary>按原版 case 7 的 6 种站位放一排长枪,wall 取模轮换;只有权威端真正生成</summary>
-        public static void SpawnWall(SunStateContext ctx, int wall, bool misted) {
+        /// <summary>按6种方向轮换生成一排长枪(仅服务端生成弹幕)</summary>
+        private static void SpawnWall(SunStateContext ctx, int wall, bool misted) {
             Player target = ctx.Target;
             if (ctx.Npc.Distance(target.Center) > 3200f) {
                 return;
@@ -91,7 +86,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 Vector2 origin = center + line * (t - 0.5f);
                 Vector2 predicted = target.Center + target.velocity * SunDirector.WallAimLead * t;
                 Vector2 aim = Vector2.Lerp(dir, origin.DirectionTo(predicted), SunDirector.WallAimBlend).SafeNormalize(Vector2.UnitY);
-                Shoot<SunGoddessLance>(ctx, origin, Vector2.Zero, SunDirector.DmgProj, aim.ToRotation(), t, misted ? 1f : 0f);
+                Shoot<SunGoddessLance>(ctx, origin, Vector2.Zero, SunDirector.DmgLance, aim.ToRotation(), t, misted ? 1f : 0f);
             }
         }
     }

@@ -1,4 +1,6 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using CalamityEntropy.Content.Particles;
+using InnoVault.PRT;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -8,103 +10,111 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
 {
-    /// <summary>
-    /// 月上梢头的火焰,弦月喷白焰,满月喷蓝焰。照搬原版火焰 ProjectileID.Flames 的 AI_193 与 Main.DrawProj_Flamethrower,白焰仿喷火器,蓝焰仿精灵熔炉,贴图借原版 Projectile_85
-    /// 被物块挡住会停在墙前燃尽,遇水熄灭;最多烧 5 个敌人,每个只烧一次,每烧一个伤害降一成;无视 35 防御
-    /// 寿命固定,射程靠初速,持握弹幕用 SpeedForReach 按射程反算
-    /// ai[0] 颜色,0 白焰 1 蓝焰;ai[1] 本次按住里的序号,是 5 的倍数时播放喷射声;localAI[0] 已过更新次数
-    /// </summary>
+    /// <summary>月上梢头火焰(弦月白焰/满月蓝焰),穿5敌递减,无视35防御</summary>
+    //ai[0]0白焰/1蓝焰,ai[1]序号(5倍数播音效),localAI[0]更新次数
     public class MoonriseFlame : ModProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Flames;
 
-        public const int VariantWhite = 0;              //ai[0] 取值: 白焰
-        public const int VariantBlue = 1;               //ai[0] 取值: 蓝焰
-        private const int Frames = 7;                   //贴图竖排帧数
-        private const int ExtraUpdates = 2;             //每帧额外更新次数
-        private const float SlowdownUpdates = 60f;      //此后每次更新减速并淡出,更新次数
-        private const float LifeUpdates = 72f;          //存活的更新次数,合计 24 帧
-        private const float Slowdown = 0.95f;           //减速期每次更新保留的速度比例,贴墙时同样
-        private const int Size = 6;                     //碰撞物块用的边长,像素
-        private const float InflateStart = 10f;         //伤害判定向四周扩的距离,像素,随寿命涨到下一个值
-        private const float InflateEnd = 40f;
-        private const int MaxHits = 5;                  //最多烧到的敌人数
-        private const float PierceFalloff = 0.9f;       //每烧到一个敌人后伤害保留的比例
-        private const int IgnoredDefense = 35;          //无视的防御
-        private const float SoundEveryShots = 5f;       //每几发播一次喷射声
-        private const float ShotPitchBand = 0.15f;      //喷射声音高随机幅度,连喷不单调
-        private const int SoundInstances = 3;           //喷射声同时最多几个
-        //粉尘,照搬原版 AI_193,火把粉尘换成同一种更新方式的白、蓝火把粉尘;蓝焰同原版精灵熔炉的蓝火,减速前一直出火焰粉尘,不出烟
-        private const float FlameDustChance = 0.25f;    //每次更新出火焰粉尘的概率
-        private const float FlameDustUntil = 50f;       //白焰此前出火焰粉尘,此后出烟,更新次数
-        private const float FlameDustRadius = 60f;      //火焰粉尘的散布半径,像素,随寿命从下一个比例涨满
+        public const int VariantWhite = 0;              //ai[0]白焰
+        public const int VariantBlue = 1;               //ai[0]蓝焰
+        private const int Frames = 7;                   //竖排帧数
+        private const int ExtraUpdates = 2;             //额外更新次数
+        private const float SlowdownUpdates = 60f;      //减速淡出起点(更新)
+        private const float LifeUpdates = 72f;          //总寿命(更新,合24帧)
+        private const float Slowdown = 0.95f;           //减速与贴墙速度保留比
+        private const int Size = 6;                     //撞墙边长(px)
+        private const float InflateStart = 10f;         //判定外扩起点(px)
+        private const float InflateEnd = 40f;           //判定外扩终点(px)
+        private const int MaxHits = 5;                  //最大命中数
+        private const float PierceFalloff = 0.9f;       //穿透伤害衰减比
+        private const int IgnoredDefense = 35;          //无视防御
+        private const float SoundEveryShots = 5f;       //喷射声间隔发数
+        private const float ShotPitchBand = 0.15f;
+        private const int SoundInstances = 3;
+        //白/蓝火把粉尘与烟尘参数(蓝焰不出烟)
+        private const float FlameDustChance = 0.25f;
+        private const float FlameDustUntil = 50f;       //白焰切烟阈值(更新)
+        private const float FlameDustRadius = 60f;      //火尘散布半径(px)
         private const float FlameDustRadiusStart = 0.5f;
-        private const int DustBox = 4;                  //粉尘生成框边长,像素
-        private const float FlameDustInherit = 0.2f;    //火焰粉尘初速取自火焰速度的比例
+        private const int DustBox = 4;                  //粉尘生成框(px)
+        private const float FlameDustInherit = 0.2f;
         private const int FlameDustAlpha = 100;
-        private const int BigDustOneIn = 4;             //每几颗火焰粉尘里有一颗是不受重力的大火苗
-        private const float BigDustScale = 4.5f;        //大火苗的缩放倍数
-        private const float BigDustSpeed = 2.4f;        //大火苗的速度倍数
-        private const float SmallDustScale = 2.25f;     //小火苗的缩放倍数
-        private const float SmallDustSpeed = 1.2f;      //小火苗的速度倍数
-        private const float DustFollowFade = 45f;       //火焰粉尘跟随火焰的力度在这么多次更新内降到下限
-        private const float DustFollowRamp = 6f;        //刚喷出的这么多次更新内跟随力度从下限升满
+        private const int BigDustOneIn = 4;             //无重力大火苗概率分母
+        private const float BigDustScale = 4.5f;
+        private const float BigDustSpeed = 2.4f;
+        private const float SmallDustScale = 2.25f;
+        private const float SmallDustSpeed = 1.2f;
+        private const float DustFollowFade = 45f;       //跟随衰减周期(更新)
+        private const float DustFollowRamp = 6f;        //跟随爬升周期(更新)
         private const float DustFollowMin = 0.1f;
-        private const float SmokeChance = 0.5f;         //每次更新出烟的概率
-        private const float SmokeRadius = 50f;          //烟的散布半径,像素
-        private const float SmokeSpeed = 7f;            //烟背离玩家飘散的速度,像素每帧
-        private const float SmokeSpread = MathHelper.Pi / 16f;  //烟飘散方向的随机偏转,弧度
-        private const float SmokeBackOffset = 2f;       //烟生成点朝玩家回退的帧数
+        private const float SmokeChance = 0.5f;
+        private const float SmokeRadius = 50f;          //烟散布半径(px)
+        private const float SmokeSpeed = 7f;            //烟飘散速度(px/帧)
+        private const float SmokeSpread = MathHelper.Pi / 16f;  //烟随机偏转(rad)
+        private const float SmokeBackOffset = 2f;       //烟生成回退帧数
         private const int SmokeAlpha = 150;
-        private const float SmokeScaleMin = 1.1f;       //烟的缩放倍数
+        private const float SmokeScaleMin = 1.1f;
         private const float SmokeScaleMax = 1.3f;
-        private const float SmokeRise = 0.3f;           //烟每帧往上加的速度,像素每帧,再加下一个值以内的随机,经 Dust.customData 交给原版烟粉尘
+        private const float SmokeRise = 0.3f;           //烟上浮速度(px/帧),经customData传递
         private const float SmokeRiseBand = 0.15f;
-        //绘制,照搬原版 DrawProj_Flamethrower 的分段与叠层;白焰走喷火器那一支,蓝焰走精灵熔炉那一支,帧随寿命变、外层不压色、没有内层
-        private const float BandIgnite = 0.1f;          //寿命进度分段: 淡入到点火色
-        private const float BandCore = 0.2f;            //点火色过渡到核心色
-        private const float BandCoreEnd = 0.35f;        //核心色保持到这里
-        private const float BandBody = 0.7f;            //核心色过渡到火身色
-        private const float BandTail = 0.85f;           //火身色过渡到余烬色,之后淡出
-        private const float AppearUntil = 0.2f;         //叠层不透明度在这段进度里从 0 涨满
-        private const float ScaleGrowStart = 0.2f;      //火团缩放在这段进度里从下限涨到 1
+        //分段配色与叠层绘制(白焰双层,蓝焰单层变帧)
+        private const float BandIgnite = 0.1f;          //进度分段:淡入至点火色
+        private const float BandCore = 0.2f;            //点火至核心色
+        private const float BandCoreEnd = 0.35f;        //核心色终点
+        private const float BandBody = 0.7f;            //核心至火身色
+        private const float BandTail = 0.85f;           //火身至余烬色
+        private const float AppearUntil = 0.2f;         //不透明度淡入终点
+        private const float ScaleGrowStart = 0.2f;
         private const float ScaleGrowEnd = 0.5f;
         private const float ScaleMin = 0.25f;
-        private const int WhiteFrame = 3;               //白焰始终用第 3 帧
-        private const float FrameShiftStart = 0.5f;     //蓝焰此后帧从第 3 帧渐变到第 5 帧
+        private const int WhiteFrame = 3;               //白焰固定第3帧
+        private const float FrameShiftStart = 0.5f;     //蓝焰帧3至帧5渐变起点
         private const float FirstFrame = 3f;
         private const float LastFrame = 5f;
-        private const float StretchUpdates = 20f;       //火团沿速度反方向拉开的长度,更新次数,寿命内封顶
-        private const float StepNormal = 0.2f;          //叠层步长
-        private const float StepLate = 0.175f;          //快燃尽时的叠层步长,叠得更密
-        private const float StepLateAfter = 50f;        //此后改用密步长,更新次数
-        private const float SpinRate = 2f;              //叠层自转速度系数,弧度每秒
-        private const float DeepAlphaBoost = 80f;       //白焰外层额外的不透明度,0-255
-        private const float HaloOpacity = 0.25f;        //每层前方虚影的不透明度
-        private const float OuterHaloLead = 0.5f;       //外层虚影前移的步长比例
-        private const float InnerHaloLead = 0.2f;       //内层虚影前移的步长比例
-        private const float InnerScale = 0.75f;         //内层缩放
-        //以下按 ai[0] 取,前白焰后蓝焰,配色取自星月贤者
-        private static readonly Color[] IgniteColor = { new Color(210, 230, 255, 200), new Color(115, 150, 253, 200) };  //刚喷出
-        private static readonly Color[] CoreColor = { new Color(255, 255, 255, 70), new Color(170, 204, 255, 70) };      //最热的一段
-        private static readonly Color[] BodyColor = { new Color(170, 204, 255, 100), new Color(88, 104, 238, 100) };     //火身
-        private static readonly Color[] TailColor = { new Color(122, 132, 152, 100), new Color(50, 67, 217, 100) };      //余烬
-        private static readonly Vector3[] LightRGB = { new Vector3(0.6f, 0.65f, 0.75f), new Vector3(0.2f, 0.3f, 0.85f) }; //照明,RGB 0-1
+        private const float StretchUpdates = 20f;       //火团反向拉伸(更新)
+        private const float StepNormal = 0.2f;          //常态叠层步长
+        private const float StepLate = 0.175f;          //燃尽期密步长
+        private const float StepLateAfter = 50f;        //切密步长阈值(更新)
+        private const float SpinRate = 2f;              //叠层自转(rad/秒)
+        private const float DeepAlphaBoost = 80f;       //白焰外层A加成(0-255)
+        private const float HaloOpacity = 0.25f;
+        private const float OuterHaloLead = 0.5f;
+        private const float InnerHaloLead = 0.2f;
+        private const float InnerScale = 0.75f;
+        //实心深焰底层与沿途火星
+        private const float DeepScale = 0.85f;
+        private const float DeepFrom = 0.12f;           //深焰进出进度区间
+        private const float DeepFull = 0.3f;
+        private const float DeepUntil = 0.8f;
+        private const float EmberChance = 0.04f;        //每更新概率(3次/帧)
+        private const float EmberSpeed = 0.45f;
+        private const float EmberScale = 0.035f;
+        private const int EmberLife = 18;               //帧
+        private static readonly Color[] DeepColor = { new Color(52, 64, 118, 200), new Color(26, 30, 96, 210) };
+        private static readonly Color EmberGold = new Color(255, 214, 130);
+        private static readonly Color[] EmberMoon = { new Color(214, 236, 255), new Color(120, 150, 255) };
+        //按ai[0]索引:前白焰后蓝焰
+        private static readonly Color[] IgniteColor = { new Color(210, 230, 255, 200), new Color(115, 150, 253, 200) };
+        private static readonly Color[] CoreColor = { new Color(255, 255, 255, 70), new Color(170, 204, 255, 70) };
+        private static readonly Color[] BodyColor = { new Color(170, 204, 255, 100), new Color(88, 104, 238, 100) };
+        private static readonly Color[] TailColor = { new Color(122, 132, 152, 100), new Color(50, 67, 217, 100) };
+        private static readonly Vector3[] LightRGB = { new Vector3(0.6f, 0.65f, 0.75f), new Vector3(0.2f, 0.3f, 0.85f) }; //RGB 0-1
         private static readonly int[] FlameDust = { DustID.WhiteTorch, DustID.BlueTorch };
-        private static readonly float[] ShotPitch = { 0.2f, -0.15f };   //喷射声音高,白焰尖、蓝焰沉
-        private static readonly Vector3 WhiteOuterTint = new Vector3(0.6f, 0.8f, 1f);  //白焰外层 RGB 保留比例,原版减半 G、B 让外层偏红,这里让外层偏蓝
-        private static readonly Color SmokeColor = new Color(130, 140, 165);    //白焰的烟粉尘
-        private static readonly float TravelPerSpeed = TravelFactor();         //整段寿命走过的距离是初速的多少倍,约 67.7
+        private static readonly float[] ShotPitch = { 0.2f, -0.15f };   //喷射音高(白尖蓝沉)
+        private static readonly Vector3 WhiteOuterTint = new Vector3(0.6f, 0.8f, 1f);  //白焰外层RGB保留比(偏蓝)
+        private static readonly Color SmokeColor = new Color(130, 140, 165);
+        private static readonly float TravelPerSpeed = TravelFactor();         //全寿命位移倍率(约67.7)
 
         private ref float Life => ref Projectile.localAI[0];
         private int Variant => Projectile.ai[0] == VariantBlue ? VariantBlue : VariantWhite;
 
-        /// <summary>伤害判定最远处离出膛点 reach 像素所需的初速,像素每次更新</summary>
+        /// <summary>按射程reach(px)反算初速(px/更新)</summary>
         public static float SpeedForReach(float reach) {
             return Math.Max(reach - InflateEnd - Size * 0.5f, 0f) / TravelPerSpeed;
         }
 
-        //同 AI 的推进顺序: 第 1 到 71 次更新各走一步,从第 60 次起每步前先减速,第 72 次消失
+        //模拟AI推进求总位移倍率
         private static float TravelFactor() {
             float total = 0f;
             float speed = 1f;
@@ -144,7 +154,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             if (Life == 1f && !Main.dedServ && Projectile.ai[1] % SoundEveryShots == 0f) {
                 SoundEngine.PlaySound(SoundID.Item34 with { Pitch = ShotPitch[variant], PitchVariance = ShotPitchBand, MaxInstances = SoundInstances }, Projectile.Center);
             }
-            //遇水熄灭,同原版
+            //遇水熄灭
             if (Projectile.wet && !Projectile.lavaWet) {
                 Projectile.Kill();
                 return;
@@ -159,6 +169,11 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private void SpawnDust(int variant) {
             float life = Life;
             bool white = variant == VariantWhite;
+            if (!Main.dedServ && life < SlowdownUpdates && Main.rand.NextFloat() < EmberChance) {
+                Vector2 velocity = Projectile.velocity.RotatedByRandom(0.6f) * EmberSpeed;
+                PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center + Main.rand.NextVector2Circular(16f, 16f), velocity, Main.rand.NextBool(3) ? EmberGold : EmberMoon[variant], EmberScale)
+                    .Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, velocity.ToRotation(), EmberLife);
+            }
             if (life < (white ? FlameDustUntil : SlowdownUpdates) && Main.rand.NextFloat() < FlameDustChance) {
                 Vector2 position = Projectile.Center + Main.rand.NextVector2Circular(FlameDustRadius, FlameDustRadius) * Utils.Remap(life, 0f, LifeUpdates, FlameDustRadiusStart, 1f);
                 Dust dust = Dust.NewDustDirect(position, DustBox, DustBox, FlameDust[variant], Projectile.velocity.X * FlameDustInherit, Projectile.velocity.Y * FlameDustInherit, FlameDustAlpha);
@@ -189,7 +204,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             hitbox.Inflate(inflate, inflate);
         }
 
-        //火团隔着墙烧不到,同原版
+        //隔墙不可命中
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
             if (!projHitbox.Intersects(targetHitbox)) {
                 return false;
@@ -197,7 +212,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             return Collision.CanHit(Projectile.Center, 0, 0, targetHitbox.Center.ToVector2(), 0, 0);
         }
 
-        //同原版: 保留速度只为拉开火团,位置退回抵掉本次位移,停在墙前慢慢燃尽
+        //撞墙保速拉开火团,退回位置停在墙前燃尽
         public override bool OnTileCollide(Vector2 oldVelocity) {
             Projectile.velocity = oldVelocity * Slowdown;
             Projectile.position -= Projectile.velocity;
@@ -227,7 +242,14 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             Vector2 back = Projectile.velocity * -Math.Min(life, StretchUpdates);
             Vector2 center = Projectile.Center - Main.screenPosition;
             float time = Main.GlobalTimeWrappedHourly;
-            //从尾到头叠一串旋转的火团,白焰外层暗而实、内层亮而小;半透明的 A 让它在默认批次里半叠加
+            //实心深焰底层
+            float deep = Utils.GetLerpValue(DeepFrom, DeepFull, progress, true) * Utils.GetLerpValue(1f, DeepUntil, progress, true) * fade;
+            if (deep > 0.01f) {
+                for (float k = 1f; k >= 0f; k -= step * 2f) {
+                    Main.EntitySpriteDraw(texture, center + back * k, frame, DeepColor[variant] * ((1f - k) * deep), Projectile.rotation + k, origin, scale * DeepScale, SpriteEffects.None);
+                }
+            }
+            //从尾到头叠旋转火团(白焰外暗实内亮小)
             int passes = white ? 2 : 1;
             for (int pass = 0; pass < passes; pass++) {
                 for (float k = 1f; k >= 0f; k -= step) {

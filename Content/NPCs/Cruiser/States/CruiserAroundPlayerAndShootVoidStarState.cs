@@ -28,12 +28,11 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.States
             npc.velocity *= CruiserDirector.AroundDrag;
 
             ctx.ChangeCounter++;
-            //权威端每帧 +1,所以「应发次数」恰在 40 的倍数那一帧涨 1,与原等值判定逐帧等价
+            //按商递增防联机同步跳过取模等值
             int due = ctx.ChangeCounter / CruiserDirector.AroundWhipInterval;
             if (due > whipsFired) {
                 int beat = due * CruiserDirector.AroundWhipInterval;
                 whipsFired = due;
-                //中途加入且已越过这一拍很久就静默记账,不补演出
                 if (!CuePassed(ctx.ChangeCounter, beat)) {
                     ctx.TailWhipCue = true;
                     MarkNetUpdate(ctx);

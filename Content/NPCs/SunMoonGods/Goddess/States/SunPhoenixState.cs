@@ -57,7 +57,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             Vector2 pos = Hand(ctx, hand);
             //起飞角不掷骰,按序号在扇面里来回摆,相邻两只错开
             float angle = -MathHelper.PiOver2 + SunDirector.PhoenixFanHalfAngle * MathF.Sin(index * 2.4f + 0.6f);
-            Shoot<SunGoddessBird>(ctx, pos, angle.ToRotationVector2() * SunDirector.PhoenixLaunchSpeed, SunDirector.DmgProj,
+            Shoot<SunGoddessBird>(ctx, pos, angle.ToRotationVector2() * SunDirector.PhoenixLaunchSpeed, SunDirector.DmgPhoenix,
                 ctx.Target.whoAmI, SunDirector.PhoenixCruiseSpeed(ctx.Phase));
             ctx.HaloPulse = Math.Max(ctx.HaloPulse, 0.45f);
             SunVfx.Embers(pos, 4, 1.5f, 4f);

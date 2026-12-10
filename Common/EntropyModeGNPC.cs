@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Common
 {
-    //熵灾模式对原版 Boss 的强化,以及装灾厄时对账本批准的 8 项灾厄 Boss 强化
+    //熵灾模式原版与灾厄 Boss 强化
     public class EntropyModeGNPC : GlobalNPC
     {
         public override bool InstancePerEntity => true;
@@ -16,7 +16,7 @@ namespace CalamityEntropy.Common
         private static readonly HashSet<int> tetherNPCs = new HashSet<int>();
         private static readonly HashSet<int> slimeGodSlimes = new HashSet<int>();
         private static readonly HashSet<int> dogSegments = new HashSet<int>();
-        //3.33 CheckActive 永不脱战:三哨兵本体 + 编织者体节/尾。不并进 tetherNPCs,避免 PreAI 拉绳扩大到体节
+        //永不脱战表(三哨兵含编织者体节/尾),不并入 tetherNPCs 避免 PreAI 拉绳波及体节
         private static readonly HashSet<int> sentinelStayNPCs = new HashSet<int>();
 
         internal static void FillCalTypes() {
@@ -81,7 +81,7 @@ namespace CalamityEntropy.Common
             return true;
         }
 
-        //3.33:熵灾开且有活玩家时,三哨兵(含编织者体节/尾)永不脱战;史莱姆四体在最外层、不看熵灾
+        //熵灾开启且有活玩家时三哨兵不脱战,史莱姆四体无条件不脱战
         public override bool CheckActive(NPC npc) {
             if (CalamityEntropy.EntropyMode && CERef.Has && sentinelStayNPCs.Contains(npc.type)) {
                 foreach (Player plr in Main.ActivePlayers) {

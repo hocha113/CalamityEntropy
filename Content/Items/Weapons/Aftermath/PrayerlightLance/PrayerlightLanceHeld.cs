@@ -252,7 +252,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
             skyShotAge = 0;
             Vector2 tip = TipPos(owner);
             if (Projectile.owner == Main.myPlayer) {
-                int damage = Math.Max(1, (int)(Projectile.damage * PrayerlightLance.LaserDamageMult));
+                int damage = Math.Max(1, (int)(Projectile.damage * PrayerlightLance.LaserDamageMult * PrayerlightLance.BaptismDamageMult));
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), owner.Entropy().MouseWorld, Vector2.Zero, ModContent.ProjectileType<PrayerlightLanceBaptism>(), damage, 0f, Projectile.owner);
             }
             if (Main.dedServ) {
@@ -310,6 +310,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
             Vector2 onLine = hand + Dir * Vector2.Dot(target.Center - hand, Dir);
             Vector2 contact = Vector2.Clamp(onLine, target.TopLeft, target.BottomRight);
             CEUtils.PlaySound("spearImpact", Main.rand.NextFloat(0.95f, 1.1f), contact, 3, 0.55f * CEUtils.WeapSound);
+            PrayerlightLanceFx.Holy(contact, 0.9f);
             for (int i = 0; i < 6; i++) {
                 Color c = i % 3 == 0 ? SunVfx.Core : SunVfx.Gold;
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(contact, Dir.RotatedByRandom(0.4f) * Main.rand.NextFloat(8f, 18f), c, Main.rand.NextFloat(0.035f, 0.055f)).Configure(false, 10, new Vector2(2.4f, 0.8f), true);

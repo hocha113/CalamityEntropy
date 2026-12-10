@@ -371,7 +371,7 @@ namespace CalamityEntropy
                 }
             }
             else if (messageType == CEMessageType.SyncCooldowns) {
-                //冷却框架加入同步(cooldown-api.md §7),序列化两端由 CECooldownPlayer 实现
+                //冷却框架加入同步,序列化由 CECooldownPlayer 处理
                 Core.Cooldowns.CECooldownPlayer.ReceiveAllCooldowns(reader);
                 if (Main.dedServ) {
                     ModPacket packet = Instance.GetPacket();

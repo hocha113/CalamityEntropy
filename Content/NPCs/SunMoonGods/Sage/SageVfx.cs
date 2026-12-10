@@ -8,27 +8,25 @@ using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
 {
-    /// <summary>星月贤者的表现门面,纯本地,不回写 gameplay,配色与星月套装同调</summary>
+    /// <summary>星月贤者本地视觉与音效工具</summary>
     public static class SageVfx
     {
         public static readonly Color StarWhite = new(235, 240, 255);
         public static readonly Color StarBlue = new(110, 140, 255);
         public static readonly Color StarViolet = new(180, 130, 255);
         public static readonly Color MoonSilver = new(200, 215, 245);
-        /// <summary>暗色描边,只配真透明贴图</summary>
-        public static readonly Color Rim = new(24, 20, 70);
+        public static readonly Color Rim = new(24, 20, 70); //暗色描边(配真透明贴图)
 
-        //先知弹幕的深蓝换色:实体层用 RuneDeep / RuneBlue 走真 alpha,夜空上也托得出轮廓;发光层用 RuneLight / RuneCore 走加法
+        //弹幕深蓝配色(实体走Alpha,发光走加法)
         public static readonly Color RuneDeep = new(12, 24, 96);
         public static readonly Color RuneBlue = new(44, 92, 238);
         public static readonly Color RuneLight = new(140, 182, 255);
         public static readonly Color RuneCore = new(222, 236, 255);
 
-        //天幕压到深海军蓝,亮色留给本体和弹幕
+        //天幕配色
         public static readonly Color SkyTop = new(5, 7, 22);
         public static readonly Color SkyHorizon = new(26, 22, 70);
-        /// <summary>三阶段的地平线,更紫</summary>
-        public static readonly Color SkyHorizonLate = new(44, 26, 96);
+        public static readonly Color SkyHorizonLate = new(44, 26, 96); //三阶段地平线
         public static readonly Color SkyTileTint = new(150, 170, 255);
 
         public static void Sound(SoundStyle style, Vector2 pos) {
@@ -37,7 +35,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             }
         }
 
-        /// <summary>按文件名播模组自带的音效,pitch 1 是原调</summary>
+        /// <summary>播放模组音效(pitch=1原调)</summary>
         public static void Cue(string name, Vector2 pos, float pitch = 1f, float volume = 1f, int maxInstances = 4) {
             CEUtils.PlaySound(name, pitch, pos, maxInstances, volume);
         }
@@ -57,7 +55,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             CalamityEntropy.FlashEffectStrength = Math.Max(CalamityEntropy.FlashEffectStrength, strength);
         }
 
-        /// <summary>天幕上的月亮跟着拍点亮一下</summary>
+        /// <summary>触发天幕月亮闪光</summary>
         public static void SkyFlash(float strength) => GodSkyDrive.Moon.PushFlash(strength);
 
         /// <summary>向四周迸散的星尘</summary>
@@ -83,7 +81,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             d.noGravity = true;
         }
 
-        /// <summary>爆闪:脉冲环加星芒加星屑,size 1 约等于一枚星弹的爆点</summary>
+        /// <summary>爆闪特效(脉冲环+星芒+星屑)</summary>
         public static void Burst(Vector2 pos, float size) {
             if (Main.dedServ) {
                 return;

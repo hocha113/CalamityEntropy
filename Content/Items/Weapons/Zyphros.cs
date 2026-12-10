@@ -21,7 +21,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             Item.DamageType = DamageClass.Ranged;
             Item.width = 36;
             Item.height = 110;
-            // 2026-08-31 平衡案:降低攻速,改为一次5连发(原3帧速射)
             Item.useTime = 30;
             Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
@@ -51,7 +50,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             return true;
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            // 2026-08-31 平衡案:一次发射5发追踪的水晶箭矢;协同水晶改由命中生成(见 ZyphrosArrowGlobal)
+            //发射5发追踪水晶箭矢,协同水晶由命中派生(见 ZyphrosArrowGlobal)
             player.Entropy().itemTime = 30;
             for (int i = -2; i <= 2; i++) {
                 int arrow = Projectile.NewProjectile(source, position, velocity.RotatedBy(i * 0.06f).RotatedByRandom(MathHelper.ToRadians(2)), type, damage, knockback, player.whoAmI);
@@ -99,10 +98,7 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
     }
 
-    /// <summary>
-    /// 逝怨晶辉箭矢命中派生(2026-08-31 平衡案):
-    /// 命中同时发射3发追踪穿墙幻影箭(30%倍率),并生成协同攻击的水晶(场上上限6枚)。
-    /// </summary>
+    /// <summary>逝怨晶辉箭矢命中派生:发3发追踪穿墙幻影箭(30%),概率生成协同水晶(上限6枚)</summary>
     public class ZyphrosArrowGlobal : GlobalProjectile
     {
         public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone) {
@@ -123,7 +119,7 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
     }
 
-    /// <summary>追踪穿墙幻影箭:锁定被命中的目标,幽蓝残影。</summary>
+    /// <summary>追踪穿墙幻影箭,锁定命中目标</summary>
     public class ZyphrosPhantomArrow : ModProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.WoodenArrowFriendly;

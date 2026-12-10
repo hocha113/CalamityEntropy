@@ -7,63 +7,65 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.VoidSlime
 {
-    /// <summary>凝星刃,近战:挥砍甩出会弹跳的胶团,胶团消失时炸成追踪小辉星</summary>
+    /// <summary>
+    /// 凝星刃,近战回旋镖:扔出高速宇宙镰刀,飞满 64 格疾速折返,同时只有一把
+    /// 本次投掷第一次命中时在目标处劈一道黑色斩切(150%),每次命中向 8 个方向迸出幻影刀刃(60%)
+    /// </summary>
     public class GelstarBlade : ModItem
     {
         public override void SetDefaults() {
             Item.width = 48;
-            Item.height = 48;
-            Item.damage = 620;
+            Item.height = 52;
+            Item.damage = 480;
             Item.DamageType = DamageClass.Melee;
-            Item.useTime = 22;
-            Item.useAnimation = 22;
+            Item.useTime = 14;
+            Item.useAnimation = 14;
             Item.useStyle = ItemUseStyleID.Swing;
-            Item.knockBack = 6f;
-            Item.UseSound = SoundID.Item1;
+            Item.noUseGraphic = true;
+            Item.noMelee = true;
+            Item.knockBack = 5f;
+            Item.UseSound = SoundID.Item71;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<GelstarBlob>();
-            Item.shootSpeed = 13f;
+            Item.shoot = ModContent.ProjectileType<GelstarBoomerang>();
+            Item.shootSpeed = GelstarBoomerang.OutSpeed;
             Item.value = Item.buyPrice(platinum: 1, gold: 80);
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
+
+        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[Item.shoot] < 1;
     }
 
-    /// <summary>环轨弓,远程:每箭附带两颗追踪小辉星</summary>
+    /// <summary>辉光动能炮(类名沿用环轨弓),远程:任意火箭都换成辉光集束火箭,命中后分裂成 6 发沿花瓣弧线扎回目标的子火箭</summary>
     public class OrbitBow : ModItem
     {
-        public const float StarletDamage = 0.6f;
-        public const float StarletSpread = 0.14f;
-
         public override void SetDefaults() {
-            Item.width = 24;
-            Item.height = 48;
-            Item.damage = 740;
+            Item.width = 26;
+            Item.height = 80;
+            Item.damage = 360;
             Item.DamageType = DamageClass.Ranged;
-            Item.useTime = 18;
-            Item.useAnimation = 18;
+            Item.useTime = 28;
+            Item.useAnimation = 28;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
-            Item.knockBack = 3f;
-            Item.UseSound = SoundID.Item5;
+            Item.knockBack = 4f;
+            Item.UseSound = SoundID.Item11;
             Item.autoReuse = true;
-            Item.shoot = ProjectileID.WoodenArrowFriendly;
-            Item.shootSpeed = 14f;
-            Item.useAmmo = AmmoID.Arrow;
+            Item.shoot = ModContent.ProjectileType<OrbitCannonRocket>();
+            Item.shootSpeed = OrbitCannonRocket.FullSpeed;
+            Item.useAmmo = AmmoID.Rocket;
             Item.value = Item.buyPrice(platinum: 1, gold: 80);
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
 
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            int starlet = ModContent.ProjectileType<VSlimeFriendlyStarlet>();
-            for (int side = -1; side <= 1; side += 2) {
-                Projectile.NewProjectile(source, position, velocity.RotatedBy(StarletSpread * side) * 0.85f, starlet,
-                    (int)(damage * StarletDamage), knockback * 0.5f, player.whoAmI, 0f, 12f, 1f);
-            }
-            return true;
+        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback) {
+            type = ModContent.ProjectileType<OrbitCannonRocket>();
         }
     }
 
-    /// <summary>脉冲星杖,魔法:朝光标射出一道穿透的伽马射线</summary>
+    /// <summary>
+    /// 千星杖(类名沿用脉冲星杖),魔法:按住蓄力,蓄满自动射出一颗压缩恒星;直击 100%,命中引发恒星大爆炸并放出 5 个追踪火球
+    /// 每两颗橙色恒星之后必出一颗蓝色恒星,计数在 ThousandStarPlayer
+    /// </summary>
     public class PulsarStaff : ModItem
     {
         public override void SetStaticDefaults() {
@@ -71,48 +73,78 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         }
 
         public override void SetDefaults() {
-            Item.width = 44;
-            Item.height = 44;
-            Item.damage = 1650;
+            Item.width = 52;
+            Item.height = 74;
+            Item.damage = 200;
             Item.DamageType = DamageClass.Magic;
-            Item.mana = 12;
-            Item.useTime = 24;
-            Item.useAnimation = 24;
+            Item.mana = 24;
+            Item.crit = 20;
+            Item.useTime = 20;
+            Item.useAnimation = 20;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
+            Item.channel = true;
             Item.knockBack = 4f;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<PulsarBeam>();
+            Item.shoot = ModContent.ProjectileType<ThousandStarHeld>();
             Item.shootSpeed = 1f;
             Item.value = Item.buyPrice(platinum: 1, gold: 80);
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
+
+        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[Item.shoot] < 1;
+
+        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
+            bool blue = player.GetModPlayer<ThousandStarPlayer>().NextIsBlue;
+            Projectile.NewProjectile(source, player.Center, velocity, type, damage, knockback, player.whoAmI, blue ? 1f : 0f);
+            return false;
+        }
     }
 
-    /// <summary>奇点杖,召唤:在光标处放一个小黑洞哨兵</summary>
+    /// <summary>千星杖的出星计数:每射出两颗橙色恒星,下一颗是蓝色</summary>
+    public class ThousandStarPlayer : ModPlayer
+    {
+        public const int OrangeBeforeBlue = 2;
+
+        public int OrangeShots;
+
+        public bool NextIsBlue => OrangeShots >= OrangeBeforeBlue;
+
+        public void Advance(bool blue) {
+            OrangeShots = blue ? 0 : OrangeShots + 1;
+        }
+    }
+
+    /// <summary>主序星(类名沿用奇点杖),召唤:使用时把时间快进到清晨,召出从背景太阳开火的哨兵,同时只有一个</summary>
     public class SingularityRod : ModItem
     {
         public override void SetDefaults() {
-            Item.width = 44;
-            Item.height = 44;
+            Item.width = 36;
+            Item.height = 40;
             Item.damage = 360;
             Item.DamageType = DamageClass.Summon;
             Item.sentry = true;
             Item.mana = 20;
             Item.useTime = 30;
             Item.useAnimation = 30;
-            Item.useStyle = ItemUseStyleID.Swing;
+            Item.useStyle = ItemUseStyleID.HoldUp;
             Item.noMelee = true;
             Item.knockBack = 2f;
-            Item.UseSound = SoundID.Item78;
-            Item.shoot = ModContent.ProjectileType<MiniSingularity>();
+            Item.UseSound = SoundID.Item29;
+            Item.shoot = ModContent.ProjectileType<MainSeqSentry>();
             Item.shootSpeed = 1f;
             Item.value = Item.buyPrice(platinum: 1, gold: 80);
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            Projectile.NewProjectile(source, Main.MouseWorld, Vector2.Zero, type, damage, knockback, player.whoAmI);
+            //同时只留一个,重复召唤顶掉旧的,10 分钟计时随之重来
+            foreach (Projectile p in Main.ActiveProjectiles) {
+                if (p.owner == player.whoAmI && p.type == type) {
+                    p.Kill();
+                }
+            }
+            Projectile.NewProjectile(source, MainSeqSentry.SunWorldPosition(player), Vector2.Zero, type, damage, knockback, player.whoAmI);
             player.UpdateMaxTurrets();
             return false;
         }

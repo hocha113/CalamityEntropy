@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //DetailedExplosion,旧版粒子系统搬来,pulse曲线和BloomCal同款,数值别动
+    //细节爆炸粒子(缩放曲线同 PRT_BloomCal)
     public class PRT_DetailedExplosionCal : BasePRT
     {
         public float OriginalScale;

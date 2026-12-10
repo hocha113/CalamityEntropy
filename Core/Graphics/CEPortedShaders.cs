@@ -6,8 +6,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Core.Graphics
 {
-    //脱灾:旧键换成 CalamityEntropy:Name,映射见 Doc/decouple/shader-map.md
-    //注册姿势仿 EntropySkies,Misc 走 MiscShaderData,屏效走 Filters.Scene
+    //脱灾:键名前缀统一为 CalamityEntropy:Name(Misc 走 MiscShaderData,屏效走 Filters.Scene)
     [Autoload(Side = ModSide.Client)]
     public sealed class CEPortedShaders : ModSystem
     {
@@ -35,22 +34,22 @@ namespace CalamityEntropy.Core.Graphics
             ExobladePierceShader = LoadShader("ExobladePierce");
             RegisterMiscShader(ExobladePierceShader, "PiercePass", "ExobladePierce");
 
-            // 电弧: UseImage1 传噪声图
+            //电弧:UseImage1 传噪声图
             HeavenlyGaleLightningArcShader = LoadShader("HeavenlyGaleLightningArc");
             RegisterMiscShader(HeavenlyGaleLightningArcShader, "TrailPass", "HeavenlyGaleLightningArc");
 
-            // 护盾屏效双子: 调用点取裸 Effect 逐参数 SetValue, 必须 Load 保证未激活也能 GetShader().Shader
+            //护盾屏效:须调用 Load 保证未激活时也能取 GetShader().Shader
             HellBallShader = LoadShader("HellBall");
             RegisterScreenShader(HellBallShader, "HellBallPass", "HellBall");
 
             RoverDriveShieldShader = LoadShader("RoverDriveShield");
             RegisterScreenShader(RoverDriveShieldShader, "ShieldPass", "RoverDriveShield");
 
-            // SupremeCalamitas 借色位: 灾厄原注册即原版 FilterMiniTower pass, 无自定义 fx, 同构复刻
+            //复用原版 FilterMiniTower pass
             RegisterSceneFilter(new ScreenShaderData("FilterMiniTower").UseColor(Color.Transparent).UseOpacity(0f),
                 "SupremeCalamitas", EffectPriority.VeryHigh);
 
-            // 图元渲染兜底: 顶点色直通, CEPrimitiveRenderer 在调用方未指定 shader 时回落到它
+            //CEPrimitiveRenderer 默认顶点色直通着色器
             StandardPrimitiveShader = LoadShader("StandardPrimitive");
             RegisterMiscShader(StandardPrimitiveShader, "PrimitivePass", "StandardPrimitiveShader");
         }

@@ -43,9 +43,10 @@ namespace CalamityEntropy.Content.Items
         }
         public override void AddRecipes() {
             CreateRecipe().
-                AddCalOrOwn(CEID.Item_ExodiumCluster, ItemID.LunarOre, 6).
-                AddCalOrOwn(CEID.Item_Voidstone, ItemID.Obsidian, 6).
+                AddIngredient<DimBearing>(8).
+                AddIngredient<WraithSoulEssence>(20).
                 AddTile(TileID.LunarCraftingStation).
+                DisableDecraft().
                 Register();
         }
     }

@@ -21,7 +21,6 @@ namespace CalamityEntropy.Content.Tiles
             TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
             TileObjectData.newTile.LavaDeath = false;
             TileObjectData.addTile((int)base.Type);
-            // 脱离灾厄:原灾厄 AuricMine,按 sound-map 替换
             base.HitSound = SoundID.Tink with { Pitch = 0.3f, PitchVariance = 0.25f };
             base.DustType = 291;
             AddMapEntry(new Color(255, 200, 0), CreateMapEntryName());

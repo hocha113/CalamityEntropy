@@ -19,7 +19,6 @@ namespace CalamityEntropy.Content.Items.Accessories.Cards
         }
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
-            // 原+10%潜行上限,潜行退役后按 Echo 前缀先例减半转通用伤害
             player.GetDamage(DamageClass.Generic) += 0.05f;
             player.GetModPlayer<EModPlayer>().metropolisCard = true;
         }

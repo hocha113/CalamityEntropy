@@ -155,7 +155,11 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ChurchDefender
 
     public class ChurchDefenderBomb : ModProjectile
     {
-        public const int FlightFrames = 120;        //未粘住约2秒自爆
+        public const int FlightFrames = 240;        //未粘住最多4秒自爆
+        public const float CursorAccel = 0.8f;      //像素/帧²,朝光标牵引
+        public const float CursorDrag = 0.985f;     //每帧,留惯性来回追
+        public const float CursorMaxSpeed = 18f;    //像素/帧
+        public const int CursorSyncFrames = 15;     //主人端每隔这么久同步一次
         public const int StickFrames = 480;         //粘住后8秒爆炸
         public const int MaxPerTarget = 10;         //每目标上限
         public const int DefensePerBomb = 5;        //每枚降防
@@ -210,6 +214,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ChurchDefender
         public override void AI() {
             Lighting.AddLight(Projectile.Center, new Vector3(0.45f, 0.25f, 0.08f) * Pulse);
             if (!Stuck) {
+                FollowCursor();
                 Projectile.rotation = Projectile.velocity.ToRotation();
                 if (!Main.dedServ && Main.rand.NextBool(3)) {
                     Dust d = Dust.NewDustPerfect(Projectile.Center - Projectile.velocity * 0.5f, DustID.SolarFlare, -Projectile.velocity * 0.1f, 100, default, 0.9f);
@@ -235,6 +240,17 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ChurchDefender
                 Projectile.localAI[1] = 0f;
                 npc.AddBuff(ModContent.BuffType<FlareBurn>(), FlareBurnFrames);
             }
+        }
+
+        //各端都按主人的光标算,主人端定时同步纠偏
+        private void FollowCursor() {
+            Vector2 to = Projectile.GetOwner().mouseWorld() - Projectile.Center;
+            Projectile.velocity += to.SafeNormalize(Vector2.Zero) * CursorAccel;
+            Projectile.velocity *= CursorDrag;
+            if (Projectile.velocity.Length() > CursorMaxSpeed)
+                Projectile.velocity = Projectile.velocity.SafeNormalize(Vector2.Zero) * CursorMaxSpeed;
+            if (Projectile.owner == Main.myPlayer && Projectile.timeLeft % CursorSyncFrames == 0)
+                Projectile.netUpdate = true;
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {

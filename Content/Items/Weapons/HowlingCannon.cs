@@ -147,7 +147,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
         public override void OnKill(int timeLeft) {
             CEUtils.PlaySound("blackholeEnd", 3f, Projectile.Center, volume: 0.6f);
-            //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
             PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, Color.AliceBlue, 0.1f).Configure(0.8f, 8);
             PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.SkyBlue * 0.8f, 1.5f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);
             PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White, 0.4f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 16);
@@ -160,7 +159,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         public PRT_TrailParticle t2;
         public override void AI() {
             if (t1 == null || t2 == null) {
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                 t1 = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, Color.AliceBlue, 0.8f);
                 t2 = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, Color.AliceBlue, 0.8f);
                 t1.Configure(1, true, PRTDrawModeEnum.AdditiveBlend);

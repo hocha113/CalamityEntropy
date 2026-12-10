@@ -24,16 +24,14 @@ namespace CalamityEntropy.Content.Skies
         [VaultLoaden("CalamityEntropy/Assets/Extra/CrSky")]
         private static Asset<Texture2D> crSkyTex;
 
-        //滚动速度(px/tick):按旧实现在典型地表切片数(约 13 次/帧)下的表观速度折算,
-        //旧代码的 counter 在每个切片回调里自增,速度本来会随生物群系漂移,这里把速度定在那个典型值
+        //天幕滚动速度(px/tick)
         private static readonly Vector2 BaseDrift = new(3.9f, -1.3f);
         private static readonly Vector2 AddDriftA = new(11.0f, -6.9f);
         private static readonly Vector2 AddDriftB = new(12.4f, 4.1f);
-        //配色沿用旧实现
         private static readonly Color BaseColor = new(30, 20, 60);
         private static readonly Color AddColor = new(66, 60, 94);
 
-        //闪电:同屏上限;自发生成要过强度门槛(弱档消费者如 VoidMonolith 不出闪电),爆发拍点不受限
+        //同屏闪电上限与自发闪电强度门槛(爆发齐发不受限)
         private const int BoltCap = 10;
         private const float BoltIntensityGate = 0.55f;
 
@@ -60,7 +58,7 @@ namespace CalamityEntropy.Content.Skies
                 return;
             }
 
-            //拍点爆发:登场揭幕/二阶段转换时齐发
+            //登场与转阶段闪电齐发
             int burst = CruiserSkyDrive.ConsumeBurst();
             if (burst > 0) {
                 for (int i = 0; i < burst && bolts.Count < BoltCap; i++)
@@ -140,12 +138,12 @@ namespace CalamityEntropy.Content.Skies
             private float drawOpacity;
 
             public LightningBolt() {
-                //散布范围随分辨率等比放大(旧实现固定 ±1200,高分屏会挤在中央)
+                //散布范围随分辨率等比放大
                 float spreadX = Math.Max(1200f, Main.screenWidth * 0.62f);
                 float spreadY = Math.Max(1200f, Main.screenHeight * 1.1f);
                 Vector2 center = Main.screenPosition + Main.ScreenSize.ToVector2() * 0.5f
                     + new Vector2(Main.rand.NextFloat(-spreadX, spreadX), Main.rand.NextFloat(-spreadY, spreadY));
-                //两条链从锚点反向生长,拼成一条整折线(旧实现拼好后只画了一半,这里补全)
+                //两条链从锚点反向生长,拼成整条折线
                 float a1 = CEUtils.randomRot();
                 float a2 = a1 + MathHelper.Pi;
                 List<Vector2> half1 = new();

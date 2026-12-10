@@ -30,7 +30,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
                 }
             }
             if (Timer == VDDirector.ReinforceSpawnFrame) {
-                //落地拍:本体只做表现,教徒由舱放出
+                //落地瞬间:本体仅做表现,教徒由投放舱放出
                 ctx.WingPulse = 1f;
                 ctx.CoreGlow = 1f;
                 ctx.RimFlash = 1f;

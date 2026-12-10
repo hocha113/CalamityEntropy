@@ -15,10 +15,10 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
     {
         public override string Texture => "CalamityEntropy/Content/Projectiles/SandseaDragon/SandseaVenomNeedle";
 
-        public const float DamageMult = 0.35f;          //伤害占面板的比例,11.30 由 70% 降到 35%
-        private const int VenomFrames = 300;            //酸性毒液 5 秒,策划原文
+        public const float DamageMult = 0.35f;          //伤害倍率(相对面板)
+        private const int VenomFrames = 300;            //酸性毒液时长(帧)
         private const float Knockback = 0f;             //四面合击不带击退,免得把目标推来推去
-        private const int VolleySize = 4;               //一组四发,策划原文
+        private const int VolleySize = 4;               //每组发射数
         private const float SpawnRadius = 56f;          //现身点到命中点的距离,像素
         private const int Stagger = 2;                  //相邻两发错开的帧数
         private const int AppearFrames = 3;             //现身蓄势帧数,期间不伤人
@@ -38,7 +38,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror
         private const float AfterimageAlpha = 0.45f;
         private const float AfterimageShrink = 0.08f;   //每道残影缩小的比例,最小仍有本体的七成多
         private static readonly Vector3 LightColor = new Vector3(0.3f, 0.22f, 0.4f);
-        //上下左右,策划写的顺序
+        //上下左右四向偏移
         private static readonly Vector2[] Offsets = { new Vector2(0f, -1f), new Vector2(0f, 1f), new Vector2(-1f, 0f), new Vector2(1f, 0f) };
 
         private int age;                    //本端已活帧数

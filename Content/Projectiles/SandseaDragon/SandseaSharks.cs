@@ -115,63 +115,6 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         }
     }
 
-    /// <summary>
-    /// 二阶段末冲的随行沙鲨:锁向拍起贴在本体上下的队形位上,与本体排成 > 形一同冲刺,本体收速后沿原航向自己飞出场外
-    /// ai[0] 种类,ai[1] 本体下标,ai[2] 带符号的队形位;贴位期间位置由各端按本体的声明重算,不过线
-    /// 本体起冲之前没有判定
-    /// </summary>
-    public class SandseaEscortShark : SandseaSharkBase
-    {
-        /// <summary>客户端的本体计时可能落后一两帧,出生后的前 12 帧不认松开</summary>
-        private const int HoldGrace = 12;
-        /// <summary>本体速度超过它就算在冲刺</summary>
-        private const float DashingSpeed = 12f;
-
-        /// <summary>已经松开队形位,各端自己判定</summary>
-        private bool released;
-        private bool dashing;
-
-        public override bool ShouldUpdatePosition() => released;
-
-        public override bool? CanDamage() => (released || dashing) && Projectile.Opacity > 0.7f ? null : false;
-
-        public override void AI() {
-            if (Projectile.localAI[1] == 0f) {
-                Projectile.localAI[1] = 1f;
-                Projectile.timeLeft = SandseaDirector.DashWindup + SandseaDirector.DashFly + SandseaDirector.EscortExitFrames + 30;
-            }
-            Projectile.localAI[0]++;
-            SandseaDragonHead head = OwnerHead(Projectile.ai[1]);
-            float fade = MathHelper.Clamp(Projectile.timeLeft / 20f, 0f, 1f);
-
-            if (!released && head != null && (head.Context.EscortHold || Age < HoldGrace)) {
-                Vector2 dir = head.Context.LockedAngle.ToRotationVector2();
-                int slot = (int)Projectile.ai[2];
-                int rank = Math.Abs(slot);
-                Vector2 offset = -dir * (rank * SandseaDirector.EscortSpacingBack) + new Vector2(0f, Math.Sign(slot) * rank * SandseaDirector.EscortSpacingY);
-                Projectile.Center = head.NPC.Center + offset;
-                Projectile.velocity = Vector2.Zero;
-                Projectile.rotation = dir.ToRotation();
-                Projectile.Opacity = MathHelper.Clamp(Age / 12f, 0f, 1f) * fade;
-                dashing = head.NPC.velocity.Length() > DashingSpeed;
-                return;
-            }
-
-            if (!released) {
-                released = true;
-                dashing = false;
-                Projectile.velocity = Projectile.rotation.ToRotationVector2() * SandseaDirector.DashSpeed;
-                Projectile.timeLeft = Math.Min(Projectile.timeLeft, SandseaDirector.EscortExitFrames);
-            }
-            Projectile.Opacity = MathHelper.Clamp(Projectile.Opacity + 0.1f, 0f, fade);
-        }
-
-        public override bool PreDraw(ref Color lightColor) {
-            DrawShark(lightColor, released || dashing);
-            return false;
-        }
-    }
-
     /// <summary>三阶段龙卷风喷出的沙鲨:出生即锁向,匀速直飞不追踪,身体左右摆动;ai[0] 种类</summary>
     public class SandseaTornadoShark : SandseaSharkBase
     {

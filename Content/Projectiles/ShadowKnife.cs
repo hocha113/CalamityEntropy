@@ -108,7 +108,6 @@ namespace CalamityEntropy.Content.Projectiles
                     Dust.NewDustDirect(Projectile.Center + CEUtils.randomPointInCircle(8), 1, 1, Terraria.ID.DustID.CorruptTorch, 0, 0).noGravity = true;
                 }
                 if (spt == null) {
-                    //StarTrailParticle星尘拖尾,旧EParticle StarTrail
                     spt = PRTLoader.NewParticle<PRT_StarTrailParticle>(Projectile.Center, Vector2.Zero, Color.MediumPurple, 0.6f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                     spt.maxLength = 18;
                     spt.maxLength = 18;
@@ -117,7 +116,6 @@ namespace CalamityEntropy.Content.Projectiles
                 spt.Lifetime = 30;
                 spt.Position = Projectile.Center;
                 if (spt2 == null) {
-                    //StarTrailParticle星尘拖尾,旧EParticle StarTrail
                     spt2 = PRTLoader.NewParticle<PRT_StarTrailParticle>(Projectile.Center, Vector2.Zero, Color.LightBlue, 0.4f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                     spt2.maxLength = 18;
                 }

@@ -24,7 +24,7 @@ namespace CalamityEntropy.Core.Graphics
         private static readonly int[] validIndices = new int[MaxPositions];
         private static readonly List<Vector2> controlCache = new(MaxPositions);
 
-        // 与原实现一致: 关背面剔除并按屏幕矩形做剪裁
+        //关背面剔除并按屏幕矩形剪裁
         private static readonly RasterizerState cullNoneScissor = new() {
             CullMode = CullMode.None,
             ScissorTestEnable = true,
@@ -37,7 +37,6 @@ namespace CalamityEntropy.Core.Graphics
             => RenderTrail(positions.ToArray(), settings, pointsToCreate);
 
         public static void RenderTrail(Vector2[] positions, CEPrimitiveSettings settings, int? pointsToCreate = null) {
-            // 点数不足或超限直接放弃, 与原实现一致
             if (positions.Length <= 2 || positions.Length > MaxPositions)
                 return;
 

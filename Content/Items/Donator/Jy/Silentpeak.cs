@@ -25,7 +25,7 @@ namespace CalamityEntropy.Content.Items.Donator.Jy
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
             ItemID.Sets.StaffMinionSlotsRequired[Item.type] = 1;
         }
-        /// <summary>11.30 去掉成长,固定按原来的满档算</summary>
+        /// <summary>固定满档等级</summary>
         public const int FixedLevel = 11;
         public override void SetDefaults() {
             Item.damage = GetDamage(FixedLevel);

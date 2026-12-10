@@ -210,7 +210,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
             }
         }
 
-        //==================== 绘制 ====================
+        //绘制
 
         public override void Draw(SpriteBatch sb, in CEPortraitFrame frame) {
             DrawAbyss(sb, in frame);

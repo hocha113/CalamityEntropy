@@ -8,8 +8,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 {
     /// <summary>
-    /// 转三阶段(15% 血):清场,静止不动,金光逐渐把本体遮蔽,半径 100 格的限制圈从本体处扩开
-    /// 爆闪拍切阶段并展开限制圈,把随机出招计数拨满,第一手就是超速长枪;全程不可受伤、没有接触伤害
+    /// 转三阶段(20% 血):清场,静止不动,金光逐渐把本体遮蔽,半径 100 格的限制圈从本体处扩开
+    /// 爆闪拍切阶段并把限制圈钉在本体位置,出招序号归零,第一手是耀斑爆发;全程不可受伤、没有接触伤害
     /// </summary>
     [VaultState((int)SunStateIndex.Ascend, typeof(SunStateContext))]
     public class SunAscendState : SunStateBase
@@ -66,12 +66,10 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                 if (IsServer) {
                     ctx.Phase = 3;
                     ctx.AttackIndex = 0;
-                    ctx.CastsSinceOverdrive = SunDirector.OverdriveEvery;
-                    ctx.LastPicked = -1;
                     GodHostileProjectile.ClearAll(GodKind.Sun);
                     MarkNetUpdate(ctx);
                 }
-                //限制圈各端在同一拍以本体位置展开,圆心随包校正
+                //限制圈各端在同一拍以本体位置展开,此后圆心不再动,随包校正
                 ctx.ArenaActive = true;
                 ctx.ArenaCenter = npc.Center;
                 ctx.HaloPulse = 1f;

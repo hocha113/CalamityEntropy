@@ -91,7 +91,6 @@ namespace CalamityEntropy.Content.Items.Accessories
             }
             Vector2 burst = state.Direction * state.CurrentSpeed;
             for (int i = 0; i < 32; i++) {
-                //PRT_Void dash残影,Opacity/vd spawn后赋,旧VoidParticles原值
                 var p = PRTLoader.NewParticle<PRT_Void>(player.Center, burst + CEUtils.randomPointInCircle(6), Color.White, 1f);
                 p.Opacity = 0.36f;
                 p.vd = 0.9f;

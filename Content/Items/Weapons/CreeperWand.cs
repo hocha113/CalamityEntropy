@@ -70,7 +70,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 16;
         }
-        // 原灾厄肾上腺素(AdrenalineMode)检测随 ripper 系统退役，保留周期激活常态分支
         public bool Active => ((int)Main.GameUpdateCount + Projectile.ai[1]) % 450 < 120;
         public override bool? CanHitNPC(NPC target) {
             return Active ? null : false;

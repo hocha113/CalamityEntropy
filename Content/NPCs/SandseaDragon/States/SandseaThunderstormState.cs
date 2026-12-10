@@ -7,12 +7,7 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
 {
     /// <summary>
-    /// 一、二阶段 4 雷暴:地面出 6 格宽的半透明预警区,30 帧后天上劈下蓝金色闪电,劈中区内的玩家
-    /// 前三波在玩家两侧各 100 格内铺开,区与区隔 7 格,相邻两波错开半个周期交替覆盖;随后两波各 6 个重叠的区按玩家的移动预判覆盖 30 格;
-    /// 最后在玩家当前位置连劈 8 道,每道隔 15 帧;前五波每波隔 50 帧
-    /// 二阶段追加两道 10 格宽的大区:追着玩家的预判点走 1.5 秒后停住,随即劈下金色大闪电
-    /// 一阶段本体潜在玩家脚下的沙里,二阶段盘在玩家上方的空中
-    /// 子阶段:0 就位 1 落雷 2 收尾;LockedAngle 存铺开波的网格相位(像素)
+    /// 雷暴:散落波/密集预判波/定点劈雷,二阶段追加追踪大闪电;子阶段 0就位 1落雷 2收尾,LockedAngle 存网格相位(px)
     /// </summary>
     [VaultState((int)SandseaStateIndex.Thunderstorm, typeof(SandseaStateContext))]
     public class SandseaThunderstormState : SandseaStateBase

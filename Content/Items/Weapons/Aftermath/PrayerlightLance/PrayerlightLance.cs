@@ -12,33 +12,27 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
 {
     public class PrayerlightLance : ModItem
     {
-        //面板:165 × 3.75 刺/秒 × (1 + 0.75 + 0.5) ≈ 1390/秒(贴身、光枪与激光全中)
         public const int BaseDamage = 195;
-        public const int UseTime = 16;
+        public const int UseTime = 16;                  //帧
         public const float Knockback = 5f;
-        //长矛本体的局部无敌帧
-        public const int StabHitCooldown = 8;
+        public const int StabHitCooldown = 8;           //本体局部无敌帧
 
-        //光枪:75% 伤害,穿透 7 次(第 8 次命中后消失),前 3 次命中各降一道激光
+        //光枪(75%伤,穿7次,前3次命中降激光)
         public const float SpearDamageMult = 0.75f;
         public const float SpearKnockbackMult = 0.5f;
         public const int SpearPenetrate = 8;
         public const int SpearLaserHits = 3;
-        //像素/帧
-        public const float SpearSpeed = 26f;
+        public const float SpearSpeed = 26f;            //px/帧
 
-        //神圣激光:50% 伤害
         public const float LaserDamageMult = 0.5f;
+        public const int EnergyMax = 720;               //光之能量上限(帧,12秒)
 
-        //光之能量:累计攻击 12 秒
-        public const int EnergyMax = 720;
+        //圣光洗礼(3秒,每6帧锁鼠标12格内降双倍伤激光)
+        public const int BaptismFrames = 180;           //帧
+        public const int BaptismInterval = 6;           //帧
+        public const float BaptismRadius = 12 * 16f;    //px
+        public const float BaptismDamageMult = 2f;
 
-        //圣光洗礼:3 秒,每 0.2 秒一道激光,锁定鼠标 12 格内的目标
-        public const int BaptismFrames = 180;
-        public const int BaptismInterval = 12;
-        public const float BaptismRadius = 12 * 16f;
-
-        //配方烈阳之光
         public const int SunlightCost = 12;
         public const int SellGold = 25;
 
@@ -63,7 +57,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
 
         public override bool AltFunctionUse(Player player) => true;
 
-        //刺击使用中的每一帧都算攻击时间,包括两刺之间的空档;洗礼期间 altFunctionUse 保持为 2,不计
+        //刺击期间每帧充能,洗礼(altFunctionUse=2)不计
         public override void HoldItem(Player player) {
             if (player.whoAmI != Main.myPlayer || player.itemAnimation <= 0 || player.altFunctionUse == 2) {
                 return;
@@ -80,7 +74,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
                 return false;
             }
             if (player.altFunctionUse == 2) {
-                //能量只在拥有者端累计,远端不模拟右键
+                //能量仅主人端累计,远端不模拟右键
                 return player.whoAmI == Main.myPlayer && player.GetModPlayer<PrayerlightLancePlayer>().Ready;
             }
             return true;
@@ -106,17 +100,16 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
         }
     }
 
-    /// <summary>光之能量只在拥有者端累计,停手不清零,释放洗礼时归零;其他端看长矛弹幕出手时带的 ai[1]</summary>
+    /// <summary>光之能量仅主人端累计,洗礼清零,远端读ai[1]</summary>
     public class PrayerlightLancePlayer : ModPlayer
     {
-        //帧
-        public int Energy;
+        public int Energy; //帧
 
         public bool Ready => Energy >= PrayerlightLance.EnergyMax;
 
         public float Progress => MathHelper.Clamp(Energy / (float)PrayerlightLance.EnergyMax, 0f, 1f);
 
-        /// <summary>攻击一帧,刚好积满的那帧返回 true</summary>
+        /// <summary>充能1帧,积满瞬间返回true</summary>
         public bool Charge() {
             if (Ready) {
                 return false;
@@ -126,26 +119,24 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
         }
     }
 
-    /// <summary>104×104,矛尖朝右上,坐标取 2×2 块中心</summary>
+    /// <summary>贴图几何(104x104,矛尖右上,取2x2块中心)</summary>
     public static class PrayerlightLanceGeometry
     {
         public const string TexturePath = "CalamityEntropy/Content/Items/Weapons/Aftermath/PrayerlightLance/PrayerlightLance";
         public static readonly Vector2 Butt = new Vector2(5f, 99f);
         public static readonly Vector2 Tip = new Vector2(101f, 3f);
-        //握点在深红缠布中段
-        public static readonly Vector2 Pivot = new Vector2(25f, 79f);
-        //日徽中心
-        public static readonly Vector2 Emblem = new Vector2(69f, 35f);
+        public static readonly Vector2 Pivot = new Vector2(25f, 79f);   //缠布握点
+        public static readonly Vector2 Emblem = new Vector2(69f, 35f);  //日徽中心
         public static readonly float AxisAngle = MathF.Atan2(Tip.Y - Butt.Y, Tip.X - Butt.X);
         public static readonly float TipFromPivot = Vector2.Distance(Pivot, Tip);
     }
 
-    /// <summary>光柱与落点爆闪,配色取太阳女神那一套;Beam 必须在加法批次里调用</summary>
+    /// <summary>光柱与落点爆闪,Beam须在加法批次调用</summary>
     public static class PrayerlightLanceFx
     {
         private static readonly Vector2[] column = new Vector2[3];
 
-        /// <summary>从 top 到 bottom 的光柱:宽余烬晕、金色主体、白热芯,顶端渐入</summary>
+        /// <summary>绘制三层光柱(顶端渐入)</summary>
         public static void Beam(Vector2 top, Vector2 bottom, float width, float opacity) {
             if (opacity <= 0.01f) {
                 return;
@@ -158,21 +149,37 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
             VDWeaponFx.Ribbon(column, _ => width * 0.45f, t => SunVfx.Core * (opacity * FadeIn(t)));
         }
 
-        //光柱上段 25% 渐入
+        //上段25%渐入
         private static float FadeIn(float t) => MathHelper.Clamp(t * 4f, 0f, 1f);
 
-        /// <summary>落点爆闪:金环、星芒、向两侧上方溅开的火花(光柱自上而下打下来)</summary>
+        /// <summary>落点爆闪与溅射火花</summary>
         public static void Strike(Vector2 at, float size) {
             if (Main.dedServ) {
                 return;
             }
-            PRTLoader.NewParticle<PRT_PulseRing>(at, Vector2.Zero, SunVfx.Gold, 0.1f).Configure(0.7f * size, 16);
+            Holy(at, size);
             PRTLoader.NewParticle<PRT_SparkleCal>(at, Vector2.Zero, SunVfx.Core, 1.4f * size).Configure(SunVfx.Ember, 14, 0f, 2f);
             int sparks = (int)(8 * size);
             for (int i = 0; i < sparks; i++) {
                 Vector2 v = new Vector2(Main.rand.NextFloat(-1f, 1f), Main.rand.NextFloat(-1f, -0.25f)).SafeNormalize(-Vector2.UnitY) * Main.rand.NextFloat(6f, 13f);
                 Color c = Color.Lerp(SunVfx.Gold, SunVfx.Core, Main.rand.NextFloat());
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(at, v, c, Main.rand.NextFloat(0.035f, 0.055f)).Configure(false, 12, new Vector2(2.4f, 0.8f), true);
+            }
+        }
+
+        /// <summary>命中圣光特效(刺击/光枪/激光共用)</summary>
+        public static void Holy(Vector2 at, float size) {
+            if (Main.dedServ) {
+                return;
+            }
+            ExcaliburHitFx.Spawn(at, new Color(1f, 0.86f, 0.45f, 0.5f), new Color(255, 250, 230), DustID.GoldFlame, size);
+            PRTLoader.NewParticle<PRT_PulseRing>(at, Vector2.Zero, SunVfx.Core, 0.05f).Configure(0.45f * size, 10);
+            PRTLoader.NewParticle<PRT_PulseRing>(at, Vector2.Zero, SunVfx.Gold, 0.1f).Configure(0.8f * size, 18);
+            int motes = (int)(6 * size);
+            for (int i = 0; i < motes; i++) {
+                Dust d = Dust.NewDustPerfect(at + Main.rand.NextVector2Circular(14f, 14f) * size, DustID.GoldFlame,
+                    new Vector2(Main.rand.NextFloat(-1f, 1f), -Main.rand.NextFloat(1f, 3f)), 0, default, Main.rand.NextFloat(0.9f, 1.3f));
+                d.noGravity = true;
             }
         }
     }

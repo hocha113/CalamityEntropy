@@ -115,7 +115,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                     Vector2 from = lastPlrPos;
                     Vector2 to = plrPos;
                     for (float i = 0; i < 1; i += 0.05f) {
-                        //scw/colorInside旧初始化器字段,Configure只管opacity+PRTDrawMode+rotation
                         var slash = PRTLoader.NewParticle<PRT_SlashDarkRed>(Vector2.Lerp(from, to, i), (to - from) * 0.1f, Color.LightSkyBlue, Main.rand.NextFloat(0.06f, 0.07f));
                         slash.scw = 1f;
                         slash.colorInside = Color.White;
@@ -147,7 +146,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                         vp.shape = 4;
                         vp.vd = 0.96f;
                     }
-                    //DOracleSlash旧Blend既不是Additive也不是AlphaBlend,迁移落NonPremultiplied桶
                     var ds = PRTLoader.NewParticle<PRT_DOracleSlash>(target.Hitbox.randomPoint(), Vector2.Zero, new Color(180, 180, 255), Main.rand.NextFloat(250, 280));
                     ds.centerColor = Color.White;
                     ds.PixelPass = true;

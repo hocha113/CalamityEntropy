@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet.States
 {
-    /// <summary>150 到 120 这 31 帧什么都不做,这是三层嵌套留下的空窗,原样保留</summary>
+    /// <summary>速射符文洪流(150-120空窗,119-100慢射,99-81快射)</summary>
     [VaultState((int)ProphetStateIndex.RapidTorrent, typeof(ProphetStateContext))]
     public class ProphetRapidTorrentState : ProphetStateBase
     {
@@ -25,7 +25,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                     Teleport(ctx, target.Center + target.velocity.SafeNormalize(CEUtils.randomRot().ToRotationVector2())
                         * ProphetDirector.RapidBlinkRadius / difficult);
                 }
-                //起跑速度是运动,各端都写
+                //初速各端同算
                 npc.velocity = (target.Center - npc.Center).normalize() * ProphetDirector.RapidLaunchSpeed;
             }
 

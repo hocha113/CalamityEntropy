@@ -70,7 +70,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnKill(int timeLeft) {
             CEUtils.PlaySound("ofhit", 1, Projectile.Center);
             for (int i = 0; i < 16; i++) {
-                //TrailSparkParticle跟TrailParticle成对spawn,旧trail+spark一套
                 PRTLoader.NewParticle<PRT_TrailSparkParticle>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 14), (Projectile.ai[1] == 1 ? Color.Red : Color.White), Projectile.scale).Configure(1, true, PRTDrawModeEnum.NonPremultiplied, 0);
             }
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, (Projectile.ai[1] == 1 ? Color.Red : Color.White), 0.1f).Configure(new Vector2(2f, 2f), 0, (false ? 2 : 1) * 0.85f * 0.4f, (false ? 46 : 36));

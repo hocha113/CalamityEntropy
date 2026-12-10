@@ -24,9 +24,9 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.States
 
             npc.velocity *= ProphetDirector.ClusterDrag;
             if (cd < ProphetDirector.ClusterHomeBelow) {
-                //照搬先知原式,方向是从悬停点指向本体
-                npc.velocity += (npc.Center - (target.Center + (npc.Center - target.Center).normalize()
-                    .RotatedBy(ProphetDirector.ClusterHomeAngle) * ProphetDirector.ClusterHomeRadius)).normalize() * ProphetDirector.ClusterHomeAccel;
+                Vector2 hover = target.Center + (npc.Center - target.Center).normalize()
+                    .RotatedBy(ProphetDirector.ClusterHomeAngle) * ProphetDirector.ClusterHomeRadius;
+                npc.velocity += (hover - npc.Center).normalize() * ProphetDirector.ClusterHomeAccel;
             }
             ctx.Face = SageFaceMode.Velocity;
 

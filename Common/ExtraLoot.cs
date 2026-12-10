@@ -79,7 +79,7 @@ namespace CalamityEntropy.Common
                             }
                         }
                     }
-                    // 原灾厄热泉宝箱注入的 WispLantern，按表外裁定改挂原版水中宝箱 1/4（bookmark-rehang §六）
+                    //水中宝箱 1/4 概率产出 WispLantern
                     if (chestTile.TileFrameX == 17 * 36) {
                         if (WorldGen.genRand.NextBool(4)) {
                             for (int inventoryIndex = 0; inventoryIndex < Chest.maxItems; inventoryIndex++) {

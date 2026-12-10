@@ -32,7 +32,6 @@ namespace CalamityEntropy.Content.Projectiles.ApsychosProjs
             if (oldPos.Count > 30) {
                 oldPos.RemoveAt(0);
             }
-            //HeavySmokeCal Configure是Calamity原构造顺序,跟PRT/EParticle统一尾参不是一回事
             PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + CEUtils.randomPointInCircle(4), CEUtils.randomPointInCircle(3), Projectile.ai[0] == 1 ? Color.Firebrick : Color.MediumPurple, 0.4f).Configure(1f, 18, Main.rand.NextFloat(-0.1f, 0.1f), true);  //形体烟Cal+后面EHeavySmoke发光层的话后者Additive走Configure
         }
         public override bool PreDraw(ref Color lightColor) {

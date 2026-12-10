@@ -19,7 +19,6 @@ namespace CalamityEntropy.Core.Weapons
         }
 
         public override void ModifyShootStats(Item item, Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback) {
-            //ModifyShootStats 的时序对齐原 RogueWeapon.ModifyShootStats
             if (!CEChargeWeapon.IsReady(item))
                 return;
             var profile = ((ICEChargeWeapon)item.ModItem).ChargeProfile;

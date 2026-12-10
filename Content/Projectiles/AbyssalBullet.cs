@@ -50,7 +50,6 @@ namespace CalamityEntropy.Content.Projectiles
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             for (int i = 0; i < 16; i++) {
-                //vd/ad直赋对齐旧AbyssalParticles,Configure签名跟EParticle系不一样
                 var p = PRTLoader.NewParticle<PRT_Abyssal>(Projectile.Center, CEUtils.randomPointInCircle(6), Color.White, 1f);
                 p.Opacity = 0.6f * Main.rand.NextFloat(0.4f, 1);
                 p.vd = 0.98f;

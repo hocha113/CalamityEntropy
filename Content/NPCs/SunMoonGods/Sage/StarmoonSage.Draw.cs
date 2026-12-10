@@ -8,7 +8,7 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
 {
     /// <summary>
-    /// 绘制:月轮 → 残影 → 骨架本体 → 星辉叠层 → 嘴前星印 → 死亡星芒
+    /// 绘制:三阶段限制圈与射线预警 → 月轮 → 残影 → 骨架本体 → 星辉叠层 → 嘴前星印 → 死亡星芒
     /// 本体是骨架件,走默认批次;残影和星辉用透明度为 0 的染色在默认批次里叠加,骨架渲染器画完带状件会把批次还原成 AlphaBlend
     /// </summary>
     public partial class StarmoonSage
@@ -16,6 +16,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         private const float CrestRadius = 150f;
         private const int CrestSegments = 48;
         private const int GhostLifeTicks = 14;
+        /// <summary>限制圈一圈的分段数,半径 560 时每段约 37 像素</summary>
+        private const int OrbitSegments = 96;
 
         private static BlendState pureAdditive;
         private static readonly Vector2[] crestPoints = new Vector2[CrestSegments + 1];
@@ -37,6 +39,12 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
             if (NPC.IsABestiaryIconDummy || Context == null) {
                 return false;
+            }
+            if (Context.OrbitRing > 0.01f) {
+                DrawOrbitRing(Context.OrbitCenter, Context.OrbitRing, Main.GlobalTimeWrappedHourly);
+            }
+            if (Context.RayWarn > 0.01f) {
+                DrawRayWarning(NPC.Center + Context.LockedAngle.ToRotationVector2() * SageDirector.MuzzleDistance, Context.LockedAngle, Context.RayWarn);
             }
             float shown = Alpha;
             if (shown <= 0.01f) {
@@ -99,6 +107,39 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
                 Rig2DRenderer.DrawAll(spriteBatch, rig, snapshot.Bones, in ghost);
             }
         }
+
+        #region 三阶段预告
+        /// <summary>尖刺回旋的限制圈:直通道深蓝宽带垫底,加法星蓝圈与银白细边,一圈慢转的星点</summary>
+        private static void DrawOrbitRing(Vector2 center, float shown, float time) {
+            float radius = SageDirector.OrbitRadius;
+            GodDraw.BeginStraightAlpha();
+            GodDraw.RingStrip(GodDraw.SoftLineAlpha, center, radius, 26f, GodDraw.Straight(SageVfx.Rim, 0.35f * shown), 0f, MathHelper.TwoPi, OrbitSegments);
+            GodDraw.BeginAdditive();
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius, 14f, GodDraw.Add(SageVfx.StarBlue, 0.4f * shown), 0f, MathHelper.TwoPi, OrbitSegments);
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius, 2.5f, GodDraw.Add(SageVfx.MoonSilver, 0.7f * shown), 0f, MathHelper.TwoPi, OrbitSegments);
+            const int Marks = 12;
+            for (int i = 0; i < Marks; i++) {
+                Vector2 at = center + (time * 0.3f + MathHelper.TwoPi * i / Marks).ToRotationVector2() * radius;
+                GodDraw.Centered(GodDraw.ThinStar, at, GodDraw.Add(SageVfx.StarWhite, 0.6f * shown), time + i, 0.16f);
+            }
+            GodDraw.End();
+        }
+
+        /// <summary>超级灵魂射线的水平预警:暗底中线与两条判定边线,随蓄力变亮变粗</summary>
+        private static void DrawRayWarning(Vector2 from, float angle, float p) {
+            Vector2 dir = angle.ToRotationVector2();
+            Vector2 normal = dir.RotatedBy(MathHelper.PiOver2) * (SageDirector.RayHitWidth * 0.5f);
+            Vector2 to = from + dir * SageDirector.RayLength;
+            float flicker = p > 0.75f ? 0.7f + 0.3f * MathF.Sin(Main.GlobalTimeWrappedHourly * 40f) : 1f;
+            GodDraw.BeginStraightAlpha();
+            GodDraw.Line(from, to, 6f + 4f * p, GodDraw.Straight(SageVfx.Rim, 0.5f), 0.02f, GodDraw.SoftLineAlpha);
+            GodDraw.BeginAdditive();
+            GodDraw.Line(from, to, 1.5f + 2.5f * p, GodDraw.Add(SageVfx.RuneLight, (0.4f + 0.6f * p) * flicker), 0.02f);
+            GodDraw.Line(from + normal, to + normal, 1f + p, GodDraw.Add(SageVfx.StarBlue, 0.5f * p * flicker), 0.02f);
+            GodDraw.Line(from - normal, to - normal, 1f + p, GodDraw.Add(SageVfx.StarBlue, 0.5f * p * flicker), 0.02f);
+            GodDraw.End();
+        }
+        #endregion
 
         #region 发光层(调用前须在加法批次里)
         /// <summary>月轮:开口朝前的一弯光弧,两端收尖成月牙;二阶段合成整环</summary>

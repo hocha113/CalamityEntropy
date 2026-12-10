@@ -4,8 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //Calamity ImpactParticle,Configure对齐原构造(angularVelocity/lifetime),AI一行没动
-    //Cal后缀是和Entropy里ImpactParticle撞名避开的
+    //冲击波闪光粒子
     public class PRT_ImpactCal : BasePRT
     {
         public float AngularVelocity;

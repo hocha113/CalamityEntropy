@@ -292,7 +292,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             HeldSprite spear = Sprite(owner, extension);
             Vector2 tip = TipPos(owner);
 
-            //爆发这几帧沿轴拖两道虚影(直线运动的拖影叠在同一条线上,读作模糊而不是扇面)
+            //爆发帧沿轴叠两道虚影形成直线动态模糊
             float travel = extension - prevExtension;
             if (travel > 6f) {
                 VDWeaponFx.BeginAdditive();
@@ -425,7 +425,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidDestroyer
             }
         }
 
-        /// <summary>各端在看到状态切到飞行的第一帧放出手演出</summary>
+        /// <summary>各端切到飞行首帧播放出手特效</summary>
         private void StartFlight(Player owner) {
             flying = true;
             trail.Clear();

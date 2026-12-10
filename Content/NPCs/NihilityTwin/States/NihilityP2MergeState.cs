@@ -5,10 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>
-    /// 收招后 1/2 硬币原地再来一次,原样保留,掷点收归权威端
-    /// 命中那帧位置直写,要丢掉客户端旧预测
-    /// </summary>
+    /// <summary>二阶段对撞合体:拉开后对撞爆环并清除位置预测,服务端 1/2 概率连发</summary>
     [VaultState((int)NihilityStateIndex.P2Merge, typeof(NihilityStateContext))]
     public class NihilityP2MergeState : NihilityStateBase
     {

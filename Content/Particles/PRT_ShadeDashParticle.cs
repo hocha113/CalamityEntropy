@@ -9,8 +9,7 @@ namespace CalamityEntropy.Content.Particles
     public class PRT_ShadeDashParticle : BasePRT
     {
         public bool Glow = true;
-        //odpl/odpr是左右轨,不开CanPool:池化复用忘Clear上一条残影会闪出来
-        //还夹着TL=160上限和每帧Insert(0),Reset漏一项下一条就带脏轨迹出生,查起来像闹鬼
+        //左右轨迹点,不启用对象池防残留脏轨迹
         public List<Vector2> odpl = new List<Vector2>();
         public List<Vector2> odpr = new List<Vector2>();
         public float c = Main.rand.NextFloat() * MathHelper.TwoPi;
@@ -38,12 +37,11 @@ namespace CalamityEntropy.Content.Particles
                 Lifetime = 14;
         }
 
-        //AI里自己Position+=Velocity,框架再补一次就双倍位移
+        //AI 内手动更新位置,禁用基类位移
         public override bool ShouldUpdatePosition() => false;
 
         public override void AI() {
-            //PRTLoader先Time++再进AI,首帧Time已是1,Time==0永远不成立;
-            //用odpl为空判首帧。漏了这步Rotation停在Configure的0,速度被拍成(len,0),不论冲刺朝向全往右飞
+            //首帧 Time 已自增为 1,改用 odpl 为空判首帧
             bool firstTick = odpl.Count == 0;
             if (firstTick) {
                 Rotation = Velocity.ToRotation();
@@ -69,8 +67,7 @@ namespace CalamityEntropy.Content.Particles
         public override bool PreDraw(SpriteBatch sb) {
             Texture2D trail = PRTSharedAssets.ShadeDashParticle.Value;
             List<ColoredVertex> ve = new List<ColoredVertex>();
-            //TriangleStrip:左右轨成对塞顶点,UV的y=1/0区分内外边,x沿弧长0→1给shader采样
-            //primitive数=ve.Count-2,不是ve.Count,抄XNA文档抄错了一度画不出带子
+            //左右轨组装为 TriangleStrip(图元数=ve.Count-2)
             for (int i = 0; i < odpr.Count; i++) {
                 Color b = new Color(220, 200, 255);
                 ve.Add(new ColoredVertex(odpl[i] - Main.screenPosition, new Vector3(i / ((float)odpl.Count - 1), 1, 1), b));
@@ -79,11 +76,7 @@ namespace CalamityEntropy.Content.Particles
             if (ve.Count >= 3) {
                 var gd = Main.graphics.GraphicsDevice;
                 Effect shader = PRTSharedAssets.ShadeDashParticleShader.Value;
-                //TriangleStrip+ShadeDashParticle.fx走Immediate,进来时PRT批次是开着的得先End
                 sb.End();
-                //ShadeDashParticle.fx:color1→color2按贴图R通道lerp,alpha再乘顶点A和贴图A
-                //uniform alpha跟AI里Opacity是同一套1-LifetimeCompletion,别一个改了一个没改
-                //参数在Begin前设好,shader直接进Begin(Immediate下flush即应用),再Apply一次确保图元生效
                 shader.Parameters["color1"].SetValue(c1.ToVector4());
                 shader.Parameters["color2"].SetValue(c2.ToVector4());
                 shader.Parameters["alpha"].SetValue(1f - LifetimeCompletion);
@@ -91,9 +84,8 @@ namespace CalamityEntropy.Content.Particles
                 shader.CurrentTechnique.Passes["EffectPass"].Apply();
                 gd.Textures[0] = trail;
                 gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, ve.ToArray(), 0, ve.Count - 2);
-                //就这一遍shader+图元,没有PostDraw第二刀;旧EParticle也是单Draw,别照着SlashDarkRed硬拆两趟
                 sb.End();
-                //画完把 PRT 批次还回去,删掉 BeginDrawingWithMode 的话同桶后面的粒子会画乱
+                //恢复 PRT 批次
                 PRTLoader.BeginDrawingWithMode(PRTDrawMode, sb);
             }
             return false;

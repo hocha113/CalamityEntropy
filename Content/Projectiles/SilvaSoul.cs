@@ -57,7 +57,6 @@ namespace CalamityEntropy.Content.Projectiles
                 Projectile.velocity = new Vector2(Projectile.velocity.Length(), 0).RotatedBy(CEUtils.RotateTowardsAngle(Projectile.velocity.ToRotation(), (target.Center - Projectile.Center).ToRotation(), 1f * l.ToRadians(), true));
                 if (Projectile.getRect().Intersects(target.getRect())) {
                     for (int i = 0; i < 42; i++) {
-                        //GlowSpark旧EParticle,Configure尾参统一签名那套
                         PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 7), Color.Gold, Main.rand.NextFloat(0.08f, 0.12f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                     }
                     CEUtils.PlaySound("soulshine", 1f, Projectile.Center, maxIns: 6, volume: 0.6f);

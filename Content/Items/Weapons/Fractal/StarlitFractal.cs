@@ -171,9 +171,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Fractal
                 PositionInWorld = target.Center,
                 MovementVector = Vector2.Zero
             });
-            //GlowSparkCal命中扇形,CalamityPorts Configure不是统一五参
             for (int i = 0; i < 24; i++)
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(target.Center, Projectile.velocity.normalize().RotatedByRandom(1.4f) * Main.rand.NextFloat(8f, 42f), Color.BlueViolet, Main.rand.NextFloat(0.02f, 0.08f)).Configure(false, 14, new Vector2(0.4f, 1));
         }
         public bool spawnProj = true;

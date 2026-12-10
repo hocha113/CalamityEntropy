@@ -123,19 +123,19 @@ namespace CalamityEntropy.Common
         public bool VFHelmSummoner;
         public bool VFHelmRogue;
         public bool VFHelmMelee;
-        /// <summary>魔力病持续时间减半(虚灵宙法盔/圣洁月光共用;2026-08-31 平衡案)。</summary>
+        /// <summary>魔力病持续时间减半(虚灵宙法盔/圣洁月光共用)</summary>
         public bool halfManaSick;
-        /// <summary>上神之佑团队免伤光环持有者标记(2026-08-31 平衡案)。</summary>
+        /// <summary>上神之佑团队免伤光环持有标记</summary>
         public bool odinAura;
-        /// <summary>本人或队友持有上神之佑,受伤时最终伤害降低,在防御与免伤之后结算</summary>
+        /// <summary>本人或队友持有上神之佑,结算最终伤害减免</summary>
         public bool odinWardFinal;
-        /// <summary>上神之佑走 3.33 灾厄时代形态(装灾厄时的分支),受击侧与冰霜屏障由本类结算。</summary>
+        /// <summary>装灾厄时的上神之佑形态,由本类结算受击无敌帧与冰霜屏障</summary>
         public bool odinRefugeCalEra;
-        /// <summary>莱拉蜂蜜光环持有者标记(2026-08-31 平衡案)。</summary>
+        /// <summary>莱拉蜂蜜光环持有标记</summary>
         public bool leylaAura;
-        /// <summary>蚀之窃贼怀表持有标记(死亡复活,2026-08-31 平衡案)。</summary>
+        /// <summary>蚀之窃贼怀表持有标记(死亡复活)</summary>
         public bool thiefWatch;
-        // 书签玩家侧被动票据:由各书签 BookUpdate 每帧续期,消费处自行倒数(2026-08-31 平衡案)
+        //书签玩家侧被动倒计时(由各书签 BookUpdate 每帧续期)
         public int bmLightJumpTime;
         public int bmTerraDefTime;
         public int bmLibraDefTime;
@@ -143,7 +143,7 @@ namespace CalamityEntropy.Common
         public int bmSagSpawnTime;
         public int bmAerialWingTime;
         private int manaSickPrev = 0;
-        /// <summary>虚灵宙法盔:攻击敌人后的强再生剩余帧(5hp/s)。</summary>
+        /// <summary>虚灵宙法盔命中后的再生剩余帧(5hp/s)</summary>
         public int cosmosRegenTime = 0;
         public bool mariviniumBody = false;
         public int vfcd = 0;
@@ -251,7 +251,7 @@ namespace CalamityEntropy.Common
         public int HammerStrikeTimes = 0;
 
         public override bool PreKill(double damage, int hitDirection, bool pvp, ref bool playSound, ref bool genDust, ref PlayerDeathReason damageSource) {
-            // 2026-08-31 平衡案:蚀之窃贼怀表——死亡后复活并回复100生命,120秒冷却
+            //蚀之窃贼怀表:死亡复活并回100生命(120秒冷却)
             if (thiefWatch && CECooldowns.CheckBMProc("ThiefWatchRevive", 120 * 60)) {
                 Player.statLife = 100;
                 Player.HealEffect(100);
@@ -333,14 +333,12 @@ namespace CalamityEntropy.Common
         }
         public bool respawnsnd = false;
         public override void OnHitByNPC(NPC npc, Player.HurtInfo hurtInfo) {
-            //脱离灾厄:SilvasCrown 原有的灾厄防御损伤(defenseDamageRatio)联动已退役
             if (Thorn > 0) {
                 int thornDamage = (int)Math.Min(hurtInfo.Damage * Thorn, 1000);
                 Player.ApplyDamageToNPC(npc, thornDamage, 0, 0, false);
             }
         }
         public override void OnHitByProjectile(Projectile proj, Player.HurtInfo hurtInfo) {
-            //脱离灾厄:SilvasCrown 原有的灾厄防御损伤(defenseDamageRatio)联动已退役
             if (CELists.CruiserSpecificDeathProjs.Contains(proj.whoAmI))
                 Player.AddBuff(ModContent.BuffType<VoidTouch>(), 200);
         }
@@ -465,7 +463,6 @@ namespace CalamityEntropy.Common
         public List<McAttributeRecord> McAttributes = null;
         public bool BaitCharging = false;
         public bool devouringCard = false;
-        //脱离灾厄:潜行退役后,惰性字段 NoNaturalStealthRegen、ExtraStealthBar、ExtraStealth、worshipRelic、worshipStealthRegenTime、shadowPact 已经删掉
         public bool shadowRune = false;
         public float ManaExtraHeal = 0f;
         public int ManaRegenPer30Tick = 0;
@@ -648,7 +645,6 @@ namespace CalamityEntropy.Common
             }
         }
         public void UpdateVoidShield(bool Equiped, string CooldownID, ref float Scale, ref int shieldCount, ref int regenDelay, ref int rechargeCounter, int MaxShield, int RechargeTime) {
-            // 修复:此处曾误用 Scale/MaxShield(恒近0),护盾视觉不随护盾量变化,观感上"护盾没生成"
             Scale = float.Lerp(Scale, Equiped ? (shieldCount > 0 ? (0.6f + 0.4f * ((float)shieldCount / MaxShield)) : 0.5f) : 0, 0.05f);
             if (Equiped) {
                 if (Player.EntropyCooldowns().cooldowns.TryGetValue(CooldownID, out var value4)) {
@@ -741,32 +737,32 @@ namespace CalamityEntropy.Common
         }
 
         #region 自研玩家设施(脱离灾厄): 键位/鼠标世界坐标/冲刺ID
-        /// <summary>盔甲套装技能键(默认Y),替代灾厄 CalamityKeybinds.ArmorSetBonusHotKey。</summary>
+        /// <summary>盔甲套装技能键(默认Y)</summary>
         public static ModKeybind ArmorSetBonusHotKey;
-        /// <summary>冲刺键(默认F),替代灾厄 CalamityKeybinds.DashHotkey。绑了任何键后冲刺饰品不再响应双击,见 CEDashPlayer.DashHotkeyBound。</summary>
+        /// <summary>冲刺键(默认F),绑定后冲刺饰品不再响应双击(见 CEDashPlayer.DashHotkeyBound)</summary>
         public static ModKeybind DashHotkey;
-        /// <summary>饰品主动技能键(默认V),替代灾厄 FindAccessory().GetDynamicModHotkey()。</summary>
+        /// <summary>饰品主动技能键(默认V)</summary>
         public static ModKeybind AccessoryAbilityHotKey;
 
-        //冷却统一走自研冷却框架,入口是 Player.AddCooldown、HasCooldown、TryGetCooldown 和 EntropyCooldowns
+        //冷却统一走 CalamityEntropy.Core.Cooldowns
 
-        /// <summary>最近一次冲刺的效果 ID(CEDashEffect.ID),空串=无。由 Core/Dash 的 CEDashPlayer 在起手时写入。</summary>
+        /// <summary>最近一次冲刺的 CEDashEffect.ID,空串为无</summary>
         public string LastUsedDashID = "";
 
-        /// <summary>鼠标世界坐标相对 MountedCenter 的偏移(网络同步的最小载荷)。</summary>
+        /// <summary>鼠标世界坐标相对 MountedCenter 偏移(网络同步载荷)</summary>
         public Vector2 mouseWorldDelta;
-        /// <summary>各端可见的玩家鼠标世界坐标(自研,替代灾厄 mouseWorld)。本地玩家每帧自动写入。</summary>
+        /// <summary>各端可见的玩家鼠标世界坐标,本地玩家每帧写入</summary>
         public Vector2 MouseWorld {
             get => Player.MountedCenter + mouseWorldDelta;
             set => mouseWorldDelta = value - Player.MountedCenter;
         }
-        /// <summary>本帧是否有武器/弹幕需要各端读取鼠标坐标。每帧自动复位,调用方(如 CEUtils.mouseWorld)每帧置位。</summary>
+        /// <summary>本帧鼠标坐标同步监听标志,每帧复位</summary>
         public bool MouseWorldListener;
         private Vector2 lastSyncedMouseDelta = new(float.MinValue, float.MinValue);
         private int mouseSyncTimer;
 
         private void UpdateSelfOwnedFacilities() {
-            //自研mouseWorld:本地玩家每帧写入;仅在有监听者且位移超阈值时节流发包(参考灾厄:5px阈值+2tick节流)
+            //仅本地写入,有监听者且位移超 5px 时按 2 tick 节流同步
             if (Player.whoAmI == Main.myPlayer && !Main.dedServ) {
                 MouseWorld = Main.MouseWorld;
                 mouseSyncTimer++;
@@ -914,7 +910,7 @@ namespace CalamityEntropy.Common
         public float AbyssalLight = 0;
         public Item goldenRock = null;
         public int RatzielShieldTime = 0;
-        /// <summary>圣佑窗口(上神之佑盾撞命中后的短暂减伤),仅本地玩家写入,伤害结算也在本端,无需同步。</summary>
+        /// <summary>圣佑减伤窗口(帧),仅本地写入与结算</summary>
         public int OdinWardTime = 0;
         public int BigShotWingVisual = 0;
         public float MeleeScale = 1;
@@ -1102,11 +1098,11 @@ namespace CalamityEntropy.Common
         public Item vanityWing = null;
         public int WingFrameAnmCount = 0;
         public float plWingTrailAlpha = 0;
-        public PRT_StarTrailParticle plWingTrail = null;   //PhantomLightWing 每帧刷新 Lifetime 和 Position,生成之后还要继续更新
+        public PRT_StarTrailParticle plWingTrail = null;   //PhantomLightWing 每帧刷新 Lifetime 和 Position
         public override void Load() {
             wingData = new SpecialWingDrawingData();
             drCrystals = null;
-            //自研键位注册(替代灾厄 CalamityKeybinds)。三条键位名文案见 hjson 的 Mods.CalamityEntropy.Keybinds.*
+            //键位文案见 hjson 的 Mods.CalamityEntropy.Keybinds.*
             if (!Main.dedServ) {
                 ArmorSetBonusHotKey = KeybindLoader.RegisterKeybind(Mod, "ArmorSetBonus", "Y");
                 DashHotkey = KeybindLoader.RegisterKeybind(Mod, "Dash", "F");
@@ -1442,7 +1438,6 @@ namespace CalamityEntropy.Common
                 Player.runAcceleration *= 1.2f;
                 Player.maxRunSpeed *= 1.2f;
             }
-            // 2026-08-31 平衡案:神谕卡组移速改为+10%(走 moveSpeed 字段,在 OracleDeck 里),原跑速乘区退役
             if (MagiShield > 0) {
                 Player.runAcceleration *= 1.1f;
                 Player.maxRunSpeed *= 1.1f;
@@ -1462,7 +1457,7 @@ namespace CalamityEntropy.Common
                 Player.maxRunSpeed *= 0.85f;
             }
             if (maliciousCode) {
-                //恶意代码debuff(脱离灾厄:原CWR大修联动的加强档已随恒假属性坍缩删除)
+                //恶意代码减益
                 Player.GetDamage(DamageClass.Generic) *= 0.8f;
                 Player.GetAttackSpeed(DamageClass.Generic) *= 0.8f;
                 Player.statLifeMax2 = (int)(Player.statLifeMax2 * 0.8f);
@@ -1503,12 +1498,12 @@ namespace CalamityEntropy.Common
                 cosmosRegenTime--;
                 Player.lifeRegen += 10;
             }
-            // 苍绿书签:每秒恢复2点生命(2026-08-31 平衡案)
+            //苍绿书签:每秒回2生命
             if (bmSilvaRegenTime > 0) {
                 bmSilvaRegenTime--;
                 Player.lifeRegen += 4;
             }
-            // 堕化卡组:自然生命再生降低100%(2026-08-31 平衡案)
+            //堕化卡组:禁用自然生命再生
             if (EvilDeck) {
                 Player.lifeRegenTime = 0;
                 Player.lifeRegen = int.Min(0, Player.lifeRegen);
@@ -1516,7 +1511,6 @@ namespace CalamityEntropy.Common
             if (deusCore && Player.lifeRegen > 0) {
                 Player.lifeRegen /= 2;
             }
-            //脱离灾厄:血沸附魔已删除,bloodBoiling无写入点,条件只留VoidTouch半支
             if (Player.HasBuff<VoidTouch>()) {
                 Player.lifeRegenTime = 0;
                 Player.lifeRegen = int.Min(0, Player.lifeRegen);
@@ -1609,7 +1603,6 @@ namespace CalamityEntropy.Common
             }
 
 
-            //脱离灾厄:血沸附魔(bloodBoiling)的触发链已经断掉,自伤、攻速和死亡播报这几块一起删掉
             /*if (SubworldSystem.IsActive<VOIDSubworld>())
             {
                 Player.gravity = 0;
@@ -1623,7 +1616,6 @@ namespace CalamityEntropy.Common
                     }
                 }
             }
-            // 2026-08-31 平衡案:幽影护符效果重做,原减伤项退役(新效果在 LurkersCharm.UpdateAccessory)
             float d = damageReduce - 1;
             if (Player.Entropy().enduranceCard) {
                 d += 0.05f;
@@ -1631,8 +1623,7 @@ namespace CalamityEntropy.Common
             if (Player.Entropy().oracleDeck) {
                 d += 0.05f;
             }
-            // 2026-08-31 平衡案:虚湮吞天盔职业奖励重做,原+10%全减伤退役(改为接触伤害-15%,在头盔文件里)
-            // 上神之佑:自己或任一队友持有时最终伤害-15%(不叠加,见 EPHurtModifier)
+            //上神之佑:团队最终伤害-15%(不叠加,见 EPHurtModifier)
             bool odinWard = odinAura;
             if (!odinWard) {
                 foreach (Player teammate in Main.ActivePlayers) {
@@ -1713,8 +1704,7 @@ namespace CalamityEntropy.Common
                 Player.statDefense += Player.maxMinions * 1;
                 Player.endurance += Player.maxMinions * 0.004f;
             }
-            // 2026-08-31 平衡案:上神之佑重做,原盾撞圣佑窗口退役(改为常驻团队15%免伤,见减伤汇总处)
-            // 书签玩家侧被动:光明书签+20%跳跃速度,泰拉书签+10防御
+            //书签玩家侧被动:光明书签+20%跳跃速度,泰拉书签+10防御
             if (bmLightJumpTime > 0) {
                 bmLightJumpTime--;
                 Player.jumpSpeedBoost += Player.jumpSpeed * 0.2f;
@@ -1740,7 +1730,6 @@ namespace CalamityEntropy.Common
             Player.maxFallSpeed *= float.Lerp(Scale, 1, 0.4f);
         }
 
-        //脱离灾厄:潜行退役后,惰性字段 EquipedAnyRogueAcc 已经删掉
         public int manaNorm = 0;
         public int deusCoreAdd = 0;
         public float ShieldAlphaAdd = 0;
@@ -1769,10 +1758,7 @@ namespace CalamityEntropy.Common
             if (AzureShield > 0) {
                 CEUtils.PlaySound("YharonFireball1", 2.2f, Player.Center);
             }
-            // 2026-08-31 平衡案:苍溟护符重做,受击时召唤3个追踪深渊漩涡,5秒效果冷却(原大伤护盾环退役)。
-            // OnHurt 在远端客户端与专用服务器上同样会跑,没有主人端检查时每一端都会各自生成一批
-            // 不发生成包、不结算伤害的幽灵漩涡,方向还因为 Main.rand 各端不同;
-            // 伤害判定本就只在主人端,所以只在主人端生成并补一次同步。
+            //苍溟护符:受击召唤3个追踪深渊漩涡(5秒冷却,仅主人端生成并同步)
             if (Player.whoAmI == Main.myPlayer && accAzureAbyss && CECooldowns.CheckBMProc("AzureVortexOnHurt", 300)) {
                 for (int i = 0; i < 3; i++) {
                     int hurtVortex = Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, CEUtils.randomRot().ToRotationVector2() * 16, ModContent.ProjectileType<AzureVortex>(), (int)(Player.GetBestClassDamage().ApplyTo(TalismanOfTheAzureAbyss.VortexBaseDamage.ApplyAccArmorDamageBonus())), 0, Player.whoAmI);
@@ -1799,9 +1785,7 @@ namespace CalamityEntropy.Common
                     }
                 }
             }
-            // 修复:驱动核心护盾曾在每次受击时清零充能进度,战斗中永远攒不满(20s),
-            // 即"护盾无法生成"。与虚空核心护盾对齐:受击不再打断充能。
-            // 2026-08-31 平衡案:瘟疫内燃机——受击时使附近敌人遭受困惑与酸性毒液
+            //瘟疫内燃机:受击使附近敌人困惑并中毒
             if (plagueEngine) {
                 foreach (NPC npc in Main.ActiveNPCs) {
                     if (!npc.friendly && !npc.dontTakeDamage && CEUtils.getDistance(npc.Center, Player.Center) < PlagueInternalCombustionEngine.HurtDebuffRadius) {
@@ -1830,7 +1814,7 @@ namespace CalamityEntropy.Common
             }
         }
         public bool JustHit = false;
-        /// <summary>无敌帧只能加在 PostHurt,原版在 OnHurt 之后才把 hurtCooldowns 写死</summary>
+        /// <summary>无敌帧须在 PostHurt 追加(原版在 OnHurt 后覆写 hurtCooldowns)</summary>
         public override void PostHurt(Player.HurtInfo info) {
             if (!odinRefugeCalEra)
                 return;
@@ -1865,7 +1849,7 @@ namespace CalamityEntropy.Common
                 Projectile.NewProjectile(Player.GetSource_FromThis(), spawnPos, vel, ProjectileID.StarCloakStar, starDamage, 4f, Player.whoAmI);
             }
         }
-        // 瘟疫内燃机命中派生挂在此处;苍溟漩涡改走 OnHitNPCWithItem/WithProj,避免自触发
+        //瘟疫内燃机命中派生;苍溟漩涡走 OnHitNPCWithItem/WithProj 防自触发
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             if (Player.whoAmI != Main.myPlayer)
                 return;
@@ -1892,8 +1876,7 @@ namespace CalamityEntropy.Common
                 return;
             if (proj.type == ModContent.ProjectileType<AzureVortex>())
                 return;
-            // 文案承诺的是"武器命中"。这个钩子对玩家名下任何友方弹幕都触发,不加来源判据的话
-            // 神性那类常驻伤害光环站着不动就能把节流用满,等于白白送出一条常驻 DPS
+            //仅武器来源弹幕触发,避免常驻光环白占冷却
             if (!proj.IsFromWeaponUse())
                 return;
             TrySpawnAzureVortexOnHit(target);
@@ -1927,7 +1910,7 @@ namespace CalamityEntropy.Common
                 immune = 30;
                 return true;
             }
-            // 2026-08-31 平衡案:渊海护盾改为抵挡一次超过50点的伤害并消失,破盾给深渊狂怒
+            //渊海护盾:抵挡单次>50伤害并破盾给予深渊狂怒
             if (info.Damage > 50 && MariviniumShieldCount > 0) {
                 immune = 60;
                 MariviniumShieldCount--;
@@ -2059,7 +2042,6 @@ namespace CalamityEntropy.Common
                     immune = 60;
                     SulphurousBubbleRecharge = 0;
                     SulphurousBubble = false;
-                    // 2026-08-31 平衡案:咒噬书签泡泡爆炸不再造成硫磺海剧毒
                     if (BookMarkLoader.GetPlayerHeldEntropyBook(Player, out var ebk))
                         CEUtils.SpawnExplotionFriendly(Player.GetSource_FromThis(), Player, Player.Center, ebk.CauculateProjectileDamage(12), 580, DamageClass.Magic);
                     PRTLoader.NewParticle<PRT_PulseRing>(Player.Center, Vector2.Zero, new Color(10, 190, 10), 0.2f).Configure(5.45f, 16);
@@ -2158,7 +2140,6 @@ namespace CalamityEntropy.Common
         public bool maliciousCode = false;
         public int UICJ = 0;
         public int ilVortexType = -1;
-        //脱离灾厄:潜行退役后,惰性字段 WeaponsNoCostRogueStealth、RogueStealthRegen、LastStealth、LastStealthStrikeAble、ResetStealth、shadowStealth、GaleWristbladeCharge 已经删掉
         public int BrambleBarAdd = 0;
         public float BrambleBarCharge = 0;
         public int BBarNoDecrease = 0;
@@ -2166,7 +2147,6 @@ namespace CalamityEntropy.Common
         public bool ResetRot = false;
         public int TDeckTime = 0;
         public int SDeckTime = 0;
-        //脱离灾厄:潜行退役后,惰性字段 StealthMaxLast 和 RstStealth 已经删掉
         public int DmgAdd20 = 0;
         public bool accAzureAbyss = false;
         public int NihTwinArmorConnetPlayer = -1;
@@ -2226,8 +2206,7 @@ namespace CalamityEntropy.Common
         }
         public int FallSpeedUP = 0;
         public float MariviumLight = 0;
-        /// <summary>上一帧算出的深渊照明强度 0..1。灾厄的深渊黑暗在 PostUpdateMiscEffects 就结算完了,
-        /// 而这个强度要等 PostUpdate 里的 MariviumLight 与 AbyssalLight 齐了才知道,只能隔一帧用</summary>
+        /// <summary>上一帧深渊照明强度 0-1(供下帧 PostUpdateEquips 写入灾厄深渊量)</summary>
         public float AbyssVisionStrength = 0;
         public int AzureShield = 0;
         public List<int> smolderingSets;
@@ -2339,16 +2318,13 @@ namespace CalamityEntropy.Common
                     }
                 }
             }
-            // 渊洋神迹的水中不耗翼力。原来只写在 CalamityEntropy 的 On_Player.WaterCollision 钩子里,
-            // 而原版在 shimmerWet / honeyWet / merman / ignoreWater / trident 任一成立时根本不走
-            // WaterCollision(Player.cs 的碰撞分派),鲨鱼翅膀、尼普顿贝壳、公爵鱼龙 Lore 都会让它整段失效。
-            // 放这里每帧都跑,不依赖碰撞走哪条分支。
+            //渊洋神迹水中不耗翼力(放每帧循环绕开原版 WaterCollision 跳过分支)
             if (MariviniumSet && Player.wet) {
                 if (Player.wingTime < Player.wingTimeMax)
                     Player.wingTime = Player.wingTimeMax;
                 CECal.GrantInfiniteFlight(Player);
             }
-            //自有发光只吃原版 Lighting,灾厄深渊里看不见;真正的深渊照明在 PostUpdateEquips 里另写灾厄的三个深渊量
+            //原版发光仅走 Lighting,灾厄深渊照明在 PostUpdateEquips 写入
             AbyssVisionStrength = Math.Clamp(Math.Max(AbyssalLight, MariviumLight), 0f, 1f);
             if (AbyssalLight + MariviumLight > 0.02f) {
                 if (MariviniumSet || accAzureAbyss) {
@@ -2357,7 +2333,6 @@ namespace CalamityEntropy.Common
             }
             BloodthirstyEffect *= 0.974f;
             if (CalamityEntropy.EntropyMode) {
-                //脱离灾厄:伤害类遍历表收敛为原版+自有类(原灾厄17类)
                 List<DamageClass> dmgClasses = new List<DamageClass>() { DamageClass.Generic, DamageClass.Default, DamageClass.Melee, DamageClass.MeleeNoSpeed, DamageClass.Ranged, DamageClass.Magic, DamageClass.Summon, DamageClass.SummonMeleeSpeed, DamageClass.Throwing, ModContent.GetInstance<Content.DamageClasses.NoDRMelee>(), ModContent.GetInstance<NoneTypeDamageClass>() };
                 for (int i = 0; i < dmgClasses.Count; i++) {
                     DamageClass dc = dmgClasses[i];
@@ -2635,7 +2610,6 @@ namespace CalamityEntropy.Common
                 Player.velocity.Y *= 0.996f;
             }
 
-            //脱离灾厄:shadowPact 蓄影和潜行维护逻辑已随盗贼系统退役,字段和复位一起删掉
             if (ilVortexType == -1)
                 ilVortexType = ModContent.ProjectileType<IlmeranVortex>();
             if (ilmeranAsylum && Main.myPlayer == Player.whoAmI) {
@@ -2730,7 +2704,6 @@ namespace CalamityEntropy.Common
                 lifeRegenPerSec = 0;
             }
             if (VFHelmSummoner) {
-                // 2026-08-31 平衡案:套装仆从换为迷你虚空吞噬者(原 VoidMonster 退役)
                 if (Player.ownedProjectileCounts[ModContent.ProjectileType<MiniVoidDevourer>()] < 1) {
                     int mvd = Projectile.NewProjectile(Player.GetSource_FromAI(), Player.Center, Vector2.Zero, ModContent.ProjectileType<MiniVoidDevourer>(), (int)(Player.GetTotalDamage(DamageClass.Summon).ApplyTo(700)), 4, Player.whoAmI);
                     if (mvd >= 0 && mvd < Main.maxProjectiles) {
@@ -2843,7 +2816,6 @@ namespace CalamityEntropy.Common
                             }
                             serviceWhipDamageBonus += 0.07f;
                             wos.hitCd[Player.whoAmI] = 1000;
-                            //脱离灾厄:原被鞭击时返还灾厄怒气(rage)的联动已退役
                         }
 
                     }
@@ -2913,11 +2885,9 @@ namespace CalamityEntropy.Common
             }
 
             if (HeatEffectTime > 0) HeatEffectTime--;
-            //原本还有一路由幽邃魔灵在场逐帧点亮,该 Boss 移除后只剩 HeatEffectTime 这一路驱动
             if (HeatEffectTime > 0) {
                 Player.ManageSpecialBiomeVisuals("HeatDistortion", true);
             }
-            // 2026-08-31 平衡案:始源冠冕重做(2防/+25生命/蜂蜜),原每秒回血退役
             if (!Player.dead) {
                 if (Player.statLife < Player.statLifeMax2 && lifeRegenPerSec > 0) {
                     lifeRegenCD--;
@@ -2939,7 +2909,6 @@ namespace CalamityEntropy.Common
             else {
                 if (!VSoundsPlayed && voidcharge >= 1) {
                     VSoundsPlayed = true;
-                    //音效:原灾厄 PhantomHeartUse,按 sound-map 换自有 soulshine
                     SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/soulshine"));
                 }
             }
@@ -2983,7 +2952,7 @@ namespace CalamityEntropy.Common
             }
             shielddamagecd--;
             if (holyMoonlight) {
-                // 2026-08-31 平衡案:护盾存在时魔力病持续时间减半
+                //护盾存在时魔力病时长减半
                 if (MagiShield > 0) {
                     halfManaSick = true;
                     magiShieldCd = (30 * 60).ApplyCdDec(Player);
@@ -2994,7 +2963,7 @@ namespace CalamityEntropy.Common
                     }
                 }
                 else {
-                    // 2026-08-31 平衡案:护盾取最大魔力50%,上限250
+                    //护盾取最大魔力50%,上限250
                     int magiShieldAddCount = int.Min(250, (int)(Player.statManaMax2 * 0.5f));
                     magiShieldCd = 30 * 60;
                     if (MagiShield < magiShieldAddCount) {
@@ -3031,18 +3000,15 @@ namespace CalamityEntropy.Common
 
                     var yeetVec = Vector2.Normalize(Player.Center - touchedTile.ToWorldCoordinates());
                     Player.velocity += yeetVec * auricRejectionKB;
-                    //死亡播报文案键 Mods.CalamityEntropy.Status.Death.AuricRejection 已在 hjson 登记
                     Player.Hurt(PlayerDeathReason.ByCustomReason(CEUtils.GetText("Status.Death.AuricRejection").ToNetworkText(Player.name)), 460, 0);
                     Player.AddBuff(BuffID.Electrified, 300);
 
-                    //音效:原灾厄 TeslaShoot1,按 sound-map 换自有 shockBlast
                     SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/shockBlast"));
                 }
             }
             if (VaMoving > 0) {
                 foreach (NPC n in Main.npc) {
                     if (n.Hitbox.Intersects(Player.Hitbox) && n.active) {
-                        //脱离灾厄:原盗贼类连带伤害无新职业裁定,按通用类结算(与DarkArts一致)
                         Player.ApplyDamageToNPC(n, (int)Player.GetTotalDamage(DamageClass.Melee).ApplyTo(1200), 0, 0, false, DamageClass.Generic);
 
                     }
@@ -3053,7 +3019,7 @@ namespace CalamityEntropy.Common
             VaMoving--;
             if (Player.Entropy().oracleDeck) {
                 if (OracleDeckHealCd <= 0) {
-                    // 2026-08-31 平衡案:每 10 秒固定跳一次,不受冷却缩减影响
+                    //每10秒固定触发,不受冷却缩减影响
                     OracleDeckHealCd = 600;
                     if (CEUtils.getDistance(Main.LocalPlayer.Center, Player.Center) < 6000) {
                         if (Main.LocalPlayer.statLife < Main.LocalPlayer.statLifeMax2) {
@@ -3065,13 +3031,12 @@ namespace CalamityEntropy.Common
             if (OracleDeckHealCd > 0) {
                 OracleDeckHealCd--;
             }
-            // 莱拉:为自己与附近队友提供蜂蜜增益(各端只给本地玩家上buff,天然同步)
+            //莱拉:给本地玩家与同队队友挂蜂蜜增益
             if (Player.Entropy().leylaAura && !Main.dedServ && !Main.LocalPlayer.dead
                 && (Player.whoAmI == Main.myPlayer || Main.LocalPlayer.team == Player.team)
                 && CEUtils.getDistance(Main.LocalPlayer.Center, Player.Center) < 2000) {
                 Main.LocalPlayer.AddBuff(BuffID.Honey, 2);
             }
-            //脱离灾厄:灾厄NOU减益判定随灾厄移除(该减益已无施加源)
             if (Player.whoAmI == Main.myPlayer) {
                 if (!Player.HeldItem.IsAir && Player.HeldItem.type == ModContent.ItemType<VoidEcho>()) {
                     if (Player.ownedProjectileCounts[ModContent.ProjectileType<VoidEchoProj>()] <= 0) {
@@ -3117,7 +3082,6 @@ namespace CalamityEntropy.Common
                             npc.Entropy().daTarget = false;
                             int od = npc.defense;
                             npc.defense = 0;
-                            //脱离灾厄:灾厄DR清零联动退役,盗贼类改通用类
                             Player.ApplyDamageToNPC(npc, (int)Player.GetTotalDamage(DamageClass.Generic).ApplyTo(460 + 50 * daCount), 0, 0, false, DamageClass.Generic);
                             npc.defense = od;
                             daLastP = npc.Center;
@@ -3191,7 +3155,6 @@ namespace CalamityEntropy.Common
         public int MariviniumShieldCount = 0;
         public int MariviniumShieldCd = 12 * 60;
         public bool visualMagiShield = false;
-        //脱离灾厄:潜行退役后,惰性字段 RogueStealthRegenMult 已经删掉,Vigorous 词缀已改走充能速度
         public int baitHeldType = -1;
         public override void ProcessTriggers(TriggersSet triggersSet) {
             if (Player.dead)
@@ -3248,7 +3211,7 @@ namespace CalamityEntropy.Common
                 rBadgeActive = false;
             }
 
-            //脱离灾厄:暗影斗篷原按潜行值加成并清空潜行,潜行系统退役后改为固定基础伤害+冷却门槛
+            //暗影斗篷主动突进斩击
             if (!Main.dedServ && hasAcc(ShadowMantle.ID) && Player.whoAmI == Main.myPlayer && AccessoryAbilityHotKey.JustPressed) {
                 if (!Player.HasCooldown(ShadowDashCD.ID)) {
                     Player.AddCooldown(ShadowDashCD.ID, ShadowMantle.CooldownTicks);
@@ -3258,13 +3221,10 @@ namespace CalamityEntropy.Common
             }
         }
         public override void PostUpdateEquips() {
-            // 渊洋神迹套、沧溟护符与深渊传记的照明。灾厄在自己的 PostUpdateMiscEffects 里就把
-            // darknessIntensity 算完了,写晚一步就完全不生效,所以放这里而不是 PostUpdate
+            //须早于灾厄 PostUpdateMiscEffects 结算 darknessIntensity
             CECal.GrantAbyssVision(Player, AbyssVisionStrength);
 
-            // 护盾吸收/受击生成细胞的开关必须在受伤结算前就绪。
-            // 只在 PostUpdate 里推导会晚一步:ResetEffects 每帧清 false,受击发生在 PostUpdate 之前,
-            // 结算时开关始终是 false(历史 bug:噬虚者护盾能生成但无法生效),联结伙伴同理
+            //护盾与细胞开关须在受击结算前就绪(不能推迟到 PostUpdate)
             if (NihilitySet)
                 NihilityShieldEnabled = true;
             if (ChaoticSet)
@@ -3291,13 +3251,11 @@ namespace CalamityEntropy.Common
                     }
                 }
             }
-            // 上神之佑灾厄时代形态继承的冰霜屏障:半血以下挂原版冰霜屏障增益。
-            // 放这里而不是 UpdateAccessory,是为了让生命上限加成先结算完再比阈值。
+            //装灾厄上神之佑半血挂冰霜屏障(待生命上限加成结算后判定)
             if (odinRefugeCalEra && Player.statLife <= Player.statLifeMax2 * 0.5f)
                 Player.AddBuff(BuffID.IceBarrier, 5);
             if (exquisiteCrown && rottenFangs)
                 Player.maxMinions++;
-            //脱离灾厄:血神圣杯(chaliceOfTheBloodGod)与月光护盾互斥的灾厄联动已退役
             if (DmgAdd20 > 0)
                 Player.GetDamage(DamageClass.Generic) += 0.25f;
 
@@ -3309,25 +3267,22 @@ namespace CalamityEntropy.Common
                     }
                 }
                 if (p.owner == Player.whoAmI && p.ModProjectile != null && p.ModProjectile is CarverSpirit cs && cs.mode == CarverSpirit.Mode.Defending) {
-                    // 2026-08-31 平衡案:防御魔灵加成降至每个4防御+2%伤害减免
+                    //防御魔灵:每个+4防+2%免伤
                     Player.statDefense += 4;
                     Player.endurance += 0.02f;
                 }
             }
-            //脱离灾厄:潜伏攻击消耗减免(stealthStrike75Cost/HalfCost)已随盗贼系统退役
-            //脱离灾厄:ShadowMantle 的惰性 RogueStealthRegen 写入已删(该饰品已自研突进增伤窗口)
             if (soulDisorder) {
                 Player.statDefense -= 16;
             }
             if (Player.HeldItem.prefix == ModContent.PrefixType<Echo>()) {
-                //脱离灾厄:回响词缀原+12%潜行上限,潜行退役后改为+6%通用伤害(后续按武器大招体系重做)
+                //回响词缀:+6%通用伤害
                 Player.GetDamage(DamageClass.Generic) += 0.06f;
             }
             if (Player.HeldItem.prefix == ModContent.PrefixType<Vigorous>()) {
-                //脱离灾厄:原+15%潜行回复,按rogue-weapons通用换算(x1.5)改为大招充能速度+22.5%
+                //充能速度+22.5%
                 Player.GetModPlayer<CEChargePlayer>().ChargeRateMult += 0.225f;
             }
-            //脱离灾厄:疾风腕刃旧充能链 GaleWristbladeCharge、WindPressureTime、WindPressure buff 在全仓没有写入点,已经删掉,新效果在 GaleWristbladesPlayer
             foreach (Projectile p in Main.ActiveProjectiles) {
                 if (p.ModProjectile is WispLanternProj wl) {
                     wl.applyEffects();
@@ -3337,7 +3292,6 @@ namespace CalamityEntropy.Common
                 Player.GetAttackSpeed(DamageClass.Generic) += 1;
                 Player.GetDamage(DamageClass.Generic) += 1;
             }
-            // 2026-08-31 平衡案:渊洋神迹套装奖励重做,原溢出暴击转伤害的旧奖励退役
             Player.GetDamage(DamageClass.Generic) += serviceWhipDamageBonus;
             Player.GetCritChance(DamageClass.Generic) += (int)(serviceWhipDamageBonus * 180);
             Player.pickSpeed -= serviceWhipDamageBonus * 4.3f;
@@ -3349,18 +3303,15 @@ namespace CalamityEntropy.Common
                 dodgeChance += 0.5f;
             }
             Player.manaCost *= ManaCost;
-            //脱离灾厄:SilvasCrown 原有的灾厄防御损伤(defenseDamageRatio)联动已退役
             if (Player.Entropy().wisdomCard) {
                 Player.manaCost *= WisdomCard.ManaCostMul;
             }
             if (Player.Entropy().oracleDeck) {
-                // 2026-08-31 平衡案:魔力减耗 30%→10%
                 Player.manaCost *= 0.9f;
             }
             if (MagiShield > 0) {
                 Player.manaCost *= 0.9f;
             }
-            // 2026-08-31 平衡案:虚灵宙法盔职业奖励重做,原-25%魔力消耗退役(改为魔力病减半+命中强再生)
             if (GreedCard) {
                 float greedDamage = Player.maxMinions * Content.Items.Accessories.EvilCards.GreedCard.DamagePerMinion;
                 if (greedDamage > Content.Items.Accessories.EvilCards.GreedCard.DamageCap) {
@@ -3370,18 +3321,15 @@ namespace CalamityEntropy.Common
             }
             if (VoidInspire > 0) {
                 Player.GetDamage(DamageClass.Generic) += 0.4f;
-                //脱离灾厄:原灾厄infiniteFlight,改为每帧回满飞行时间的自研等价
                 Player.wingTime = Player.wingTimeMax;
             }
-            // 3.33 有灾厄:Vast ExtraManaLv 按原 GetEnhancedMana(0.04f/层) 进强化魔力。4.0 魔流不走此通道,只加暴击伤害
+            //装灾厄时 Vast ExtraManaLv 按 0.04/层计入强化魔力
             if (CERef.Has) {
                 enhancedMana += 0.04f * Player.GetModPlayer<VastMPlayer>().ExtraManaLv;
             }
-            // 2026-08-31 平衡案:堕化卡组自然再生惩罚改为-100%(见 UpdateLifeRegen),原30%惩罚退役
             if (shadowRune) {
                 Player.maxMinions += (int)((Player.GetDamage(DamageClass.Summon).Additive - 1.0f) * ShadowRune.SummonDmgToMinionSlot);
             }
-            //脱离灾厄:worshipRelic 原-50%潜行上限的代价已随盗贼系统退役
             if (hasAcc(AmuletOfSanctuary.ID)) {
                 int defence = AmuletOfSanctuary.GetDefence(Player.maxMinions);
                 Player.statDefense += defence;
@@ -3390,7 +3338,6 @@ namespace CalamityEntropy.Common
                 int regen = AmuletOfHealing.GetRegen(Player.maxMinions);
                 Player.lifeRegen += regen;
             }
-            //脱离灾厄:RogueAccessoriesProvide40Stealth 配置及潜行上限赠予已随盗贼系统退役
         }
         public override void ModifyScreenPosition() {
             Main.screenPosition.Y -= Player.height * (Scale * 0.5f - 0.5f);
@@ -3504,7 +3451,7 @@ namespace CalamityEntropy.Common
             }
         }
 
-        // 熵之馈赠一次性发放旗标（misc-map §五增补段），随 EntropyBoosts 列表存档
+        //熵之馈赠一次性发放旗标,随 EntropyBoosts 存档
         public bool starterBagReceived = false;
         public override void OnEnterWorld() {
             if (starterBagReceived || !ModContent.GetInstance<ServerConfig>().ExtraItemsInStarterBag)
@@ -3570,7 +3517,7 @@ namespace CalamityEntropy.Common
             }
             mp.Send();
 
-            //冷却框架加入同步接线(见 cooldown-api.md §7):序列化由 CECooldownPlayer 提供
+            //冷却框架同步,序列化由 CECooldownPlayer 提供
             var cdPack = Mod.GetPacket();
             cdPack.Write((byte)CEMessageType.SyncCooldowns);
             Player.GetModPlayer<CECooldownPlayer>().WriteAllCooldowns(cdPack);

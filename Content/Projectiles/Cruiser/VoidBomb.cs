@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
@@ -18,7 +19,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
 
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
             Projectile.Kill();
         }
         public override void SetDefaults() {
@@ -66,7 +67,6 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
             //DetailedExplosionCal Configure三参是Calamity explode原样,别套EParticle尾参
             PRTLoader.NewParticle<PRT_DetailedExplosionCal>(Projectile.Center, Vector2.Zero, new Color(180, 156, 255) * 0.5f, 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 0.46f, 30);
             for (float i = 0; i <= 1; i += 0.1f) {
-                //CustomPulse贴图路径现传,走PRTPathTextures缓存,Configure第一个string是TexPath
                 PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, Color.Lerp(Color.White, Color.BlueViolet, i), 0.01f).Configure("CalamityEntropy/Assets/Particles/ShatteredExplosion", Vector2.One, Main.rand.NextFloat(-10, 10), 0.01f, i * 0.16f, (int)(i * 30));
             }
         }

@@ -120,7 +120,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             base.AI();
             if (Projectile.localAI[2]++ == 0) {
                 for (int i = 0; i < 36; i++) {
-                    //MediumMistCal带Cal后缀,CalamityPorts签名,color/lifetime/scale跟旧mist构造一致
                     PRTLoader.NewParticle<PRT_MediumMistCal>(Projectile.Center, CEUtils.randomPointInCircle(14), Color.Lerp(this.color, Color.White, 0.5f), Projectile.scale).Configure(this.color, 230, 0.005f);
                 }
             }

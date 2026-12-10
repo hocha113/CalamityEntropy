@@ -7,14 +7,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
 {
-    /// <summary>
-    /// 环爆:160 → 121 贴到玩家附近(<c>280 / enrange</c> 处),
-    /// 开火窗 110 → 80 之间每 10 帧炸出一轮星弹。
-    /// <para>
-    /// 每轮从一个随机起始角开始,每 80 度取一个方向(0/80/160/240/320,共 5 个),
-    /// 每个方向出两发、重力方向分别是该方向的法线 ±90°,所以一轮 10 发
-    /// </para>
-    /// </summary>
+    /// <summary>贴身环爆:贴近至 280/enrange 后每 10 帧以 80° 间隔齐射双法向星弹</summary>
     [VaultState((int)LuminarisStateIndex.Shoot360, typeof(LuminarisStateContext))]
     public class LuminarisShoot360State : LuminarisStateBase
     {
@@ -47,7 +40,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
                             LuminarisDirector.Shoot360ImpactScale).Configure(Color.SkyBlue, 10, 0, 3f);
                     }
                     if (IsServer) {
-                        //起始角吃随机数,而它只喂弹幕(位置与速度都不读它),所以整段收在权威端、不必过线
                         float ag = CEUtils.randomRot();
                         for (int i = 0; i < 360; i += LuminarisDirector.Shoot360AngleStep) {
                             float a = ag + MathHelper.ToRadians(i);

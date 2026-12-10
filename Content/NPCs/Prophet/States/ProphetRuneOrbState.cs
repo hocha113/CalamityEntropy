@@ -7,7 +7,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet.States
 {
-    /// <summary>三个布阵拍写的都是 phase 等于 1 时为 60,否则为 40,后两拍只有二阶段,后两圈始终是九个,原样保留</summary>
+    /// <summary>符文光球(一阶段60°布1圈6个,二阶段40°连布3圈各9个)</summary>
     [VaultState((int)ProphetStateIndex.RuneOrb, typeof(ProphetStateContext))]
     public class ProphetRuneOrbState : ProphetStateBase
     {
@@ -38,7 +38,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
             npc.velocity *= ProphetDirector.OrbDrag;
         }
 
-        /// <summary>一圈锚点:每个锚点两枚 SparkleCal(Calamity CometShard 原配)加一枚静止符文</summary>
+        /// <summary>在周围生成一圈火花与静止符文</summary>
         private static void SpawnRing(ProphetStateContext ctx) {
             NPC npc = ctx.Npc;
             CrystalCue(npc);
@@ -54,7 +54,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                 PRTLoader.NewParticle<PRT_SparkleCal>(anchor, Vector2.Zero, Color.SkyBlue, impactParticleScale)
                     .Configure(Color.SkyBlue, 10, 0, 3f);
 
-                //贴图变体是掷骰,写在权威端守卫之内(原代码同样在 netMode 守卫里掷)
+                //仅服务端随机贴图变体并生成
                 if (IsServer) {
                     Shoot<ProphetRune>(ctx, anchor, Vector2.Zero, damage, 4, npc.whoAmI, rot,
                         Main.rand.Next(ProphetDirector.OrbRuneVariantMin, ProphetDirector.OrbRuneVariantMax));

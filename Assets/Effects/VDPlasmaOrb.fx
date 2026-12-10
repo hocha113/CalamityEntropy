@@ -1,17 +1,17 @@
-//方形图的 coords 从 0 到 1,中心在 0.5,p 按半边长归一,球壳半径是 uRadius,壳外到 1.0 是辉光,输出预乘 alpha 并用 AlphaBlend 混合,没有动态分支
-//s1 是 SwirlNoise(实测 0 到 0.88,均值 0.2)给流丝,s2 是 GradientNoise(0.09 到 0.93)给球内团块;球面取样坐标是 p 除以深度,不用 atan2,没有接缝
+//方形 UV 0-1,中心 0.5,球壳半径 uRadius,输出预乘色配 AlphaBlend
+//s1 SwirlNoise 流丝,s2 GradientNoise 团块
 sampler uImage0 : register(s0);
 sampler uImage1 : register(s1);
 sampler uImage2 : register(s2);
 
 float uTime;
-float uCharge;//该值是蓄力比,0 到 1,越满流丝越密越亮、流得越快
+float uCharge;//蓄力比 0-1
 float uOpacity;
-float uRadius;//该值是球壳半径,按半边长归一,0.4 到 0.7
+float uRadius;//球壳半径(按半边长归一,0.4-0.7)
 float uSeed;
-float3 uColorMain;//该值是等离子主色
-float3 uColorCore;//该值是白热芯色
-float3 uColorDeep;//该值是球内深处的暗色
+float3 uColorMain;//等离子主色
+float3 uColorCore;//白热芯色
+float3 uColorDeep;//球内暗色
 
 float4 PixelFunc(float4 baseColor : COLOR0, float2 coords : TEXCOORD0) : COLOR0
 {
@@ -22,7 +22,7 @@ float4 PixelFunc(float4 baseColor : COLOR0, float2 coords : TEXCOORD0) : COLOR0
     float inside = 1.0 - smoothstep(0.96, 1.0, x);
     float z = sqrt(saturate(1.0 - x * x));
 
-    //球面取样:越靠边越压缩,两层流丝反向绕行,读作球里翻滚的放电
+    //球面压缩取样,两层流丝反向绕行
     float2 sp = (p / rad) / (0.35 + 0.65 * z);
     float spin = uTime * (0.22 + 0.55 * uCharge);
     float2 seedOff = float2(uSeed * 0.37, uSeed * 0.61);
@@ -31,7 +31,7 @@ float4 PixelFunc(float4 baseColor : COLOR0, float2 coords : TEXCOORD0) : COLOR0
     float fil = max(fil1, fil2 * 0.9);
     float clump = tex2D(uImage2, frac(sp * 0.28 + float2(spin * 0.18, -spin * 0.14) + seedOff * 1.3)).r;
 
-    //球内:暗底 + 团块 + 流丝 + 高斯白热芯;细电流交给几何电弧画在球上,这里只做成片的等离子流
+    //球内暗底、团块、流丝与白热芯
     float filGain = smoothstep(0.1 + 0.16 * (1.0 - uCharge), 0.62, fil);
     float coreGlow = exp(-x * x / (0.12 + 0.18 * uCharge));
     float3 body = uColorDeep * (0.55 + 0.6 * clump)
@@ -45,7 +45,7 @@ float4 PixelFunc(float4 baseColor : COLOR0, float2 coords : TEXCOORD0) : COLOR0
     body += uColorMain * fres * 1.1 + uColorCore * shellLine * (0.45 + 0.35 * uCharge);
     float bodyA = inside * (0.8 + 0.2 * filGain);
 
-    //壳外辉光:只发光不遮挡
+    //壳外辉光
     float halo = exp(-max(x - 1.0, 0.0) * 3.5) * (1.0 - inside) * (0.3 + 0.45 * uCharge);
     float guard = 1.0 - smoothstep(0.88, 1.0, r);
 

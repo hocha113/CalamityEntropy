@@ -62,7 +62,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Miracle
 
             Vector2 d = Projectile.velocity.normalize().RotatedBy(MathHelper.PiOver2) * Projectile.ai[0] * 28;
 
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + d * 1, Projectile.velocity * -0.1f, Color.Violet, 0.03f * Projectile.ai[0]).Configure(false, 8, new Vector2(0.7f, 1));
             PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + d * -1, Projectile.velocity * -0.1f, Color.Violet, 0.03f * Projectile.ai[0]).Configure(false, 8, new Vector2(0.7f, 1));
             PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center + d * 1 + Projectile.velocity / 2f, Projectile.velocity * -0.1f, Color.Violet, 0.03f * Projectile.ai[0]).Configure(false, 8, new Vector2(0.9f, 1));
@@ -153,7 +152,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Miracle
                 scale2 = float.Lerp(scale2, 1, 0.1f);
             }
             if (Projectile.localAI[0] == 52 || Projectile.localAI[0] == 180) {
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 var line = PRTLoader.NewParticle<PRT_AbyssalLine>(Projectile.Center, Vector2.Zero, Color.White, 1f);
                 line.xadd = 2.6f;
                 line.lx = 2.6f;

@@ -257,7 +257,7 @@ namespace CalamityEntropy
 
             CEMusicDisplayIntegration.Register();
             CEBossChecklistIntegration.Register();
-            //血条色表三段有先后:原版与自有手调表 → 灾厄表 → 外部模组表。三者键互不相交,顺序沿用 3.33 原样
+            //血条色表按顺序注册:原版与自有 → 灾厄 → 外部模组
             EntropyBossbar.SetupVanillaColors();
             CECalContentRegistry.RegisterBossbarColors();
             CEForeignBossbarColors.Register();

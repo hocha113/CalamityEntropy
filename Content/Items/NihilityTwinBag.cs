@@ -47,7 +47,7 @@ namespace CalamityEntropy.Content.Items
             itemLoot.Add(ItemDropRule.CoinsBasedOnNPCValue(ModContent.NPCType<NihilityActeriophage>()));
 
             //脱离灾厄:原灾厄DropHelper.Add扩展换原版规则,分数概率按CommonDrop(物品,分母,最少,最多,分子)对位
-            itemLoot.Add(new CommonDrop(ModContent.ItemType<NihilityShell>(), 5, 1, 1, 4));
+            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<NihilityShell>(), 1));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<Voidseeker>(), 5, 1, 1, 3));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<EventideSniper>(), 5, 1, 1, 3));
             itemLoot.Add(new CommonDrop(ModContent.ItemType<NihilityBacteriophageWand>(), 5, 1, 1, 3));

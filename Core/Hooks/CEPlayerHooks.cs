@@ -136,7 +136,7 @@ namespace CalamityEntropy.Core.Hooks
             if (entropyMode && num < 22)
                 num = 22;
             int leastDmg = (int)((num * 0.01f) * self.statLifeMax2);
-            // 2026-08-31 平衡案:神谕卡组单次受伤上限改为最大生命66.7%,带5秒内置冷却
+            //神谕卡组:单次受伤上限为最大生命 66.7%(5秒冷却)
             if (entropy.oracleDeck) {
                 int cap = (int)(self.statLifeMax2 * 0.667f);
                 if (info.Damage > cap && CECooldowns.CheckBMProc("OracleDeckDamageCap", 300)) {

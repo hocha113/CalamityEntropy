@@ -10,12 +10,7 @@ namespace CalamityEntropy.Utilities
 
     public static class BezierCurveHandler
     {
-        /// <summary>
-        /// 直接获取二次贝塞尔曲线点的结构体
-        /// </summary>
-        /// <param name="rawPositionList"></param>
-        /// <param name="rawRotationList"></param>
-        /// <returns></returns>
+        /// <summary>按原始点与旋转列表生成二次贝塞尔平滑曲线</summary>
         public static BaseBezierCurveInfo GetValidBeizerCurvePow(List<Vector2> rawPositionList, List<float> rawRotationList, int drawPointTime = 3) {
             if (rawPositionList.Count < 2 || rawRotationList.Count < 2)
                 return new BaseBezierCurveInfo(new List<Vector2>(rawPositionList), new List<float>(rawRotationList));
@@ -27,10 +22,9 @@ namespace CalamityEntropy.Utilities
                 Vector2 controlPoint = CalculateControlPoint(rawPositionList, i);
                 float rot0 = rawRotationList[i];
                 float rot1 = rawRotationList[i + 1];
-                //处理插值问题
+                //按最短弧长插值避免跨 pi 跳变
                 float normalRot1 = rot1;
                 float deltaRot = rot1 - rot0;
-                //标准化rot1避免突变
                 if (deltaRot > MathHelper.Pi)
                     normalRot1 = rot0 + (deltaRot - MathHelper.TwoPi);
                 else if (deltaRot < -MathHelper.Pi)
@@ -39,7 +33,6 @@ namespace CalamityEntropy.Utilities
                     float progress = (float)t / drawPointTime;
                     Vector2 thePos = BezierCurve(startPos, controlPoint, endPos, progress);
                     float theRot = MathHelper.Lerp(rot0, normalRot1, progress);
-                    //将其限制在0~2pi内
                     theRot = MathHelper.WrapAngle(theRot);
                     smoothPos.Add(thePos);
                     smoothRot.Add(theRot);
@@ -47,14 +40,6 @@ namespace CalamityEntropy.Utilities
             }
             return new BaseBezierCurveInfo(smoothPos, smoothRot);
         }
-        /// <summary>
-        /// 以out的形式获得一个贝塞尔曲线。
-        /// </summary>
-        /// <param name="rawPositionList"></param>
-        /// <param name="rawRotationList"></param>
-        /// <param name="smoothPosList"></param>
-        /// <param name="smoothRotList"></param>
-        /// <param name="drawPointTime"></param>
         public static void GetValidBeizerCurvePow(List<Vector2> rawPositionList, List<float> rawRotationList, out List<Vector2> smoothPosList, out List<float> smoothRotList, int drawPointTime = 3) {
             BaseBezierCurveInfo bezierCurve = GetValidBeizerCurvePow(rawPositionList, rawRotationList, drawPointTime);
             smoothPosList = bezierCurve.CurvePositionList;
@@ -67,39 +52,29 @@ namespace CalamityEntropy.Utilities
         }
 
         private static Vector2 CalculateControlPoint(List<Vector2> points, int index) {
-            //返回
             if (index == 0) {
                 if (points.Count < 3) {
-                    //仅存在两个点，则控制两袋奶连线往外延申。
                     return points[index + 1] - (points[index + 1] - points[index]) * 0.25f;
                 }
                 else {
-                    //第一个点的控制点：使用下下个点方向
                     Vector2 nextNext = points[index + 2];
                     return points[index + 1] - (nextNext - points[index + 1]) * 0.25f;
                 }
             }
-            //最后一个点的控制
             else if (index == points.Count - 2) {
 
-                //index-1不存在时(index=0的情况)，使用index本身
                 if (index - 1 < 0) {
-                    //控制点沿两点连线向外延申
                     return points[index] + (points[index + 1] - points[index]) * 0.25f;
                 }
                 else {
-                    //最后一个点的控制点：使用前前点方向
                     Vector2 prevPrev = points[index - 1];
                     return points[index] + (points[index] - prevPrev) * 0.25f;
                 }
             }
             else {
-                //index+2超出范围（如：长度=3，index=1，index+2=3越界）
                 bool hasNextNext = index + 2 < points.Count;
-                //index-1超出范围，仅仅用于保险
                 bool hasPrevPrev = index - 1 >= 0;
 
-                //中间点的控制点：使用前后点的切线方向
                 Vector2 prev = hasPrevPrev ? points[index - 1] : points[index];
                 Vector2 next = hasNextNext ? points[index + 2] : points[index + 1];
                 return (points[index] + points[index + 1]) / 2f + (next - prev) * 0.1f;

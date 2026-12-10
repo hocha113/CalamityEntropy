@@ -6,10 +6,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Tools.Aftermath
 {
-    /// <summary>
-    /// 星界克莱因瓶:星月贤者宝藏袋 100%,专家物品。算治疗药水(快捷治疗会用它、受药水疾病限制),不消耗
-    /// 魔力在 UseItem 里手动补:healMana 会让原版顺带挂魔力病,策划只要药水疾病
-    /// </summary>
+    /// <summary>星界克莱因瓶:不消耗治疗药水;魔力在 UseItem 手动回复,避免 healMana 附加魔力病</summary>
     public class AstralKleinBottle : ModItem
     {
         public const int HealLife = 300;

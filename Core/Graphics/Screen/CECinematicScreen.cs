@@ -6,10 +6,10 @@ using static CalamityEntropy.CalamityEntropy;
 
 namespace CalamityEntropy.Core.Graphics.Screen
 {
-    /// <summary>闪光和切屏靠拷屏,只在 RT 可用时跑,黑幕不需要 RT,推进量在 PostUpdateDusts,不跟渲染帧</summary>
+    /// <summary>闪光与切屏依赖 RT,黑幕无 RT 依赖(推进在 PostUpdateDusts)</summary>
     internal static class CECinematicScreen
     {
-        /// <summary>命中闪光:把整屏按 16 层逐级放大叠加,做出一次过曝</summary>
+        /// <summary>16 层逐级放大叠加过曝闪光</summary>
         public static void DrawFlashBloom(GraphicsDevice graphicsDevice) {
             if (FlashEffectStrength <= 0) {
                 return;
@@ -32,15 +32,12 @@ namespace CalamityEntropy.Core.Graphics.Screen
                 Main.spriteBatch.Draw(screen0, screen0.Size() / 2, null, Color.White * ((16f / i) * 0.1f * FlashEffectStrength), 0, screen0.Size() / 2, 1 + FlashEffectStrength * 0.08f * i, SpriteEffects.None, 0);
             }
             Main.spriteBatch.End();
-            //Immediate 模式下 Begin 会立刻写设备状态,这对空批次是把混合状态复位回 AlphaBlend 用的,不是冗余
+            //Immediate 空批次将混合状态复位回 AlphaBlend
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend);
             Main.spriteBatch.End();
         }
 
-        /// <summary>
-        /// 斩击切屏:沿切线把整屏一分为二,两半朝相反方向错开并加高斯模糊。
-        /// 两半各自需要一块完整的屏幕备份,所以吃 Screen0 与 Screen1 两个槽
-        /// </summary>
+        /// <summary>斩击切屏(占 Screen0/Screen1 两个 RT 槽)</summary>
         public static void DrawCutScreen(GraphicsDevice graphicsDevice) {
             if (cutScreen <= 0) {
                 return;
@@ -75,20 +72,14 @@ namespace CalamityEntropy.Core.Graphics.Screen
             Main.spriteBatch.End();
         }
 
-        /// <summary>
-        /// 压暗整屏的黑幕。只画一个整屏矩形,画在当前绑定的目标上,
-        /// 所以复古 / 迷幻光照下也能正常工作,由 <see cref="CEScreenPipeline"/> 的兜底位照常调用
-        /// </summary>
+        /// <summary>整屏压暗黑幕(兼容复古/迷幻光照)</summary>
         public static void DrawBlackMask() {
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend);
             Main.spriteBatch.Draw(CEUtils.pixelTex, new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), Color.Black * 0.5f * blackMaskAlpha);
             Main.spriteBatch.End();
         }
 
-        /// <summary>
-        /// 黑幕淡入淡出的推进。原先写在绘制函数里,按渲染帧走,复古光照下会连带冻结,
-        /// 现在由 <c>EModSys.PostUpdateDusts</c> 按游戏帧调用
-        /// </summary>
+        /// <summary>黑幕淡入淡出,由 EModSys.PostUpdateDusts 按游戏帧推进</summary>
         public static void UpdateBlackMask() {
             if (blackMaskTime > 0) {
                 blackMaskAlpha = Math.Min(blackMaskAlpha + 0.05f, 1f);

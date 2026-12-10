@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Accessories
     {
         public static float BaseDamage = 40;
         public static int CooldownTicks = 30 * 60;
-        // 突进后增伤窗口:1.5 秒内 +10% 伤害(rogue-weapons.md §三)
+        //突进后增伤窗口(帧,1.5秒内+10%伤害)
         public const int DashBoostTime = 90;
         public const float DashBoostDamage = 0.10f;
         public override void SetDefaults() {
@@ -25,7 +25,7 @@ namespace CalamityEntropy.Content.Items.Accessories
             Item.accessory = true;
         }
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            // 脱离灾厄:灾厄动态饰品键位并入自有 AccessoryAbilityHotKey(player-api.md §2)
+            //脱灾:饰品主动技键位走自有 AccessoryAbilityHotKey
             tooltips.Replace("[KEY]", EModPlayer.AccessoryAbilityHotKey.TooltipKeyHint());
         }
 
@@ -49,7 +49,7 @@ namespace CalamityEntropy.Content.Items.Accessories
                 .Register();
         }
     }
-    /// <summary>暗影披风增伤窗口:影遁突进后 1.5 秒内 +10% 伤害。</summary>
+    /// <summary>影遁突进后1.5秒内+10%伤害</summary>
     public class ShadowMantlePlayer : ModPlayer
     {
         public int dashBoostTime;
@@ -93,7 +93,7 @@ namespace CalamityEntropy.Content.Items.Accessories
                 }
             }
             if (Projectile.timeLeft == 10) {
-                // 突进落地开启增伤窗口
+                //突进落地开启增伤窗口
                 player.GetModPlayer<ShadowMantlePlayer>().dashBoostTime = ShadowMantle.DashBoostTime;
                 CEUtils.PlaySound("ShadowDash", 1, Projectile.Center);
                 player.Entropy().screenShift = 1;

@@ -4,7 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Cruiser.States
 {
-    /// <summary>开局锁向之后不再追瞄,锁向在权威端打一次 netUpdate</summary>
+    /// <summary>开局锁向直冲后追瞄,锁向时由服务端同步</summary>
     [VaultState((int)CruiserStateIndex.QuickDash, typeof(CruiserStateContext))]
     public class CruiserQuickDashState : CruiserStateBase
     {

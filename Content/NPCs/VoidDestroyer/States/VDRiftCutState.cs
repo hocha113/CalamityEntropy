@@ -6,7 +6,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
 {
-    /// <summary>缝的几何在服务端出手帧定死,随弹幕生成包过线,P3 笼边只向外喷,笼内安全</summary>
+    /// <summary>裂隙斩:服务端出手帧锁定几何随生成包同步,P3 笼边只向外喷</summary>
     [VaultState((int)VDStateIndex.RiftCut, typeof(VDStateContext))]
     public class VDRiftCutState : VDStateBase
     {

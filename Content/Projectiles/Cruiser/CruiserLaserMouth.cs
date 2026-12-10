@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.NPCs.NihilityTwin;
 using CalamityEntropy.Content.NPCs.Prophet;
 using Microsoft.Xna.Framework.Graphics;
@@ -18,7 +19,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
                 target.AddDebuffFixed(ModContent.BuffType<VoidVirus>(), 270);
             }
             else {
-                target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+                target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
             }
         }
         public override void SetStaticDefaults() {

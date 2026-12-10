@@ -29,7 +29,7 @@ namespace CalamityEntropy.Content.Items.Armor.VoidFaquir
             player.armorEffectDrawOutlines = true;
         }
 
-        // 2026-08-31 平衡案:职业专属奖励=魔力病持续减半、攻击敌人大幅提升自然生命再生(5hp/s,5秒)
+        //法师头盔套装奖励:魔力病持续减半,命中敌人提升自然生命再生(5/s,持续5秒)
         public override void UpdateArmorSet(Player player) {
             player.setBonus = VoidFaquirSet.BonusText(Mod, "helmvfc");
             player.Entropy().VFSet = true;

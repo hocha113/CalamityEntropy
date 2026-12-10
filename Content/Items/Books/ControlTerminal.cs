@@ -233,7 +233,6 @@ namespace CalamityEntropy.Content.Items.Books
                 Projectile.ai[0] = 6;
             }
             for (int i = 0; i < 4; i++) {
-                //PRT_GlowSpark AdditiveBlend走Configure,旧EParticle统一尾参
                 PRTLoader.NewParticle<PRT_GlowSpark>(target.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(5, 10), Color.LightGreen, Main.rand.NextFloat(0.04f, 0.08f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
             }
         }

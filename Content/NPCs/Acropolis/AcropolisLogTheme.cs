@@ -13,7 +13,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
     {
         public static readonly AcropolisLogTheme Instance = new();
 
-        /// <summary>机体环境光(暖白偏橙,读作被余火照着的铁壳)</summary>
         public static readonly Color MachineAmbient = new(236, 218, 200);
         public static readonly Color Ember = new(255, 150, 60);
         public static readonly Color Brass = new(220, 170, 90);
@@ -21,7 +20,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
         public static readonly Color Smoke = new(120, 104, 96);
         public static readonly Color DustWarm = new(150, 112, 78);
         public static readonly Color DustDark = new(84, 60, 44);
-        /// <summary>沙盒场景:烟霾天幕两端、残柱、焦土</summary>
+        //场景配色:烟霾天幕、残柱与焦土
         public static readonly Color SmogTop = new(38, 26, 24);
         public static readonly Color SmogBottom = new(104, 68, 46);
         public static readonly Color Ruin = new(30, 20, 16);

@@ -92,7 +92,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
                     CEUtils.SpawnExplotionFriendly(Projectile.GetSource_FromAI(), Projectile.GetOwner(), target.Center + target.velocity, EBookProjectileEffect.FixedDamage(Projectile.GetOwner(), 30, Projectile.DamageType), 6, Projectile.DamageType).CritChance = Projectile.CritChance;
                     for (float i = 0.04f; i <= 1; i += 0.02f) {
                         Color rgbColor = Main.hslToRgb(i, 0.5f, 0.6f) * 0.25f;
-                        //LineCal彩虹连线,CalamityPorts Configure(false,lifetime)仿Calamity LineParticle
                         PRTLoader.NewParticle<PRT_LineCal>(Vector2.Lerp(Projectile.Center, target.Center, i), (target.Center - Projectile.Center).normalize() * 0.01f, rgbColor, (1f - i) * 0.8f + 0.8f).Configure(false, 18);
                     }
                     if (Projectile.penetrate > 0)

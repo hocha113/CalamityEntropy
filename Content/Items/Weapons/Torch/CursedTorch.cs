@@ -88,11 +88,9 @@ namespace CalamityEntropy.Content.Items.Weapons.Torch
 
             if (Projectile.localAI[0] == 0) {
                 for (int i = 0; i < 64; i++) {
-                    //FlameCal CalamityPorts,寿命走Configure尾参
                     PRTLoader.NewParticle<PRT_FlameCal>(base.Projectile.Center, CEUtils.randomPointInCircle(6), Color.Yellow, 0.05f).Configure(20, Main.rand.NextFloat(0.3f, 0.6f), Color.Firebrick);
                 }
             }
-            //拖尾FlameCal单发,Configure寿命/color参数跟批量spawn那套一样
             PRTLoader.NewParticle<PRT_FlameCal>(base.Projectile.Center, new Vector2(Main.rand.NextFloat(-2, 2), -10f).RotatedByRandom(0.004999999888241291) * Main.rand.NextFloat(0.8f, 1f), Color.Yellow, 0.05f).Configure(18, Main.rand.NextFloat(0.5f, 0.65f), Color.Firebrick);
             PRTLoader.NewParticle<PRT_FlameCal>(base.Projectile.Center, new Vector2(Main.rand.NextFloat(-2, 2), -10f).RotatedByRandom(0.004999999888241291) * Main.rand.NextFloat(0.8f, 1f), Color.Yellow, 0.05f).Configure(18, Main.rand.NextFloat(0.5f, 0.65f), Color.Firebrick);
             if (Projectile.localAI[0]++ < 3) {

@@ -44,7 +44,6 @@ namespace CalamityEntropy.Content.NPCs.FriendFinderNPC
         public float MaxVelocity = 10f;
         public float DistanceFromPlayer = 500f;
 
-        //装灾厄读死亡/复仇。弹幕间隔补回 3.33 专家中间档 40
         public float AmountOfProjectiles = (CECal.IsDeathMode) ? 2f : (CECal.IsRevengeance) ? 4f : 3f;
         public float TimeBetweenProjectiles = (CECal.IsDeathMode) ? 50f : (CECal.IsRevengeance) ? 35f : (Main.expertMode) ? 40f : 45f;
         public float TimeBetweenBurst = (CECal.IsDeathMode) ? 240f : 180f;
@@ -136,7 +135,6 @@ namespace CalamityEntropy.Content.NPCs.FriendFinderNPC
                 if (TimerForShooting % TimeBetweenProjectiles == 0) {
                     Vector2 vecToPlayer = NPC.SafeDirectionTo(player.Center);
                     Vector2 projVelocity = vecToPlayer * ProjectileSpeed;
-                    // 灾厄冰钳召唤弹换自有同主题友方冰锥
                     int type = ModContent.ProjectileType<Icicle>();
                     int damage = NPC.damage;
 
@@ -245,7 +243,6 @@ namespace CalamityEntropy.Content.NPCs.FriendFinderNPC
 (MathHelper.Clamp(AITimer, 0f, TimeBeforeDash) / TimeBeforeDash);
             float AfterimageFade = MathHelper.Lerp(0f, 1f, interpolant);
 
-            // 灾厄残影客户端开关移除，恒定绘制
             if (CurrentState == IceClasperAIState.Dashing) {
                 for (int i = 0; i < NPC.oldPos.Length; i++) {
                     Color afterimageDrawColor = new Color(0.79f, 0.94f, 0.98f) with { A = 125 } * NPC.Opacity * (1f - i / (float)NPC.oldPos.Length) * AfterimageFade;

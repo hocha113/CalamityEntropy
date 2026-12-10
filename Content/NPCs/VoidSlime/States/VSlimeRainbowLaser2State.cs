@@ -8,16 +8,15 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 彩虹激光 2.0:每一轮死兆星先爆一次耀眼白光,24 帧内逼到玩家 60 格以内(已在 60 格内就朝玩家再走 10 格,最近停在 12 格),
-    /// 随即在玩家周边亮出 16 道随机方向、两头伸出屏外的彩虹预警线,45 帧后沿线射出彩虹射线,射线留 45 帧;共 6 轮
-    /// 公平阀:每轮先在玩家身边 6 格内掷一个安全点,16 条线离它都在 84 到 560 像素之间,站到安全点一条都碰不到
-    /// 起点、落点、安全点与每条线的角度和偏移都只在权威端掷;线的位置与角度随弹幕出生包过线
+    /// 彩虹激光2.0(一/二阶段):每轮闪白逼近后放18道随机彩虹射线(二阶段加1道瞄准线),共4轮
+    /// 先在玩家旁6格定安全点(所有线距安全点72~560px),参数仅服务端随机并随弹幕同步
     /// </summary>
     [VaultState((int)VSlimeStateIndex.RainbowLaser2, typeof(VSlimeStateContext))]
     public class VSlimeRainbowLaser2State : VSlimeStateBase
     {
         private const float MinDistance = 12f * VSlimeDirector.Tile;
         private const int Fade = 8;
+        private const float AimSafeBand = 3f * VSlimeDirector.Tile; //二阶段安全点距瞄准线垂距带(px)
 
         public override VSlimeStateIndex StateIndex => VSlimeStateIndex.RainbowLaser2;
 
@@ -44,10 +43,11 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 Direct(ctx);
                 npc.velocity *= 0.8f;
             }
-            //白光在每轮开头爆满,射线亮着时死兆星保持一层白热
+            //开头爆白光,射线期间维持白热
             bool firing = local >= VSlimeDirector.Laser2Move + VSlimeDirector.Laser2Warn;
             ctx.BodyGlow = Math.Max(1f - VSlimeDirector.Progress(local, 0, 20), firing ? 0.35f : 0.15f);
             ctx.RimGlow = 0.6f;
+            ctx.SuppressHitSquash = Timer < RoundStart(rounds);
 
             int lines = Every(VSlimeDirector.Laser2Move, VSlimeDirector.Laser2Cycle, rounds);
             if (lines >= 0) {
@@ -62,10 +62,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return Timer >= end ? EndAttack(ctx) : null;
         }
 
-        /// <summary>
-        /// 白光一闪,定这一轮的起点与落点:远于 60 格就停到 60 格处,否则朝玩家走 10 格,不近过 12 格
-        /// 各端拿同步过的位置各算一遍,不等包也不会拿上一招的旧点去插值;权威端再过线校正
-        /// </summary>
+        /// <summary>定本轮起落点(远于60格停60格,否则前进10格不近于12格,服务端同步校正)</summary>
         private static void StartRound(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
             ctx.Pulse = 1f;
@@ -85,23 +82,32 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
         }
 
-        /// <summary>
-        /// 16 道两头伸出去的直线:先掷安全点,再为每条线掷方向与它到安全点的有向距离,线的中点放在安全点的垂足上
-        /// 有向距离一半取正一半取负,线从安全点两侧夹过来,四周都有
-        /// </summary>
+        /// <summary>绕安全点两侧生成18道贯屏彩虹射线(二阶段先放穿玩家瞄准线)</summary>
         private static void SpawnLines(VSlimeStateContext ctx) {
             VSlimeVfx.Cue("lasercharge", ctx.Npc.Center, 1.35f, 0.5f, 2);
             VSlimeVfx.Sound(SoundID.Item9 with { Volume = 0.6f, Pitch = -0.3f, MaxInstances = 3 }, ctx.Target.Center);
             if (!IsServer) {
                 return;
             }
-            Vector2 safe = ctx.Target.Center + Main.rand.NextVector2Circular(VSlimeDirector.Laser2SafeJitter, VSlimeDirector.Laser2SafeJitter);
+            Vector2 player = ctx.Target.Center;
             Vector2 timing = VSlimeRainbowBeam.Timing(VSlimeDirector.Laser2Warn, VSlimeDirector.Laser2Fire, Fade);
+            Vector2 safe;
+            if (ctx.Phase >= VSlimeForm.Singularity) {
+                float aim = Main.rand.NextFloat(MathHelper.Pi);
+                Vector2 along = aim.ToRotationVector2();
+                Vector2 across = along.RotatedBy(MathHelper.PiOver2) * (Main.rand.NextBool() ? 1f : -1f);
+                safe = player + across * Main.rand.NextFloat(VSlimeDirector.Laser2SafeGap, VSlimeDirector.Laser2SafeGap + AimSafeBand)
+                    + along * Main.rand.NextFloat(-VSlimeDirector.Laser2SafeJitter, VSlimeDirector.Laser2SafeJitter);
+                Shoot<VSlimeRainbowBeam>(ctx, player, timing, VSlimeDirector.DmgRainbowLaser, aim);
+            }
+            else {
+                safe = player + Main.rand.NextVector2Circular(VSlimeDirector.Laser2SafeJitter, VSlimeDirector.Laser2SafeJitter);
+            }
             for (int i = 0; i < VSlimeDirector.Laser2Lines; i++) {
                 float angle = Main.rand.NextFloat(MathHelper.Pi);
                 Vector2 normal = angle.ToRotationVector2().RotatedBy(MathHelper.PiOver2);
                 float offset = Main.rand.NextFloat(VSlimeDirector.Laser2SafeGap, VSlimeDirector.Laser2Spread) * (i % 2 == 0 ? 1f : -1f);
-                Shoot<VSlimeRainbowBeam>(ctx, safe + normal * offset, timing, VSlimeDirector.DmgRainbowLaser, angle, 0f, -1f);
+                Shoot<VSlimeRainbowBeam>(ctx, safe + normal * offset, timing, VSlimeDirector.DmgRainbowLaser, angle);
             }
         }
     }

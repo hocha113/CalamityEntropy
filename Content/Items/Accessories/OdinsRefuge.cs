@@ -14,16 +14,10 @@ namespace CalamityEntropy.Content.Items.Accessories
     [AutoloadEquip(EquipType.Shield)]
     public class OdinsRefuge : ModItem
     {
-        // 2026-08-31 平衡案重做:18防,免疫击退,免疫火块,
-        //玩家有神圣屏障可以格挡,自己和所有队友最终伤害 -15% 而且不叠加,仇恨加 600
-        // 减益免疫与原版十字章护身符同一组,不含渊洋神迹那张额外表。
-        // 上述整套只在无灾厄时生效。装灾厄时配方换回 3.33 的两件成品盾,
-        // 效果随之整体回到 3.33 形态,见 ApplyCalamityEraEffects。
+        //无灾厄分支团队最终减伤光环倍率(不可叠加);装灾厄走 ApplyCalamityEraEffects
         public const float TeamWardDR = 0.15f;
 
-        // 以下常数全部照抄灾厄 2.2.2 原值,不是自拟:
-        // AsgardianAegis.cs:22-27 的盾击与撞击爆炸,DeificAmulet.cs:18-19 的无敌帧上限与坠星伤害,
-        // Utilities/PlayerUtils.cs:467 的大伤额外无敌帧,CalPlayer/CalamityPlayerHitHurt.cs:2378 的坠星数量。
+        //装灾厄分支盾击与壁垒参数
         public const int ShieldSlamDamage = 1000;
         public const float ShieldSlamKnockback = 15f;
         public const int ShieldSlamIFrames = 12;
@@ -31,7 +25,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         public const int DashDuration = 20;
         public const float DashDistance = 16 * 20f;
         public const int DashCooldown = 30;
-        /// <summary>护身符按缺失血量给的无敌帧上限,满血 0 帧、四分之一血及以下拿满。</summary>
+        /// <summary>按缺失血量给的无敌帧上限(满血0帧,25%血及以下拿满)</summary>
         public const int MaxBonusIFrames = 30;
         public const int BigHitDamageThreshold = 200;
         public const int BigHitBonusIFrames = 30;
@@ -44,19 +38,17 @@ namespace CalamityEntropy.Content.Items.Accessories
             Item.value = Item.buyPrice(platinum: 1, gold: 50);
             Item.rare = ModContent.RarityType<VoidPurple>();
             Item.accessory = true;
-            // 配方与效果都随时代走,防御也一起:装灾厄时交的是 3.33 那两件成品盾,回 3.33 的 24 防
+            //装灾厄24防,无灾厄18防
             Item.defense = CERef.Has ? 24 : 18;
 
         }
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
-            //两个时代各写一个完整方法,效果不叠加,装灾厄时配方要交出阿斯加德之庇护和神之壁垒
-            //两件屠龙后的成品盾,效果如果停在 4.0 平衡案那套,合成之后反而变弱
+            //装灾厄与无灾厄走独立分支,不叠加
             if (CERef.Has) {
                 ApplyCalamityEraEffects(player);
                 return;
             }
-            //玩家开启神圣屏障,用来格挡
             player.Entropy().holyMantle = true;
             //团队最终减伤光环,在 EPHurtModifier 结算,不可叠加
             player.Entropy().odinAura = true;
@@ -67,7 +59,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
-            // 装灾厄整段换成灾厄时代键,无灾厄不碰,Items.OdinsRefuge.Tooltip 保持 4.0 原文
+            //装灾厄时替换为灾厄分支文本,无灾厄保持默认 Tooltip
             if (!CERef.Has)
                 return;
             string cal = Mod.GetLocalization("OdinsRefugeCal").Value;
@@ -95,27 +87,21 @@ namespace CalamityEntropy.Content.Items.Accessories
             }
         }
 
-        /// <summary>
-        /// 不转调阿斯加德之庇护和神之壁垒,那两个方法写 DashID / dAmulet / rampartOfDeities
-        /// DashID 会把冲刺交回灾厄,和本仓 Core/Dash 抢同一份双击
-        /// </summary>
+        /// <summary>装灾厄分支效果,不转调灾厄盾 UpdateAccessory 以免 DashID 与 Core/Dash 抢双击</summary>
         private static void ApplyCalamityEraEffects(Player player) {
-            //神圣屏障两个时代都开着,配方两侧也都要交神圣斗篷
             player.Entropy().holyMantle = true;
-            // 阿斯加德之庇护:免疫击退与盾击冲刺
+            //阿斯加德之庇护效果
             player.noKnockback = true;
             player.GetModPlayer<CEDashPlayer>().Offer(CEDashRegistry.Get<OdinShieldSlamDash>());
-            // 神之壁垒:十字项链无敌帧、恐慌项链、圣骑士盾团队分摊。
-            // 三个都是原版字段,每端每帧从装备重算,无需同步也不进存档。
+            //神之壁垒原版字段(每帧重算,无需同步)
             player.longInvince = true;
             player.panic = true;
             player.hasPaladinShield = true;
-            // 受击侧的四条(护身符递增无敌帧、大伤额外无敌帧、蜂蜜、坠星反击)与
-            // 冰霜屏障都要在血量结算完之后才准,统一放 EModPlayer,见 odinRefugeCalEra 的读取点
+            //受击递增无敌帧、坠星反击与冰霜屏障在 EModPlayer(odinRefugeCalEra) 结算
             player.Entropy().odinRefugeCalEra = true;
         }
 
-        /// <summary>与原版十字章护身符(ItemID.AnkhCharm, Player.cs type 1612)同一组减益。</summary>
+        /// <summary>十字章护身符同组减益免疫</summary>
         public static void ApplyAnkhCharmImmune(Player player) {
             player.buffImmune[BuffID.Weak] = true;
             player.buffImmune[BuffID.BrokenArmor] = true;
@@ -150,17 +136,17 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
     }
 
-    /// <summary>无灾厄时不登记,这条冲刺不会被触发</summary>
+    /// <summary>奥丁盾击冲刺,仅装灾厄分支启用</summary>
     public class OdinShieldSlamDash : CEDashEffect
     {
         public override string ID => "OdinShieldSlam";
-        /// <summary>屠龙后档位,压过阿扎弗盾冲(10)与其余低阶冲刺。</summary>
+        /// <summary>高优先级,覆盖阿扎弗盾冲(10)等低阶冲刺</summary>
         public override int Priority => 20;
         public override bool HitsEnemies => true;
         public override int Duration => OdinsRefuge.DashDuration;
         public override float Distance => OdinsRefuge.DashDistance;
         public override int Cooldown => OdinsRefuge.DashCooldown;
-        /// <summary>长冲刺:速度撑满大半程再收尾,与阿扎弗盾冲同一条曲线。</summary>
+        /// <summary>冲刺速度曲线,同阿扎弗盾冲</summary>
         public override float Curve => 1.6f;
 
         public override void OnStart(Player player, CEDashState state) {
@@ -174,7 +160,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
 
         public override void OnVisuals(Player player, CEDashState state) {
-            // 霜与金的双色残迹,强度随冲刺进度收束
+            //霜金双色残迹,随冲刺进度减弱
             float intensity = 1f - state.Progress;
             Vector2 axis = state.Direction;
             Vector2 side = axis.RotatedBy(MathHelper.PiOver2);
@@ -200,7 +186,7 @@ namespace CalamityEntropy.Content.Items.Accessories
             hit.PlayerImmuneFrames = OdinsRefuge.ShieldSlamIFrames;
             hit.DamageClass = DamageClass.Melee;
 
-            // 撞击爆炸。原灾厄给的击退是 20,自有爆炸助手不带击退参数,这一项无法等价,已接受
+            //撞击爆炸(SpawnExplotionFriendly 无击退参数)
             int explosionDamage = (int)player.GetBestClassDamage().ApplyTo(OdinsRefuge.RamExplosionDamage);
             CEUtils.SpawnExplotionFriendly(player.GetSource_FromThis(), player, npc.Center, explosionDamage, 90f, DamageClass.Generic);
             npc.AddBuff(ModContent.BuffType<GodSlayerInferno>(), 300);

@@ -2,25 +2,16 @@
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
 {
+    /// <summary>安魂曲脉冲弹的治疗冷却,每个玩家各记各的</summary>
     public class RequiemPlayer : ModPlayer
     {
-        public const int CycleLength = 5;           //发,一轮三金两银
-        public const int HealCooldownTime = 30;     //帧
+        public const int HealCooldownTime = 36;     //帧
 
-        public int CycleIndex;                      //下一发在一轮中的序号,只在持有者端推进
-        public int HealCooldown;                    //帧,充能弹回血冷却
+        public int HealCooldown;
 
         public override void PostUpdate() {
             if (HealCooldown > 0)
                 HealCooldown--;
-        }
-
-        /// <summary>取当前序号;advance 为 false 时只看不推进</summary>
-        public int TakeCycleSlot(bool advance) {
-            int slot = CycleIndex;
-            if (advance)
-                CycleIndex = (CycleIndex + 1) % CycleLength;
-            return slot;
         }
 
         public bool TryStartHealCooldown() {

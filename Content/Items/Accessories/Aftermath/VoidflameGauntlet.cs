@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
-    /// <summary>虚炎手套(战士):只做策划列出的效果,不继承烈火手套、狂战士手套与毁灭者徽章</summary>
+    /// <summary>虚炎手套,仅生效自身属性,不继承合成材料效果</summary>
     public class VoidflameGauntlet : ModItem
     {
         public const float MeleeDamage = 0.16f;

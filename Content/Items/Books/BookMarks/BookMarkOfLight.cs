@@ -20,8 +20,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             return new LightSoulBMEffect();
         }
     }
-    /// <summary>光明书签(2026-08-31 平衡案重做):光明能量不再回血与消除弹幕,
-    /// 而是直接飞向玩家并回复5点魔力;持书期间+20%跳跃速度。</summary>
+    /// <summary>光明书签,命中概率生成飞向玩家回复5魔力的光明能量,持书+20%跳跃速度</summary>
     public class LightSoulBMEffect : EBookProjectileEffect
     {
         public override void BookUpdate(Projectile projectile, bool ownerClient) {

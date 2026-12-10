@@ -15,7 +15,8 @@ float4 PixelFunc(float4 baseColor : COLOR0, float2 coords : TEXCOORD0) : COLOR0
     float r = length(p) * 2.0;
     float ang = atan2(p.y, p.x);
 
-    float twist = ang + uTime * uSpin * (1.5 - r) + 6.0 / (r + 0.35);
+    //固定对数旋臂 + 整体匀速旋转,避免随时间差速缠绕出高密锯齿同心环
+    float twist = ang + uTime * uSpin + 6.0 / (r + 0.35);
     float2 nuv = float2(twist / 6.2831853 + uTime * 0.05, r * 1.2 - uTime * 0.6);
     float n = tex2D(uImage1, frac(nuv)).r;
     float n2 = tex2D(uImage1, frac(nuv * float2(2.0, 0.5) + 0.37)).r;
@@ -26,7 +27,7 @@ float4 PixelFunc(float4 baseColor : COLOR0, float2 coords : TEXCOORD0) : COLOR0
     disk *= 0.35 + 0.65 * swirl;
     float doppler = 0.75 + 0.45 * cos(ang - uTime * 0.7);
 
-    float horizon = 1.0 - smoothstep(inner - 0.02, inner, r);
+    float horizon = 1.0 - smoothstep(inner - 0.015, inner + 0.005, r);
     float rim = pow(saturate(1.0 - abs(r - inner) * 18.0), 2.0);
 
     float3 col = uColor * disk * doppler + uColor2 * rim * 1.4 + uColor2 * pow(disk, 3.0) * 0.6;

@@ -10,16 +10,13 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Events.VoidDestroyerAftermath
 {
-    /// <summary>敌怪强化倍率,先乘在 SetDefaults 的基础值上,专家/大师缩放照常叠在后面,KnockBackResist 为绝对值,负数不改</summary>
+    /// <summary>敌怪强化倍率(乘在基础属性上),KnockBackResist 为绝对值,负数不改</summary>
     internal readonly record struct VDStatBoost(float Damage, float Life, float Defense = 1f, float KnockBackResist = -1f);
 
     /// <summary>必掉或按概率掉的新材料,Chance 为分母</summary>
     internal readonly record struct VDMaterialDrop(int Chance, int Min, int Max);
 
-    /// <summary>
-    /// 虚空驱逐舰击败后的世界变化,类似血肉墙后的困难模式
-    /// 数值表来自「驱逐舰后改动」策划稿,强化与掉落都按 NPC 类型查表
-    /// </summary>
+    /// <summary>击败虚空驱逐舰后的敌怪强化与额外掉落表,按 NPC 类型查表</summary>
     internal static class VDAftermath
     {
         public static bool Active => EDownedBosses.downedVoidDestroyer;
@@ -120,7 +117,7 @@ namespace CalamityEntropy.Content.Events.VoidDestroyerAftermath
         public string GetConditionDescription() => CalamityEntropy.Instance.GetLocalization("VDAftermath.DropPost").Value;
     }
 
-    /// <summary>原版掉落规则在驱逐舰后被替换时,旧规则挂在这个条件下</summary>
+    /// <summary>仅击败虚空驱逐舰前生效的掉落条件</summary>
     public class PreVoidDestroyerCondition : IItemDropRuleCondition, IProvideItemConditionDescription
     {
         public bool CanDrop(DropAttemptInfo info) => !VDAftermath.Active;

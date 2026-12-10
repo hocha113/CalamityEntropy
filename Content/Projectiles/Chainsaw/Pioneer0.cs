@@ -97,11 +97,9 @@ namespace CalamityEntropy.Content.Projectiles.Chainsaw
 
                 float velc = 2.6f;
                 if (Main.rand.NextBool()) {
-                    //PRT_AltSpark跟LineCal随机混用,旧Calamity spark/Lines二选一
                     PRTLoader.NewParticle<PRT_AltSpark>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f) + Projectile.velocity * 1.2f, sparkVelocity2 * velc, sparkColor2, sparkScale2 * 1).Configure(false, (int)(sparkLifetime2 * 1));
                 }
                 else {
-                    //LineCal Configure(false,lifetime)对齐Calamity LineParticle
                     PRTLoader.NewParticle<PRT_LineCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f) + Projectile.velocity * 1.2f, sparkVelocity2 * velc, Main.rand.NextBool() ? Color.LightBlue : Color.Purple, sparkScale2 * 1).Configure(false, (int)(sparkLifetime2 * 1));
                 }
             }

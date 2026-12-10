@@ -6,7 +6,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Cruiser.States
 {
-    /// <summary>二阶段第一手带着残值起跑,超过 150 就在第一帧收招,原样保留</summary>
+    /// <summary>虚空尖刺:盘旋四轮齐射;转阶段进入时沿用残余 ChangeCounter</summary>
     [VaultState((int)CruiserStateIndex.VoidSpike, typeof(CruiserStateContext))]
     public class CruiserVoidSpikeState : CruiserStateBase
     {
@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.States
                 * npc.velocity.Length();
 
             ctx.ChangeCounter++;
-            //等值在这里安全,权威端 ChangeCounter 不被收养,每帧 +1,这一拍全在 IsServer 门内
+            //仅服务端在指定帧齐射
             if (ctx.ChangeCounter == CruiserDirector.SpikeRingFrameA
                 || ctx.ChangeCounter == CruiserDirector.SpikeRingFrameB
                 || ctx.ChangeCounter == CruiserDirector.SpikeRingFrameC

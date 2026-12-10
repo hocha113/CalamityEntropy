@@ -49,8 +49,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             return false;
         }
 
-        // 2026-08-31 平衡案删掉了 3.33 的配方、改挂拜月邪教徒 1/3。
-        // 装灾厄时还原 3.33 配方,同时拜月那一行进 !CERef.Has 门;无灾厄什么都不注册,保持 4.0 现状
+        //装灾厄时注册合成配方,无灾厄改由拜月邪教徒掉落
         public override void AddRecipes() {
             if (CECal.CalChainReady(CEID.Item_MeldBlob)) {
                 CreateRecipe()
@@ -157,7 +156,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             SpawnParticle(Projectile.Center);
         }
         public void SpawnParticle(Vector2 pos) {
-            //Additive亮层走AfterPlayers叠暗层上,跟旧版粒子系统 Before/After分层一样
+            //亮层叠在暗层之上(AfterPlayers)
             PRTLoader.NewParticle<PRT_CustomSpark>(pos, Vector2.Zero, Color.Black, 0.24f).Configure("CalamityEntropy/Assets/Particles/LargeBloom", false, 8, Vector2.One, false, false, 0f, false, false);
             PRTLoader.NewParticle<PRT_CustomSpark>(pos, Vector2.Zero, Color.White, 0.12f).Configure("CalamityEntropy/Assets/Particles/LargeBloom", false, 8, Vector2.One, true, false, 0f, false, false, renderLayer: PRTRenderLayer.AfterPlayers);
         }
@@ -167,7 +166,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 SpawnParticle();
             }
             if (base.Projectile.timeLeft % 2 == 0) {
-                //DetailedExplosionCal/CustomSpark CalamityPorts,Configure签名各管各的
                 PRTLoader.NewParticle<PRT_CustomSpark>(Projectile.Center + Projectile.velocity.normalize() * 40, -base.Projectile.velocity * 0.05f, Color.Black, 0.052f).Configure("CalamityEntropy/Assets/Particles/GlowSpark2", false, 9, new Vector2(0.6f, 1.3f), false, false, 0f, false, false);
                 PRTLoader.NewParticle<PRT_CustomSpark>(Projectile.Center + Projectile.velocity.normalize() * 40, -base.Projectile.velocity * 0.05f, Color.LightGreen, 0.022f).Configure("CalamityEntropy/Assets/Particles/GlowSpark", false, 9, new Vector2(0.6f, 1.9f), true, false, 0f, false, false, renderLayer: PRTRenderLayer.AfterPlayers);
             }
@@ -183,7 +181,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             SpawnParticle();
             if (Projectile.timeLeft > 60)
                 Projectile.timeLeft = 60;
-            // 原灾厄 DeadSunsWind.Explosion（DeadSunExplosion），以自有 explosionbig 近似
+            //命中爆炸音效
             SoundStyle style = new SoundStyle("CalamityEntropy/Assets/Sounds/explosionbig") {
                 Pitch = 0.6f + Main.rand.NextFloat(-0.2f, 0.2f),
                 Volume = 0.2f
@@ -201,7 +199,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 Vector2 v = (base.Projectile.velocity * 2f).RotatedBy(num2 * 0.6f) * Main.rand.NextFloat(0.4f, 1f) * (1f - Math.Abs(num2)) * 3.6f;
 
                 float sc = Main.rand.NextFloat(0.6f, 1);
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 PRTLoader.NewParticle<PRT_CustomSpark>(Projectile.Center + v, v, Color.Black, 0.06f * sc).Configure("CalamityEntropy/Assets/Particles/GlowSpark2", false, 16, new Vector2(0.6f, 1.3f), false, false, 0f, false, false);
                 PRTLoader.NewParticle<PRT_CustomSpark>(Projectile.Center + v, v, Color.LightGreen, 0.022f * sc).Configure("CalamityEntropy/Assets/Particles/GlowSpark", false, 16, new Vector2(0.6f, 1.9f), true, false, 0f, false, false, renderLayer: PRTRenderLayer.AfterPlayers);
             }
@@ -231,7 +228,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             SpawnParticle(Projectile.Center);
         }
         public void SpawnParticle(Vector2 pos) {
-            //CustomPulse贴图路径Configure现传,Texture属性填白图应付框架
             PRTLoader.NewParticle<PRT_CustomSpark>(pos, Vector2.Zero, Color.Black, 0.24f).Configure("CalamityEntropy/Assets/Particles/LargeBloom", false, 8, Vector2.One, false, false, 0f, false, false);
             PRTLoader.NewParticle<PRT_CustomSpark>(pos, Vector2.Zero, Color.White, 0.12f).Configure("CalamityEntropy/Assets/Particles/LargeBloom", false, 8, Vector2.One, true, false, 0f, false, false, renderLayer: PRTRenderLayer.AfterPlayers);
         }

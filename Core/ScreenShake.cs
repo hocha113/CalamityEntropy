@@ -7,41 +7,17 @@ namespace CalamityEntropy.Core
 {
     public class ScreenShakeInfo(Vector2 ShakePosition, float ShakeStrength, int ShakeTime, float ShakeDirection, float ShakeAngleOffset, bool useDiatanceFade, int ShakeEffectDistance)
     {
-        /// <summary>
-        /// 是否使用震动衰减
-        /// </summary>
         public bool UseDiatanceFade = useDiatanceFade;
-        /// <summary>
-        /// 震动存在时间
-        /// </summary>
-        public int ShakeTime = 0;
-        /// <summary>
-        /// 震动强度
-        /// </summary>
-        public int ShakeLifeTime = ShakeTime;
-        /// <summary>
-        /// 震动影响的距离
-        /// </summary>
-        public int ShakeEffectDistance = ShakeEffectDistance;
-        /// 震动强度
-        /// </summary>
+        public int ShakeTime = 0;                       //已过帧数
+        public int ShakeLifeTime = ShakeTime;           //总持续帧数
+        public int ShakeEffectDistance = ShakeEffectDistance;  //衰减半径(px)
         public float ShakeStrength = ShakeStrength;
-        /// <summary>
-        /// 震动方向的随机范围
-        /// </summary>
-        public float ShakeAngleOffset = ShakeAngleOffset;
-        /// <summary>
-        /// 基础的震动方向
-        /// </summary>
-        public float ShakeDirection = ShakeDirection;
-        /// <summary>
-        /// 基础的位置
-        /// </summary>
+        public float ShakeAngleOffset = ShakeAngleOffset;      //随机角度偏置(弧度)
+        public float ShakeDirection = ShakeDirection;          //基础方向(弧度)
         public Vector2 ShakePosition = ShakePosition;
         public void Update() {
             float Shake = MathHelper.Lerp(ShakeStrength, 0, EasingHandler.EaseOutCubic(ShakeTime / (float)ShakeLifeTime));
             if (UseDiatanceFade) {
-                //计算与本地玩家的距离
                 Player player = Main.LocalPlayer;
 
                 float toPlayerLength = (ShakePosition - player.Center).Length();

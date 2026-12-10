@@ -55,8 +55,7 @@ namespace CalamityEntropy.Content.Particles
                 if (OldPos.Count > 80)
                     OldPos.RemoveAt(0);
             }
-            //每tick末尾Lifetime=Time+5是旧逻辑:没撞到就续命,不是笔误
-            //6步子步里自己Position+=Velocity,框架ShouldUpdatePosition关了,开回去双倍位移
+            //未命中时持续续命;6 步子步手动积分位移,故关闭框架自动位移
             Lifetime = Time + 5;
         }
 

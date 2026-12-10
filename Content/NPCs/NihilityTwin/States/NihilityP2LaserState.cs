@@ -6,7 +6,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>唯一切换本体贴图的招,光束跟着 Center 和 rotation,朝向必须过线</summary>
+    /// <summary>二阶段口部激光:切换本体贴图并沿同步朝向发射扫射光束</summary>
     [VaultState((int)NihilityStateIndex.P2Laser, typeof(NihilityStateContext))]
     public class NihilityP2LaserState : NihilityStateBase
     {

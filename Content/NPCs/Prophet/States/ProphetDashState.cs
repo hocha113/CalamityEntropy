@@ -8,7 +8,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet.States
 {
-    /// <summary>锁向之后不再追瞄,接触伤害只在本招和 11 号打开</summary>
+    /// <summary>三段冲刺(锁向后不追瞄,接触伤害仅本招与11号开启)</summary>
     [VaultState((int)ProphetStateIndex.Dash, typeof(ProphetStateContext))]
     public class ProphetDashState : ProphetStateBase
     {
@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
 
             if (cd == ProphetDirector.DashBeatA || cd == ProphetDirector.DashBeatB || cd == ProphetDirector.DashBeatC) {
                 bool heavy = cd == ProphetDirector.DashBeatC;
-                //锁向 + 反向弹开 + 写推进窗:运动,各端都跑
+                //锁向反冲并设推进窗
                 npc.rotation = (PredictTarget(ctx, ProphetDirector.DashLeadFrames) - npc.Center).ToRotation();
                 npc.velocity += npc.rotation.ToRotationVector2()
                     * -(heavy ? ProphetDirector.DashBackstepHeavy : ProphetDirector.DashBackstepNormal);
@@ -51,8 +51,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                     }
                 }
 
-                //ProminenceTrail 单例挂 trail,Lifetime<1 才重建,冲刺段 13 帧续命。
-                //PRTLoader 在服务端只是不入列,仍返回实例,所以这里不额外加 dedServ 守卫(按原写法保留)
+                //单实例尾焰,冲刺期每帧续命13帧
                 if (ctx.Owner.trail == null || ctx.Owner.trail.Lifetime < 1) {
                     ctx.Owner.trail = PRTLoader.NewParticle<PRT_ProminenceTrail>(npc.Center, Vector2.Zero, Color.White,
                         ProphetDirector.TrailSpawnScale);
@@ -62,7 +61,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                     ctx.Owner.trail.Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0, -1);
                 }
 
-                //锁向那一帧把朝向压进速度,朝向是持久累加量,决策点当场过线
+                //朝向变更立即同步
                 MarkNetUpdate(ctx);
             }
 
@@ -76,7 +75,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                     ctx.Owner.trail.Lifetime = ProphetDirector.TrailKeepAlive;
                 }
                 if (cd < ProphetDirector.DashBeatC) {
-                    //撒弹周期是整数除法 (int)(10 或 8 / 难度系数),难度越高间隔越短
+                    //撒弹周期=(int)(10或8/难度系数)
                     int period = (int)((phase == 1 ? ProphetDirector.DashSideBulletPeriodP1 : ProphetDirector.DashSideBulletPeriodP2) / difficult);
                     if (npc.ai[1] < ProphetDirector.DashSideBulletWindow && cd % period == 0) {
                         CEUtils.PlaySound("crystalsound" + Main.rand.Next(1, 3), Main.rand.NextFloat(0.7f, 1.3f), npc.Center);

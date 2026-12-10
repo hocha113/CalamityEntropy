@@ -59,7 +59,7 @@ namespace CalamityEntropy.Content.Particles
         }
 
         public override bool PreDraw(SpriteBatch sb) {
-            //odp<3在这return还没动SpriteBatch,别照搬Antivoid/DashBeam那套早退End
+            //点数不足直接返回,此时尚未修改 SpriteBatch 状态
             if (odp.Count < 3)
                 return false;
 

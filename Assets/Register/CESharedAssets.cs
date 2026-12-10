@@ -4,15 +4,13 @@ using ReLogic.Content;
 
 namespace CalamityEntropy.Assets.Register
 {
-    //VaultLoaden 在 PostSetupContent 给这些字段赋值,卸载时置 null;dedServ 上它们始终是 null,非绘制路径要先判断
-    //资源路径由类路径加上字段名拼出,大小写和下划线都要一致
-    //这里只放普通 static 字段,const、readonly 和实例字段不会加载
+    //VaultLoaden 在 PostSetupContent 加载并在卸载时置 null,dedServ 恒为 null(仅支持普通 static 字段)
 
-    /// <summary>调用方遇到高频字面名时直接读这些字段,低频和动态拼接仍走 CEUtils.getExtraTex</summary>
+    /// <summary>高频静态贴图缓存,动态拼接路径走 CEUtils.getExtraTex</summary>
     [VaultLoaden("CalamityEntropy/Assets/Extra/")]
     public static class CEExtraAssets
     {
-        //这一组是拖尾、斩痕和涂抹贴图
+        //拖尾与斩痕
         public static Texture2D Streak1;
         public static Texture2D Streak2;
         public static Texture2D Streak2Trans;
@@ -38,7 +36,7 @@ namespace CalamityEntropy.Assets.Register
         public static Texture2D BasicTrail;
         public static Texture2D rvslash;
 
-        //这一组是圆形、光晕和星形贴图
+        //圆形、光晕与星形
         public static Texture2D a_circle;
         public static Texture2D Circle;
         public static Texture2D AbyssalCircle2;
@@ -60,7 +58,7 @@ namespace CalamityEntropy.Assets.Register
         public static Texture2D StarlessNightGlow;
         public static Texture2D Enchanted;
 
-        //这一组是射线和几何形贴图
+        //射线与几何形
         public static Texture2D Ray;
         public static Texture2D DeathRay;
         public static Texture2D DeathRay2;
@@ -75,13 +73,13 @@ namespace CalamityEntropy.Assets.Register
         public static Texture2D LTLine;
         public static Texture2D impact;
 
-        //这一组是巡游者的激光条带
+        //巡游者激光条带
         public static Texture2D clback;
         public static Texture2D cllight;
         public static Texture2D clinghth;
         public static Texture2D cllight2;
 
-        //这一组是噪声和杂项贴图
+        //噪声与杂项
         public static Texture2D VoronoiShapes;
         public static Texture2D PatchyTallNoise;
         public static Texture2D white;
@@ -93,14 +91,13 @@ namespace CalamityEntropy.Assets.Register
         public static Texture2D Smoke;
         public static Texture2D VoidBack;
 
-        //Ports 子目录的字段名和文件名一致,路径要单独指定
+        //Ports 子目录
         [VaultLoaden("CalamityEntropy/Assets/Extra/Ports/AtlasMunitionsDropPodGlow")]
         public static Texture2D AtlasMunitionsDropPodGlow;
         [VaultLoaden("CalamityEntropy/Assets/Extra/Ports/SmallGreyscaleCircle")]
         public static Texture2D SmallGreyscaleCircle;
 
-        //Asset<Texture2D> 形态:SetShaderTexture 等杂项着色器接口只收 Asset 句柄,
-        //与同名裸字段共存,底层资产同一份,不重复占用显存。
+        //Asset 句柄供杂项着色器接口复用(与同名 Texture2D 共享底层显存)
         [VaultLoaden("CalamityEntropy/Assets/Extra/Streak1")]
         public static Asset<Texture2D> Streak1Asset;
         [VaultLoaden("CalamityEntropy/Assets/Extra/Streak2")]
@@ -118,17 +115,16 @@ namespace CalamityEntropy.Assets.Register
     }
 
     /// <summary>
-    /// pass 名不是「文件名+Pass」时,字段上的标签要写明真正的 pass
-    /// VaultLoaden 会注册 Filters.Scene["CalamityEntropy:文件名"],和 EntropySkies 用了同一个 key 时要先核对
+    /// pass 名非「文件名+Pass」时须显式指定,同时会注册 Filters.Scene["CalamityEntropy:文件名"]
     /// </summary>
     [VaultLoaden("CalamityEntropy/Assets/Effects/")]
     public static class CEEffectAssets
     {
-        //Wisp 画物品幻彩描边,实际 pass 是 EnchantedPass
+        //物品幻彩描边
         [VaultLoaden("CalamityEntropy/Assets/Effects/Wisp", AssetMode.EffectValue, "EnchantedPass")]
         public static Effect Wisp;
 
-        //白化和透明变换这组着色器的 pass 都是 EnchantedPass
+        //白化与透明变换(EnchantedPass)
         [VaultLoaden("CalamityEntropy/Assets/Effects/WhiteTrans", AssetMode.EffectValue, "EnchantedPass")]
         public static Effect WhiteTrans;
         [VaultLoaden("CalamityEntropy/Assets/Effects/Trans", AssetMode.EffectValue, "EnchantedPass")]
@@ -142,7 +138,7 @@ namespace CalamityEntropy.Assets.Register
         [VaultLoaden("CalamityEntropy/Assets/Effects/Transform3", AssetMode.EffectValue, "EnchantedPass")]
         public static Effect Transform3;
 
-        //刀光拖尾这组着色器的 pass 都是 EffectPass
+        //刀光拖尾(EffectPass)
         [VaultLoaden("CalamityEntropy/Assets/Effects/SwordTrail", AssetMode.EffectValue, "EffectPass")]
         public static Effect SwordTrail;
         [VaultLoaden("CalamityEntropy/Assets/Effects/SwordTrail2", AssetMode.EffectValue, "EffectPass")]
@@ -156,7 +152,7 @@ namespace CalamityEntropy.Assets.Register
         [VaultLoaden("CalamityEntropy/Assets/Effects/RedAdd", AssetMode.EffectValue, "EffectPass")]
         public static Effect RedAdd;
 
-        //这一组是漩涡和红移着色器
+        //漩涡与红移(Pass1)
         [VaultLoaden("CalamityEntropy/Assets/Effects/Vortex", AssetMode.EffectValue, "Pass1")]
         public static Effect Vortex;
         [VaultLoaden("CalamityEntropy/Assets/Effects/RedTrans", AssetMode.EffectValue, "Pass1")]
@@ -164,47 +160,45 @@ namespace CalamityEntropy.Assets.Register
         [VaultLoaden("CalamityEntropy/Assets/Effects/ColorLerp2", AssetMode.EffectValue, "Pass1")]
         public static Effect ColorLerp2;
 
-        //先知这组着色器的 pass 名和文件名相同,要单独写明
+        //先知激光
         [VaultLoaden("CalamityEntropy/Assets/Effects/fableeyelaser", AssetMode.EffectValue, "fableeyelaser")]
         public static Effect fableeyelaser;
 
-        //下面这些是 CompileFX.ps1 产出的 .fxc 着色器,tML 的 FxcReader 认这个后缀,和 .xnb 一样走 Assets.Request
-        //CruiserSkyFilter 交给 ScreenShaderData 的 Asset 构造器,EntropySkies 在 PostSetupContent 里注册它,取代旧 CrSky 用 RenderTarget 做的扭曲
+        //.fxc 着色器(tML FxcReader 自动加载)
+        //巡游者天幕滤镜,由 EntropySkies 注册到 ScreenShaderData
         [VaultLoaden("CalamityEntropy/Assets/Effects/CruiserSkyFilter", AssetMode.Effects, "CruiserSkyPass")]
         public static Asset<Effect> CruiserSkyFilter;
-        //VDHologram 给红恶魔、丛林陆龟、小白龙这类原版贴图做染色扫描线,它和 CruiserSkyFilter 一样是 .fxc,调用时取 .Value 再 Passes[0].Apply
+        //全息扫描线染色
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDHologram", AssetMode.Effects, "HologramPass")]
         public static Asset<Effect> VDHologram;
-        //VDVoidBeam 画轨道光柱、湮灭主炮和红射线,噪声双向滚动,中心是白热的,边缘有辉光,噪声图绑在 s1
+        //驱逐舰虚空激光(噪声 s1)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDVoidBeam", AssetMode.Effects, "BeamPass")]
         public static Asset<Effect> VDVoidBeam;
-        //VDBeamTapered 画红射线、主炮越肩锥、瞄准锥和点阵射线,顶点坐标按像素记沿轴和横向
-        //这些坐标跨三角剖分时做仿射插值,所以没有归一化 UV 梯形的中线折断,沿轴参数做透视校正,两端再雾化和变暗,噪声图绑在 s1,调用处是 VDBeamDraw.DrawTapered 和 TaperedQuad
+        //驱逐舰透视锥形射线(噪声 s1,见 VDBeamDraw)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDBeamTapered", AssetMode.Effects, "TaperedPass")]
         public static Asset<Effect> VDBeamTapered;
-        //VDScreenFx 做引力透镜、空间裂隙、暗角和冲击帧,VDScreenShaderData 每帧喂参数,场景键是 CalamityEntropy:VoidDestroyer
+        //驱逐舰屏幕后处理(场景键 CalamityEntropy:VoidDestroyer)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDScreenFx", AssetMode.Effects, "ScreenFxPass")]
         public static Asset<Effect> VDScreenFx;
-        //VDSingularity 画奇点吸积盘,噪声按极坐标旋流,中间是事件视界黑盘,边上是热边,噪声图绑在 s1
+        //奇点吸积盘(噪声 s1)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDSingularity", AssetMode.Effects, "SingularityPass")]
         public static Asset<Effect> VDSingularity;
-        //VDSky 画轨道封锁天幕,里面有深空底幕、程序化星野、被侵蚀的星球和六边形封锁力场,它在跨 0 的切片上画全屏白方块,噪声 s1 用 TurbulentNoise,s2 用 Perlin
+        //轨道封锁天幕(s1 TurbulentNoise,s2 Perlin)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDSky", AssetMode.Effects, "SkyPass")]
         public static Asset<Effect> VDSky;
-        //VDRimLight 沿 alpha 八邻画内缘,再用噪声侵蚀,蓄力时偏热色,出手时爆闪,噪声图绑在 s1,外扩光晕由 VoidDestroyer.Draw 多次偏移叠画同一遍着色器
+        //驱逐舰内缘描边(噪声 s1)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDRimLight", AssetMode.Effects, "RimPass")]
         public static Asset<Effect> VDRimLight;
-        //VDRimHalo 把实心剪影涂成描边色,噪声侵蚀和热色参数与 VDRimLight 同名,噪声图绑在 s1
-        //VoidDestroyer.Draw 在屏幕空间里错开多画几遍,垫在本体下面,本体压住剪影内部,剩下的那圈就是外扩描边带
+        //驱逐舰外扩描边剪影(噪声 s1,参数与 VDRimLight 同名)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDRimHalo", AssetMode.Effects, "HaloPass")]
         public static Asset<Effect> VDRimHalo;
-        //VDDepthFog 给远景做纵深雾,含噪声热闪、菱形模糊、去饱和和雾色,远景层里的本体和深度弹幕贴图都经过它,噪声图绑在 s1,输出预乘 alpha 并用 AlphaBlend 混合,调用处是 VDDepthDraw
+        //远景纵深雾(噪声 s1,预乘 AlphaBlend,见 VDDepthDraw)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDDepthFog", AssetMode.Effects, "DepthFogPass")]
         public static Asset<Effect> VDDepthFog;
-        //VDVoidBlast 画驱逐舰的虚空爆炸:点火白闪、等离子壳外扩、暗核张开啃壳、冲击环,s1 是 GradientNoise,s2 是 SwirlNoise,调用处是 PRT_VDVoidBlast
+        //虚空爆炸(s1 GradientNoise,s2 SwirlNoise,见 PRT_VDVoidBlast)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDVoidBlast", AssetMode.Effects, "BlastPass")]
         public static Asset<Effect> VDVoidBlast;
-        //VDPlasmaOrb 画虚空电场的等离子球:球面压缩取样的翻滚流、菲涅尔壳、随蓄力长大的白热芯,s1 是 SwirlNoise,s2 是 GradientNoise,调用处是 PlasmaBall
+        //等离子球(s1 SwirlNoise,s2 GradientNoise,见 PlasmaBall)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDPlasmaOrb", AssetMode.Effects, "OrbPass")]
         public static Asset<Effect> VDPlasmaOrb;
     }

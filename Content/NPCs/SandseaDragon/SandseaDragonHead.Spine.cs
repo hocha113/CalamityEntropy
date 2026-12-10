@@ -4,11 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.SandseaDragon
 {
-    /// <summary>
-    /// 脊柱:身体沿头部走过的轨迹排开,节长固定,再叠一层向尾部传的摆尾波和弓身
-    /// 输入只有头部位置与速度,各端本地重建,不过线;摆尾相位各端可以不同
-    /// 悬停时轨迹随 FrameVelocity 整体平移,身体保持到位时的形状
-    /// </summary>
+    /// <summary>脊柱解算:各端按头部轨迹本地重建并叠加摆尾与弓身</summary>
     public partial class SandseaDragonHead
     {
         /// <summary>头部轨迹,[0] 最新</summary>

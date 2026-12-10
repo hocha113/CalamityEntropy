@@ -133,7 +133,6 @@ namespace CalamityEntropy.Content.Projectiles
                 Hitted = true;
                 Projectile.timeLeft = 900;
                 CEUtils.SyncProj(Projectile.whoAmI);
-                //CustomPulse贴图路径现传,走PRTPathTextures缓存,Configure第一个string是TexPath
                 PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, new Color(140, 140, 255), 0.01f).Configure("CalamityEntropy/Assets/Particles/BloomRing", Vector2.One, CEUtils.randomRot(), 0.01f, 1.8f, 15);
                 PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, new Color(80, 80, 255), 0.01f).Configure("CalamityEntropy/Assets/Particles/BloomRing", Vector2.One, CEUtils.randomRot(), 0.01f, 1.4f, 18);
                 for (int i = 0; i < 16; i++) {
@@ -329,7 +328,6 @@ namespace CalamityEntropy.Content.Projectiles
                             Projectile.ai[2] = 8;
                             Projectile.ai[0] = 1;
 
-                            //CustomPulse贴图路径现传,走PRTPathTextures缓存,Configure第一个string是TexPath
                             PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center + (Projectile.rotation + dir * 0.9f).ToRotationVector2() * 13, player.velocity, new Color(120, 120, 255), 0.01f).Configure("CalamityEntropy/Assets/Particles/BloomRing", Vector2.One, CEUtils.randomRot(), 0.01f, 0.8f, 10);
                         }
                     }

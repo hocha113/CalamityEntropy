@@ -21,17 +21,8 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.NPCs.LuminarisMoth
 {
     /// <summary>
-    /// 月华之蛾:夜间 Boss,InnoVault 状态机宿主。
-    /// 状态只写运动与声明,宿主按固定顺序落地:生成/从属 → 冻结门 → 逐帧杂项 → 目标校验 → 状态机 → 尾巴骨架 → 尾迹采样。
-    /// <para>
-    /// 联机:状态号走 <c>ai[3]</c>、阶段走 <c>ai[2]</c>,选招与骰点只在权威端;
-    /// 各端跑同一套运动数学;出招倒计时、朝向、两个位置锚点与三个标量随 <c>SendExtraAI</c> 过线。
-    /// 倒计时是全部节拍的判据,带 ±2 容差收养;朝向、锚点与三个标量是锁存几何量,无容差直取。
-    /// 弹幕只在权威端生成。
-    /// </para>
-    /// <para>
-    /// 数值在 <see cref="LuminarisDirector"/>,选招在 <see cref="LuminarisRotation"/>,绘制在 Luminaris.Draw.cs
-    /// </para>
+    /// 月华之蛾主控,夜间 Boss;状态号写入 ai[3],阶段写入 ai[2]
+    /// 服务端选招、掷骰与生成弹幕,出招倒计时/朝向/锚点/标量经 SendExtraAI 同步
     /// </summary>
     [AutoloadBossHead]
     public partial class Luminaris : ModNPC
@@ -42,19 +33,10 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
 
-        /// <summary>动画帧计时(原 <c>frameCounter</c>)。纯绘制,不过线</summary>
         public int frameCounter = 0;
-
-        /// <summary>生成后的冻结倒数(原 <c>SD</c>),自减到 0 之前 AI 直接返回</summary>
-        public int SD = LuminarisDirector.SpawnFreezeFrames;
-
-        /// <summary>只在生成那一帧为真(原 <c>SpawnFlag</c>),用来触发天顶世界的分身生成</summary>
+        public int SD = LuminarisDirector.SpawnFreezeFrames;  //生成冻结倒数
         public bool SpawnFlag = true;
-
-        /// <summary>脱战倒计时(原 <c>deactiveCount</c>),接战时重置成 150,归零就消失</summary>
         public int deactiveCount = LuminarisDirector.DeactiveFramesInitial;
-
-        //两条尾巴的绳模拟与本体图集件都在 Rigs2D 骨架里(Luminaris.Rig.cs)。纯绘制,各端本地推进
         #endregion
 
         #region 定义
@@ -71,15 +53,13 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             };
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            //Dashing 稳态 40 px/f,且多数招式每帧直接改写 Center;原版 netOffset 平滑会把这些位移当成快照误差
-            //一点点放,拖出来回锯齿。关掉后由 CEBossNetMotion 接管纠偏
+            //高速冲刺与直接写 Center 禁用原版联机平滑,交由 CEBossNetMotion 纠偏
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry) {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                // 召唤条件仅剩夜晚,图鉴不再挂发光蘑菇群系标签(biome-map)
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.NightTime,
                 new FlavorTextBestiaryInfoElement("Mods.CalamityEntropy.LuminarisBestiary")
             });
@@ -87,7 +67,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
 
         public override void SetDefaults() {
             NPC.boss = true;
-            //状态机把状态号写在 ai[3],必须让原版 AI 彻底不碰 ai 槽
             NPC.aiStyle = -1;
             NPC.width = 96;
             NPC.height = 96;
@@ -108,10 +87,8 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             if (Main.zenithWorld) {
                 NPC.scale *= 0.5f;
             }
-            // 原灾厄星辉瘟疫群系归属删除,召唤条件改发光蘑菇群系夜晚(biome-map,IllusionaryDew 侧)
         }
 
-        // 原灾厄全局 DR=0.1 的本地等效(BossRush 加成随事件裁撤);公有字段供血条等外部读取
         public float DamageReduction = 0.1f;
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) {
             modifiers.FinalDamage *= 1f - DamageReduction;
@@ -140,20 +117,10 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             if (VaultUtils.isClient) {
                 initial = VaultStateRegistry<LuminarisStateContext>.Create((int)NPC.ai[3]);
             }
-            //原代码 `ai` 字段的初值就是 RoundShooting,且第一手不经选招:
-            //倒计时的初值(非天顶 0、天顶分身 210~270)直接被这一招读走
             stateMachine.SetInitialState(initial ?? new LuminarisRoundShootingState());
         }
 
-        /// <summary>
-        /// 天顶世界生成分身时对<b>另一只</b> Luminaris 的倒计时写入。
-        /// 原代码是 <c>((Luminaris)n.ToNPC().ModNPC).AIChangeCounter = Main.rand.Next(210, 270);</c>,
-        /// 保留这条跨实例写入;调用点只在权威端,被写的那一只靠自己的 ExtraAI 把新值带给客户端。
-        /// <para>
-        /// 传进来的是<b>原字段语义</b>的值(自减前),而上下文存的是「招式体读到的值」,所以要减 1,
-        /// 见 <see cref="LuminarisStateContext.Countdown"/> 的相位换算说明
-        /// </para>
-        /// </summary>
+        /// <summary>设置生成时的出招倒计时(自减前语义,内部减 1 写入)</summary>
         public void SetSpawnCountdown(int value) {
             EnsureContext();
             Context.Countdown = value - 1;
@@ -161,10 +128,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
         #endregion
 
         #region 生成与从属
-        /// <summary>
-        /// 天顶世界的分身生成。只有本体(<c>realLife &lt; 0</c>)会生成,分身自己不再递归。
-        /// 生成与骰点都在权威端,分身的倒计时被骰成 210~270 用来错开彼此的第一手
-        /// </summary>
+        //天顶世界由本体在服务端生成 5 只分身并错开初始倒计时
         private void SpawnZenithSwarm() {
             if (!SpawnFlag) {
                 return;
@@ -186,11 +150,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             }
         }
 
-        /// <summary>
-        /// realLife 从属:分身的血量与存活跟着本体。
-        /// 两端都跑——它读的是已同步的 <c>本体.life</c> / <c>本体.active</c>,是确定性镜像;
-        /// 收进权威端反而会让客户端上的分身血条一直停在旧值
-        /// </summary>
+        //双端镜像本体血量与存活,保持客户端分身血条同步
         private void FollowRealLife() {
             if (NPC.realLife >= 0) {
                 if (!NPC.realLife.ToNPC().active) {
@@ -218,12 +178,10 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
                 InitializeStateMachine();
             }
 
-            //原 AI() 开头:分身生成与 realLife 从属都在冻结门之前,所以冻结期间血量镜像照样走
             SpawnZenithSwarm();
             FollowRealLife();
             SpawnFlag = false;
             if (SD-- > 0) {
-                //冻结期不进纠偏器:没有本地预测,第一个快照会直接认服务端位置
                 return;
             }
 
@@ -233,7 +191,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
                 CEBossHost.AdoptTimingAtFrameStart(netMotion, stateMachine);
             }
 
-            //原 AI() 中段的逐帧杂项按原顺序保留
             if (Context.MegaTrail > 0) {
                 Context.MegaTrail -= LuminarisDirector.MegaTrailDecay;
             }
@@ -244,11 +201,10 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             if (Context.AfterImageTime > 0) {
                 Context.AfterImageTime--;
             }
-            //整数除法 lifeMax / 2,单向不回退。原代码每帧无条件重写 phase,这里只在真的翻档时写一次并发包
+            //整数除法 lifeMax / 2 转二阶段,单向不回退
             if (NPC.life <= NPC.lifeMax / LuminarisDirector.Phase2LifeDivisor && Context.Phase != 2) {
                 Context.Phase = 2;
                 if (!client) {
-                    //决策点:转阶段
                     NPC.netUpdate = true;
                 }
             }
@@ -257,24 +213,19 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             UpdateContextFacts();
 
             Context.BeginFrameDefaults();
-            //脱战也要走 Update:客户端靠这里的 NetSync 收换态包。
-            //状态体本身见 RequiresTarget,没目标不跑——于是出招倒计时在脱战期间冻结,对齐原代码
-            //(原代码把自减写在 AttackPlayer 里,而 AttackPlayer 只在有目标时才调)
+            //脱战期间仍调用 Update 以收状态同步包;状态体受 RequiresTarget 门控暂停倒计时
             stateMachine.Update();
             if (Context.TargetValid) {
                 deactiveCount = LuminarisDirector.DeactiveFrames;
             }
             else {
-                //脱战期间把基类计时按回 0(两端都做,所以收养口径不变)。
-                //本 Boss 的节拍一律读出招倒计时,Timer 只是收养与超时通道,归零不影响任何一拍;
-                //不归零的话反复丢失目标会让 Counter 一直涨,最后撞上那条新加的超时安全网
+                //脱战期归零基类计时以防误触超时
                 if (stateMachine.CurrentState is CEBossStateBase<LuminarisStateContext> timed) {
                     timed.ResetTiming();
                 }
                 UpdateDisengageMotion();
                 deactiveCount--;
                 if (deactiveCount <= 0 && !client) {
-                    //脱战倒计时是纯本地量,客户端自己置 active=false 会造出幽灵;收归权威端
                     NPC.active = false;
                     NPC.netUpdate = true;
                 }
@@ -292,7 +243,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             }
         }
 
-        /// <summary>原代码只在失去目标时才重新索敌,且用的是默认的 <c>faceTarget: true</c>(会改 direction)</summary>
         private void FindTarget() {
             if (!NPC.HasValidTarget) {
                 NPC.TargetClosest();
@@ -304,12 +254,10 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             Context.Npc = NPC;
             Context.Owner = this;
             Context.Target = targetPlayer;
-            //原代码的接战条件只有 HasValidTarget,没有距离门
             Context.TargetValid = NPC.HasValidTarget;
             Context.Enrange = LuminarisDirector.Enrange();
         }
 
-        /// <summary>脱战运动:阻尼 0.998 后每帧再向上 0.3,朝向掰正。各端都跑</summary>
         private void UpdateDisengageMotion() {
             NPC.velocity *= LuminarisDirector.DisengageDrag;
             NPC.velocity.Y -= LuminarisDirector.DisengageRise;
@@ -317,10 +265,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
         }
 
         #region 尾迹
-        /// <summary>
-        /// 尾迹采样:每帧加一个点,上限 <c>24 + (int)MegaTrail × 16</c>。
-        /// 裁剪循环跑三次是为了 MegaTrail 掉下来、上限缩短时能快点收敛
-        /// </summary>
         private void PushTrail() {
             Context.Trail.Add(NPC.Center);
             int odMax = LuminarisDirector.TrailBaseLength + (int)Context.MegaTrail * LuminarisDirector.TrailPerMegaTrail;
@@ -332,10 +276,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
         }
         #endregion
 
-        /// <summary>
-        /// 接触伤害:定点绕转整段没有,高空砸落只在大尾迹亮着(也就是砸落段)时有。
-        /// 两个判据分别是已过线的状态号与由「状态号 + 倒计时」确定性推导的 <c>MegaTrail</c>,所以各端一致
-        /// </summary>
+        //RoundShooting 全程及 SmashDown 非砸落段关闭接触伤害
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) {
             LuminarisStateIndex state = CurrentStateIndex;
             if (state == LuminarisStateIndex.RoundShooting) {
@@ -347,20 +288,11 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             return true;
         }
 
-        /// <summary>当前状态索引。状态机还没装好时回落到同步槽 <c>ai[3]</c></summary>
         private LuminarisStateIndex CurrentStateIndex
             => stateMachine?.CurrentState is LuminarisStateBase state ? state.StateIndex : (LuminarisStateIndex)(int)NPC.ai[3];
 
         #region 同步
-        /// <summary>
-        /// 这块包是定长的,顺序固定在这一处,两端可以对照
-        /// 计时 → 持久累加量(朝向、出招倒计时)→ 状态标量(序号、两个锚点、三个标量)。
-        /// 字节数是编译期常量(3×4 + 4 + 4 + 4 + 8 + 8 + 12 = 52),不能按运行时条件决定写不写某个字段
-        /// <para>
-        /// <c>NPC.rotation</c> 必须在这里:Dashing 每帧把朝向写进速度,而原版 <c>SyncNPC</c> 不带 rotation
-        /// 出招倒计时是本 Boss 的主时钟,全部节拍都读它,一旦分叉两端会走到完全不同的招式段落
-        /// </para>
-        /// </summary>
+        //定长 52 字节同步:计时、rotation(Dashing 依赖)、Countdown、AttackIndex、锚点与标量
         public override void SendExtraAI(BinaryWriter writer) {
             EnsureContext();
             int stateId = (int)NPC.ai[3];
@@ -393,15 +325,11 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             netMotion.ReceiveTiming(reader, NPC, localStateId, localTimer);
 
             NPC.rotation = reader.ReadSingle();
-            //倒计时按帧计数收养:只差一两帧是网络抖动的常态,硬对齐会让 `倒计时 == N` 型一次性拍被跳过或重放
             Context.Countdown = CEBossNetMotion.AdoptTimer(Context.Countdown, reader.ReadInt32());
             Context.AttackIndex = reader.ReadInt32();
             Context.Vec1 = reader.ReadVector2();
             Context.Vec2 = reader.ReadVector2();
-            //三个标量一律无容差直取:本 Boss 里它们全是锁存几何量(半径、方位角、绕转方向 ±1),
-            //没有一处当帧计数用,也没有任何 `== N` 等值判定会被硬对齐跳过。
-            //±2 容差对它们是反向错误:Num3 整段取值只有 -1 / +1,跨度恰好等于容差,等于永远不纠正——
-            //客户端会一直拿着 0 不转圈、或者按反方向绕。角度也一样,±2 rad 是 114°,白过线
+            //标量为几何量/方向 ±1,直接覆盖不做帧容差
             Context.Num1 = reader.ReadSingle();
             Context.Num2 = reader.ReadSingle();
             Context.Num3 = reader.ReadSingle();
@@ -423,7 +351,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<BookMarkAstral>(), 3));
             }
 
-            // 治疗药水按人 5-15 瓶,隐藏图鉴条目(承接原灾厄 PerPlayer 语义)
             npcLoot.Add(new DropPerPlayerOnThePlayer(ItemID.GreaterHealingPotion, 1, 5, 15, new HiddenDropCondition()));
 
             LeadingConditionRule normalOnly = new LeadingConditionRule(new Conditions.NotExpert());
@@ -434,20 +361,17 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<PhantomLightWing>(), 5, 1, 1, 3));
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<BottledStarlightCocoon>(), 5, 1, 1, 3));
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<LunarPlank>(), 5, 1, 1, 3));
-                //掉落把灾厄星耀煤灰换成星辉鳞尘,数量原样保留(material-map §一)
                 normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<StarlitScaleDust>(), 1, 42, 64));
             }
             npcLoot.Add(normalOnly);
-            // 遗物:原灾厄复仇/大师条件对齐原版大师掉落惯例(difficulty-map)
             npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ModContent.ItemType<LuminarisRelic>()));
 
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<LuminarisTrophy>(), 10));
 
-            // 首杀传记:承接原灾厄按人实例掉落语义
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<LuminarisLore>(), 1, 1, 1, new LoreFirstKill()));
         }
 
-        // 恒真但隐藏图鉴条目的条件:对应原 hideLootReport 语义
+        //恒真但隐藏图鉴条目
         private class HiddenDropCondition : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => true;
@@ -455,7 +379,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             public string GetConditionDescription() => null;
         }
 
-        // 首杀传记条件:对应 downed 旗标未置位时每名玩家各掉一份
+        //首杀每人掉落一份传记
         private class LoreFirstKill : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => !EDownedBosses.downedLuminaris;

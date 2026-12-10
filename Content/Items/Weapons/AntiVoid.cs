@@ -134,7 +134,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             Color impactColor = Color.LightBlue;
             float impactParticleScale = Main.rand.NextFloat(1.4f, 1.6f);
 
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             PRTLoader.NewParticle<PRT_SparkleCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.75f, target.height * 0.75f), Vector2.Zero, impactColor, impactParticleScale).Configure(Color.Blue, 8, 0, 2.5f);
 
 
@@ -286,7 +285,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             var player = Projectile.GetOwner();
             player.Entropy().immune = 5;
             if (trail == null) {
-                //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                 trail = PRTLoader.NewParticle<PRT_AntivoidTrail>(Projectile.Center, Vector2.Zero, new Color(40, 10, 80, 255), 1f);
                 trail.Configure(1, true, PRTDrawModeEnum.NonPremultiplied);
                 trail2 = PRTLoader.NewParticle<PRT_StarTrailParticle>(Projectile.Center, Vector2.UnitX * 0.1f, new Color(255, 20, 20, 255), 1f);
@@ -335,7 +333,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 CEUtils.PlaySound("AntivoidDashSlash", 1, Projectile.Center);
             }
             if (Projectile.ai[1] == 39) {
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                 var line1 = PRTLoader.NewParticle<PRT_AbyssalLine>(Projectile.Center, Vector2.Zero, new Color(30, 10, 50), 1f);
                 line1.xadd = 2.4f;
                 line1.lx = 3.6f;

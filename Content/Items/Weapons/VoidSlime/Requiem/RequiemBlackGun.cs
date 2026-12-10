@@ -42,6 +42,11 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public const float RingStart = 0.05f;       //HollowCircleHardEdge 156 像素的缩放
         public const float RingEnd = 0.4f;
         public const int RingLife = 14;             //帧
+        public const float BlastRingAhead = 26f;    //像素,第二道更大的冲击波环
+        public const float BlastRingEnd = 0.9f;
+        public const int BlastRingLife = 20;        //帧
+        public const float FireFlash = 0.18f;       //开火时的全屏白闪
+        public const float FireFlashRange = 1600f;  //像素
         public static readonly Vector2 RingSquish = new(0.35f, 1f);
         public const int LineSparks = 6;
         public const float LineSpread = 0.35f;      //弧度
@@ -174,6 +179,10 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
             flash.Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, aim.ToRotation(), FlashLife);
             flash.drawScale = FlashStretch;
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(muzzle + aim * RingAhead, aim * RingDrift, RequiemVfx.Gold, RingStart).Configure(RingSquish, aim.ToRotation(), RingEnd, RingLife);
+            PRTLoader.NewParticle<PRT_DirectionalPulseRing>(muzzle + aim * BlastRingAhead, aim * RingDrift * 2f, RequiemVfx.GoldWhite, RingStart).Configure(RingSquish, aim.ToRotation(), BlastRingEnd, BlastRingLife);
+            if (Main.LocalPlayer.Distance(muzzle) < FireFlashRange) {
+                CalamityEntropy.FlashEffectStrength = Math.Max(CalamityEntropy.FlashEffectStrength, FireFlash);
+            }
             for (int i = 0; i < LineSparks; i++) {
                 Vector2 v = aim.RotatedByRandom(LineSpread) * Main.rand.NextFloat(LineSpeedMin, LineSpeedMax);
                 PRTLoader.NewParticle<PRT_LineCal>(muzzle, v, Color.Lerp(RequiemVfx.Gold, RequiemVfx.GoldWhite, Main.rand.NextFloat()), Main.rand.NextFloat(LineScaleMin, LineScaleMax)).Configure(false, LineLife);

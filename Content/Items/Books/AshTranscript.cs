@@ -31,7 +31,7 @@ namespace CalamityEntropy.Content.Items.Books
         public override int HeldProjectileType => ModContent.ProjectileType<AshTranscriptHeld>();
         public override int SlotCount => 4;
 
-        // 2026-08-31 平衡案:改为拜月邪教徒50%直接掉落,原配方删除
+        //无灾厄时由拜月邪教徒掉落,不注册配方
         public override void AddRecipes() {
             if (CECal.CalChainReady(CEID.Item_DivineGeode, CEID.Tile_ProfanedCrucible)) {
                 CreateRecipe().AddIngredient<NightEpic>()
@@ -43,7 +43,7 @@ namespace CalamityEntropy.Content.Items.Books
         }
     }
 
-    /// <summary>灰烬笔录掉落:拜月邪教徒 50%。装灾厄时改由上面那条 3.33 配方产出,这里让位</summary>
+    /// <summary>无灾厄时拜月邪教徒50%掉落灰烬笔录,装灾厄走合成配方</summary>
     public class AshTranscriptDropGNPC : GlobalNPC
     {
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot) {
@@ -67,7 +67,7 @@ namespace CalamityEntropy.Content.Items.Books
             return new HolyFireDebuffEffect();
         }
 
-        // 2026-08-31 平衡案:重做为发射5发扇形的远古光明妖
+        //发射5发扇形远古光明妖
         public override bool Shoot() {
             int type = getShootProjectileType();
             for (int i = 0; i < Main.LocalPlayer.GetMyMaxActiveBookMarks(bookItem); i++) {
@@ -93,7 +93,7 @@ namespace CalamityEntropy.Content.Items.Books
         }
     }
 
-    /// <summary>友方"远古光明妖":摇曳飞行+轻微追踪,拖曳远古光明尘。</summary>
+    /// <summary>友方远古光明妖弹幕,摇曳飞行并轻追踪</summary>
     public class AshAncientLight : EBookBaseProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;
@@ -109,7 +109,7 @@ namespace CalamityEntropy.Content.Items.Books
         }
         public override void AI() {
             base.AI();
-            // 光明妖式摇曳
+            //光明妖摇曳轨迹
             Projectile.velocity = Projectile.velocity.RotatedBy(Math.Sin(Projectile.timeLeft * 0.11f) * 0.02f);
             Projectile.rotation = Projectile.velocity.ToRotation();
             Lighting.AddLight(Projectile.Center, 0.8f, 0.7f, 0.4f);

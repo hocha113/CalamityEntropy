@@ -10,15 +10,12 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
     public class SatelliteStaff : ModItem
     {
         #region 调参旋钮
-        //面板伤害、使用时间(帧)、法力、击退;对齐 T10 虚空史莱姆召唤档
         public const int BaseDamage = 400;
-        public const int UseFrames = 36;
+        public const int UseFrames = 36;            //帧
         public const int ManaCost = 10;
         public const float Knockback = 2f;
         public const int SellGold = 32;
-        //刚召唤时给增益的帧数,之后由增益自己续上
-        public const int BuffFrames = 2;
-        //配方:狱烬提灯1、超新星凝胶8、烈阳之光20(策划)
+        public const int BuffFrames = 2;            //初始增益帧数,后续由增益续上
         public const int GelCount = 8;
         public const int SunlightCount = 20;
         #endregion

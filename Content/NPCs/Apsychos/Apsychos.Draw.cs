@@ -52,10 +52,7 @@ namespace CalamityEntropy.Content.NPCs.Apsychos
             return false;
         }
 
-        /// <summary>
-        /// 冲刺预告描边:白化到底的整副骨架在四个旋转偏移上加色叠画。
-        /// 迁移前这里固定用一阶段贴图,现在跟着当前阶段的可见件走(二阶段描边换成二阶段贴图,观感差异极小)
-        /// </summary>
+        /// <summary>冲刺预告描边:全白骨架按当前阶段可见件在四个偏移位加色叠画</summary>
         private void DrawOutLine(float alpha, int phase) {
             if (CEEffectAssets.WhiteTrans == null) {
                 return;

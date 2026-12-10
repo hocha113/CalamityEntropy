@@ -2183,3 +2183,137 @@
 [Mods.CalamityEntropy.Projectiles.InterstellarBigDipper.DisplayName] - added
 [Mods.CalamityEntropy.Keybinds.InterstellarFlashStep.DisplayName] - added // 闪星步专用键,默认 G
 [Mods.CalamityEntropy.InterstellarFlashStepCD] - added // 冷却条上的名字
+[Mods.CalamityEntropy.Projectiles.SandseaEscortShark.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunGoddessFlareBall.DisplayName] - added // 猛冲途中上抛的受重力火球
+[Mods.CalamityEntropy.Projectiles.SunGoddessSolarOrb.DisplayName] - added // 太阳舞收尾、耀斑爆发、晨曦冲刺终点散射的火球
+[Mods.CalamityEntropy.Projectiles.SunGoddessPrism.DisplayName] - added // 晨曦剑影划出的棱镜墙
+[Mods.CalamityEntropy.Projectiles.SunGoddessDawnSword.DisplayName] - added // 三阶段晨曦剑影的本体
+[Mods.CalamityEntropy.Projectiles.SunGoddessDawnAfterimage.DisplayName] - added // 晨曦冲刺沿途留下的残影
+[Mods.CalamityEntropy.Projectiles.SunGoddessJudgmentBeam.DisplayName] - added // 三阶段垂直巨光束
+[Mods.CalamityEntropy.Projectiles.SunGoddessOrbitOrb.DisplayName] - added // 绕光束三维公转的火球
+[Mods.CalamityEntropy.Projectiles.SageMeteor.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SageShadow.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SageCrossBlast.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SageSoulSpike.DisplayName] - added // 三阶段尖刺回旋放出的尖刺
+[Mods.CalamityEntropy.Projectiles.SageSuperSoulRay.DisplayName] - added // 三阶段水平巨射线
+[Mods.CalamityEntropy.NPCs.SageWhiteShadow.DisplayName] - added // 三阶段影状态的白色剪影,第 3 只与星月贤者共享血量
+[Mods.CalamityEntropy.Buffs.CognitiveDisarray.DisplayName] - removed
+[Mods.CalamityEntropy.Buffs.CognitiveDisarray.Description] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeRayPoint.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeRainbowRay.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeCompanionStar.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.VSlimeRiftGel.DisplayName] - added // 空间裂隙里成波平射的彗星凝胶
+[Mods.CalamityEntropy.Projectiles.VSlimeSpacetimeRift.DisplayName] - added // 贯屏的时空裂隙,空间裂隙、辉星坠落 ex 与凝胶冲刺共用
+[Mods.CalamityEntropy.Projectiles.VSlimeAimLine.DisplayName] - added // 归墟第三段的紫色预警线,没有伤害
+[Mods.CalamityEntropy.Projectiles.VSlimeBlackSunBeam.DisplayName] - added // 末日恐惧的黑日激光
+[Mods.CalamityEntropy.Projectiles.VSlimeFinalFlash.DisplayName] - changed // 最终闪光重做为 6 道黑洞射线,名字随之改
+[Mods.CalamityEntropy.Items.HarmonyPact.Tooltip] - changed // 重做调和契约
+[Mods.CalamityEntropy.Items.NullBloom.Tooltip] - changed // 虚空诅咒目标数 1→4
+[Mods.CalamityEntropy.Items.NightKnightSash.Tooltip] - changed // 仆从栏 2→3
+[Mods.CalamityEntropy.Items.MarksmansHeart.Tooltip] - changed // 远程伤害 18%→20%
+[Mods.CalamityEntropy.Items.NihilityShell.Tooltip] - changed // 甲壳减伤 15%→12%
+[Mods.CalamityEntropy.Projectiles.HarmonyPactStar.DisplayName] - removed
+[Mods.CalamityEntropy.CWRQuest.Cruiser.Detail] - changed // 虚空瓶改用超新星凝胶合成
+[Mods.CalamityEntropy.Items.InterstellarAnnihilatorHelmet.Tooltip] - changed // 远程伤害 24%→26%，暴击 18%→20%
+[Mods.CalamityEntropy.Items.StarmoonLightHelm.Tooltip] - changed // 远程伤害与暴击 10%→12%
+[Mods.CalamityEntropy.InterstellarMeleeSetBonus] - changed // 生命再生 4→3 点/秒，闪星步冷却 45→40 秒
+[Mods.CalamityEntropy.InterstellarRangedSetBonus] - changed // 生命再生 4→3 点/秒，闪星步冷却 45→40 秒
+[Mods.CalamityEntropy.InterstellarMagicSetBonus] - changed // 生命再生 4→3 点/秒，闪星步冷却 45→40 秒
+[Mods.CalamityEntropy.InterstellarSummonSetBonus] - changed // 生命再生 4→3 点/秒，星域半径 40→50 格、伤害 300→750，闪星步冷却 45→40 秒
+[Mods.CalamityEntropy.Items.ManmadeCalamity.Tooltip] - changed // 新增右键甩动链球模式
+[Mods.CalamityEntropy.Projectiles.NoontideRapierBolt.DisplayName] - changed // 七彩矢改为太阳火球
+[Mods.CalamityEntropy.Projectiles.StarryNightCometLarge.DisplayName] - changed // 彗尾改色
+[Mods.CalamityEntropy.Projectiles.StarryNightCometSmall.DisplayName] - changed // 彗尾改色
+[Mods.CalamityEntropy.Projectiles.AzafureFurnaceExplosion.DisplayName] - added // 电熔炉专用爆炸判定
+[Mods.CalamityEntropy.Items.StarBlessing.Tooltip] - changed // 标记暴击率 12%→15%
+[Mods.CalamityEntropy.Items.SingularityRod.DisplayName] - changed // 奇点杖重做为主序星,类名不变
+[Mods.CalamityEntropy.Items.SingularityRod.Tooltip] - changed
+[Mods.CalamityEntropy.Items.GelstarBlade.Tooltip] - changed // 重做为回旋镖
+[Mods.CalamityEntropy.Items.OrbitBow.DisplayName] - changed // 环轨弓重做为辉光动能炮,类名不变
+[Mods.CalamityEntropy.Items.OrbitBow.Tooltip] - changed
+[Mods.CalamityEntropy.Items.PulsarStaff.DisplayName] - changed // 脉冲星杖重做为千星杖,类名不变
+[Mods.CalamityEntropy.Items.PulsarStaff.Tooltip] - changed
+[Mods.CalamityEntropy.Projectiles.VSlimeFriendlyStarlet.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.GelstarBlob.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.PulsarBeam.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.MiniSingularity.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.MainSeqSentry.DisplayName] - added // 主序星
+[Mods.CalamityEntropy.Projectiles.MainSeqSunOrb.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.MainSeqFlare.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.GelstarBoomerang.DisplayName] - added // 凝星刃
+[Mods.CalamityEntropy.Projectiles.GelstarSlash.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.GelstarPhantom.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.OrbitCannonRocket.DisplayName] - added // 辉光动能炮
+[Mods.CalamityEntropy.Projectiles.OrbitCannonPetal.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.ThousandStarHeld.DisplayName] - added // 千星杖
+[Mods.CalamityEntropy.Projectiles.ThousandStarCore.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.ThousandStarBlast.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.ThousandStarFireball.DisplayName] - added
+[Mods.CalamityEntropy.Items.PhoenixBreath.DisplayName] - changed // 凤凰吐息改名凤凰之息,改为蓄力热射线的能量枪,手持时死亡复活
+[Mods.CalamityEntropy.Items.PhoenixBreath.Tooltip] - changed
+[Mods.CalamityEntropy.Items.StarDance.DisplayName] - changed // 星舞改名三体问题
+[Mods.CalamityEntropy.Items.StarDance.Tooltip] - changed
+[Mods.CalamityEntropy.Items.StellarFury.Tooltip] - changed // 星之怒重做为多目标太阳射线
+[Mods.CalamityEntropy.Items.EventHorizon.DisplayName] - changed // 视界改名破碎星河
+[Mods.CalamityEntropy.Items.EventHorizon.Tooltip] - changed
+[Mods.CalamityEntropy.Items.Requiem.DisplayName] - changed // 安息改名安魂曲,左键改为龙息弹与脉冲治疗弹
+[Mods.CalamityEntropy.Items.Requiem.Tooltip] - changed
+[Mods.CalamityEntropy.Projectiles.PhoenixBreathColumn.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.PhoenixBreathFireball.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.PhoenixBreathEmber.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.PhoenixBreathHeld.DisplayName] - changed // 凤凰之息:旧火柱、火球、火焰弹删除
+[Mods.CalamityEntropy.Projectiles.PhoenixBreathBeam.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.PhoenixBreathCrow.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.PhoenixBreathRebirth.DisplayName] - added // 凤凰涅槃的复苏特效,没有伤害
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbBlue.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbOrange.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbRed.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbSilver.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.StarDanceOrbYellow.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.StarDanceHeld.DisplayName] - added // 三体问题:旧五色能量球删除
+[Mods.CalamityEntropy.Projectiles.StarDanceDarkStar.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.StellarFuryHole.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.StellarFuryMissile.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.StellarFuryHeld.DisplayName] - added // 星之怒:旧导弹与迷你黑洞删除
+[Mods.CalamityEntropy.Projectiles.EventHorizonBlade.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.EventHorizonPulse.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.EventHorizonPhantom.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.EventHorizonHole.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.EventHorizonSlash.DisplayName] - changed // 破碎星河:旧黑剑、引力冲击、剑形幻影、传送黑洞删除
+[Mods.CalamityEntropy.Projectiles.EventHorizonMeteor.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemPiercer.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.RequiemCharger.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.RequiemShrapnel.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.RequiemDragonRound.DisplayName] - added // 安魂曲:旧穿甲弹、充能弹、弹片爆炸删除
+[Mods.CalamityEntropy.Projectiles.RequiemDragonBlast.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemPulseBolt.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.RequiemHealPulse.DisplayName] - added
+[Mods.CalamityEntropy.Buffs.PhoenixNirvana.DisplayName] - added // 凤凰之息复活后的冷却标记
+[Mods.CalamityEntropy.Buffs.PhoenixNirvana.Description] - added
+[Mods.CalamityEntropy.Buffs.DeepSpaceFrostbite.DisplayName] - added // 破碎星河蓝色火流星施加
+[Mods.CalamityEntropy.Buffs.DeepSpaceFrostbite.Description] - added
+[Mods.CalamityEntropy.PhoenixBreathCooldown] - added // 凤凰之息 20 秒共享冷却在冷却栏里的名字
+[Mods.CalamityEntropy.Items.FoamPounder.DisplayName] - changed // 泡沫重机枪重做为热射线重机枪,类名不变
+[Mods.CalamityEntropy.Items.FoamPounder.Tooltip] - changed
+[Mods.CalamityEntropy.Items.ElegyOfSouls.Tooltip] - changed // 灵魂领域移除,改为三段连招
+[Mods.CalamityEntropy.Items.SunAloft.Tooltip] - changed // 去掉天体辅助;夜晚改为降下原版月耀
+[Mods.CalamityEntropy.Items.ChurchDefender.DisplayName] - changed // 「教庭」校为「教廷」;补充未附着时追随光标
+[Mods.CalamityEntropy.Items.ChurchDefender.Tooltip] - changed
+[Mods.CalamityEntropy.Items.DefiledExcalibur.Tooltip] - changed // 重做为断钢剑式挥砍,补机制说明
+[Mods.CalamityEntropy.Projectiles.FoamPounderBubble.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.ElegyOfSoulsSlash.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.ElegyOfSoulsDomain.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunAloftSwing.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunAloftLunarRay.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunAloftCelestial.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.SunAloftSolarLaser.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.DefiledExcaliburSwing.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.DefiledExcaliburBeam.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.DefiledExcaliburOrb.DisplayName] - removed
+[Mods.CalamityEntropy.Projectiles.FoamPounderRay.DisplayName] - added // 热射线重机枪
+[Mods.CalamityEntropy.Projectiles.ElegyOfSoulsHeld.DisplayName] - added // 魂之挽歌
+[Mods.CalamityEntropy.Projectiles.ElegyOfSoulsThrown.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.ElegyOfSoulsSoul.DisplayName] - added
+[Mods.CalamityEntropy.Projectiles.SunAloftSlash.DisplayName] - added // 日上三竿的金色刀光
+[Mods.CalamityEntropy.Projectiles.DefiledExcaliburSlash.DisplayName] - added // 玷污圣剑
+[Mods.CalamityEntropy.Projectiles.DefiledExcaliburPhantom.DisplayName] - added

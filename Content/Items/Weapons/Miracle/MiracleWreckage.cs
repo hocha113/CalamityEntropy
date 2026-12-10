@@ -232,7 +232,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Miracle
         public void PopOut() {
             for (int i = 0; i < 16; i++) {
                 Color clr = Main.rand.NextBool() ? new Color(200, 200, 255) : new Color(190, 140, 255);
-                //CustomPulse/CustomSpark贴图路径Configure现传,Texture属性只挂占位白图
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center, Projectile.rotation.ToRotationVector2().RotatedByRandom(0.12f) * Main.rand.NextFloat(32, 64), clr, Main.rand.NextFloat(0.5f, 1) * 0.08f).Configure(false, 16, new Vector2(0.16f, 1));
             }
             if (Main.myPlayer == Projectile.owner) {
@@ -244,7 +243,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Miracle
         public void HitEffect(Vector2 position) {
             for (int i = 0; i < 16; i++) {
                 Color clr = Main.rand.NextBool() ? new Color(200, 200, 255) : new Color(190, 140, 255);
-                //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(position, Projectile.rotation.ToRotationVector2().RotatedByRandom(0.3f) * -1 * Main.rand.NextFloat(12, 36), clr, Main.rand.NextFloat(0.5f, 1) * 0.08f).Configure(false, 16, new Vector2(0.16f, 1));
             }
         }
@@ -511,8 +509,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Miracle
                 ScreenShaker.AddShake(new ScreenShaker.ScreenShake(-(target.Center - Projectile.Center).normalize(), 26));
                 shake = false;
             }
-            //GlowSquareCal+ShadeDash成对spawn,NonPremultiplied和AlphaBlend混用是旧表现
-            //ShadeDash旧NonPremultiplied混合,c1/c2/TL字段Configure前面赋
             for (int i = 0; i < 32; i++) {
                 Color clr = Main.rand.NextBool() ? new Color(240, 240, 255) : new Color(210, 160, 255);
                 var p = PRTLoader.NewParticle<PRT_ShadeDashParticle>(target.Center + CEUtils.randomPointInCircle(26), (target.Center - Projectile.Center).normalize().RotatedByRandom(0.2f) * Main.rand.NextFloat(10, 64), Color.White);

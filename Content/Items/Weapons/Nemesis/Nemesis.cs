@@ -36,7 +36,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 
         public override bool AltFunctionUse(Player player) => true;
 
-        //手持弹幕存活期间不许再次使用,蓄力时长可变,靠它而不是 useTime 收口
+        //蓄力时长可变,靠手持弹幕存活与否限制重用
         public override bool CanUseItem(Player player) => player.ownedProjectileCounts[Item.shoot] <= 0;
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position

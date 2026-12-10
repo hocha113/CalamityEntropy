@@ -5,10 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>
-    /// 收招要计时过 360 并且正处在追击窗,贴脸会一直打下去,原样保留
-    /// ai[0]-- 写在 if 条件里,射击窗也会一路减成负数
-    /// </summary>
+    /// <summary>一阶段突进环射:计时过 360 且处于追击窗时收招</summary>
     [VaultState((int)NihilityStateIndex.P1Rush, typeof(NihilityStateContext))]
     public class NihilityP1RushState : NihilityStateBase
     {
@@ -19,7 +16,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
             NPC cell = ctx.Cell;
             Vector2 targetPos = ctx.Target.Center;
 
-            //原写法是 if (NPC.ai[0]-- > 0):判定看的是减之前的值,而减法每帧都发生
+            //判定使用递减前的 ChaseTimer
             float chase = ctx.ChaseTimer;
             ctx.ChaseTimer = chase - 1f;
             if (chase > 0f) {
@@ -54,7 +51,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
                 }
                 if (CEUtils.getDistance(targetPos, npc.Center) > NihilityDirector.RushLeashDistance) {
                     ctx.ChaseTimer = NihilityDirector.RushChaseFrames;
-                    //音效选号吃随机数,各端各选各的;不参与任何判定,保持在原位置,不进权威端门
                     CEUtils.PlaySound("beast_ghostdash" + Main.rand.Next(1, 5), 1);
                 }
             }

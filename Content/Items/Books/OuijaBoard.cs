@@ -76,7 +76,6 @@ namespace CalamityEntropy.Content.Items.Books
                 base.ApplyHoming();
         }
         public override void OnKill(int timeLeft) {
-            //ImpactCal CalamityPorts,Configure(frameCount,lifetime)跟Calamity ImpactParticle对齐
             PRTLoader.NewParticle<PRT_ImpactCal>(Projectile.Center, Vector2.Zero, new Color(255, 255, 255), 0.4f).Configure(0, 9);
         }
         public override void AI() {

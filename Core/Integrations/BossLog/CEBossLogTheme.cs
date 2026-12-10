@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace CalamityEntropy.Core.Integrations.BossLog
 {
-    /// <summary>书外不铺整屏背景,2026-09-19</summary>
+    /// <summary>图鉴主题色板(仅作用于书矩形内)</summary>
     internal abstract class CEBossLogTheme
     {
         public abstract Color Cover { get; }

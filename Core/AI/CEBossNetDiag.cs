@@ -5,16 +5,13 @@ using System.IO;
 
 namespace CalamityEntropy.Core.AI
 {
-    /// <summary>CEBossNetDiag 是 DEBUG 诊断,Conditional 连实参一起删,调用处不用再套 #if</summary>
+    /// <summary>DEBUG 联机诊断(Release 下 Conditional 自动剥离)</summary>
     public static class CEBossNetDiag
     {
 #if DEBUG
-        /// <summary>键是 标签|W 或 标签|R</summary>
-        private static readonly Dictionary<string, long> blockMarks = new();
-        /// <summary>没给期望字节数时,sizeReported 让每个标签只报一次</summary>
+        private static readonly Dictionary<string, long> blockMarks = new();  //键: 标签|W 或 标签|R
         private static readonly HashSet<string> sizeReported = new();
-        /// <summary>收包在 socket 线程,字典并发改会死循环</summary>
-        private static readonly object gate = new();
+        private static readonly object gate = new();  //socket 线程并发锁
 
         private static void Log(string line, bool warn) {
             CalamityEntropy inst = CalamityEntropy.Instance;
@@ -65,11 +62,7 @@ namespace CalamityEntropy.Core.AI
         }
 #endif
 
-        /// <summary>
-        /// TimingAdopted 在收养越过容差时打点,挂在 AdoptNetTiming 上
-        /// 不要写在 ReceiveExtraAI,那里计时还在待收养槽,比较恒假
-        /// </summary>
-        /// <param name="localTimer">localTimer 取收养前的本地计时</param>
+        /// <summary>计时采纳超容差时记录日志(须挂在 AdoptNetTiming,勿放 ReceiveExtraAI)</summary>
         [Conditional("DEBUG")]
         public static void TimingAdopted(string state, int stateId, int localTimer, int syncedTimer) {
 #if DEBUG
@@ -80,10 +73,7 @@ namespace CalamityEntropy.Core.AI
 #endif
         }
 
-        /// <summary>
-        /// BeginWrite 和 EndWrite 夹住 SendExtraAI 块体
-        /// NPCLoader 只在整条流末尾查长度,块内错位会甩给后面的 GlobalNPC
-        /// </summary>
+        /// <summary>校验 SendExtraAI 定长块起点</summary>
         [Conditional("DEBUG")]
         public static void BeginWrite(string tag, BinaryWriter writer) {
 #if DEBUG
@@ -91,8 +81,7 @@ namespace CalamityEntropy.Core.AI
 #endif
         }
 
-        /// <summary>EndWrite 比的是两端共用的常量,不比对端,也不把长度写进流</summary>
-        /// <param name="expectedBytes">expectedBytes 为负数时只观测一次</param>
+        /// <summary>校验 SendExtraAI 定长块字节数(expectedBytes&lt;0 仅首次输出实测长度)</summary>
         [Conditional("DEBUG")]
         public static void EndWrite(string tag, BinaryWriter writer, int expectedBytes = -1) {
 #if DEBUG
@@ -100,7 +89,7 @@ namespace CalamityEntropy.Core.AI
 #endif
         }
 
-        /// <summary>BeginRead 和 EndRead 夹住 ReceiveExtraAI 块体</summary>
+        /// <summary>校验 ReceiveExtraAI 定长块起点</summary>
         [Conditional("DEBUG")]
         public static void BeginRead(string tag, BinaryReader reader) {
 #if DEBUG
@@ -108,7 +97,7 @@ namespace CalamityEntropy.Core.AI
 #endif
         }
 
-        /// <summary>EndRead 和 EndWrite 共用同一个字节数常量</summary>
+        /// <summary>校验 ReceiveExtraAI 定长块字节数(与 EndWrite 共用常量)</summary>
         [Conditional("DEBUG")]
         public static void EndRead(string tag, BinaryReader reader, int expectedBytes = -1) {
 #if DEBUG

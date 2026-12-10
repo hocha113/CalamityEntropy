@@ -1,7 +1,6 @@
 ﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Sage;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core;
-using CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Fx;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
@@ -25,7 +24,8 @@ namespace CalamityEntropy.Content.Skies
     /// <summary>
     /// 星月贤者的天幕:深海军蓝渐变底、缓慢漂移的星云、闪烁的星点,上方一轮月全食
     /// 月亮由 SageEclipse 着色器画:暗铜红月面带临边昏暗与月海,一侧边缘透出橙光,盘外一圈长短不一的细日冕丝
-    /// 跨 0 切片,画在调用方背景矩阵空间;可见强度 = opacity × GodSkyDrive.Moon.Intensity;尾杀时星空随白雾浓度渐隐
+    /// 跨 0 切片,画在调用方背景矩阵空间;可见强度 = opacity × GodSkyDrive.Moon.Intensity
+    /// 三阶段在天幕最上层铺一层朦胧白雾:整屏淡白底加几团慢漂的大雾团,星空随之渐隐;只在背景里,不挡角色与弹幕
     /// </summary>
     public class StarmoonSky : CESkyBase
     {
@@ -38,6 +38,11 @@ namespace CalamityEntropy.Content.Skies
         private const float MoonRadius = 0.085f;
         /// <summary>垫在月亮后面的暗红大气晕</summary>
         private static readonly Color EclipseGlow = new(120, 32, 20);
+        /// <summary>三阶段白雾:底色、底层不透明度、雾团数与雾团直径(按屏宽折算)</summary>
+        private static readonly Color MistColor = new(206, 214, 232);
+        private const float MistVeil = 0.42f;
+        private const int MistPuffs = 9;
+        private const float MistPuffSize = 0.9f;
 
         private struct Star
         {
@@ -95,7 +100,7 @@ namespace CalamityEntropy.Content.Skies
             float late = MathHelper.Clamp(Drive.Phase - 1f, 0f, 1f);
             float flash = Drive.Flash;
             float time = counter / 60f;
-            float fog = SageFogFx.Strength;
+            float fog = MathHelper.Clamp(Drive.Phase - 2f, 0f, 1f);
             Vector2 camera = CESkyDrawing.RealScreenPosition - Drive.OriginWorldPos;
 
             CESkyDrawing.BeginCallerSpace(sb, BlendState.AlphaBlend, SamplerState.LinearClamp);
@@ -120,11 +125,31 @@ namespace CalamityEntropy.Content.Skies
             Blit(sb, GodDraw.Glow, moon, GodDraw.Add(EclipseGlow, (0.18f + 0.08f * late + 0.25f * flash) * vis), 0f, new Vector2(radius * 7f));
             DrawEclipse(sb, moon, radius, vis, late, flash, time);
 
+            if (fog > 0.004f) {
+                DrawMist(sb, w, h, vis * fog, time, camera);
+            }
             if (flash > 0.01f) {
                 CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearClamp);
                 sb.Draw(CEUtils.pixelTex, CESkyDrawing.CallerFullscreen, GodDraw.Add(SageVfx.StarBlue, 0.1f * flash * vis));
             }
             CESkyDrawing.RestoreCallerBatch(sb);
+        }
+
+        /// <summary>
+        /// 三阶段白雾:直通道批次里先铺整屏淡白,再叠几团随时间慢漂、随相机微微视差的大雾团;雾团位置用固定的黄金角相位,每次进场一样
+        /// </summary>
+        private static void DrawMist(SpriteBatch sb, float w, float h, float amount, float time, Vector2 camera) {
+            CESkyDrawing.BeginCallerSpace(sb, BlendState.NonPremultiplied, SamplerState.LinearClamp);
+            sb.Draw(CEUtils.pixelTex, CESkyDrawing.CallerFullscreen, GodDraw.Straight(MistColor, MistVeil * amount));
+            Texture2D puff = GodDraw.Glow;
+            Vector2 shift = camera * 0.01f;
+            for (int i = 0; i < MistPuffs; i++) {
+                float seed = i * 2.39996f;
+                float x = ((0.5f + 0.5f * MathF.Sin(seed) + time * 0.006f * (1f + i % 3)) % 1.2f - 0.1f) * w - shift.X;
+                float y = (0.2f + 0.6f * (0.5f + 0.5f * MathF.Cos(seed * 1.7f)) + 0.03f * MathF.Sin(time * 0.2f + seed)) * h - shift.Y * 0.5f;
+                float breathe = 0.8f + 0.2f * MathF.Sin(time * 0.35f + seed);
+                Blit(sb, puff, new Vector2(x, y), GodDraw.Straight(Color.White, 0.22f * amount * breathe), 0f, new Vector2(w * MistPuffSize * breathe, h * MistPuffSize * 0.55f));
+            }
         }
 
         /// <summary>

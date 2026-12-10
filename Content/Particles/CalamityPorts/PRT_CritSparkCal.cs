@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //CritSpark,AI里hueShift每帧改Color/Bloom是Calamity原版,不是迁移写错了
+    //AI 内按 hueShift 每帧调整颜色与辉光
     public class PRT_CritSparkCal : BasePRT
     {
         public float Spin;

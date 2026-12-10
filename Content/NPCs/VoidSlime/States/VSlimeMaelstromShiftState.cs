@@ -11,11 +11,8 @@ using Terraria.Utilities;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 50% 血转阶段「史莱姆归墟」:化作黑色大漩涡,名字换成史莱姆归墟,原地不动、无敌、回满血,限制圈缩到 90 格
-    /// 以本体为心 75 格的圆上展开星象法阵,法阵转动,边上均匀生成 12 个星座;场地外圈源源不断生成原版史莱姆,慢慢被吸进漩涡
-    /// 吸入方式每 6 秒轮换:一排 20 只直线吸入每秒 2 排 → 一圈 9 只旋转吸入每秒 3 圈 → 随机位置每秒 3 批每批 8 到 12 只
-    /// 星座全部碎掉后法阵化作紫色粒子散去,漩涡收回成奇点史莱姆,无敌解除,进入二阶段
-    /// 星座碎完的那一帧存进 Combo 过线,收尾段从它往后数
+    /// 50%血转阶段史莱姆归墟:化漩涡回满血无敌并缩圈90格,75格法阵生12星座并轮换吸史莱姆与辉星
+    /// 星座全碎帧存入Combo同步,随后法阵消散并变身奇点史莱姆进二阶段
     /// </summary>
     [VaultState((int)VSlimeStateIndex.MaelstromShift, typeof(VSlimeStateContext))]
     public class VSlimeMaelstromShiftState : VSlimeStateBase
@@ -24,14 +21,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
         public override int TimeoutFrames => int.MaxValue;
         public override bool RequiresTarget => false;
 
-        /// <summary>一排直线吸入的史莱姆间距,史莱姆宽约 40,留出能侧身穿过的缝</summary>
-        private const float RowSpacing = 74f;
-        /// <summary>星座生成后至少过这么多帧才开始数存活,等生成包到齐</summary>
-        private const int CountGrace = 30;
+        private const float RowSpacing = 74f; //直线排间距(px)
+        private const int CountGrace = 30; //星座生成同步宽限(帧)
 
         private bool spawned;
-        /// <summary>权威端数连续没有目标的帧,不过线</summary>
-        private int noTarget;
+        private int noTarget; //仅服务端连续无目标帧(不同步)
+        private int barrageFrom = -1; //仅服务端第三段预警起始段内帧,-1等待清场(不同步)
 
         public override void OnEnter(VSlimeStateContext ctx) {
             base.OnEnter(ctx);
@@ -59,12 +54,11 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             ctx.Invulnerable = true;
             Direct(ctx);
             npc.velocity *= 0.8f;
-            ctx.ArenaFollow = false;
             ctx.CircleAngle = (Timer - form) * VSlimeDirector.CircleSpin;
             bool ending = ctx.Combo > 0;
             int endFrom = ctx.Combo;
 
-            //漩涡本体:前 70 帧从史莱姆卷成漩涡;收尾段最后 80 帧收回成奇点史莱姆
+            //漩涡成形与收尾变形
             int revealStart = endFrom + VSlimeDirector.CircleFade;
             float reveal = ending ? VSlimeDirector.Progress(Timer, revealStart, VSlimeDirector.SingularityReveal) : 0f;
             float wind = VSlimeDirector.Progress(Timer, 0, form);
@@ -85,7 +79,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 VSlimeVfx.Converge(npc.Center, 140f, 360f, DustID.PurpleTorch);
             }
 
-            //法阵:展开后常亮,收尾时 60 帧散成紫色粒子
+            //法阵亮度与消散
             float fade = ending ? 1f - VSlimeDirector.Progress(Timer, endFrom, VSlimeDirector.CircleFade) : VSlimeDirector.Progress(Timer, form, 40);
             ctx.CircleStrength = fade;
             if (ending && Timer < revealStart && !Main.dedServ) {
@@ -113,7 +107,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             if (!IsServer) {
                 return null;
             }
-            //全场玩家都失效时归墟不等人,直接离场;星座看到本体失效会自己散掉
+            //全员失效直接离场
             noTarget = ctx.TargetValid ? 0 : noTarget + 1;
             if (noTarget > VSlimeDirector.NoTargetDespawnFrames) {
                 VSlimeHostileProjectile.ClearAll();
@@ -160,10 +154,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return count;
         }
 
-        /// <summary>
-        /// 吸入的三种方式每 6 秒轮换,拍点用离漩涡展开的帧数取模,各端对得上;生成只在权威端
-        /// 出生半径在法阵外、限制圈里,史莱姆一路穿过星座所在的那一圈
-        /// </summary>
+        /// <summary>三段各5秒轮换(仅服务端生成,出生在法阵外限制圈内)</summary>
         private void FeedSlimes(VSlimeStateContext ctx) {
             if (!IsServer) {
                 return;
@@ -176,7 +167,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             switch (pattern) {
                 case 0:
                     if (local % VSlimeDirector.SuckLineInterval == 0) {
-                        //一排 20 只:排在外圈一条切线上,各自直线奔向漩涡,越靠近越挤
+                        //切线排14只直线吸入
                         float face = rng.NextFloat(MathHelper.TwoPi);
                         Vector2 dir = face.ToRotationVector2();
                         Vector2 along = dir.RotatedBy(MathHelper.PiOver2);
@@ -189,7 +180,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                     break;
                 case 1:
                     if (local % VSlimeDirector.SuckSpiralInterval == 0) {
-                        //一圈 9 只,整圈一起转着往里收,转向逐圈交替
+                        //一圈9只交替转向螺旋吸入
                         float baseAngle = rng.NextFloat(MathHelper.TwoPi);
                         float turn = VSlimeDirector.SuckSpiralTurn * (local / VSlimeDirector.SuckSpiralInterval % 2 == 0 ? 1f : -1f);
                         for (int i = 0; i < VSlimeDirector.SuckSpiralCount; i++) {
@@ -199,23 +190,61 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                     }
                     break;
                 default:
-                    if (local % VSlimeDirector.SuckRandomInterval == 0) {
-                        int count = rng.Next(VSlimeDirector.SuckRandomMin, VSlimeDirector.SuckRandomMax + 1);
-                        for (int i = 0; i < count; i++) {
-                            float a = rng.NextFloat(MathHelper.TwoPi);
-                            float r = VSlimeDirector.SuckSpawnRadius * rng.NextFloat(0.92f, 1.06f);
-                            SpawnSlime(ctx, npc.Center + a.ToRotationVector2() * r, rng.NextFloat(-0.002f, 0.002f), rng);
-                        }
-                    }
+                    Barrage(ctx, local);
                     break;
             }
+        }
+
+        /// <summary>第三段:清场后拉30帧紫预警连射高速辉星,末120帧改每60帧5发30度扇形</summary>
+        private void Barrage(VSlimeStateContext ctx, int local) {
+            NPC npc = ctx.Npc;
+            int fanFrom = VSlimeDirector.SuckPatternFrames - VSlimeDirector.SuckFanTail;
+            if (local == 0) {
+                barrageFrom = -1;
+            }
+            if (local >= fanFrom) {
+                if ((local - fanFrom) % VSlimeDirector.SuckFanInterval == 0) {
+                    float aim = (ctx.Target.Center - npc.Center).ToRotation();
+                    for (int i = 0; i < VSlimeDirector.SuckFanCount; i++) {
+                        float a = aim + VSlimeDirector.SuckFanSpread * (i / (float)(VSlimeDirector.SuckFanCount - 1) - 0.5f);
+                        FireStar(ctx, a);
+                    }
+                }
+                return;
+            }
+            if (barrageFrom < 0) {
+                if (local >= VSlimeDirector.SuckWaitMax || !AnySuckedSlime(npc)) {
+                    barrageFrom = local;
+                    Shoot<VSlimeAimLine>(ctx, npc.Center, Vector2.Zero, 1, npc.whoAmI, ctx.Target.whoAmI, fanFrom - local);
+                }
+                return;
+            }
+            int since = local - barrageFrom - VSlimeDirector.SuckBarrageWarn;
+            if (since >= 0 && since % VSlimeDirector.SuckBarrageInterval == 0) {
+                FireStar(ctx, (ctx.Target.Center - npc.Center).ToRotation());
+            }
+        }
+
+        private static void FireStar(VSlimeStateContext ctx, float angle) {
+            Vector2 dir = angle.ToRotationVector2();
+            float speed = VSlimeDirector.SuckBarrageSpeed;
+            Shoot<VSlimeStar>(ctx, ctx.Npc.Center + dir * VSlimeDirector.MaelstromRadius * 0.6f, dir * speed, VSlimeDirector.DmgStar, VSlimeStar.ModeBurst, 1f, speed);
+        }
+
+        private static bool AnySuckedSlime(NPC boss) {
+            foreach (Projectile p in Main.ActiveProjectiles) {
+                if (p.ModProjectile is VSlimeSuckedSlime && (int)p.ai[2] == boss.whoAmI) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static void SpawnSlime(VSlimeStateContext ctx, Vector2 pos, float turn, UnifiedRandom rng) {
             Shoot<VSlimeSuckedSlime>(ctx, pos, Vector2.Zero, VSlimeDirector.DmgSuckedSlime, rng.Next(VSlimeSuckedSlime.LookCount), turn, ctx.Npc.whoAmI);
         }
 
-        /// <summary>法阵散成紫色粒子:沿星轨与符号盘随机撒,向外飘</summary>
+        /// <summary>法阵散成紫色粒子</summary>
         private static void ScatterCircle(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
             for (int i = 0; i < 6; i++) {
@@ -228,7 +257,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
         }
 
-        /// <summary>变身奇点史莱姆:头顶白色十字星环亮起,周身白光,爆闪</summary>
+        /// <summary>奇点显形爆闪</summary>
         private static void Reveal(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
             ctx.Pulse = 1f;

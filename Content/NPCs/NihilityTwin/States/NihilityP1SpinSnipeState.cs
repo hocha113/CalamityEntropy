@@ -5,11 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>
-    /// RotSpeed 与一阶段 4 号、二阶段 1 号共用,离开这三手由宿主清零
-    /// 先乘 0.98 再整段覆盖成位置弹簧,前一句不起作用,原样保留
-    /// 原 counter % 1 == 0 恒真,这里略去
-    /// </summary>
+    /// <summary>一阶段自旋狙击:本体原地自旋,细胞挂于后方连射</summary>
     [VaultState((int)NihilityStateIndex.P1SpinSnipe, typeof(NihilityStateContext))]
     public class NihilityP1SpinSnipeState : NihilityStateBase
     {
@@ -43,8 +39,6 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
             if (ctx.Num1 > NihilityDirector.SpinDuration) {
                 next = EndAttack(ctx);
             }
-            //原代码在收招判定之后还额外推了两次绳索求解让绳子跟上自旋;绳已迁到 Rigs2D 的 VerletStrand
-            //(15 次约束迭代、两端钉死),自旋期不再需要补推
             return next;
         }
     }

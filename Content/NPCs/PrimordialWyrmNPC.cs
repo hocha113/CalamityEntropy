@@ -156,7 +156,7 @@ namespace CalamityEntropy.Content.NPCs
             npcShop.Register();
         }
 
-        //货架条目:灾厄在场且该内容存在时上架灾厄商品,否则上架 4.0 的替身
+        //货架条目:灾厄在场且该内容存在时上架灾厄商品,否则上架自有替身
         private static NPCShop AddCalOrOwn(NPCShop shop, int calType, int ownType, int ownStack = 1) {
             if (CERef.Has && calType > 0) {
                 return shop.Add(calType);

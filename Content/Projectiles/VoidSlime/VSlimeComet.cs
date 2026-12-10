@@ -13,14 +13,13 @@ using VSlimeVfx = CalamityEntropy.Content.NPCs.VoidSlime.VSlimeVfx;
 namespace CalamityEntropy.Content.Projectiles.VoidSlime
 {
     /// <summary>
-    /// 被扔出的彗星史莱姆:在空中打着转飞,微弱追踪最近的玩家;飞满 70 格或贴到玩家时炸出一圈 16 发加速的彩虹辉星
-    /// 爆开由权威端判定(玩家端的命中钩子不过线),Kill 自带同步;伤害 150 / 300 / 450,爆出的辉星 128 / 256 / 384
+    /// 掷出的彗星史莱姆(150/300/450):微弱追踪,飞满70格或近身爆16发辉星(128/256/384)
+    /// 爆开仅服务端判定,由Kill同步
     /// </summary>
     public class VSlimeComet : VSlimeBatchedProjectile
     {
         private const int TrailLength = 10;
-        /// <summary>离玩家这么近就算命中,当场炸开</summary>
-        private const float BurstProximity = 46f;
+        private const float BurstProximity = 46f; //近身引爆距离(px)
         private const float HitRadius = 22f;
 
         public override string Texture => "CalamityEntropy/Content/NPCs/VoidSlime/CometSlime";
@@ -67,7 +66,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
         }
 
-        /// <summary>16 发辉星均匀撒成一圈,从慢到快</summary>
+        /// <summary>均匀爆出16发加速辉星</summary>
         private void Burst() {
             float offset = Main.rand.NextFloat(MathHelper.TwoPi);
             int type = ModContent.ProjectileType<VSlimeStar>();
@@ -103,7 +102,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             sb.Draw(glow, pos, null, GodDraw.Add(new Color(120, 180, 255), 0.55f), 0f, glow.Size() / 2f, 0.42f, SpriteEffects.None, 0f);
         }
 
-        /// <summary>彗星史莱姆本体,两帧轮播,打着转</summary>
+        /// <summary>两帧轮播旋转绘制</summary>
         internal override void DrawSolid(SpriteBatch sb) {
             Texture2D tex = VoidSlimeNPC.CometTex;
             Rectangle frame = tex.Frame(1, 2, 0, Projectile.frameCounter / 6 % 2);

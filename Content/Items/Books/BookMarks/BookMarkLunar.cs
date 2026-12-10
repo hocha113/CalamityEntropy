@@ -20,7 +20,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             return new LunarBMEffect();
         }
     }
-    /// <summary>夜明书签(2026-08-31 平衡案重做):命中时在敌人头顶落下2~3道月耀射线(固定基伤185)。</summary>
+    /// <summary>夜明书签,命中在敌人头顶落下2-3道月耀射线(固定基伤185)</summary>
     public class LunarBMEffect : EBookProjectileEffect
     {
         public override void UpdateProjectile(Projectile projectile, bool ownerClient) {

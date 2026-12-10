@@ -28,8 +28,7 @@ namespace CalamityEntropy.Content.Projectiles
         public override void AI() {
             for (int i = 0; i < 5; i++) {
                 Vector2 smokeSpeed = Vector2.Zero;
-                //MediumMistCal CalamityPorts,Configure是mist原构造
-                PRTLoader.NewParticle<PRT_MediumMistCal>(Projectile.Center + new Vector2(Main.rand.Next(-120, 121)).RotatedBy(CEUtils.randomRot()), Vector2.Zero, Color.Green, Main.rand.NextFloat(0.8f, 1.2f)).Configure(Color.Green, 255f * 0.6f, Main.rand.NextFloat(-0.1f, 0.1f));  //MediumMistCal CalamityPorts,Configure是mist原构造
+                PRTLoader.NewParticle<PRT_MediumMistCal>(Projectile.Center + new Vector2(Main.rand.Next(-120, 121)).RotatedBy(CEUtils.randomRot()), Vector2.Zero, Color.Green, Main.rand.NextFloat(0.8f, 1.2f)).Configure(Color.Green, 255f * 0.6f, Main.rand.NextFloat(-0.1f, 0.1f));
             }
             if (!Exp) {
                 foreach (Projectile p in Main.ActiveProjectiles) {

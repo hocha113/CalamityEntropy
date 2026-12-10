@@ -9,8 +9,6 @@ namespace CalamityEntropy.Content.Items.Accessories
 {
     public class Godhead : ModItem
     {
-        // 2026-08-31 平衡案重做:在玩家身边形成半径60格的隐形光环,
-        // 光环内敌人持续受伤(固定40,0.25秒一跳,25穿甲)并被施加破晓减益。
         public override void SetDefaults() {
             Item.width = 22;
             Item.height = 22;
@@ -46,7 +44,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
     }
 
-    /// <summary>神性的隐形伤害光环:固定伤害不吃加成,60格半径,0.25秒一跳。</summary>
+    /// <summary>隐形伤害光环,固定40伤(不吃加成),60格半径,15帧一跳并附破晓</summary>
     public class GodheadAura : ModProjectile
     {
         public const int AuraDamage = 40;
@@ -75,7 +73,7 @@ namespace CalamityEntropy.Content.Items.Accessories
                 Projectile.timeLeft = 2;
             }
             Projectile.Center = owner.Center;
-            // 伤害恒定,不吃任何加成
+            //固定伤害不吃加成
             Projectile.damage = AuraDamage;
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {

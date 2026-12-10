@@ -12,12 +12,18 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 {
-    //直线飞出、命中或到射程即回收,节奏照原版猪鲨链球 aiStyle 69(Projectile.cs 27081)
+    //左键直飞遇敌或达射程回收;右键按住甩动松手掷出(右键模式不回血)
     public class ManmadeCalamityHead : ModProjectile
     {
         public const int RestState = 2;                         //收回手里,只画手柄,等下一次出手
+        public const int SpinState = 3;                         //右键按住甩动
         private const int OutState = 0;
         private const int ReturnState = 1;
+        private const float SpinRadius = 64f;                   //甩动半径,像素
+        private const float SpinSpeed = 0.32f;                  //弧度每帧
+        private const int SpinHitCooldown = 16;                 //右键模式对同一目标的命中间隔,帧
+        private const int SpinCellInterval = 8;                 //甩动时放细胞的间隔,帧
+        private const float SpinThrowSpeed = 20f;               //松手掷出速度,像素每帧
         private const float MaxReach = 480f;                    //离玩家多远开始回收,像素;原版 400
         private const float ReturnSpeed = 24f;                  //像素每帧;原版 20
         private const float FastReturnDist = 600f;              //超过就提速回收,像素,同原版
@@ -30,10 +36,10 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
         private const int HitboxSize = 32;                      //像素
         private const int TileHitboxSize = 20;                  //碰物块用的小判定,贴地扔不卡,像素
         private const float HeadRadius = 16f;                   //命中特效离中心,像素
-        private const int LeechLifeMin = 5;                     //生命上限不超过它的目标不回血,同原版吸血(Projectile.cs 12696)
-        private const int CellInterval = 4;                     //帧,策划 0.07 秒
-        private const float CellSpread = MathHelper.PiOver4;    //偏离外抛方向的上限,弧度,同原版泡泡
-        private const float CellSpeedMin = 4.5f;                //像素每帧,同原版泡泡
+        private const int LeechLifeMin = 5;                     //最大生命≤5不回血
+        private const int CellInterval = 4;                     //放细胞间隔(帧)
+        private const float CellSpread = MathHelper.PiOver4;    //外抛偏角上限(rad)
+        private const float CellSpeedMin = 4.5f;                //px/帧
         private const float CellSpeedMax = 6.5f;
 
         private const float SpinPerSpeed = 0.012f;              //每帧自转 = 横向速度 × 此值,弧度
@@ -101,10 +107,13 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
         private const string HandlePath = "CalamityEntropy/Content/Items/Weapons/BossLoot/ManmadeCalamity/ManmadeCalamityHandle";
 
         private int State { get => (int)Projectile.ai[0]; set => Projectile.ai[0] = value; }
-        private float Timer { get => Projectile.ai[1]; set => Projectile.ai[1] = value; }      //飞行帧数,决定放细胞的节拍
+        private float Timer { get => Projectile.ai[1]; set => Projectile.ai[1] = value; }      //飞行帧数,控制放细胞间隔
         private float Stall { get => Projectile.ai[2]; set => Projectile.ai[2] = value; }      //命中顿住剩余帧
 
         private bool started;
+        private bool spinMode;          //右键模式,出生态判定,ExtraAI补发给中途加入端
+        private float spinAngle;
+        private int spinDir;
         private float throwAngle;
         private int restTimer;
         private int pulse;
@@ -153,16 +162,61 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
             if (!started) {
                 started = true;
                 throwAngle = Projectile.velocity.ToRotation();
-                CEUtils.PlaySound("throw", Main.rand.NextFloat(ThrowPitchMin, ThrowPitchMax), Projectile.Center, SoundInstances, CEUtils.WeapSound * ThrowVolume);
+                if (State == SpinState) {
+                    spinMode = true;
+                    spinAngle = throwAngle;
+                    spinDir = Projectile.velocity.X >= 0f ? 1 : -1;
+                }
+                else {
+                    CEUtils.PlaySound("throw", Main.rand.NextFloat(ThrowPitchMin, ThrowPitchMax), Projectile.Center, SoundInstances, CEUtils.WeapSound * ThrowVolume);
+                }
+            }
+            if (spinMode) {
+                Projectile.localNPCHitCooldown = SpinHitCooldown;
             }
             if (pulse > 0)
                 pulse--;
             if (State == RestState)
                 Rest(owner);
+            else if (State == SpinState)
+                Spin(owner);
             else
                 Fly(owner);
             Hold(owner);
         }
+
+        public override bool ShouldUpdatePosition() => State != SpinState;
+
+        private void Spin(Player owner) {
+            owner.SetDummyItemTime(RestFrames);
+            Timer++;
+            Projectile.tileCollide = false;
+            spinAngle += SpinSpeed * spinDir;
+            Projectile.Center = owner.MountedCenter + spinAngle.ToRotationVector2() * SpinRadius;
+            Projectile.velocity = Vector2.Zero;
+            Projectile.rotation += SpinSpeed * spinDir;
+            Lighting.AddLight(Projectile.Center, HeadLight);
+            if (Projectile.owner != Main.myPlayer) {
+                RemoteHitFx();
+                return;
+            }
+            if ((int)Timer % SpinCellInterval == 0)
+                SpawnCell(owner);
+            if (!Main.mouseRight || owner.noItems || owner.CCed) {
+                Vector2 aim = (Main.MouseWorld - owner.MountedCenter).SafeNormalize(throwAngle.ToRotationVector2());
+                State = OutState;
+                Timer = 0f;
+                throwAngle = aim.ToRotation();
+                Projectile.velocity = aim * SpinThrowSpeed;
+                Projectile.tileCollide = true;
+                Projectile.netUpdate = true;
+                CEUtils.PlaySound("throw", Main.rand.NextFloat(ThrowPitchMin, ThrowPitchMax), Projectile.Center, SoundInstances, CEUtils.WeapSound * ThrowVolume);
+            }
+        }
+
+        public override void SendExtraAI(System.IO.BinaryWriter writer) => writer.Write(spinMode);
+
+        public override void ReceiveExtraAI(System.IO.BinaryReader reader) => spinMode |= reader.ReadBoolean();
 
         private void Fly(Player owner) {
             owner.SetDummyItemTime(RestFrames);
@@ -212,7 +266,8 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 
         private void Hold(Player owner) {
             float aim = AimAngle(owner);
-            owner.ChangeDir(aim.ToRotationVector2().X >= 0f ? 1 : -1);
+            if (State != SpinState)
+                owner.ChangeDir(aim.ToRotationVector2().X >= 0f ? 1 : -1);
             owner.heldProj = Projectile.whoAmI;
             owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, aim - MathHelper.PiOver2);
         }
@@ -248,7 +303,8 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 
         public override bool? CanDamage() => State == RestState ? false : null;
 
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.SourceDamage *= ManmadeCalamity.HeadDamageMult;
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+            => modifiers.SourceDamage *= State == SpinState ? ManmadeCalamity.SpinDamageMult : ManmadeCalamity.HeadDamageMult;
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             target.AddBuff(ModContent.BuffType<VoidVirus>(), ManmadeCalamity.VirusFrames);
@@ -265,7 +321,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 
         private void TryHeal(NPC target, int damageDone) {
             Player owner = Main.player[Projectile.owner];
-            if (Projectile.owner != Main.myPlayer || damageDone <= 0 || target.lifeMax <= LeechLifeMin || target.immortal || owner.moonLeech || owner.statLife >= owner.statLifeMax2)
+            if (spinMode || Projectile.owner != Main.myPlayer || damageDone <= 0 || target.lifeMax <= LeechLifeMin || target.immortal || owner.moonLeech || owner.statLife >= owner.statLifeMax2)
                 return;
             if (!owner.GetModPlayer<ManmadeCalamityPlayer>().TryStartHealCooldown())
                 return;
@@ -282,8 +338,8 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
                     continue;
                 fxShown[npc.whoAmI] = true;
                 HitFx(npc);
-                //真回血只在拥有者端,这里按同样的门槛给队友放特效
-                if (!owner.moonLeech && owner.statLife < owner.statLifeMax2 && owner.GetModPlayer<ManmadeCalamityPlayer>().TryStartHealCooldown())
+                //回血仅主人端结算,远端按同条件补特效
+                if (!spinMode && !owner.moonLeech && owner.statLife < owner.statLifeMax2 && owner.GetModPlayer<ManmadeCalamityPlayer>().TryStartHealCooldown())
                     HealFx(owner);
             }
         }

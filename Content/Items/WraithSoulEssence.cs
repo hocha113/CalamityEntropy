@@ -6,11 +6,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items
 {
-    /// <summary>
-    /// 聚星之灵,类名沿用旧材料幽渊魂髓以保旧档
-    /// 虚空驱逐舰后地牢敌怪掉落(VDAftermathGlobalNPC),巨龙商店和抽奖机 p6/p7 也有
-    /// 承接 CosmiliteBar / AscendantSpiritEssence / TwistingNether
-    /// </summary>
+    /// <summary>聚星之灵(保留类名兼容存档)</summary>
     public class WraithSoulEssence : ModItem
     {
         public override void SetStaticDefaults() {

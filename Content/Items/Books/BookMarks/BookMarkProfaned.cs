@@ -19,8 +19,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         public override Color tooltipColor => Color.Firebrick;
     }
 
-    /// <summary>祭祀书签(2026-08-31 平衡案重做):攻击时召唤2发拜月邪教徒式追踪火球,
-    /// 同时从身后发射2发暗影火球(均固定基伤70)。</summary>
+    /// <summary>祭祀书签,攻击发射2发追踪金焰火球与2发身后暗影火球(固定基伤70)</summary>
     public class ProfanedBMEffect : EBookProjectileEffect
     {
         public override void OnShoot(EntropyBookHeldProjectile book) {
@@ -28,11 +27,11 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             Player owner = proj.GetOwner();
             int dmg = FixedDamage(owner, 70, proj.DamageType);
             for (int i = 0; i < 2; i++) {
-                // 追踪火球:朝准星方向散射
+                //朝准星散射金焰火球
                 int p = Projectile.NewProjectile(proj.GetSource_FromAI(), proj.Center,
                     (proj.rotation + Main.rand.NextFloat(-0.4f, 0.4f)).ToRotationVector2() * 9f,
                     ModContent.ProjectileType<ProfanedFireball>(), dmg, proj.knockBack, proj.owner, 0);
-                // 暗影火球:从玩家身后射出
+                //身后射出暗影火球
                 int p2 = Projectile.NewProjectile(proj.GetSource_FromAI(), owner.Center - proj.rotation.ToRotationVector2() * 40,
                     (proj.rotation + MathHelper.Pi + Main.rand.NextFloat(-0.5f, 0.5f)).ToRotationVector2() * 3f,
                     ModContent.ProjectileType<ProfanedFireball>(), dmg, proj.knockBack, proj.owner, 1);
@@ -44,7 +43,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>拜月式追踪火球(ai[0]=0 金焰 / 1 暗影焰)。</summary>
+    /// <summary>追踪火球(ai[0]=0 金焰,1 暗影焰)</summary>
     public class ProfanedFireball : ModProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + Terraria.ID.ProjectileID.CultistBossFireBall;

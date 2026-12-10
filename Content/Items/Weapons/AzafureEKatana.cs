@@ -151,12 +151,10 @@ namespace CalamityEntropy.Content.Items.Weapons
             CEUtils.PlaySound("ExoHit1", Main.rand.NextFloat(1.7f, 2), target.Center, volume: 0.3f);
             for (int i = 0; i < 52; i++) {
                 float p = Main.rand.NextFloat();
-                //PRT_EGlowOrb 光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                 var orb = PRTLoader.NewParticle<PRT_EGlowOrb>(CEUtils.randomPoint(target.Hitbox), CEUtils.randomPointInCircle(4) + Projectile.velocity.RotatedBy(0.5f * p * (Main.rand.NextBool() ? 1 : -1)) * 4f * Main.rand.NextFloat(0.2f, 1) * (1.2f - p), Color.Lerp(Color.DarkRed, Color.Firebrick, Main.rand.NextFloat()), 0.12f);
                 orb.CenterScale = 0.55f;
                 orb.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 18);
             }
-            //旧对象初始化器拆成字段直赋+Configure,顺序别反
             PRTLoader.NewParticle<PRT_ShineParticle>(target.Center, Vector2.Zero, Color.Red, 0.7f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 8);
             PRTLoader.NewParticle<PRT_ShineParticle>(target.Center, Vector2.Zero, Color.White, 0.56f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 8);
             float dustCount = 16;

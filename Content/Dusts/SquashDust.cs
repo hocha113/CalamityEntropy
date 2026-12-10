@@ -6,13 +6,10 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Dusts
 {
-    /// <summary>
-    /// 自研移植自灾厄 SquashDust:随速度压扁拉伸的光球尘,行为逐式对齐灾厄源。
-    /// 类贴图仅为自动加载占位,实际绘制走 PreDraw 的自有圆形贴图(见 Doc/decouple/dust-map.md)。
-    /// </summary>
+    /// <summary>随速度压扁拉伸的光球尘,贴图为自动加载占位,实际绘制见 PreDraw</summary>
     public class SquashDust : ModDust
     {
-        //圆形贴图改由 VaultLoaden 在加载期赋值,替代原 Load 手动 Request(服务器上保持 null,只在 PreDraw 读取)
+        //由 VaultLoaden 加载期赋值,服务端为 null,仅 PreDraw 读取
         [VaultLoaden("CalamityEntropy/Assets/Particles/BasicCircle")]
         public static Asset<Texture2D> SolidCircle;
 

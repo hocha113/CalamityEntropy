@@ -1,6 +1,7 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Common;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using Terraria;
@@ -14,7 +15,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
     {
         public override string Texture => CEUtils.WhiteTexPath;
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
         }
         public override void SetDefaults() {
             Projectile.width = 16;

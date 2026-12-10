@@ -32,7 +32,7 @@ namespace CalamityEntropy.Content.Particles
         }
 
         public override void AI() {
-            //碎裂/音效钉在倒数第二tick(Time==Lifetime-1),对齐旧系统到期前一刻爆发,别挪到Time==0(SetProperty太早)
+            //倒数第二帧触发碎裂与音效
             if (Time == Lifetime - 1) {
                 for (int i = 0; i < 4; i++) {
                     var p = PRTLoader.NewParticle<PRT_PrismShardSmall>(Position, CEUtils.randomPointInCircle(12), Color.White, 1f);
@@ -60,7 +60,7 @@ namespace CalamityEntropy.Content.Particles
             return false;
         }
 
-        //DrawPixelPass故意不吃Glow/Lighting,进Screen2 RT前就要全亮,和旧DrawPixelShaderParticles一致
+        //进 Screen2 RT 前不吃环境光照,保持全亮
         public void DrawPixelPass(SpriteBatch sb) {
             Texture2D tex = PRTLoader.PRT_IDToTexture[ID];
             sb.Draw(tex, Position - Main.screenPosition, null, Color * Opacity, Rotation, tex.Size() / 2f, Scale, SpriteEffects.None, 0);

@@ -8,7 +8,7 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 {
     /// <summary>
-    /// 太阳舞的金橙版:贴在本体中心的光柱,原版 923 的寿命、转角与三段线判定,整体放大 30%
+    /// 太阳舞的金橙版:贴在本体中心的光柱,原版 923 的寿命、转角与三段线判定,整体放大 20%
     /// ai[0] 起始角,ai[1] 本体下标;localAI[0] 存活帧
     /// </summary>
     public class SunGoddessSunDance : GodHostileProjectile

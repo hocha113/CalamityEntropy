@@ -4,7 +4,7 @@ using Terraria.ModLoader.IO;
 
 namespace CalamityEntropy.Core.Cooldowns
 {
-    /// <summary>CECooldownInstance 的形状对齐原 CooldownInstance,标识用字符串 ID,不引入 netID</summary>
+    /// <summary>冷却运行时实例(以字符串 ID 标识)</summary>
     public class CECooldownInstance
     {
         private const string DurationSaveKey = "duration";

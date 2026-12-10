@@ -134,7 +134,6 @@ namespace CalamityEntropy.Content.Projectiles.Chainsaw
                 Color color = Main.rand.NextBool() ? Color.Orange : Color.Firebrick;
                 float scale = Main.rand.NextFloat(0.4f, 2.6f);
                 if (Main.rand.NextBool()) {
-                    //LineCal/SparkCal是CalamityPorts,Configure(false,lifetime)对齐Calamity原构造
                     PRTLoader.NewParticle<PRT_LineCal>(pos, vel, color, scale).Configure(false, Main.rand.Next(3, 9));
                 }
                 else {

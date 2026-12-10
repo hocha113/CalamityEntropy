@@ -18,41 +18,41 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 {
     /// <summary>
     /// ai[0]:0 普通挥砍,1 天罚,2 蓄力旋斩
-    /// 模式 0 / 1 照旧版 BaseKnife 的离散步进(每帧 5 次)预先推演刀路再插值,按策划不加顿帧与身体倾斜;刀光是 odr 扫掠体,着色 SwordTrail2
+    /// 模式0/1离散步进(每帧5次)推演刀路插值,刀光走 odr 与 SwordTrail2
     /// </summary>
     internal class NemesisHeld : ModProjectile
     {
         public override string Texture => "CalamityEntropy/Content/Items/Weapons/Nemesis/Nemesis";
 
         #region 调参旋钮
-        //每帧逻辑更新次数,odr 采样密度与命中冷却都以它为单位
+        //每帧更新次数,决定采样密度与命中冷却基准
         public const int Updates = 16;
-        //旧版每帧 5 次步进;刀身中心离手的基准距离、绘制矫正与判定方盒边长(像素)
+        //离散步进频率(次/帧)、基准臂长、绘制偏移与方盒边长(px)
         public const float LegacyUpdates = 5f;
         public const float LegacyLength = 124f;
         public const float LegacyCoreOffset = 11f;
         public const float LegacyBoxSize = 182f;
         public const float ChargeLength = 160f;
-        //198x180 贴图以左下角为原点,刀尖像素 (197,0) 距原点 266.9,半对角线 133.5
+        //198x180贴图左下角原点,刀尖距266.9px,半对角133.5px
         public const float BladeReach = 268f;
         public const float HalfBladeDiag = 133.5f;
         public const float HitLineWidth = 56f;
         public const float CutTileWidth = 50f;
-        //模式 0 两轮龙陨星(第一轮在 useTime 一半处)、模式 1 降下天罚的旧版步进序号,不随攻速缩放(旧版同)
+        //模式0两轮龙陨星与模式1天罚触发步进序号(不随攻速缩放)
         public const float MeteorVolley1Frac = 0.5f;
         public const int MeteorVolley2 = 50;
         public const int SmiteShotTick = 20;
         public const float SmiteMeleeSize = 1.24f;
-        //模式 2:充满帧数、警示音帧、旋转帧数、火焰斩间隔帧、基础角速度(度/帧)、蓄力举刀角(相对瞄准往后)
+        //模式2:蓄满帧、提示帧、旋转帧、发射间隔、角速度(度/帧)、举刀角(度)
         public const int ChargeFrames = 140;
         public const int ChargeCueFrame = 130;
         public const int SpinFrames = 60;
         public const int SpinShotInterval = 4;
         public const float SpinDegPerFrame = 45f;
         public const float ChargePoseDeg = 150f;
-        //同一目标两次命中的间隔帧,旧版同值
+        //同目标命中冷却(帧)
         public const int HitCooldownFrames = 10;
-        //刀光:主层内缘占比、刃线内缘占比、普通挥砍覆盖的历史帧数、旋转期环形刀光角度、开始淡出的挥舞进度、刃线与整刀白闪帧数
+        //刀光内外缘占比、历史帧数、环角(度)、淡出起点与白闪帧数
         public const float RibbonInnerFrac = 0.45f;
         public const float EdgeInnerFrac = 0.88f;
         public const int SwingRibbonFrames = 15;
@@ -63,7 +63,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         public const int BladeFlashFrames = 2;
         public const float ShakeAmp = 8f;
         public const float SpinShakeAmp = 4f;
-        //火焰调色:暗余烬 → 热金;刃线:浅金 → 白
+        //火焰与刃线配色
         public static readonly Color EmberColor1 = new Color(140, 30, 20);
         public static readonly Color EmberColor2 = new Color(255, 210, 120);
         public static readonly Color EdgeColor1 = new Color(255, 230, 170);
@@ -71,11 +71,11 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         public static readonly Color MarginColor = new Color(255, 50, 50);
         #endregion
 
-        /// <summary>旧版 SwingDataStruct 的同名参数:角度为度,速度为度每旧步进,增减比例按每帧 5 步摊开</summary>
+        /// <summary>离散挥砍曲线参数(角度为度,速度为度/步,每帧5步)</summary>
         private readonly record struct LegacySwingData(float StarArg, float BaseSpeed, float UpLength, float UpSpeed, float UpSize,
             float DownLength, float DownSpeed, float DownSize, float MinLength, float MaxLength, int Ler1Time, int MaxSwingTime);
 
-        //普通挥砍:最短 / 最长臂长取旧版 (int)(124 x 1.2 / 1.4);Ler1Time 与 MaxSwingTime 为 0 时按 useTime 推(旧版同)
+        //普通挥砍:Ler1Time/MaxSwingTime 为0时按 useTime 推算
         private static readonly LegacySwingData NormalSwing = new(60f, 4f, 0.08f, 0.1f, 0.012f, 0.01f, 0.1f, 0f, 148f, 173f, 0, 0);
         private static readonly LegacySwingData SmiteSwing = new(13f, 2f, 0.1f, 0.1f, 0.062f, 0.01f, 0.14f, 0f, 160f, 200f, 8, 20);
 
@@ -87,7 +87,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 
         private Player Owner => Main.player[Projectile.owner];
         private int Mode => (int)Projectile.ai[0];
-        //刀尖到刀柄的可达距离,含天罚放大与释放爆增
+        //刀尖到刀柄可达距离(px)
         private float Reach => BladeReach * Projectile.scale * bladeScaleMul * reachMul;
         private Vector2 HiltPos => Projectile.Center + Projectile.rotation.ToRotationVector2() * hiltOffset;
         private Vector2 TipPos => HiltPos + Projectile.rotation.ToRotationVector2() * Reach;
@@ -110,12 +110,12 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         private float meleeSize = 1f;
         private int bladeFlashTicks;
 
-        //旧版刀路:相对角(弧度,已扣起手角)、臂长、刀体缩放,按旧步进下标存
+        //预推演刀路缓存:相对角(弧度)、臂长、刀体缩放
         private float[] legacyRot;
         private float[] legacyLen;
         private float[] legacyScale;
 
-        //模式 2 相位,所有者决定,SendExtraAI 下发
+        //模式2蓄力阶段,所有者经 SendExtraAI 同步
         private ChargePhase phase = ChargePhase.Charging;
         private int chargeTicks;
         private int spinTicks;
@@ -152,7 +152,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             chargeTicks = reader.ReadInt32();
             spinTicks = reader.ReadInt32();
             if (incoming == ChargePhase.Released && phase != ChargePhase.Released) {
-                //旁观者也要看到释放帧:白闪一次并从零铺环形刀光
+                //远端释放时白闪并重置环形刀光
                 bladeFlashTicks = BladeFlashFrames * Updates;
                 odr.Clear();
             }
@@ -171,7 +171,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
                     BuildLegacyTrajectory(SmiteSwing, 0);
                     break;
                 case 2:
-                    //按实际角速度算采样数,让环覆盖 SpinRibbonDeg 度后正好收口
+                    //按实际角速度算采样数,使刀环覆盖 SpinRibbonDeg 度
                     float degPerUpdate = SpinDegPerFrame * atkSpeed / Updates;
                     ribbonCap = Math.Max(8, (int)(SpinRibbonDeg / degPerUpdate));
                     SetArm(ChargeLength, 1f);
@@ -185,7 +185,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             }
         }
 
-        //照旧版 SwingBehavior 逐步推演:起速段臂长与角速度按比例增长、刀体放大,之后角速度按攻速衰减,每 5 步把臂长钳回区间
+        //预推演离散刀路:起速段加速放大,后段减速,每5步钳位臂长
         private void BuildLegacyTrajectory(in LegacySwingData d, int useTime) {
             int maxSwingTime = d.MaxSwingTime > 0 ? d.MaxSwingTime : useTime;
             int ler1Time = d.Ler1Time > 0 ? d.Ler1Time : (int)(maxSwingTime * 0.4f);
@@ -213,7 +213,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             }
         }
 
-        //旧版刀体中心离手 臂长 x (1 + (近战缩放 - 1) / 2),再往回扣绘制矫正;刀柄落在中心往回半条对角线处
+        //按近战缩放计算刀身中心距与刀柄偏移
         private void SetArm(float length, float legacyBladeScale) {
             bladeScaleMul = legacyBladeScale * (Mode == 1 ? SmiteMeleeSize : 1f);
             boxDistance = length * (1f + (meleeSize - 1f) / 2f);
@@ -248,7 +248,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 
             owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation - MathHelper.PiOver2);
             if (counter % Updates == 0) {
-                //刀光亮着时满光,蓄力期只给刀尖一点余烬光
+                //刀光亮时满光,蓄力期仅刀尖微亮
                 float glow = ribbonAlpha > 0.05f ? 1f : (Mode == 2 ? 0.35f : 0f);
                 if (glow > 0f) {
                     Lighting.AddLight(TipPos, 1f * glow, 0.55f * glow, 0.2f * glow);
@@ -277,7 +277,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             float rel = MathHelper.Lerp(legacyRot[i], legacyRot[i + 1], f);
             SetArm(MathHelper.Lerp(legacyLen[i], legacyLen[i + 1], f), MathHelper.Lerp(legacyScale[i], legacyScale[i + 1], f));
             ribbonSense = facing;
-            //旧版起始方向是瞄准方向往回转 90 度,再叠起手角与累积转角
+            //起始朝向相对瞄准回转90度,再叠加起手角与转角
             Projectile.rotation = aim + facing * (rel - MathHelper.PiOver2);
             float progress = tau / last;
             ribbonAlpha = 1f - MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((progress - RibbonFadeFrom) / (1f - RibbonFadeFrom), 0f, 1f));
@@ -348,7 +348,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             if (phase == ChargePhase.Charging) {
                 int chargeFrame = chargeTicks / Updates;
                 float progress = MathHelper.Clamp(chargeFrame / (float)ChargeFrames, 0f, 1f);
-                //举过头顶蓄力(旧版姿势),临近充满时轻微颤动
+                //举过头顶蓄力,临近蓄满时微颤
                 float tremble = progress > 0.8f ? (float)Math.Sin(counter * 1.3f) * 0.8f * (progress - 0.8f) / 0.2f : 0f;
                 Projectile.rotation = aim - facing * MathHelper.ToRadians(ChargePoseDeg + tremble);
                 ribbonAlpha = 0f;
@@ -369,7 +369,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
                         Projectile.netUpdate = true;
                     }
                     else {
-                        //未满松手:真取消,不留任何下限
+                        //未满松手直接取消
                         Finish(owner);
                         return false;
                     }
@@ -378,7 +378,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
                 return true;
             }
 
-            //释放:一帧半径爆增后高速旋转,火焰斩按固定间隔射出
+            //释放:首帧半径骤增后高速旋转并定间隔发火焰斩
             float envelope = MathHelper.Clamp(1f - spinTicks / (10f * Updates), 0f, 1f);
             reachMul = 1.1f + 0.15f * envelope;
             SetArm(ChargeLength, 1f + 0.1f * envelope);
@@ -412,7 +412,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         }
 
         private void SpawnChargeMote(float progress) {
-            //火星从递减半径处向刀尖汇聚,能量可见地在装填
+            //火星向刀尖汇聚
             float radius = 120f * (1f - progress) + 12f;
             Vector2 tip = TipPos;
             Vector2 pos = tip + CEUtils.randomRot().ToRotationVector2() * radius;
@@ -429,7 +429,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         }
 
         #region 刀光采样
-        //刀光头永远钉在当前刀角:前进则追加,回退则先裁掉超前于刀体的采样再补当前角,静止不动
+        //刀光头钉在当前刀角:前进追加,回退裁掉超前采样
         private void RecordRibbon(int sense) {
             float rot = Projectile.rotation;
             if (odr.Count == 0) {
@@ -468,7 +468,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         }
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
-            //刀身线段之外再并上旧版那只随刀身中心走的方盒,范围不比旧版小
+            //刀身线段外并入中心方盒判定
             if (CEUtils.LineThroughRect(HiltPos, TipPos, targetHitbox, (int)(HitLineWidth * Projectile.scale))) {
                 return true;
             }
@@ -504,14 +504,13 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             }
 
             Vector2 tangent = (Projectile.rotation + ribbonSense * MathHelper.PiOver2).ToRotationVector2();
-            //一刀只震一次,连段多目标不叠震
+            //单次挥砍仅震屏一次
             if (!shookThisSwing) {
                 shookThisSwing = true;
                 ScreenShaker.AddShake(new ScreenShaker.ScreenShake(tangent, Mode == 2 ? SpinShakeAmp : ShakeAmp));
             }
             CEUtils.PlaySound("SwordHit" + Main.rand.Next(2), Main.rand.NextFloat(0.85f, 1.05f), target.Center, 6, 0.6f * CEUtils.WeapSound);
 
-            //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造
             for (int i = 0; i < 16; i++) {
                 Vector2 vel = tangent.RotatedByRandom(0.46f) * Main.rand.NextFloat(16f, 30f);
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(target.Center, vel, Color.Gold * 1.5f, Projectile.scale * 0.06f)
@@ -535,9 +534,9 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
 
         public override bool PreDraw(ref Color lightColor) {
             Player owner = Owner;
-            //主刀光:暗余烬到热金的扫掠体,噪声随挥舞方向滚动
+            //主刀光扫掠体,噪声随挥舞方向滚动
             DrawRibbon(RibbonInnerFrac, 1f, ribbonAlpha, CEExtraAssets.MotionTrail2, CEExtraAssets.TurbulentNoise, EmberColor1, EmberColor2, 12f * ribbonSense);
-            //刃线白:天罚降下与蓄满警示时出现的结构性白
+            //天罚与蓄满提示时的刃线白闪
             if (edgeFlashTicks > 0) {
                 float edgeAlpha = edgeFlashTicks / (float)(EdgeFlashFrames * Updates);
                 DrawRibbon(EdgeInnerFrac, 1.02f, edgeAlpha * Math.Max(ribbonAlpha, 0.35f), CEExtraAssets.MotionTrail2, CEExtraAssets.white, EdgeColor1, EdgeColor2, 0f);
@@ -551,7 +550,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             Vector2 drawPos = HiltPos + owner.gfxOffY * Vector2.UnitY - Main.screenPosition;
             float drawScale = Projectile.scale * bladeScaleMul;
 
-            //模式 1/2 的红色旋转描边是「已充能」身份,蓄力期随进度浮现
+            //模式1/2红色旋转描边,蓄力期随进度显现
             if (Mode != 0) {
                 float marginMul = 1f;
                 if (Mode == 2 && phase == ChargePhase.Charging) {
@@ -561,7 +560,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             }
 
             if (bladeFlashTicks > 0) {
-                //整刀白化只留给天罚落点与旋斩释放
+                //天罚与旋斩释放时的整刀白闪
                 float strength = bladeFlashTicks / (float)(BladeFlashFrames * Updates);
                 Effect white = CEEffectAssets.WhiteTrans;
                 Main.spriteBatch.End();

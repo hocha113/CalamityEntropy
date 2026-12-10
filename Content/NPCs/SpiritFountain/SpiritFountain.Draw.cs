@@ -13,7 +13,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
     /// <summary>本体贴图不画,画面是三层瞳孔加两根魂柱</summary>
     public partial class SpiritFountain
     {
-        //绘制用 Extra 池贴图,基座 CEExtraAssets 未收编的先放本文件私有字段,加载期由 VaultLoaden 赋值
         [VaultLoaden("CalamityEntropy/Assets/Extra/TrailInk")]
         private static Asset<Texture2D> trailInkTex;
         [VaultLoaden("CalamityEntropy/Assets/Extra/SpiritEye")]
@@ -23,10 +22,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         [VaultLoaden("CalamityEntropy/Assets/Extra/SpiritEye3")]
         private static Asset<Texture2D> spiritEye3Tex;
 
-        /// <summary>瞳孔透明度。纯表现量,由计时确定性推导,不过线</summary>
         public float EyeAlpha => Context?.EyeAlpha ?? 0f;
-
-        /// <summary>瞳孔注视点。读的是 <c>Main.LocalPlayer</c>,天然是本地量</summary>
         public Vector2 starePoint => Context?.StarePoint ?? Vector2.Zero;
 
         public void DrawColumn(FountainColumn column, Texture2D TrailTex) {

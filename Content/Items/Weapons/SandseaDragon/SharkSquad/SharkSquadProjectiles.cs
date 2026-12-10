@@ -139,7 +139,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
         public const float HomingGrowth = 0.002f;  //靠拢比例每帧增长,飞得越久拐得越急,不会一直绕圈
         public const float MaxHoming = 0.3f;
         public const float RetargetRange = 700f;   //换目标的搜索半径(像素)
-        public const int CurseTime = 240;          //策划: 诅咒狱火 4 秒
+        public const int CurseTime = 240;          //诅咒狱火时长(帧)
         public const int TrailLength = 8;          //残影缓存的帧数
         public const int TrailMode = 2;            //原版拖尾缓存模式: 位置、转角都记
         public const float TrailAlpha = 0.5f;      //最近一道残影的不透明度
@@ -300,7 +300,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.SkyFracture;
 
         public const int Variants = 14;            //原版裂天剑贴图 14 帧横排,每帧 38×38,剑尖朝右上
-        public const int ArmorIgnore = 20;         //策划: 无视 20 点护甲
+        public const int ArmorIgnore = 20;         //无视护甲值
         public const int HitboxSize = 14;          //碰撞箱边长(像素)
         public const int ExtraUpdates = 1;         //每帧多跑一次更新
         public const int Lifetime = 44;            //更新次数,即 22 帧;每次更新 14 像素,约 610 像素

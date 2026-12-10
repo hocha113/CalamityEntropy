@@ -5,10 +5,10 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.Constellation
 {
-    //运动走原版 aiStyle 99; 主球取同主人同类型中 identity 最小者, 只有主球召唤五芒星, 发星时所有同类型悠悠球同帧各发一颗
+    //主球取identity最小者招五芒星,发星时同类悠悠球同帧发射
     public class ConstellationYoyo : ModProjectile
     {
-        //时间单位帧, 距离单位 px, 速度单位 px/帧
+        //单位:帧,px,px/帧
         public const float MaxRange = 640f;
         public const float TopSpeed = 19f;
         public const int HitCooldown = 10;
@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.Constellation
         public const int StarIntervalFast = 20;
         public const int FastWindow = 60;
         public const int PentagramLife = 180;
-        public const float PentagramDamageMult = 0.5f;
+        public const float PentagramDamageMult = 0.66f;
         public const float StarDamageMult = 0.5f;
 
         public static readonly Color TrailColor = new(110, 150, 255);

@@ -12,13 +12,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 {
-    /// <summary>
-    /// 表现门面(纯本地,不回写 gameplay):配色常量、闪现/爆闪粒子、震屏、找地面,纵深的呼啸/俯冲落地/落点标记,
-    /// 以及权威端的清自家弹幕。状态与弹幕都从这里取共用动作,不各自散写。
-    /// 贴图铁律(实机反馈 2026-09-17):BloomRing / Circle / StreakSolid / BasicTrail 这类底为不透明黑的灰度贴图
-    /// 只能用加法画,环形和实心带状贴图不能做非等比缩放:环压成椭圆会得到两侧薄、上下厚的歪光圈,
-    /// 实心带拉成粗药丸叠在亮背景上就是一串粉紫椭圆。要椭圆就用等宽折线(见 DrawPortalAt)或 Glow 这类径向渐变
-    /// </summary>
+    /// <summary>虚空驱逐舰公用视觉与弹幕清理辅助;黑底灰度贴图仅走加法且等比缩放</summary>
     public static class VDVfx
     {
         public static readonly Color VoidPurple = new Color(190, 60, 255);
@@ -50,14 +44,9 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         /// <summary>地表环境光被拉向的虚空暮色</summary>
         public static readonly Color SkyTileTint = new Color(90, 70, 130);
 
-        /// <summary>
-        /// GlowSpark 贴图是 256px 画布上一枚 230px 长的纺锤,仓库惯例 scale 0.06~0.16(15~40px 的火花)。
-        /// 驱逐舰这批代码按「1 ≈ 一颗火花」书写,直接喂给 PRT 就把每粒火花画成巴掌大的紫椭圆(实机反馈 2026-09-18),
-        /// 所以驱逐舰的火花只许经 <see cref="Spark"/> 生成,在这里统一折算:size 1 → 贴图 scale 0.12(约 28px)
-        /// </summary>
-        public const float SparkUnit = 0.12f;
+        public const float SparkUnit = 0.12f;  //size 1 映射为 GlowSpark scale 0.12(~28px)
 
-        /// <summary>驱逐舰火花的唯一入口:size 以「一颗火花 ≈ 1」计,内部折算贴图 scale;gravity=false 只淡出不下坠、朝向钉在初速</summary>
+        /// <summary>火花统一入口(size 内部乘 SparkUnit)</summary>
         public static PRT_GlowSpark Spark(Vector2 pos, Vector2 vel, Color color, float size, float opacity, int life, bool gravity = false) {
             if (Main.dedServ) {
                 return null;
@@ -137,10 +126,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         public const float HazardRimWidth = 2f;
         public const int HazardRimTaps = 8;
 
-        /// <summary>
-        /// 敌对弹幕警示描边:VDRimHalo 涂成实心剪影,8 向错开 2 倍宽画暗底、1 倍宽画亮边,调用方随后把弹体压在上面。
-        /// 进出都是 Deferred/AlphaBlend;着色器缺失退回 WhiteTrans 加法亮边
-        /// </summary>
+        /// <summary>敌对弹幕警示描边(暗底+亮边),调用后保持 Deferred/AlphaBlend</summary>
         public static void DrawHazardRim(Texture2D tex, Vector2 screenPos, Rectangle? frame, float rotation, Vector2 origin, float scale, float opacity,
             float width = HazardRimWidth, SpriteEffects fx = SpriteEffects.None) {
             if (Main.dedServ || opacity <= 0.01f) {
@@ -202,10 +188,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             SparkBurst(pos, color, 14, 3f, 9f, 22, 0.5f, 1f);
         }
 
-        /// <summary>
-        /// 掠过镜头的一瞬(深度实体的 Z 穿过 <see cref="VDDirector.DepthWhooshZ"/>):呼啸音 + 轻震屏 + 滤镜从投影点向外的径向拖影。
-        /// 投影点是世界坐标(已投影),滤镜自己折成 UV
-        /// </summary>
+        /// <summary>掠过镜头呼啸与径向拖影(projectedWorld 为已投影世界坐标)</summary>
         public static void PassBy(Vector2 projectedWorld, float strength = 1f) {
             if (Main.dedServ) {
                 return;
@@ -230,10 +213,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>
-        /// 平面落点标记(所有 Z 轴弹幕的公平阀):收缩环随逼近变亮,末段闪白。progress 0 = 刚出现,1 = 即将命中。
-        /// 只能加法画,环贴图等比缩放。<paramref name="ownBatch"/> 为假时调用方已开加法批次(点阵一次画几十枚,不逐枚切批次)
-        /// </summary>
+        /// <summary>平面落点收缩环预告(progress 0..1),加法绘制;ownBatch=false 复用外部加法批次</summary>
         public static void DrawDepthMarker(Vector2 worldPos, float progress, float radius, Color color, float opacity = 1f, bool ownBatch = true) {
             if (Main.dedServ || opacity <= 0.01f) {
                 return;
@@ -257,10 +237,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>
-        /// 冲刺航道预告(所有冲刺与横冲的公平阀):一条软光带 + 两侧细边 + 中线 + 沿航向流动的箭标;strength 0..1 随前摇爬升,末段闪烁。
-        /// 只能加法画;<paramref name="ownBatch"/> 为假时调用方已开加法批次
-        /// </summary>
+        /// <summary>冲刺航道预告(strength 0..1),加法绘制;ownBatch=false 复用外部加法批次</summary>
         public static void DrawLane(Vector2 start, Vector2 dir, float length, float width, Color color, float strength, bool ownBatch = true) {
             if (Main.dedServ || strength <= 0.01f || length <= 1f) {
                 return;
@@ -309,7 +286,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             CEUtils.PlaySound(name, pitch, pos, maxInstances, volume);
         }
 
-        /// <summary>清掉本 Boss 自己的敌对弹幕(阶段切换/死亡时的公平阀),只在权威端做,Kill 自带同步</summary>
+        /// <summary>仅服务端清理本 Boss 敌对弹幕(Kill 自带同步)</summary>
         public static void ClearOwnProjectiles() {
             if (VaultUtils.isClient) {
                 return;

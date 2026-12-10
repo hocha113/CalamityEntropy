@@ -79,7 +79,7 @@ namespace CalamityEntropy
     }
     public static class CEUtils
     {
-        //绘制助手用到的贴图在加载期就位;这些字段只在客户端绘制路径读,专用服务器上恒为 null
+        //加载期就位,仅客户端读取(dedServ 为 null)
         [VaultLoaden("CalamityEntropy/Assets/GenericBarBack")]
         private static Asset<Texture2D> GenericBarBackTex;
         [VaultLoaden("CalamityEntropy/Assets/GenericBarFront")]
@@ -242,7 +242,7 @@ namespace CalamityEntropy
         public static int GetProjectileDamage(this NPC npc, int type) {
             return npc.damage == 0 ? 60 : npc.damage / 3;
         }
-        //脱离灾厄:OldFashioned(灾厄酒)乘区已删,恒等返回;方法保留避免炸调用点,后续可整体删调用
+        //保留签名供兼容,恒等返回
         public static int ApplyAccArmorDamageBonus(this int origDmg, Player player = null) {
             return origDmg;
         }
@@ -323,9 +323,7 @@ namespace CalamityEntropy
             proj.velocity = proj.rotation.ToRotationVector2() * player.HeldItem.shootSpeed;
             player.heldProj = proj.whoAmI;
         }
-        /// <summary>
-        /// 各端可见的玩家鼠标世界坐标(自研,替代灾厄mouseWorld)。调用即开启本帧联机同步监听。
-        /// </summary>
+        /// <summary>各端可见的玩家鼠标世界坐标,调用即开启本帧同步监听</summary>
         public static Vector2 mouseWorld(this Player player) {
             player.Entropy().MouseWorldListener = true;
             return player.Entropy().MouseWorld;
@@ -818,8 +816,7 @@ namespace CalamityEntropy
         public static float ToPercent(this float f) {
             return (float)(Math.Round(f, 3) * 100f);
         }
-        //占位符替换。原实现只认 Mod == "Terraria" 的行,而 hjson 自动加载的本模组 Tooltip 挂的是 "CalamityEntropy",
-        //于是全模组的 tooltips.Replace 从脱灾起一直空转。这里不再挑行,同一个占位符也允许跨多行出现
+        //跨所有 Tooltip 行替换占位符(支持同占位符跨多行)
         public static void FindAndReplace(this List<TooltipLine> tooltips, string replacedKey, string newKey) {
             if (tooltips == null || string.IsNullOrEmpty(replacedKey)) {
                 return;
@@ -888,7 +885,7 @@ namespace CalamityEntropy
             GameShaders.Armor.Apply(id, player);
         }
         public static string WhiteTexPath = "CalamityEntropy/Assets/Extra/white";
-        //优先读共享基座;基座字段在 PostSetupContent 才赋值,加载期访问走 Request 兜底
+        //优先读共享缓存,加载期回退 Request
         public static Texture2D pixelTex => CEExtraAssets.white ?? ModContent.Request<Texture2D>("CalamityEntropy/Assets/Extra/white").Value;
         public static Texture2D GetTexture(this Projectile p) {
             return TextureAssets.Projectile[p.type].Value;
@@ -933,8 +930,7 @@ namespace CalamityEntropy
             }
         }
 
-        //PRT PostDraw里常调这个,setState默认true会End→Immediate画光晕→End→Deferred+AlphaBlend
-        //收尾批次跟PRT桶对不上,调用方还得sb.End()+BeginDrawingWithMode接回去
+        //setState=true 会切 Immediate 后恢复 Deferred+AlphaBlend,PRT PostDraw 调用后须重切批次
         public static void DrawGlow(Vector2 worldPos, Color color, float scale, bool additive = true, Texture2D tex = null, bool setState = true) {
             Texture2D glow = tex == null ? CEExtraAssets.Glow2 : tex;
             SpriteBatch sb = Main.spriteBatch;
@@ -1372,10 +1368,7 @@ namespace CalamityEntropy
             return ((float)Math.Sqrt(Math.Pow(v2.X - v1.X, 2) + Math.Pow(v2.Y - v1.Y, 2)));
         }
 
-        /// <summary>
-        /// 施加固定时长的减益:原版对 LongerExpertDebuff 集合内的减益(带电等)在专家/大师会按 DebuffTimeMultiplier 延长,
-        /// 这里 AddBuff 后把 buffTime 钉回 time,只对本地玩家有效(减益归属其自身客户端)
-        /// </summary>
+        /// <summary>施加固定时长减益(抵消专家/大师 LongerExpertDebuff 延长,仅本地玩家有效)</summary>
         public static void AddDebuffFixed(this Player player, int type, int time) {
             if (player.whoAmI != Main.myPlayer)
                 return;
@@ -1397,7 +1390,7 @@ namespace CalamityEntropy
             return rect.Contains((int)start.X, (int)start.Y) || rect.Contains((int)end.X, (int)end.Y) || Collision.CheckAABBvLineCollision(rect.TopLeft(), rect.Size(), start, end, lineWidth, ref point);
         }
 
-        //不碰SpriteBatch状态,假定外面批次已开好;PRT PreDraw里直接Draw用
+        //不改 SpriteBatch 状态,要求外部已开批次
         public static void drawLine(SpriteBatch spriteBatch, Texture2D px, Vector2 start, Vector2 end, Color color, float width, int wa = 0, bool worldpos = true) {
             spriteBatch.Draw(px, start - (worldpos ? Main.screenPosition : Vector2.Zero), null, color, (end - start).ToRotation(), new Vector2(0, 0.5f), new Vector2(getDistance(start, end) + wa, width), SpriteEffects.None, 0);
         }
@@ -1683,7 +1676,7 @@ namespace CalamityEntropy
             List<DropRateInfo> list2 = [];
             DropRateInfoChainFeed ratesInfo = new(1f);
             foreach (var rule in rulesForNPCID) {
-                //脱离灾厄:天顶世界掉落条件改原版判定(原灾厄DropHelper.GFB;原版类型名为ZenithSeedIsUp)
+                //排除天顶世界专属掉落
                 if (rule is LeadingConditionRule lcr && lcr.condition is Conditions.ZenithSeedIsUp)
                     continue;
                 rule.ReportDroprates(list2, ratesInfo);
@@ -1888,8 +1881,7 @@ namespace CalamityEntropy
         public static void BeginDefault(this SpriteBatch SB) =>
     SB.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
         #region ShaderSB
-        //EnterShaderRegion/ExitShaderRegion在InnoVault里,这批是CEUtils自管的End+Begin换shader批次
-        //PRT里WindParticle/Trail那类:Enter画完图元后还得End+BeginDrawingWithMode,光Exit不够
+        //自管 End+Begin 切 shader 批次(PRT 图元绘制后须手动恢复桶批次)
         public static void BeginShader(this SpriteBatch SB) =>
             SB.Begin(SpriteSortMode.Immediate, BlendState.Additive, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
         public static void BeginShader(this SpriteBatch SB, BlendState blendState) =>
@@ -1920,7 +1912,7 @@ namespace CalamityEntropy
             Main.spriteBatch.End();
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, blendState, samplerState, DepthStencilState.None, Main.Rasterizer, null, matrix);
         }
-        //shader/图元画完还回Deferred+AlphaBlend,跟ExitShaderRegion收尾语义接近
+        //绘制后恢复 Deferred+AlphaBlend
         public static void ReSetToEndShader() {
             Main.spriteBatch.End();
             Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
@@ -1956,21 +1948,21 @@ namespace CalamityEntropy
         }
         #endregion
 
-        //冷却:统一走自研冷却框架(CalamityEntropy.Core.Cooldowns),用法见 Doc/decouple/cooldown-api.md
+        //冷却统一走 CalamityEntropy.Core.Cooldowns
 
         #region Zone等价判定(已按biome-map.md表外补充规则落实)
-        /// <summary>原灾厄 ZoneAstral(星辉瘟疫)的自有等价:发光蘑菇群系。</summary>
+        /// <summary>星辉群系等价判定:发光蘑菇群系</summary>
         public static bool ZoneAstralPlaceholder(Player player) => player.ZoneGlowshroom;
-        /// <summary>原灾厄 ZoneSulphur(硫磺海)的自有等价:海滩。</summary>
+        /// <summary>硫磺海等价判定:海滩</summary>
         public static bool ZoneSulphurPlaceholder(Player player) => player.ZoneBeach;
-        /// <summary>原灾厄 ZoneAbyss 系的自有等价:洞穴层海侧。</summary>
+        /// <summary>深渊等价判定:洞穴层海侧</summary>
         public static bool ZoneAbyssPlaceholder(Player player) => player.ZoneRockLayerHeight && player.ZoneBeach;
         #endregion
 
         #region 灾厄工具函数同名移植(脱离灾厄自研等效实现,签名与原版灾厄一致,供既有调用点机械替换)
-        /// <summary>非有机:金属 4/41/42,幽灵 36/49/52/53/54,史莱姆 2/5/11/30/34,无受击音;Providence、ScornEater、Yharon 白名单已裁</summary>
+        /// <summary>非有机判定:金属 4/41/42、幽灵 36/49/52/53/54、史莱姆 2/5/11/30/34 或无受击音</summary>
         public static bool Organic(this NPC target) {
-            //原语义保留:木桩视为有机(替代已删的 SuperDummy IL 钩,落到原版训练假人)
+            //训练假人视为有机
             if (target.type == NPCID.TargetDummy)
                 return true;
             return target.HitSound != SoundID.NPCHit4 && target.HitSound != SoundID.NPCHit41 && target.HitSound != SoundID.NPCHit2 &&
@@ -1979,26 +1971,25 @@ namespace CalamityEntropy
                    target.HitSound != SoundID.NPCHit49 && target.HitSound != SoundID.NPCHit52 && target.HitSound != SoundID.NPCHit53 &&
                    target.HitSound != SoundID.NPCHit54 && target.HitSound != null;
         }
-        // —— 编译门补批:以下为灾厄扩展同名移植(签名与灾厄一致),供全仓既有调用点直接接轨 ——
 
-        /// <summary>实体指向目标的安全单位向量(移植自灾厄 SafeDirectionTo)。</summary>
+        /// <summary>实体指向目标的安全单位向量</summary>
         public static Vector2 SafeDirectionTo(this Entity entity, Vector2 destination, Vector2? fallback = null) {
             return (destination - entity.Center).SafeNormalize(fallback ?? Vector2.Zero);
         }
 
-        /// <summary>下标越界判定(移植自灾厄 WithinBounds)。</summary>
+        /// <summary>下标越界判定</summary>
         public static bool WithinBounds(this int index, int cap) => index >= 0 && index < cap;
 
-        /// <summary>条件成立才加入列表(移植自灾厄 AddWithCondition)。</summary>
+        /// <summary>条件成立才加入列表</summary>
         public static void AddWithCondition<T>(this List<T> list, T type, bool condition) {
             if (condition)
                 list.Add(type);
         }
 
-        /// <summary>物块是否为实心地面(移植自灾厄 IsTileSolid,不含平台)。</summary>
+        /// <summary>实心地面判定(不含平台)</summary>
         public static bool IsTileSolid(this Tile tile) => tile.HasUnactuatedTile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType];
 
-        /// <summary>NPC 是否算作 Boss(移植自灾厄 IsABoss;灾厄史莱姆之神分裂体特例随灾厄裁剪)。</summary>
+        /// <summary>Boss 判定(排除火星飞碟核心,含世吞体节)</summary>
         public static bool IsABoss(this NPC npc) {
             if (npc is null || !npc.active)
                 return false;
@@ -2007,7 +1998,7 @@ namespace CalamityEntropy
             return npc.type == NPCID.EaterofWorldsBody || npc.type == NPCID.EaterofWorldsHead || npc.type == NPCID.EaterofWorldsTail;
         }
 
-        /// <summary>找出指定范围内最近的可追踪 NPC(移植自灾厄 ClosestNPCAt)。</summary>
+        /// <summary>查找指定范围内最近的可追踪 NPC</summary>
         public static NPC ClosestNPCAt(this Vector2 origin, float maxDistanceToCheck, bool ignoreTiles = true, bool bossPriority = false) {
             NPC closestTarget = null;
             float distance = maxDistanceToCheck;
@@ -2053,7 +2044,7 @@ namespace CalamityEntropy
             return closestTarget;
         }
 
-        /// <summary>保持中心不变地重设弹幕碰撞箱(移植自灾厄 ExpandHitboxBy 四个重载)。</summary>
+        /// <summary>保持中心不变重设弹幕碰撞箱</summary>
         public static void ExpandHitboxBy(this Projectile projectile, int width, int height) {
             projectile.position = projectile.Center;
             projectile.width = width;
@@ -2064,10 +2055,10 @@ namespace CalamityEntropy
         public static void ExpandHitboxBy(this Projectile projectile, Vector2 newSize) => projectile.ExpandHitboxBy((int)newSize.X, (int)newSize.Y);
         public static void ExpandHitboxBy(this Projectile projectile, float expandRatio) => projectile.ExpandHitboxBy((int)(projectile.width * expandRatio), (int)(projectile.height * expandRatio));
 
-        /// <summary>弹幕是否处于本 tick 最后一次额外更新(移植自灾厄 FinalExtraUpdate)。</summary>
+        /// <summary>是否为本 tick 最后一次额外更新</summary>
         public static bool FinalExtraUpdate(this Projectile proj) => proj.numUpdates == -1;
 
-        /// <summary>0~1 进度转手臂伸展档位(移植自灾厄 ToStretchAmount)。</summary>
+        /// <summary>0-1 进度转手臂伸展档位</summary>
         public static Player.CompositeArmStretchAmount ToStretchAmount(this float percent) {
             if (percent < 0.25f)
                 return Player.CompositeArmStretchAmount.None;
@@ -2079,7 +2070,7 @@ namespace CalamityEntropy
             return Player.CompositeArmStretchAmount.Full;
         }
 
-        /// <summary>前手位置(移植自灾厄 GetFrontHandPositionImproved,自动处理重力翻转)。</summary>
+        /// <summary>前手位置(适配重力翻转)</summary>
         public static Vector2 GetFrontHandPositionImproved(this Player player, Player.CompositeArmData arm) {
             Vector2 position = player.GetFrontHandPosition(arm.stretch, arm.rotation * player.gravDir).Floor();
 
@@ -2090,7 +2081,7 @@ namespace CalamityEntropy
             return position;
         }
 
-        /// <summary>后手位置(移植自灾厄 GetBackHandPositionImproved,自动处理重力翻转)。</summary>
+        /// <summary>后手位置(适配重力翻转)</summary>
         public static Vector2 GetBackHandPositionImproved(this Player player, Player.CompositeArmData arm) {
             Vector2 position = player.GetBackHandPosition(arm.stretch, arm.rotation * player.gravDir).Floor();
 
@@ -2130,7 +2121,7 @@ namespace CalamityEntropy
             return bestClass;
         }
 
-        /// <summary>GetBestClassDamage 不再比较盗贼类,召唤的 Additive 按 0.75 折算</summary>
+        /// <summary>最高伤害职业(召唤按 0.75 折算)</summary>
         public static StatModifier GetBestClassDamage(this Player player) {
             StatModifier ret = StatModifier.Default;
             StatModifier classless = player.GetTotalDamage(DamageClass.Generic);
@@ -2154,19 +2145,18 @@ namespace CalamityEntropy
             return ret;
         }
 
-        /// <summary>键位的提示文本(移植自灾厄 TooltipHotkeyString;未绑定时取文案键 Misc.HotkeyNotBound)。</summary>
+        /// <summary>键位提示文本(未绑定取 Misc.HotkeyNotBound)</summary>
         public static string TooltipHotkeyString(this ModKeybind mhk) {
             if (Main.dedServ || mhk is null)
                 return "";
 
-            //灾厄GetAssignedKeysOrEmpty的原生等价:GetAssignedKeys无绑定时本就返回空表
             List<string> keys = mhk.GetAssignedKeys();
             if (keys.Count == 0)
                 return GetText("Misc.HotkeyNotBound").Value;
             return string.Join(" / ", keys);
         }
 
-        /// <summary>把 Tooltip 中首个 [KEY] 占位符替换为实际键名(移植自灾厄 IntegrateHotkey/FindAndReplace)。</summary>
+        /// <summary>将 Tooltip 首个 [KEY] 替换为实际键名</summary>
         public static void IntegrateHotkey(this List<TooltipLine> tooltips, ModKeybind mhk) {
             if (Main.dedServ || mhk is null)
                 return;
@@ -2177,7 +2167,7 @@ namespace CalamityEntropy
                 line.Text = line.Text.Replace("[KEY]", finalKey);
         }
 
-        /// <summary>立即以指定混合模式重开画批(移植自灾厄 SetBlendState)。</summary>
+        /// <summary>以指定混合模式立即重开画批</summary>
         public static void SetBlendState(this SpriteBatch spriteBatch, BlendState blendState) {
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Immediate, blendState, Main.DefaultSamplerState, DepthStencilState.None,
@@ -2222,9 +2212,7 @@ namespace CalamityEntropy
             player.itemLocation = finalPosition + new Vector2(spriteSize.X * 0.5f, 0);
         }
 
-        /// <summary>
-        /// 残影绘制(移植自灾厄DrawAfterimagesCentered)。mode: 0标准/1帕拉丁锤式/2带旋转。
-        /// </summary>
+        /// <summary>中心残影绘制(mode: 0标准/1锤式/2带旋转)</summary>
         public static void DrawAfterimagesCentered(Projectile proj, int mode, Color lightColor, int typeOneIncrement = 1, Texture2D texture = null, bool drawCentered = true, bool shrink = false, int armorShaderToUse = 0) {
             if (texture is null)
                 texture = TextureAssets.Projectile[proj.type].Value;
@@ -2316,9 +2304,7 @@ namespace CalamityEntropy
             }
         }
 
-        /// <summary>
-        /// 边缘锚定残影(移植自灾厄DrawAfterimagesFromEdge,子弹类用)。仅支持mode 0/2。
-        /// </summary>
+        /// <summary>边缘锚定残影(子弹用,仅支持 mode 0/2)</summary>
         public static void DrawAfterimagesFromEdge(Projectile proj, int mode, Color lightColor, Texture2D texture = null) {
             if (texture is null)
                 texture = TextureAssets.Projectile[proj.type].Value;
@@ -2358,9 +2344,7 @@ namespace CalamityEntropy
             }
         }
 
-        /// <summary>
-        /// 多色插值(移植自灾厄MulticolorLerp)。
-        /// </summary>
+        /// <summary>多色插值</summary>
         public static Color MulticolorLerp(float increment, params Color[] colors) {
             increment %= 0.999f;
             int currentColorIndex = (int)(increment * colors.Length);
@@ -2369,9 +2353,7 @@ namespace CalamityEntropy
             return Color.Lerp(currentColor, nextColor, increment * colors.Length % 1f);
         }
 
-        /// <summary>
-        /// 越界安全取物块(移植自灾厄ParanoidTileRetrieval)。
-        /// </summary>
+        /// <summary>越界安全取物块</summary>
         public static Tile ParanoidTileRetrieval(int x, int y) {
             if (!WorldGen.InWorld(x, y))
                 return new Tile();
@@ -2379,9 +2361,7 @@ namespace CalamityEntropy
         }
 
         private const float WorldInsertionOffset = 15f;
-        /// <summary>
-        /// 物品出界时拉回世界边界内(移植自灾厄ForceItemIntoWorld)。
-        /// </summary>
+        /// <summary>物品出界时拉回世界边界内</summary>
         public static bool ForceItemIntoWorld(Item item, float desiredDist = WorldInsertionOffset) {
             if (item is null || !item.active)
                 return false;
@@ -2411,9 +2391,7 @@ namespace CalamityEntropy
             return moved;
         }
 
-        /// <summary>
-        /// 宝袋世界内脉冲绘制(移植自灾厄DrawTreasureBagInWorld)。
-        /// </summary>
+        /// <summary>宝袋世界内脉冲绘制</summary>
         public static bool DrawTreasureBagInWorld(Item item, SpriteBatch spriteBatch, ref float rotation, ref float scale, int whoAmI) {
             Texture2D texture = TextureAssets.Item[item.type].Value;
             Rectangle frame = texture.Frame();
@@ -2448,14 +2426,10 @@ namespace CalamityEntropy
         public static int SecondsToFrames(int seconds) => seconds * 60;
         public static int SecondsToFrames(float seconds) => (int)MathF.Round(seconds * 60);
 
-        /// <summary>
-        /// 0-1输入映射为0-1-0正弦(移植自灾厄Convert01To010)。
-        /// </summary>
+        /// <summary>0-1 映射为 0-1-0 正弦</summary>
         public static float Convert01To010(float value) => (float)Math.Sin(MathHelper.Pi * MathHelper.Clamp(value, 0f, 1f));
 
-        /// <summary>
-        /// 库存物品自定义缩放绘制(移植自灾厄DrawInventoryCustomScale)。
-        /// </summary>
+        /// <summary>库存物品自定义缩放绘制</summary>
         public static void DrawInventoryCustomScale(SpriteBatch spriteBatch, Texture2D texture, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale, float wantedScale = 1f, Vector2 drawOffset = default, SpriteEffects spriteEffects = SpriteEffects.None, float rotation = 0f) {
             wantedScale = Math.Max(scale, wantedScale * Main.inventoryScale);
             position += drawOffset * wantedScale;
@@ -2463,18 +2437,14 @@ namespace CalamityEntropy
             spriteBatch.Draw(texture, position, frame, itemColor.MultiplyRGB(drawColor), 0f, origin, wantedScale, SpriteEffects.None, 0);
         }
 
-        /// <summary>
-        /// 库存物品右下角启停圆点(移植自灾厄DrawInventoryDot,用原版Extra_20贴图)。
-        /// </summary>
+        /// <summary>库存物品右下角启停圆点(原版 Extra_20)</summary>
         public static void DrawInventoryDot(SpriteBatch spriteBatch, Vector2 itemPosition, Vector2 dotOffset, bool enabled) {
             var tex = RequestTex("Terraria/Images/Extra_20");
             var dotFrame = tex.Frame(1, 4, frameY: enabled ? 1 : 2);
             spriteBatch.Draw(tex, itemPosition + dotOffset, dotFrame, Color.White, 0, dotFrame.Size() * 0.5f, Main.inventoryScale, SpriteEffects.None, 0);
         }
 
-        /// <summary>
-        /// 八向描边文本(移植自灾厄DrawBorderStringEightWay)。
-        /// </summary>
+        /// <summary>八向描边文本</summary>
         public static void DrawBorderStringEightWay(SpriteBatch sb, DynamicSpriteFont font, string text, Vector2 baseDrawPosition, Color main, Color border, float scale = 1f) {
             for (int x = -1; x <= 1; x++) {
                 for (int y = -1; y <= 1; y++) {
@@ -2487,9 +2457,7 @@ namespace CalamityEntropy
             sb.DrawString(font, text, baseDrawPosition, main, 0f, default, scale, SpriteEffects.None, 0f);
         }
 
-        /// <summary>
-        /// 圆形碰撞箱与矩形求交(移植自灾厄CircularHitboxCollision)。
-        /// </summary>
+        /// <summary>圆形碰撞箱与矩形求交</summary>
         public static bool CircularHitboxCollision(Vector2 centerCheckPosition, float radius, Rectangle targetHitbox) {
             if (radius <= 0f)
                 return false;
@@ -2503,9 +2471,7 @@ namespace CalamityEntropy
             return (dx * dx + dy * dy) <= (radius * radius);
         }
 
-        /// <summary>
-        /// 追踪最近敌怪(移植自灾厄HomeInOnNPC)。锁定时+1额外更新,失锁还原(暂存于EGlobalProjectile.StoredEU)。
-        /// </summary>
+        /// <summary>追踪最近敌怪(锁定时+1 额外更新,失锁还原,存于 EGlobalProjectile.StoredEU)</summary>
         public static void HomeInOnNPC(Projectile projectile, bool ignoreTiles, float distanceRequired, float homingVelocity, float inertia, bool respectIFrames = false) {
             if (!projectile.friendly)
                 return;
@@ -2549,9 +2515,7 @@ namespace CalamityEntropy
             }
         }
 
-        /// <summary>
-        /// 欧拉法预判弹道(移植自灾厄CalculatePredictiveAimToTargetMaxUpdates)。
-        /// </summary>
+        /// <summary>欧拉法预判弹道</summary>
         public static Vector2 CalculatePredictiveAimToTargetMaxUpdates(Vector2 startingPosition, Vector2 targetPosition, Vector2 targetVelocity, float shootSpeed, int projMaxUpdates, int iterations = 4) {
             float previousTimeToReachDestination = 0f;
             Vector2 currentTargetPosition = targetPosition;
@@ -2566,9 +2530,7 @@ namespace CalamityEntropy
             return CalculatePredictiveAimToTargetMaxUpdates(startingPosition, target.Center, target.velocity, shootSpeed, projMaxUpdates, iterations);
         }
 
-        /// <summary>
-        /// 随机方向随机速度(移植自灾厄RandomVelocity)。
-        /// </summary>
+        /// <summary>随机方向与速度</summary>
         public static Vector2 RandomVelocity(float directionMult, float speedLowerLimit, float speedCap, float speedMult = 0.1f) {
             Vector2 velocity = new Vector2(Main.rand.NextFloat(-directionMult, directionMult), Main.rand.NextFloat(-directionMult, directionMult));
             while (velocity.X == 0f && velocity.Y == 0f) {
@@ -2579,18 +2541,14 @@ namespace CalamityEntropy
             return velocity;
         }
 
-        /// <summary>
-        /// 木箭类弹药判定(移植自灾厄CheckWoodenAmmo)。
-        /// </summary>
+        /// <summary>木箭类弹药判定</summary>
         public static bool CheckWoodenAmmo(int type, Player player) {
             if (player.hasMoltenQuiver && type == ProjectileID.FireArrow)
                 return true;
             return type == ProjectileID.WoodenArrowFriendly;
         }
 
-        /// <summary>
-        /// NPC平滑移动(移植自灾厄SmoothMovement)。
-        /// </summary>
+        /// <summary>NPC 平滑移动</summary>
         public static void SmoothMovement(NPC npc, float movementDistanceGateValue, Vector2 distanceFromDestination, float baseVelocity, float acceleration, bool useSimpleFlyMovement) {
             float lerpValue = Utils.GetLerpValue(movementDistanceGateValue, 2400f, distanceFromDestination.Length(), true);
 
@@ -2621,9 +2579,7 @@ namespace CalamityEntropy
             for (int i = 0; i < otherTypes.Length; ++i)
                 SetMerge(myType, otherTypes[i]);
         }
-        /// <summary>
-        /// 与常见世代物块合并(移植自灾厄MergeWithGeneral,灾厄星幻/硫海物块条目已去除)。
-        /// </summary>
+        /// <summary>与常见自然物块合并</summary>
         public static void MergeWithGeneral(int type) => MergeWithSet(type, new int[] {
             TileID.Dirt,
             TileID.Mud,
@@ -2639,21 +2595,15 @@ namespace CalamityEntropy
             TileID.SnowBlock,
         });
 
-        /// <summary>
-        /// 取本模组本地化文本(移植自灾厄GetText,前缀Mods.CalamityEntropy.)。
-        /// </summary>
+        /// <summary>取本模组本地化文本(前缀 Mods.CalamityEntropy.)</summary>
         public static LocalizedText GetText(string key) {
             return Language.GetOrRegister("Mods.CalamityEntropy." + key);
         }
-        /// <summary>
-        /// 取本模组本地化字符串(移植自灾厄GetTextValue,前缀Mods.CalamityEntropy.)。
-        /// </summary>
+        /// <summary>取本模组本地化字符串(前缀 Mods.CalamityEntropy.)</summary>
         public static string GetTextValue(string key) {
             return Language.GetTextValue("Mods.CalamityEntropy." + key);
         }
-        /// <summary>
-        /// 取物品名本地化(移植自灾厄GetItemName)。
-        /// </summary>
+        /// <summary>取物品名本地化</summary>
         public static LocalizedText GetItemName(int itemID) {
             if (itemID < ItemID.Count) {
                 return Language.GetText("ItemName." + ItemID.Search.GetName(itemID));

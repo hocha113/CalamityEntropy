@@ -40,8 +40,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
     public class BloodthirstBMEffect : EBookProjectileEffect
     {
         public override void OnHitNPC(Projectile projectile, NPC target, int damageDone) {
-            // 重设计暂行案: 灾厄怒气泵送随 RageMode 退役, 改为命中喂养自有嗜血狂热值
-            // (BloodthirstyEffect, 上限 16, 受击也会增长, 由本书签的攻速加成消费)
+            //命中与受击共同累积嗜血狂热值(上限 16),由本书签的攻速加成消费
             var plr = projectile.GetOwner();
             if (CECooldowns.CheckCD("BloodthirstyRage", 30)) {
                 plr.Entropy().BloodthirstyEffect = float.Min(16f, plr.Entropy().BloodthirstyEffect + 0.8f);

@@ -32,8 +32,7 @@ namespace CalamityEntropy.Content.Projectiles
         }
         public override void AI() {
             if (Projectile.ai[0] == 0) {
-                //PRT_DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
-                PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, Color.AliceBlue, 0.1f).Configure(new Vector2(2f, 2f), 0, 2 * 0.85f, 46);  //DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
+                PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, Color.AliceBlue, 0.1f).Configure(new Vector2(2f, 2f), 0, 2 * 0.85f, 46);
                 PRTLoader.NewParticle<PRT_DetailedExplosionCal>(Projectile.Center, Vector2.Zero, Color.SkyBlue, 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 2.2f * 0.65f, 30);
                 if (Main.myPlayer == Projectile.owner) {
                     for (int i = 0; i < 32; i++) {

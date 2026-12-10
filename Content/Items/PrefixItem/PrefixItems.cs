@@ -135,7 +135,7 @@ namespace CalamityEntropy.Content.Items.PrefixItem
                 .Register();
                 return;
             }
-            // 脱离灾厄:BloodOrb 按 material-map 拆双配方,腐化用腐肉、猩红用脊椎骨
+            //脱灾:无灾厄时腐化用腐肉、猩红用脊椎骨双配方
             CreateRecipe().AddIngredient(ItemID.DemoniteBar, 1)
                 .AddIngredient(ItemID.RottenChunk, 5)
                 .AddIngredient(ItemID.StoneBlock, 10)

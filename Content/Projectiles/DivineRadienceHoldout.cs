@@ -119,9 +119,8 @@ namespace CalamityEntropy.Content.Projectiles
 
         void SpawnHoldoutSparkle(Color color, Color bloom) {
             float sparkleScale = 0.28f * Projectile.scale;
-            //PRT_SparkleCal bloom/color在Configure里,旧Calamity SparkleParticle两色构造
             PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, color, sparkleScale)
-                .Configure(bloom, 17, Main.rand.NextFloat(-0.1f, 0.1f), 1.2f);  //holdout装饰sparkle,旧版粒子系统迁过来的,数值没动
+                .Configure(bloom, 17, Main.rand.NextFloat(-0.1f, 0.1f), 1.2f);
         }
     }
 

@@ -20,7 +20,7 @@ namespace CalamityEntropy.Content.Items.Weapons
 {
     public class Revelation : ModItem, ICEChargeWeapon
     {
-        // 充能条 6 秒；原潜伏乘数 伤害0.75/弹速1/击退4 并入释放乘数
+        //充能条6秒,释放乘数:伤害0.75/弹速1/击退4
         public CEChargeProfile ChargeProfile => CEChargeProfile.ChargeBar(6f, 0.75f, 1f, 4f);
 
         public override void SetDefaults() {
@@ -61,8 +61,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             return false;
         }
 
-        // 2026-08-31 平衡案删掉了 3.33 的配方、改挂拜月邪教徒 1/3。
-        // 装灾厄时还原 3.33 配方,同时拜月那一行进 !CERef.Has 门;无灾厄什么都不注册,保持 4.0 现状
+        //装灾厄时注册合成配方,无灾厄改由拜月邪教徒掉落
         public override void AddRecipes() {
             if (CECal.CalChainReady(CEID.Item_SubductionSlicer, CEID.Item_MeldBlob)) {
                 CreateRecipe()
@@ -244,7 +243,7 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
         public override void AI() {
             if (Projectile.Entropy().FirstFrames) {
-                //各端首帧本地打标，无需补发同步
+                //各端首帧本地标记,无需同步
                 Projectile.SetEmpowered(false);
                 GigaExplode();
             }

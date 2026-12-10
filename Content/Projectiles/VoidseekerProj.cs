@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Projectiles
     public class VoidseekerProj : ModProjectile
     {
         public override void SetDefaults() {
-            // 实测反馈改判:镰刀挥砍归近战(原盗贼并入原版时曾判远程),与物品侧一致
+            //镰刀挥砍归近战,与物品侧保持一致
             Projectile.DamageType = DamageClass.Melee;
             Projectile.width = 26;
             Projectile.height = 26;
@@ -71,7 +71,6 @@ namespace CalamityEntropy.Content.Projectiles
                     Vector2 direction = rot.ToRotationVector2().RotatedBy((Projectile.velocity.X > 0 ? -MathHelper.PiOver2 : MathHelper.PiOver2));
                     Vector2 smokeSpeed = direction * Main.rand.NextFloat(10f, 18f);
                     /*
-                    //HeavySmokeCal Configure是Calamity原构造顺序,跟PRT/EParticle统一尾参不是一回事
                     PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + rot.ToRotationVector2() * Main.rand.NextFloat(120, 230) * scale, smokeSpeed, Color.Lerp(Color.Purple, Color.Indigo, (float)Math.Sin(Main.GlobalTimeWrappedHourly * 6f)), Main.rand.NextFloat(0.6f, 1.2f)).Configure(0.8f, 30, 0, false, 0, true);
                     */
                     PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + rot.ToRotationVector2() * Main.rand.NextFloat(145, 205) * scale, smokeSpeed, new Color(60, 60, 200), Main.rand.NextFloat(1f, 1.4f)).Configure(0.8f, 30, 0.008f, true, 0.01f, true);
@@ -111,7 +110,6 @@ namespace CalamityEntropy.Content.Projectiles
                 Color impactColor = Main.rand.NextBool(3) ? Color.SkyBlue : Color.White;
                 float impactParticleScale = Main.rand.NextFloat(1f, 1.75f);
 
-                //holdout装饰sparkle,旧版粒子系统迁过来的,数值没动
                 PRTLoader.NewParticle<PRT_SparkleCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.75f, target.height * 0.75f), Vector2.Zero, Color.White, impactParticleScale * 1.2f).Configure(Color.Blue, 8, 0, 4.5f);
 
                 PRTLoader.NewParticle<PRT_SparkleCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.75f, target.height * 0.75f), Vector2.Zero, impactColor, impactParticleScale).Configure(Color.Blue, 8, 0, 2.5f);

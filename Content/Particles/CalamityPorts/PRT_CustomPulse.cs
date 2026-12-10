@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //旧版粒子系统.CustomPulse搬来的,129处调用,Configure对齐原构造(texPath/squish/scale等)
+    //自定义脉冲贴图粒子(路径由 Configure 传入)
     public class PRT_CustomPulse : BasePRT
     {
         public string TexPath = "CalamityEntropy/Assets/Particles/BloomCircle";
@@ -91,7 +91,7 @@ namespace CalamityEntropy.Content.Particles.CalamityPorts
             if (Main.zenithWorld) {
                 DateTime day = DateTime.Now;
                 if (day.DayOfWeek == DayOfWeek.Tuesday) {
-                    //是的,天顶世界周二画猛犸象,Calamity原版彩蛋,照搬,不是bug别删
+                    //天顶世界周二猛犸象彩蛋
                     Texture2D joke = PRTSharedAssets.MammothParticle.Value;
                     scaleMult = MathHelper.Lerp(tex.Size().X / joke.Size().X, tex.Size().Y / joke.Size().Y, 0.5f);
                     tex = joke;

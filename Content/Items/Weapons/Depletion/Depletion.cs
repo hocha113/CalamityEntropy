@@ -163,7 +163,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Depletion
             return false;
         }
         public static void DrawCircle(Vector2 center, float active, float rotation, float scale = 1) {
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied);
             List<Vector2> points = new();
             void SetPoint(float r, int step, float rot = 0, Vector2 c = default) {
@@ -274,7 +273,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Depletion
             if (Projectile.timeLeft < 10)
                 Projectile.tileCollide = true;
             if (Projectile.localAI[2]++ == 0) {
-                //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
                 PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.Yellow, 0.4f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 5);
                 CEUtils.PlaySound("malignShoot", Main.rand.NextFloat(0.6f, 0.8f), Projectile.Center, volume: 0.4f);
             }
@@ -285,7 +283,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Depletion
                 }
             }
             if (trail == null) {
-                //轨迹类maxLength/SameAlpha字段Configure前先赋,PRTDrawMode只能走Configure
                 trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, new Color(255, 255, 255), 0f);
                 trail.maxLength = 10;
                 trail.SameAlpha = true;

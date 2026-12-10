@@ -393,8 +393,6 @@ namespace CalamityEntropy.Core.CalamityRef
         public static int Buff_Plague => Get();
         #endregion
 
-        //稀有度前缀已撤(2026-09-19):11 档稀有度全部自有,不再按名取灾厄 ModRarity
-
         private static int Get([CallerMemberName] string name = "") {
             if (idCache.TryGetValue(name, out int cached)) {
                 return cached;

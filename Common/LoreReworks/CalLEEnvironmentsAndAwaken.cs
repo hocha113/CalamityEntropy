@@ -43,7 +43,7 @@ namespace CalamityEntropy.Common.LoreReworks
     public class LEBloodMoon : LoreEffect
     {
         public override int ItemType => CEID.Item_LoreBloodMoon;
-        /// <summary>Light 是和 LEPrelude 同量级的光照加成,3.33 文案写了夜视,类里却没有夜视逻辑</summary>
+        /// <summary>光照加成(与 LEPrelude 同量级)</summary>
         public static float Light = 0.05f;
         public override void UpdateEffects(Player player) {
             player.Entropy().light += Light;

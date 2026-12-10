@@ -20,15 +20,15 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
     public class InterstellarArmorPlayer : ModPlayer
     {
         #region 调参旋钮
-        public const int SetLifeRegen = 8;              //lifeRegen 单位是半点每秒,即 4 点每秒
+        public const int SetLifeRegen = 6;              //lifeRegen 单位是半点每秒,即 3 点每秒
         public const float SummonSetDamage = 0.36f;
         public const int SummonSetMinions = 4;
-        //闪星步:0.5 秒、100 格
+        //闪星步:0.5 秒、120 格
         public const int StepDuration = 30;
-        public const float StepDistance = 100 * 16f;
+        public const float StepDistance = 120 * 16f;
         public const float StepCurve = 1.3f;
         public const float StepEndSpeed = 10f;          //像素每帧
-        public const int StepCooldown = 45 * 60;
+        public const int StepCooldown = 40 * 60;
         public const float StepBlockedRatio = 0.25f;    //一帧沿冲刺方向走不到预期的这么多算撞墙,连续两帧停下
         public const float LiquidSubstep = 8f;          //水里原版不分段判碰撞,自己分段,像素
         //闪星步结束后的 5 秒
@@ -57,10 +57,16 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
         public const int StarPowerFrames = 5 * 60;
         //召唤师:北斗星域
         public const int DomainLinger = 5 * 60;
-        //冷却好时身后的紫色残影
-        public const float ReadyShadeOffset = 3f;       //像素
+        //冷却好时身后的紫色残影,外加一圈亮紫描边
+        public const float ReadyShadeOffset = 4f;       //像素
         public const float ReadyShadeTrail = 0.6f;      //乘以速度
         public const float ReadyShadeMaxTrail = 10f;
+        public const float ReadyShadeFar = 0.46f;       //远层不透明度
+        public const float ReadyShadeNear = 0.78f;
+        public const int ReadyEdgeCopies = 4;
+        public const float ReadyEdgeWidth = 2f;         //像素
+        public const float ReadyEdgeAlpha = 0.55f;
+        public static readonly Color ReadyShade = new(170, 78, 255);
         //星力MAX 的彩色描边
         public const int OutlineCopies = 8;
         public const float OutlineWidth = 2f;
@@ -472,8 +478,13 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
                     trail = trail.SafeNormalize(Vector2.Zero) * ReadyShadeMaxTrail;
                 }
                 float breathe = 0.85f + 0.15f * MathF.Sin(time * 3f);
-                AddFlatClones(cache, Snap(back * 2f + trail * 1.4f), StepPurple * (0.28f * breathe), colorOnly, 0.5f);
-                AddFlatClones(cache, Snap(back + trail), StepPurple * (0.5f * breathe), colorOnly, 0.5f);
+                AddFlatClones(cache, Snap(back * 2f + trail * 1.4f), ReadyShade * (ReadyShadeFar * breathe), colorOnly, 0.6f);
+                AddFlatClones(cache, Snap(back + trail), ReadyShade * (ReadyShadeNear * breathe), colorOnly, 0.6f);
+                //描边垫在本体正下方,四向各偏一格,读成一圈亮紫边
+                for (int k = 0; k < ReadyEdgeCopies; k++) {
+                    Vector2 offset = Snap((MathHelper.TwoPi * k / ReadyEdgeCopies).ToRotationVector2() * ReadyEdgeWidth);
+                    AddFlatClones(cache, offset, StepLilac * (ReadyEdgeAlpha * breathe), colorOnly, 0.35f);
+                }
             }
             if (rainbow) {
                 for (int k = 0; k < OutlineCopies; k++) {

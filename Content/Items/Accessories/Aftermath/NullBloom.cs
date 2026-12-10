@@ -11,7 +11,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
-    /// <summary>空无花(法师):只做策划列出的效果,不继承天界徽章、巫士徽章与天界手铐</summary>
+    /// <summary>空无花,仅生效自身属性,不继承合成材料效果</summary>
     public class NullBloom : ModItem
     {
         public const float MagicDamage = 0.1f;
@@ -38,8 +38,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
         public override void AddRecipes() {
             CreateRecipe()
                 .AddIngredient(ItemID.CelestialEmblem)
-                .AddIngredient(ItemID.SorcererEmblem)
-                .AddIngredient(ItemID.CelestialCuffs)
+                .AddIngredient(ItemID.MagicCuffs)
                 .AddIngredient<SupernovaGel>(8)
                 .AddIngredient<WraithSoulEssence>(5)
                 .AddTile<GalaxySolidifierTile>()
@@ -48,19 +47,22 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
     }
 
     /// <summary>
-    /// 虚空标记:每 3 秒锁定离玩家最近的一个敌人(蠕虫只锁最近的那一节),这个玩家的魔法伤害对它 ×1.1
-    /// 标记只存在于拥有者端:锁定、增伤都在拥有者端结算,也只画给拥有者看
+    /// 虚空标记:每 3 秒锁定离玩家最近的至多 4 个敌人(蠕虫按节计),这个玩家的魔法伤害对它们 ×1.1
+    /// 标记只存在于拥有者端:锁定、增伤都在拥有者端结算,也只画给拥有者看。仍被锁定的目标保留原槽位
     /// </summary>
     public class NullBloomPlayer : ModPlayer
     {
+        public const int MaxMarks = 4;
         public const int RelockFrames = 180;
         public const float SearchRange = 1600f;         //像素
         public const int SwitchFrames = 14;             //换目标时紫色细丝掠过的帧数
 
         public bool Equipped;
-        public int Marked = -1;
-        public Vector2 SwitchFrom;
-        public int SwitchTimer;
+        public readonly int[] Marked = [-1, -1, -1, -1];
+        public readonly Vector2[] SwitchFrom = new Vector2[MaxMarks];
+        public readonly int[] SwitchTimer = new int[MaxMarks];
+        private readonly int[] nearest = new int[MaxMarks];
+        private readonly float[] nearestDist = new float[MaxMarks];
         private int relock;
 
         public override void ResetEffects() {
@@ -71,45 +73,78 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
             if (Player.whoAmI != Main.myPlayer) {
                 return;
             }
-            if (SwitchTimer > 0) {
-                SwitchTimer--;
+            for (int i = 0; i < MaxMarks; i++) {
+                if (SwitchTimer[i] > 0) {
+                    SwitchTimer[i]--;
+                }
             }
             if (!Equipped) {
-                Marked = -1;
+                Array.Fill(Marked, -1);
                 return;
             }
-            bool lost = !Valid(Marked);
+            bool lost = false;
+            for (int i = 0; i < MaxMarks; i++) {
+                lost |= !Valid(Marked[i]);
+            }
             if (--relock > 0 && !lost) {
                 return;
             }
             relock = RelockFrames;
-            int next = FindNearest();
-            if (next != Marked) {
-                if (Valid(Marked) && next >= 0) {
-                    SwitchFrom = MarkPosition(Main.npc[Marked]);
-                    SwitchTimer = SwitchFrames;
+            Relock();
+        }
+
+        private void Relock() {
+            int count = FindNearest();
+            Span<bool> used = stackalloc bool[MaxMarks];
+            for (int i = 0; i < MaxMarks; i++) {
+                int keep = Array.IndexOf(nearest, Marked[i], 0, count);
+                if (Marked[i] >= 0 && keep >= 0) {
+                    used[keep] = true;
                 }
-                Marked = next;
+            }
+            int cursor = 0;
+            for (int i = 0; i < MaxMarks; i++) {
+                if (Marked[i] >= 0 && Array.IndexOf(nearest, Marked[i], 0, count) >= 0) {
+                    continue;
+                }
+                while (cursor < count && used[cursor]) {
+                    cursor++;
+                }
+                int next = cursor < count ? nearest[cursor++] : -1;
+                if (Valid(Marked[i]) && next >= 0) {
+                    SwitchFrom[i] = MarkPosition(Main.npc[Marked[i]]);
+                    SwitchTimer[i] = SwitchFrames;
+                }
+                Marked[i] = next;
             }
         }
 
-        private bool Valid(int index) => index >= 0 && index < Main.maxNPCs && Main.npc[index].active && Main.npc[index].CanBeChasedBy();
+        private static bool Valid(int index) => index >= 0 && index < Main.maxNPCs && Main.npc[index].active && Main.npc[index].CanBeChasedBy();
 
+        //按距离升序插入,返回找到的个数
         private int FindNearest() {
-            int best = -1;
-            float bestDist = SearchRange;
+            int count = 0;
             foreach (NPC npc in Main.ActiveNPCs) {
                 if (!npc.CanBeChasedBy()) {
                     continue;
                 }
                 float d = Vector2.Distance(npc.Center, Player.Center);
-                if (d < bestDist) {
-                    bestDist = d;
-                    best = npc.whoAmI;
+                if (d >= SearchRange || (count == MaxMarks && d >= nearestDist[MaxMarks - 1])) {
+                    continue;
                 }
+                int at = count < MaxMarks ? count++ : MaxMarks - 1;
+                while (at > 0 && nearestDist[at - 1] > d) {
+                    nearest[at] = nearest[at - 1];
+                    nearestDist[at] = nearestDist[at - 1];
+                    at--;
+                }
+                nearest[at] = npc.whoAmI;
+                nearestDist[at] = d;
             }
-            return best;
+            return count;
         }
+
+        public int SlotOf(int npcIndex) => Equipped ? Array.IndexOf(Marked, npcIndex) : -1;
 
         public static Vector2 MarkPosition(NPC npc) => new(npc.Center.X, npc.Top.Y - 30f + npc.gfxOffY);
 
@@ -118,7 +153,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
         public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers) => Amplify(target, ref modifiers);
 
         private void Amplify(NPC target, ref NPC.HitModifiers modifiers) {
-            if (Equipped && target.whoAmI == Marked && modifiers.DamageType.CountsAsClass(DamageClass.Magic)) {
+            if (SlotOf(target.whoAmI) >= 0 && modifiers.DamageType.CountsAsClass(DamageClass.Magic)) {
                 modifiers.FinalDamage *= NullBloom.MarkedDamageMult;
             }
         }
@@ -166,14 +201,15 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 
         public override void PostDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
             NullBloomPlayer bloom = Main.LocalPlayer.GetModPlayer<NullBloomPlayer>();
-            if (!bloom.Equipped || bloom.Marked != npc.whoAmI) {
+            int slot = bloom.SlotOf(npc.whoAmI);
+            if (slot < 0) {
                 return;
             }
             float time = Main.GlobalTimeWrappedHourly;
-            Vector2 world = NullBloomPlayer.MarkPosition(npc) + new Vector2(0f, MathF.Sin(time * 3f) * 3f);
+            Vector2 world = NullBloomPlayer.MarkPosition(npc) + new Vector2(0f, MathF.Sin(time * 3f + slot * 1.7f) * 3f);
             Vector2 pos = world - screenPos;
-            if (bloom.SwitchTimer > 0) {
-                DrawFilament(spriteBatch, bloom.SwitchFrom, world, 1f - bloom.SwitchTimer / (float)NullBloomPlayer.SwitchFrames);
+            if (bloom.SwitchTimer[slot] > 0) {
+                DrawFilament(spriteBatch, bloom.SwitchFrom[slot], world, 1f - bloom.SwitchTimer[slot] / (float)NullBloomPlayer.SwitchFrames);
             }
             DrawRibbon(spriteBatch, world, time);
             Texture2D glow = glowTex?.Value;

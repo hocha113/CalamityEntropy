@@ -13,9 +13,8 @@ using VoidDestroyerNPC = CalamityEntropy.Content.NPCs.VoidDestroyer.VoidDestroye
 namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
 {
     /// <summary>
-    /// 30 帧减速,150 帧引力,20 帧塌缩,再环爆;ai[0] 本体,ai[1] 阶段,ai[2] 环爆伤害,localAI[2] 螺旋臂起始角(放出方向)
-    /// 引力期沿两条螺旋臂外旋放弹;本地玩家被拉,封顶可逃
-    /// 环爆一快一慢两层环;P3 且整场未用过时点燃唯一一次冲击帧
+    /// 奇点弹幕:30 帧减速、150 帧引力螺旋放弹、20 帧塌缩后双层环爆
+    /// ai[0] 本体,ai[1] 阶段,ai[2] 环爆伤害,localAI[2] 螺旋臂起始角
     /// </summary>
     public class VDSingularity : VDHostileProjectile
     {
@@ -93,7 +92,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             if (ActivePull) {
                 PullLocalPlayer();
                 VDScreenFx.ReportLens(Projectile.Center, VDDirector.SingLensStrength * scale, VDDirector.SingLensRadius);
-                //吸积盘边缘交替往两条螺旋臂上放弹:臂角 = 起始角 + 臂号 × π + 漂移,弹沿臂外旋;臂间是会慢慢挪动的安全带
+                //吸积盘边缘交替沿双螺旋臂放弹
                 int active = age - TravelFrames;
                 if (IsServer && BoltDamage > 0 && active % VDDirector.SingOrbitBoltInterval == 0) {
                     int k = active / VDDirector.SingOrbitBoltInterval;
@@ -101,7 +100,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
                     Vector2 radial = ang.ToRotationVector2();
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + radial * VDDirector.SingDiskRadius, Vector2.Zero, ModContent.ProjectileType<VDVoidBolt>(), BoltDamage, 0f, Main.myPlayer, VDVoidBolt.ModeSpiral, Projectile.Center.X, Projectile.Center.Y);
                 }
-                //客户端生成被吸进来的碎屑
                 if (!Main.dedServ && Main.rand.NextBool(2)) {
                     Vector2 from = Projectile.Center + CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(220f, 420f);
                     Vector2 v = (Projectile.Center - from).SafeNormalize(Vector2.Zero).RotatedBy(0.6f) * Main.rand.NextFloat(6f, 11f);
@@ -109,7 +107,6 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
                 }
             }
             else if (Collapsing) {
-                //塌缩时透镜反而更猛,因为引力把画面压实,这一拍不再放粒子
                 float c = (age - TravelFrames - VDDirector.SingActiveFrames) / (float)VDDirector.SingCollapseFrames;
                 VDScreenFx.ReportLens(Projectile.Center, VDDirector.SingLensStrength * (1f + c * 1.2f), VDDirector.SingLensRadius * (1f - c * 0.4f));
                 if (!Main.dedServ && age == TravelFrames + VDDirector.SingActiveFrames) {
@@ -118,7 +115,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
             }
         }
 
-        /// <summary>本地玩家引力:朝奇点方向加速,朝向分量封顶(翼/坐骑仍能逃);玩家速度归这名玩家自己的客户端,服务端不碰</summary>
+        //本地玩家牵引,朝向速度分量封顶
         private void PullLocalPlayer() {
             if (Main.dedServ) {
                 return;
@@ -154,21 +151,20 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
         }
 
         public override void OnKill(int timeLeft) {
-            //寿命走完 = 塌缩结束的环爆;阶段清场的 Kill(timeLeft > 1)不爆
+            //仅寿命自然结束时环爆,清场强杀不爆
             if (timeLeft > 1) {
                 return;
             }
             VoidDestroyerNPC boss = Owner;
             if (IsServer && BoltDamage > 0) {
                 int type = ModContent.ProjectileType<VDVoidBolt>();
-                //一快一慢交替:快环先扫过,慢环错半格补在后面
                 for (int i = 0; i < VDDirector.SingBurstCount; i++) {
                     Vector2 dir = (MathHelper.TwoPi * i / VDDirector.SingBurstCount).ToRotationVector2();
                     float speed = i % 2 == 0 ? VDDirector.SingBurstSpeed : VDDirector.SingBurstSlowSpeed;
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * speed, type, BoltDamage, 0f, Main.myPlayer, VDVoidBolt.ModeStraight);
                 }
             }
-            //冲击帧单发闸:各端按本地已知的闸位裁决,权威端把闸位写进包
+            //整场限触发一次冲击帧,服务端同步标志位
             bool impact = Phase >= 3 && boss != null && !boss.Context.ImpactFrameUsed;
             if (impact && boss != null) {
                 boss.Context.ImpactFrameUsed = true;
@@ -234,7 +230,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidDestroyer
                 Main.spriteBatch.Draw(circle, pos, null, Color.Black, 0f, circle.Size() / 2f, VDDirector.SingCoreRadius * 2f / circle.Width * scale, SpriteEffects.None, 0f);
             }
 
-            //牵引范围:极淡的一圈,告诉玩家哪里开始被拉
+            //牵引范围淡环
             if (ActivePull) {
                 Main.spriteBatch.UseAdditive();
                 Texture2D ring = CEUtils.getExtraTex("BloomRing");

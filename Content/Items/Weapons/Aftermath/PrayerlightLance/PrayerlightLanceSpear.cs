@@ -104,6 +104,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
             }
             Vector2 at = Vector2.Clamp(Projectile.Center + Dir * (Length * 0.5f), target.TopLeft, target.BottomRight);
             CEUtils.PlaySound("LightHit", Main.rand.NextFloat(1.1f, 1.3f), at, 4, 0.35f);
+            PrayerlightLanceFx.Holy(at, 0.6f);
             for (int i = 0; i < 5; i++) {
                 Color c = i % 2 == 0 ? SunVfx.Core : SunVfx.Gold;
                 PRTLoader.NewParticle<PRT_GlowSparkCal>(at, Dir.RotatedByRandom(0.5f) * Main.rand.NextFloat(6f, 14f), c, Main.rand.NextFloat(0.03f, 0.045f)).Configure(false, 9, new Vector2(2.4f, 0.8f), true);

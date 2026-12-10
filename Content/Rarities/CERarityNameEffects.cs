@@ -50,7 +50,7 @@ namespace CalamityEntropy.Content.Rarities
         }
 
         #region 文本
-        /// <summary>原版口径:四向 2px 黑阴影 + 正文,解析聊天标签</summary>
+        /// <summary>原版样式:四向 2px 黑阴影加正文,解析聊天标签</summary>
         public static void DrawPlain(SpriteBatch sb, string text, Vector2 pos, Color color, Vector2 scale) {
             ChatManager.DrawColorCodedStringWithShadow(sb, Font, text, pos, color, 0f, Vector2.Zero, scale);
         }
@@ -92,7 +92,7 @@ namespace CalamityEntropy.Content.Rarities
             /// <summary>行高(字体行距 × 缩放)</summary>
             public float Height;
             public Vector2 Origin;
-            /// <summary>非中文字体字身偏下的经验修正,沿用旧实现的 4px</summary>
+            /// <summary>非中文字体纵向偏移修正(4px)</summary>
             public float CultureY;
 
             /// <summary>第 i 字中心 X</summary>
@@ -129,7 +129,7 @@ namespace CalamityEntropy.Content.Rarities
             return s;
         }
 
-        /// <summary>多语言纵向修正:中文字体字身贴顶,其余语言经验值下移 4px(沿用旧 tooltipNameUpList 规则)</summary>
+        /// <summary>多语言纵向修正:中文字体贴顶,其余语言下移 4px</summary>
         public static float CultureYOffset => CELists.tooltipNameUpList.Contains(Language.ActiveCulture.Name) ? 0f : 4f;
 
         public static GlyphLayout Layout(string text, Vector2 pos, Vector2 scale) {

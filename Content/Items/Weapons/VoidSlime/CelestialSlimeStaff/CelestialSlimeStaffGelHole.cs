@@ -7,33 +7,26 @@ using VoidSlimeNPC = CalamityEntropy.Content.NPCs.VoidSlime.VoidSlime;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
 {
-    /// <summary>
-    /// 小型凝胶黑洞:跟着被打中的敌人走,圆形判定。
-    /// 外观复用虚空史莱姆的 VDSingularity 旋流(VoidSlime.DrawSwirl),换成金色吸积盘;ai[0] 跟随的敌人下标
-    /// </summary>
+    /// <summary>小型凝胶黑洞,跟随目标并复用VDSingularity金色旋流绘制</summary>
+    //ai[0]跟随的敌人下标
     public class CelestialSlimeStaffGelHole : ModProjectile
     {
         #region 调参旋钮
-        //半径(像素,3格)、存在时间(帧,0.9秒)、局部无敌帧、穿甲,均为策划
-        public const float Radius = 48f;
-        public const int Lifetime = 54;
-        public const int HitCooldown = 18;
+        public const float Radius = 48f;                //px(3格)
+        public const int Lifetime = 54;                 //帧(0.9秒)
+        public const int HitCooldown = 36;              //局部无敌帧
         public const int ArmorPen = 40;
-        //张开与收拢的帧数、旋流转速、黑盘占比
-        public const int OpenFrames = 8;
-        public const int CloseFrames = 12;
+        public const int OpenFrames = 8;                //张开(帧)
+        public const int CloseFrames = 12;              //收拢(帧)
         public const float Spin = 1.8f;
-        public const float CoreFraction = 0.5f;
-        //被吸进来的金色尘:每几帧一颗、出生距离(像素)
-        public const int DustEvery = 2;
-        public const float DustMinDistance = 30f;
-        public const float DustMaxDistance = 72f;
-        //底光:大小(半径的倍数)与强度;旋流半宽(半径的倍数,与小奇点一致);张开度低于这个就不画
-        public const float GlowSize = 5f;
+        public const float CoreFraction = 0.5f;         //黑盘占比
+        public const int DustEvery = 2;                 //金尘间隔(帧)
+        public const float DustMinDistance = 30f;       //px
+        public const float DustMaxDistance = 72f;       //px
+        public const float GlowSize = 5f;               //半径倍率
         public const float GlowOpacity = 0.7f;
-        public const float SwirlSize = 2f;
+        public const float SwirlSize = 2f;              //旋流半宽倍率
         public const float MinVisibleOpen = 0.01f;
-        //照明强度;音效音高与随机幅度、音量与同时发声上限(每秒约 3 个黑洞)
         public const float LightStrength = 0.6f;
         public const float SoundPitch = 1.6f;
         public const float SoundPitchBand = 0.1f;
@@ -91,7 +84,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
             return Vector2.DistanceSquared(closest, Projectile.Center) <= Radius * Radius;
         }
 
-        //和虚空史莱姆的小奇点(MiniSingularity)同一套画法:加法底光,再画旋流与真遮挡的黑盘
+        //先加法底光,再绘旋流与黑盘
         public override bool PreDraw(ref Color lightColor) {
             float open = Open;
             if (open <= MinVisibleOpen) {

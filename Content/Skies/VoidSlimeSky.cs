@@ -8,10 +8,7 @@ using Terraria.Utilities;
 
 namespace CalamityEntropy.Content.Skies
 {
-    /// <summary>
-    /// 虚空史莱姆天幕的客户端驱动,租约模式同 GodSkyDrive:宿主每帧 Report,拍点 PushFlash,没人续租就自然衰减
-    /// 纯表现,各端看自己的状态机副本,不过线
-    /// </summary>
+    /// <summary>虚空史莱姆天幕客户端驱动,纯本地表现不同步;每帧 Report 续租,停更后衰减</summary>
     public static class VSlimeSkyDrive
     {
         private const float TrackPerTick = 0.02f;
@@ -23,7 +20,7 @@ namespace CalamityEntropy.Content.Skies
         public static float Intensity { get; private set; }
         /// <summary>压黑程度 0..1,尾杀拉满,极光随它熄灭</summary>
         public static float Darkness { get; private set; }
-        /// <summary>拍点闪光 0..1,自衰减</summary>
+        /// <summary>瞬间闪光强度 0..1,自衰减</summary>
         public static float Flash { get; private set; }
         public static Vector2 BossWorldPos { get; private set; }
         /// <summary>开打第一帧的本体位置,视差按相机减它算,不用绝对世界坐标</summary>
@@ -127,6 +124,8 @@ namespace CalamityEntropy.Content.Skies
         private const int GradientBands = 40;
         private const int StarCount = 110;
         private const float TileTintAmount = 0.3f;
+        /// <summary>整片天幕的亮度,压一点给弹幕和预警线让出对比度</summary>
+        private const float Brightness = 0.8f;
 
         private struct Star
         {
@@ -182,22 +181,23 @@ namespace CalamityEntropy.Content.Skies
             Vector2 camera = CESkyDrawing.RealScreenPosition - VSlimeSkyDrive.OriginWorldPos;
 
             CESkyDrawing.BeginCallerSpace(sb, BlendState.AlphaBlend, SamplerState.LinearClamp);
-            Color top = Color.Lerp(VSlimeVfx.SkyTop, Color.Black, dark);
-            Color horizon = Color.Lerp(VSlimeVfx.SkyHorizon, new Color(4, 3, 10), dark);
+            Color top = Dim(Color.Lerp(VSlimeVfx.SkyTop, Color.Black, dark));
+            Color horizon = Dim(Color.Lerp(VSlimeVfx.SkyHorizon, new Color(4, 3, 10), dark));
             int bandHeight = (int)MathF.Ceiling(h / GradientBands);
             for (int i = 0; i < GradientBands; i++) {
                 float t = i / (float)(GradientBands - 1);
                 sb.Draw(CEUtils.pixelTex, new Rectangle(0, i * bandHeight, (int)w + 1, bandHeight), Color.Lerp(top, horizon, t * t) * vis);
             }
 
+            float lit = vis * Brightness;
             CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearWrap);
-            DrawNebula(sb, w, h, vis * (1f - 0.75f * dark), time, camera);
-            DrawGalaxyBand(sb, w, h, vis * (1f - 0.6f * dark), time, camera, false);
+            DrawNebula(sb, w, h, lit * (1f - 0.75f * dark), time, camera);
+            DrawGalaxyBand(sb, w, h, lit * (1f - 0.6f * dark), time, camera, false);
             CESkyDrawing.BeginCallerSpace(sb, BlendState.AlphaBlend, SamplerState.LinearClamp);
             DrawGalaxyBand(sb, w, h, vis * (1f - 0.6f * dark), time, camera, true);
             CESkyDrawing.BeginCallerSpace(sb, BlendState.Additive, SamplerState.LinearWrap);
-            DrawStars(sb, w, h, vis * (1f - 0.5f * dark), time, camera);
-            DrawAurora(sb, w, h, vis * (1f - dark), time);
+            DrawStars(sb, w, h, lit * (1f - 0.5f * dark), time, camera);
+            DrawAurora(sb, w, h, lit * (1f - dark), time);
             if (flash > 0.01f) {
                 sb.Draw(CEUtils.pixelTex, CESkyDrawing.CallerFullscreen, GodDraw.Add(VSlimeVfx.AuroraViolet, 0.12f * flash * vis));
             }
@@ -303,6 +303,9 @@ namespace CalamityEntropy.Content.Skies
                 }
             }
         }
+
+        /// <summary>只压 RGB,底色保持不透明,不让原版天空透出来</summary>
+        private static Color Dim(Color c) => new Color((int)(c.R * Brightness), (int)(c.G * Brightness), (int)(c.B * Brightness), c.A);
 
         /// <summary>按目标像素尺寸居中画一张贴图,尺寸都按屏高折算</summary>
         private static void Blit(SpriteBatch sb, Texture2D tex, Vector2 pos, Color color, float rotation, Vector2 size) {

@@ -5,10 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Core.Graphics.Screen
 {
-    /// <summary>
-    /// 复古和迷幻下 DoDraw 不捕获主画面,drawToScreen 会释放 screenTarget
-    /// EndCaptureDraw 整条不触发,不依赖 RT 的叠加改由 DrawBeforeInfernoRings 补画
-    /// </summary>
+    /// <summary>屏幕后处理管线(复古/迷幻跳过 EndCaptureDraw,无 RT 叠加改走 DrawBeforeInfernoRings)</summary>
     internal class CEScreenPipeline : RenderHandle
     {
         public const int MaxScreenSlot = 4;
@@ -22,19 +19,15 @@ namespace CalamityEntropy.Core.Graphics.Screen
         public static RenderTarget2D Screen2 => Slot(2);
         public static RenderTarget2D Screen3 => Slot(3);
 
-        /// <summary>别直接读,用 EndCaptureDraw 的 screenSwap</summary>
-        public static RenderTarget2D StaticScreenSwap => RenderHandleLoader.ScreenSwap;
+        public static RenderTarget2D StaticScreenSwap => RenderHandleLoader.ScreenSwap;  //请用 EndCaptureDraw 参数 screenSwap
 
-        /// <summary>
-        /// 对应 DoDraw 的 !(drawToScreen || netMode == 2 || worldGen) &amp;&amp; !mapFullscreen &amp;&amp; Lighting.NotRetro
-        /// drawToScreen 时 screenTarget 已释放,再判一次未释放
-        /// </summary>
+        /// <summary>RT 管线可用判定(排除菜单、全屏地图、复古与 drawToScreen)</summary>
         public static bool RTPipelineAvailable => !Main.gameMenu && !Main.mapFullscreen
             && Lighting.NotRetro && !Main.drawToScreen
             && Main.screenTarget != null && !Main.screenTarget.IsDisposed
             && Screen0 != null;
 
-        /// <summary>自己不画、等管线代画的点读这个,不读配置项</summary>
+        /// <summary>管线代画开关(调用方读此项而非配置)</summary>
         public static bool PixelPassActive => RTPipelineAvailable && Config.Instance.EnablePixelEffect;
 
         public override void Load() => This = this;
@@ -64,51 +57,48 @@ namespace CalamityEntropy.Core.Graphics.Screen
                 return;
             }
 
-            //顺序即历史顺序,任何一段的 RT 绑定都是下一段的前置条件,不要重排
+            //各段 RT 绑定顺序有依赖,勿重排
             CaptureScreenTo0(graphicsDevice);
 
-            //虚空:遮罩攒进交换缓冲,再由 cvoid 家族合成回主屏
+            //虚空层
             CEVoidScreen.DrawVoidMasks(graphicsDevice);
             CEVoidScreen.DrawVoidParticles(graphicsDevice);
             CEVoidScreen.ApplyVoidBackground(graphicsDevice);
             CEVoidScreen.DrawNonPixVoid(graphicsDevice);
 
-            //深渊与血色:各自一套遮罩 + 全屏着色
+            //深渊与血色层
             CEAbyssScreen.DrawAbyssal(graphicsDevice);
             CEAbyssScreen.DrawBlood(graphicsDevice);
 
             CEVoidScreen.DrawVoidStarWake(graphicsDevice);
 
-            //像素通道:实体与 IPixelPassPRT 画进 Screen2,再整块过 Pixel shader
+            //像素通道(Screen2 过 PixelShader)
             CEPixelScreen.PreparePixelShader(graphicsDevice);
             CEPixelScreen.DrawPixelPassContents();
             CEPixelScreen.ApplyPixelShader(graphicsDevice);
 
-            //无 shader 的实体叠加。复古下这一段由 DrawBeforeInfernoRings 接管
+            //无 shader 实体叠加(复古下由 DrawBeforeInfernoRings 接管)
             CEEntityOverlay.DrawScreenOverlay(graphicsDevice);
 
-            //扭曲:刀光与区域碎裂
+            //扭曲层
             CEWarpScreen.DrawSlashWarp(graphicsDevice);
             CEWarpScreen.DrawFragWarp(graphicsDevice);
 
-            //演出层:闪光泛光 → 晚于全部扭曲的实体重绘 → 切屏 → 黑幕
+            //过场与后叠层
             CECinematicScreen.DrawFlashBloom(graphicsDevice);
             CEEntityOverlay.DrawLateOverlay();
             CECinematicScreen.DrawCutScreen(graphicsDevice);
             CECinematicScreen.DrawBlackMask();
         }
 
-        /// <summary>只补不依赖 RT 的,不做近似,进入时批次活跃,返回前必须重新开批</summary>
+        /// <summary>复古/迷幻下补画无 RT 叠加(进入时批次活跃,返回前须还原 Deferred/AlphaBlend/Main.Transform)</summary>
         public override void DrawBeforeInfernoRings(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice, RenderTarget2D screenSwap) {
-            //RT 管线会跑时实体叠加在 EndCaptureDraw,这里不能再画
             if (RTPipelineAvailable) {
                 return;
             }
-            //玩家关掉绚丽特效时整条管线本就不画,兜底也不画(既有设计)
             if (!Config.Instance.EnablePixelEffect) {
                 return;
             }
-            //这两种情况下原本也不会有世界画面可叠,别把实体糊到全屏地图上
             if (Main.gameMenu || Main.mapFullscreen) {
                 return;
             }
@@ -119,8 +109,6 @@ namespace CalamityEntropy.Core.Graphics.Screen
             CEEntityOverlay.DrawLateOverlay();
             CECinematicScreen.DrawBlackMask();
 
-            //还原 Deferred/AlphaBlend/Main.Transform
-            //本阶段在 DrawInfernoRingsHook 的 orig 链内,DrawAcropolisMechs 收尾重开的也是这一套
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState
                 , DepthStencilState.None, Main.Rasterizer, null, Main.Transform);
         }

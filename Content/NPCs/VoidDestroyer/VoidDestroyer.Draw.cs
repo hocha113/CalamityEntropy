@@ -9,18 +9,10 @@ using Terraria.GameContent;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 {
-    /// <summary>
-    /// 绘制层(纯本地,只读 Context 与宿主的视觉推导量):传送门、限制圈、本体(变形帧/全息残影)、
-    /// 能量翼、底部火焰、导引光锥、核心光、护盾环。抖动偏移由原版 netOffset 承担,这里不再叠位置。
-    /// 纵深:所有子绘制都吃一次算好的「投影中心 + 透视缩放」;按 <see cref="VDDepth.LayerOf"/> 分路,
-    /// 远景层(墙后物块前)由 <see cref="VDDepthRenderHandle"/> 在 DrawBeforeTiles 消费 <see cref="VDDepthStage"/> 的登记、调 <see cref="IVDDepthDrawable.DrawDepthFar"/>,
-    /// 近景层走原版 overPlayers 缓存,平面层走原版 DrawNPCs;本体隐藏时平面装饰(限制圈 / 门 / 俯冲落点环)由标记阶段补画
-    /// </summary>
+    /// <summary>虚空驱逐舰绘制层(本地):按纵深分层绘本体、能量翼、描边、护盾与平面装饰</summary>
     public partial class VoidDestroyer : IVDDepthDrawable
     {
-        /// <summary>核心相对贴图中心的偏移(二阶段能量核心的位置)</summary>
         private static readonly Vector2 CoreOffset = new Vector2(0, 4);
-        /// <summary>能量翼环绕中心相对本体中心的偏移</summary>
         private static readonly Vector2 WingPivotOffset = new Vector2(0, -8);
         private const float WingBaseRadius = 150f;
         private const float WingExpandRadius = 70f;
@@ -29,13 +21,10 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 
         float IVDDepthDrawable.DepthZ => Depth;
 
-        /// <summary>投影后的本体中心(世界坐标);绘制层与弹幕的表现都用它</summary>
         public Vector2 ProjectedCenter => VDDepth.Project(NPC.Center, Depth);
-        /// <summary>投影后的核心位置(世界坐标),供瞄准线 / 光锥等表现取起点</summary>
         public Vector2 ProjectedCorePos => ProjectedCenter + CoreOffset.RotatedBy(NPC.rotation) * (NPC.scale * DrawScale * VDDepth.Scale(Depth));
 
         #region 分层
-        /// <summary>每个绘制帧的分路:远 → hide 并登记远景表;近 → hide 并进 overPlayers 缓存;平面 → 原版 DrawNPCs。隐藏时另登记标记表补画平面装饰</summary>
         public override void DrawBehind(int index) {
             if (NPC.IsABestiaryIconDummy || Context == null) {
                 NPC.hide = false;
@@ -61,7 +50,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>远景层:批次活跃(Deferred / AlphaBlend / Transform);缓存路径原版不加 netOffset,这里自己加上</summary>
+        //远景层缓存路径不含 netOffset,手动补上
         void IVDDepthDrawable.DrawDepthFar(SpriteBatch spriteBatch) {
             if (Context == null || Alpha <= 0.01f) {
                 return;
@@ -69,7 +58,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             DrawBodyStack(spriteBatch, Main.screenPosition, NPC.Center + NPC.netOffset, Color.White);
         }
 
-        /// <summary>标记阶段(实心物块之后、NPC 之前):本体隐藏时补画平面装饰,再画俯冲落点大环</summary>
         void IVDDepthDrawable.DrawDepthMarker(SpriteBatch spriteBatch) {
             if (Context == null) {
                 return;
@@ -102,7 +90,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return false;
         }
 
-        /// <summary>平面装饰:传送门(画在锚点)、限制圈(圆心是钉住的 ArenaCenter)、冲刺航道预告(本体在门后隐身时照画)</summary>
         private void DrawPlaneDecor(Vector2 screenPos) {
             if (Context.PortalOpenness > 0.01f) {
                 DrawPortalAt(Context.AnchorPos, Context.PortalOpenness, 0f, 190f, screenPos);
@@ -115,7 +102,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>本体整叠:火焰 / 翼 → 残影 → 描边下层 → 本体 → 描边上层 → 预警线 / 导引线 → 核心光 → 护盾。全部吃投影中心与透视缩放</summary>
         private void DrawBodyStack(SpriteBatch spriteBatch, Vector2 screenPos, Vector2 worldCenter, Color drawColor) {
             Texture2D tex = TextureAssets.Npc[Type].Value;
             Rectangle? frame = null;
@@ -159,7 +145,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 残影
-        /// <summary>高速残影:速度门控(≥18px/f 才出现),走全息着色器的紫色扫描线投影,不是简单的半透明贴图;历史位置按当前深度投影</summary>
         private void DrawSpeedGhosts(Texture2D tex, Rectangle? frame, Vector2 origin, float scale, Vector2 screenPos, float alpha) {
             float speed = NPC.velocity.Length() * VDDepth.Scale(Depth);
             float intensity = MathHelper.Clamp((speed - 18f) / 22f, 0f, 1f);
@@ -180,23 +165,11 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 传送门
-        /// <summary>椭圆短轴 / 长轴之比:门面朝 rotation 方向,侧视成窄椭圆</summary>
-        private const float PortalAspect = 0.42f;
-        /// <summary>环折线段数:40 段在 400px 周长上每段 10px,肉眼是平滑曲线</summary>
+        private const float PortalAspect = 0.42f;  //短轴/长轴比
         private const int PortalRimSegments = 40;
-        /// <summary>
-        /// 旋流盘四边形全宽 / 椭圆长轴半径。着色器里吸积盘的实亮外沿在 r=0.55(r=1 为四边形半宽),
-        /// 3.1 让实亮沿落在 0.85 倍长轴、正好贴着环内侧,0.55~1 的渐散尾巴溢出环外成一圈软雾
-        /// </summary>
         private const float PortalDiskQuadMult = 3.1f;
 
-        /// <summary>
-        /// 椭圆形虚空传送门。盘体走 VDSingularity 着色器(极坐标旋流 + 暗核)画在白方块上再按椭圆压扁转向,
-        /// 着色器缺失时退回 SoulVortex 四点贴图;环用等宽折线沿椭圆周长画(紫宽层 + 白细层 + 一段转动的亮弧),
-        /// 背光用 Glow 径向渐变。这里刻意不用 BloomRing 压椭圆:灰度环贴图非等比缩放会得到两侧薄、上下厚的歪光圈。
-        /// rotation 是椭圆短轴的朝向(门面垂直于通过方向);glowMult 只放大白层亮度(幻影舰队真身门的破绽)。
-        /// worldPos 是已投影的世界坐标、baseSize 已乘透视缩放:深度门由调用方先投影再传进来。Boss 本体与 VDPortal 弹幕共用
-        /// </summary>
+        /// <summary>绘制椭圆虚空传送门(worldPos 为已投影坐标,baseSize 已含透视缩放)</summary>
         public static void DrawPortalAt(Vector2 worldPos, float openness, float rotation, float baseSize, Vector2 screenPos, float glowMult = 1f) {
             float size = baseSize * openness;
             if (size < 2f)
@@ -343,21 +316,15 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
         #endregion
 
         #region 描边
-        /// <summary>
-        /// 描边整体亮度:强度(受静默压暗,但最多压掉 RimSuppressMax,常驻描边在任何拍子都不整圈熄灭)与爆闪(不受压)相加,
-        /// 再乘总亮度倍率(加法混合下可大于 1),随本体透明度、深度衰减与远端雾化衰减
-        /// </summary>
         private float RimOpacity() {
             float suppress = 1f - RimSuppress * VDDirector.RimSuppressMax;
             return (RimGlow * suppress + RimFlash) * VDDirector.RimBrightness * Alpha * VDDepth.Alpha(Depth) * (1f - VDDepth.FogAmount(Depth) * 0.5f);
         }
 
-        /// <summary>蓄力热度:活跃度(不含底噪)过阈值起线性升到 1,常态再亮也不会发红</summary>
         private float RimHeat() {
             return MathHelper.Clamp((RimActive - VDDirector.RimHeatStart) / (1f - VDDirector.RimHeatStart), 0f, 1f);
         }
 
-        /// <summary>贴边亮线的噪声侵蚀比例:常态基本是一条实线只轻微闪动、蓄力收得更实,爆闪归零整圈实心;过热风格几乎不侵蚀</summary>
         private float RimErode(VDRimStyle style) {
             float erode = style == VDRimStyle.Overheat
                 ? VDDirector.RimErodeOverheat
@@ -365,10 +332,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return erode * (1f - RimFlash);
         }
 
-        /// <summary>
-        /// 光晕环的噪声侵蚀比例:外环碎成向外逸散的丝(能量感),内环实心贴身(常驻感);
-        /// 随活跃度按亮线同一条斜坡收实(蓄力时整圈凝聚),爆闪归零;过热风格几乎不侵蚀
-        /// </summary>
         private float RimHaloErode(VDRimStyle style, bool inner) {
             float erode = inner ? VDDirector.RimHaloErodeInner : VDDirector.RimHaloErodeOuter;
             if (style == VDRimStyle.Overheat) {
@@ -378,10 +341,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return erode * shrink * (1f - RimFlash);
         }
 
-        /// <summary>
-        /// 外扩半径(px,已乘绘制缩放)。逸散 / 拖尾 / 过热随活跃度外扩;塌缩反着来:蓄力声明越满半径越贴边,
-        /// 读成能量被吸回,声明一停(奇点放出)半径弹回。爆闪一律再往外炸一圈
-        /// </summary>
         private float RimRadius(VDRimStyle style, float scale) {
             float radius;
             if (style == VDRimStyle.Collapse) {
@@ -393,7 +352,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return (radius + VDDirector.RimFlashRadius * RimFlash) * scale;
         }
 
-        /// <summary>拖尾风格的拖长比例 0..1:按速度占 RimStreakFullSpeed 的比例,其余风格恒 0</summary>
         private float RimStreakRatio(VDRimStyle style) {
             if (style != VDRimStyle.Streak) {
                 return 0f;
@@ -401,10 +359,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return MathHelper.Clamp(NPC.velocity.Length() / VDDirector.RimStreakFullSpeed, 0f, 1f);
         }
 
-        /// <summary>
-        /// 一环里第 i 抽(共 taps 抽)的屏幕偏移:绕圈匀布、随时间慢转,整环再转 phase(内外环抽位错开,多边形顶点不重合);
-        /// 拖尾风格再把整圈沿速度反向抹开,抽序越靠后拖得越远,与高速残影叠成一条
-        /// </summary>
         private Vector2 RimTapOffset(VDRimStyle style, int i, int taps, float radius, float scale, float phase) {
             float ang = Main.GlobalTimeWrappedHourly * VDDirector.RimSpin + MathHelper.TwoPi * i / taps + phase;
             Vector2 ofs = ang.ToRotationVector2() * radius;
@@ -416,13 +370,11 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return ofs;
         }
 
-        /// <summary>一环里第 i 抽的亮度分摊:拖尾时越靠后的抽越暗,尾巴是渐隐的</summary>
         private float RimTapAlpha(VDRimStyle style, int i, int taps, float tapOpacity) {
             float streak = RimStreakRatio(style);
             return tapOpacity * (1f - 0.6f * streak * (i + 0.5f) / taps);
         }
 
-        /// <summary>过热风格出手前后的高频闪烁,其余风格恒 1</summary>
         private static float RimFlicker(VDRimStyle style) {
             if (style != VDRimStyle.Overheat) {
                 return 1f;
@@ -430,7 +382,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return 1f + VDDirector.RimOverheatFlickerAmp * (float)Math.Sin(Main.GlobalTimeWrappedHourly * VDDirector.RimOverheatFlickerSpeed);
         }
 
-        /// <summary>当前绘制帧在整张贴图里的 UV 中心:条带贴图按帧算,整图为 0.5</summary>
         private static Vector2 RimFrameCenter(Texture2D tex, Rectangle? frame) {
             if (!frame.HasValue) {
                 return new Vector2(0.5f);
@@ -439,10 +390,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             return new Vector2(r.X + r.Width / 2f, r.Y + r.Height / 2f) / tex.Size();
         }
 
-        /// <summary>
-        /// 喂描边着色器(VDRimLight 亮线与 VDRimHalo 光晕的参数同名)的全部参数并 Apply;每抽换一个噪声相位,叠画不是复印。
-        /// color 是这一遍的基色(进雾色),erode 是这一遍的侵蚀比例,opacityMult 乘在 uOpacity 上(顶点色是字节会被钳到 1,大于 1 的亮度只能走这里)
-        /// </summary>
         private void ApplyRimShader(Effect shader, Texture2D tex, Rectangle? frame, VDRimStyle style, int tap, Color color, float erode, float opacityMult) {
             Color hot = Color.Lerp(RimHotColor, Color.White, RimFlash * VDDirector.RimFlashWhiten);
             Vector2 scroll = RimDirScroll + new Vector2(tap * 0.173f, tap * 0.291f);
@@ -462,15 +409,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             shader.CurrentTechnique.Passes[0].Apply();
         }
 
-        /// <summary>
-        /// 外扩光晕环(垫在本体之下):VDRimHalo 把本体贴图整个涂成描边色的实心剪影,在屏幕空间绕圈偏移叠画,
-        /// 本体压在上面盖住剪影内部,剩下剪影之外那一圈就是宽 = 偏移半径的外扩描边带。
-        /// 外环 RimTaps 抽、半径 RimBaseRadius,噪声侵蚀成向外逸散的丝;内环 RimInnerTaps 抽、半径 × RimInnerRadiusMult,几乎不侵蚀,贴身实心亮带;
-        /// 过热风格再在 RimOverheatOuterMult 倍半径叠一环,成厚实的白炽电晕。
-        /// 本体贴图四边只有 2~4px 留白,任何在贴图内做膨胀的着色器都会被四边裁掉(旧做法用 VDRimLight 的 2 texel 缘带偏移 6 抽,每抽只露一弯月牙,肉眼看不见),
-        /// 独立四边形往外挪不吃留白,也不需要 RenderTarget(Apsychos.DrawOutLine / AcropolisMachine.DrawHarpoonOutline 同款做法)。
-        /// 着色器缺失时退回 WhiteTrans 平色叠画同样的两环,功能不丢
-        /// </summary>
+        /// <summary>外扩光晕环(垫在本体之下),着色器缺失时退回 WhiteTrans</summary>
         private void DrawRimUnder(Texture2D tex, Rectangle? frame, Vector2 origin, float scale, Vector2 worldCenter, Vector2 screenPos) {
             float opacity = RimOpacity();
             if (opacity <= 0.01f) {
@@ -488,9 +427,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
                 Main.instance.GraphicsDevice.Textures[1] = noise;
                 Main.instance.GraphicsDevice.SamplerStates[1] = SamplerState.LinearWrap;
                 int tapSeed = 0;
-                //外环:丝状逸散
                 DrawHaloRing(halo, tex, frame, origin, scale, center, style, VDDirector.RimTaps, radius, VDDirector.RimTapOpacity, RimHaloErode(style, inner: false), 0f, ref tapSeed);
-                //内环:实心贴身,抽位错开半格,与外环的多边形顶点不重合
                 DrawHaloRing(halo, tex, frame, origin, scale, center, style, VDDirector.RimInnerTaps, innerRadius, VDDirector.RimInnerTapOpacity, RimHaloErode(style, inner: true), MathHelper.Pi / VDDirector.RimInnerTaps, ref tapSeed);
                 if (style == VDRimStyle.Overheat) {
                     float outer = radius * VDDirector.RimOverheatOuterMult;
@@ -517,10 +454,6 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             Main.spriteBatch.ExitShaderRegion();
         }
 
-        /// <summary>
-        /// 光晕着色器批次内画一环:taps 抽绕圈偏移 radius,每抽换噪声相位(tapSeed 逐抽递增,几环之间也不重相位),
-        /// 顶点色只承担各抽的亮度分摊(着色器输出整体乘顶点色)
-        /// </summary>
         private void DrawHaloRing(Effect halo, Texture2D tex, Rectangle? frame, Vector2 origin, float scale, Vector2 center, VDRimStyle style, int taps, float radius, float tapOpacity, float erode, float phase, ref int tapSeed) {
             for (int i = 0; i < taps; i++) {
                 ApplyRimShader(halo, tex, frame, style, tapSeed++, RimColor, erode, 1f);
@@ -529,10 +462,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             }
         }
 
-        /// <summary>
-        /// 贴边亮线(压在本体之上):零偏移画一遍 VDRimLight 缘带着色器,光像是从机体表面漏出来。
-        /// 颜色向 VoidWhite 偏 RimEdgeWhiten(紫线压紫机体读不出来),亮度 RimEdgeOpacity 走 uOpacity(可大于 1)。无着色器时不画(平色会盖住本体)
-        /// </summary>
+        /// <summary>贴边亮线(压在本体之上)</summary>
         private void DrawRimOver(Texture2D tex, Rectangle? frame, Vector2 origin, float scale, Vector2 worldCenter, Vector2 screenPos) {
             if (RimOpacity() <= 0.01f) {
                 return;
@@ -586,10 +516,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             CEUtils.ReSetToEndShader();
         }
 
-        /// <summary>
-        /// 三阶段外围淡紫防护盾:前后两环合成一个有厚度的球。后环(垫在本体下)略大、偏暗、反向慢转,
-        /// 前环(压在本体上)带背光;两环的转向相反,读成球面在转而不是两张贴纸
-        /// </summary>
+        /// <summary>三阶段前后双环防护盾</summary>
         private void DrawShield(Vector2 center, Vector2 screenPos, float scale, float alpha, bool back) {
             Texture2D ring = CEUtils.getExtraTex("BloomRing");
             Texture2D glow = CEUtils.getExtraTex("Glow");

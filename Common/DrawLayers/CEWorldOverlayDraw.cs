@@ -66,7 +66,7 @@ namespace CalamityEntropy.Common.DrawLayers
                         Vector2 center = new Vector2(48, 0).RotatedBy(rot);
                         center.Y = 0;
                         float sizeX = Math.Abs(new Vector2(56, 0).RotatedBy(rot + 0.3f).X - new Vector2(56, 0).RotatedBy(rot - 0.3f).X);
-                        //原点沿用护壳贴图的尺寸,与 3.33 表现一致,不改成护盾自身的
+                        //原点按护壳贴图尺寸对齐,与护壳轨道保持一致
                         Main.spriteBatch.Draw(crystalShield, anchor + center, null, Color.White * 0.6f * (((sin + 1) * 0.5f) * 0.7f + 0.3f), 0, shell.Size() / 2, new Vector2(sizeX / shell.Width, 1), SpriteEffects.None, 0);
                     }
                     rot += MathHelper.TwoPi / shieldCount;

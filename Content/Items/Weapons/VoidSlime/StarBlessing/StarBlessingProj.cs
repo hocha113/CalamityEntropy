@@ -17,9 +17,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
     public class StarBlessingProj : BaseWhip
     {
         #region 调参旋钮
-        //鞭节数与长度倍率:鞭长约336像素(21格),万花筒约352
         public const int SegmentCount = 21;
-        public const float LengthMult = 2.1f;
+        public const float LengthMult = 2.1f * 1.33f;  //鞭长倍率
         //贴图自上而下分段的高度(像素):柄、中星、小星、鞭梢
         public const int HandlePx = 22;
         public const int StarPx = 14;
@@ -35,7 +34,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
         public const float StarGlowScale = 0.14f;
         public const float TipGlowScale = 0.3f;
         public const float GlowOpacity = 0.6f;
-        //星团6发、33%面板(策划);出手速度(像素/更新)与扇形张角(弧度)
+        //星团数量、伤害倍率、出手速度(px/更新)、扇形张角(弧度)
         public const int ClusterCount = 6;
         public const float ClusterDamageMult = 0.33f;
         public const float ClusterSpeed = 9f;

@@ -5,11 +5,11 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.Constellation
 {
-    //ai[0] 宿主悠悠球 identity, ai[1] 剩余帧数(主球命中时主人端重置并同步); 宿主不在时只淡出不判定
+    //ai[0]宿主悠悠球identity,ai[1]剩余帧数(主球命中重置同步)
     public class ConstellationPentagram : ModProjectile
     {
-        //时间单位帧, 距离单位 px(80 px = 5 格), 角度单位 rad
-        public const float Radius = 80f;
+        //单位:帧,px(16px=1格),rad
+        public const float Radius = 160f;              //10格
         public const int HitCooldown = 30;
         public const int FadeInFrames = 12;
         public const int FadeOutFrames = 20;

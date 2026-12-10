@@ -22,7 +22,7 @@ namespace CalamityEntropy.Content.Items.Accessories
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
             if (player.ownedProjectileCounts[ModContent.ProjectileType<SacrificalDagger>()] < 8) {
-                // 脱离灾厄:灾厄 AverageDamageClass 收敛为通用伤害(player-api.md §5)
+                //脱灾:使用通用伤害
                 Projectile.NewProjectile(player.GetSource_FromAI(), player.Center, Vector2.Zero, ModContent.ProjectileType<SacrificalDagger>(), (int)player.GetTotalDamage(DamageClass.Generic).ApplyTo(40.ApplyAccArmorDamageBonus(player)), 1, player.whoAmI);
             }
             player.Entropy().sacrMask = true;

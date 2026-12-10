@@ -4,10 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Apsychos.States
 {
-    /// <summary>
-    /// 接近:转向玩家,推力按距离重映射。计时每帧 +2(贴脸再 +1),所以本段时长会被贴近压缩。
-    /// 对应原 AIChangeCounter 在块内自增一次、贴脸再一次、块外再一次
-    /// </summary>
+    /// <summary>接近:转向玩家并按距离重映射推力,计时每帧 +2(贴脸再 +1)</summary>
     [VaultState((int)ApsychosStateIndex.MoveToTarget, typeof(ApsychosStateContext))]
     public class ApsychosMoveToTargetState : ApsychosStateBase
     {

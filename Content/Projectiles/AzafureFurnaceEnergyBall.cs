@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.SandseaDragon;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault.PRT;
@@ -39,6 +40,8 @@ namespace CalamityEntropy.Content.Projectiles
         public PRT_TrailParticle t3;
         public PRT_TrailParticle t4;
         public List<PRT_TrailParticle> ts = new List<PRT_TrailParticle>();
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => AzafureFurnaceExplosion.ApplySegmentCut(target, ref modifiers);
+
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             target.AddBuff<MechanicalTrauma>(340);
             if (Main.zenithWorld) {
@@ -78,7 +81,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnKill(int timeLeft) {
             CEUtils.PlaySound("ofhit", 1, Projectile.Center);
             for (int i = 0; i < 16; i++) {
-                //TrailSparkParticle跟TrailParticle成对spawn,旧trail+spark一套
                 PRTLoader.NewParticle<PRT_TrailSparkParticle>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 16), (Projectile.ai[1] == 1 ? Color.Red : Color.White), Projectile.scale * 1.4f).Configure(1, true, PRTDrawModeEnum.NonPremultiplied, 0, 36);
             }
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, (Projectile.ai[1] == 1 ? Color.Red : Color.White), 0.1f).Configure(new Vector2(2f, 2f), 0, 0.3f, 32);
@@ -86,7 +88,11 @@ namespace CalamityEntropy.Content.Projectiles
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, (Projectile.ai[1] == 1 ? Color.Red : Color.White), 0.1f).Configure(new Vector2(2f, 2f), 0, 0.5f, 40);
             if (Main.myPlayer == Projectile.owner) {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<FurnaceBlast>(), 0, 0, Projectile.owner, Projectile.ai[1]);
-                CEUtils.SpawnExplotionFriendly(Projectile.GetSource_FromAI(), Projectile.GetOwner(), Projectile.Center, Projectile.damage * 2, 240, Projectile.DamageType);
+                int blast = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<AzafureFurnaceExplosion>(),
+                    Projectile.damage * AzafureFurnaceExplosion.DamageMult, 0, Projectile.owner, AzafureFurnaceExplosion.Radius);
+                if (blast >= 0 && blast < Main.maxProjectiles) {
+                    Main.projectile[blast].DamageType = Projectile.DamageType;
+                }
             }
             SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/ExoTwinsEject"), Projectile.Center);
             if (CEUtils.getDistance(Projectile.Center, Projectile.GetOwner().Center) < 1200) {
@@ -109,5 +115,47 @@ namespace CalamityEntropy.Content.Projectiles
         }
     }
 
+    /// <summary>
+    /// 电熔炉能量球的爆炸判定:形状同 CommonExplotionFriendly(ai[0] 为半径,小于 400 用方框),每个敌人只吃一次,最多穿透 2 个
+    /// 打沙海冥龙的体节与尾节只造成 50%,头部不减
+    /// </summary>
+    public class AzafureFurnaceExplosion : ModProjectile
+    {
+        public const int DamageMult = 2;
+        public const float Radius = 240f;
+        public const int Pierce = 2;
+        public const float SandseaSegmentMult = 0.5f;
 
+        public override string Texture => CEUtils.WhiteTexPath;
+
+        public override void SetDefaults() {
+            Projectile.width = 64;
+            Projectile.height = 64;
+            Projectile.friendly = true;
+            Projectile.penetrate = Pierce;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+            Projectile.timeLeft = 5;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
+        }
+
+        public static void ApplySegmentCut(NPC target, ref NPC.HitModifiers modifiers) {
+            if (target.type == ModContent.NPCType<SandseaDragonBody>() || target.type == ModContent.NPCType<SandseaDragonTail>()) {
+                modifiers.FinalDamage *= SandseaSegmentMult;
+            }
+        }
+
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => ApplySegmentCut(target, ref modifiers);
+
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
+            float r = Projectile.ai[0];
+            if (r < 400f) {
+                return Projectile.Center.getRectCentered(r * 2f, r * 2f).Intersects(targetHitbox);
+            }
+            return CEUtils.getDistance(projHitbox.Center.ToVector2(), targetHitbox.Center.ToVector2()) < r;
+        }
+
+        public override bool PreDraw(ref Color lightColor) => false;
+    }
 }

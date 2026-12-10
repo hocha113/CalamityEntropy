@@ -13,7 +13,7 @@ namespace CalamityEntropy.Core.Weapons
 
         public bool Empowered;
 
-        /// <summary>FromWeaponUse 不过线,主人端的命中钩子读它</summary>
+        /// <summary>不同步,仅主人端命中钩子读取</summary>
         internal bool FromWeaponUse;
 
         /// <summary>sourceItem 留在 owner 端,命中时用它回充</summary>

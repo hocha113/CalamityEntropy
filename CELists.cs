@@ -13,7 +13,7 @@ namespace CalamityEntropy
     {
         public static List<string> tooltipNameUpList = new() { "zh-Hans" };
         public static List<int> GodheadBlacklist;
-        /// <summary>脱离灾厄:原为灾厄时装联动表,灾厄条目全删后留空列表以保持消费方(VanityDisplay)编译。</summary>
+        /// <summary>留空兼容列表(供 VanityDisplay 引用)</summary>
         public static List<int> CalVanityItems;
         public static List<int> CruiserSpecificDeathProjs;
         public static List<int> CruiserSegs;
@@ -24,7 +24,6 @@ namespace CalamityEntropy
             int N<T>() where T : ModNPC {
                 return ModContent.NPCType<T>();
             }
-            //脱离灾厄:灾厄弹幕条目(Hellkite/GrandGuardian/MajesticGuard/GrandDad/Earth Holdout)已删除
             SoyMilkProjectileBlacklist = new()
             {
                 P<RailPulseBowProjectile>(),
@@ -41,7 +40,6 @@ namespace CalamityEntropy
                 P<VoidshadeHeld>(),
                 P<StarBreakerHeld>()
             };
-            //脱离灾厄:灾厄弹幕条目(FlashBolt)已删除,风暴之心落雷为本模组自有类型
             GodheadBlacklist = new()
             {
                 P<HeartOfStormThunderBolt>()

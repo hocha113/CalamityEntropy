@@ -8,17 +8,12 @@ using VoidSlimeNPC = CalamityEntropy.Content.NPCs.VoidSlime.VoidSlime;
 
 namespace CalamityEntropy.Content.Projectiles.VoidSlime
 {
-    /// <summary>
-    /// 虚空史莱姆的敌对弹幕基类,damage 字段存普通档基值
-    /// 命中时原版再乘 2 和难度倍率,这里不碰难度
-    /// </summary>
+    /// <summary>虚空史莱姆敌对弹幕基类(damage存普通档基值,命中由原版乘2与难度倍率)</summary>
     public abstract class VSlimeHostileProjectile : ModProjectile
     {
-        /// <summary>依附本体状态的弹幕在出生后这么多帧内不按状态号自毁</summary>
-        protected const int StateGraceFrames = 20;
+        protected const int StateGraceFrames = 20; //依附状态自毁宽限(帧)
 
-        /// <summary>命中施加的减益,-1 为无</summary>
-        public virtual int DebuffType => -1;
+        public virtual int DebuffType => -1; //命中减益(-1无)
         public virtual int DebuffTime => 120;
         public virtual int DefaultTimeLeft => 300;
 
@@ -43,7 +38,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
         }
 
-        /// <summary>ai 槽里存的 NPC 下标,类型不对或已失效返回 null</summary>
+        /// <summary>按ai槽下标取存活本体(无效返回null)</summary>
         protected static VoidSlimeNPC OwnerBoss(float slotValue) {
             int index = (int)slotValue;
             if (index < 0 || index >= Main.maxNPCs) {
@@ -53,7 +48,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             return npc.active ? npc.ModNPC as VoidSlimeNPC : null;
         }
 
-        /// <summary>圆心到判定框最近点的距离不超过半径</summary>
+        /// <summary>圆与矩形相交判定</summary>
         protected static bool CircleHits(Vector2 center, float radius, Rectangle target) {
             Vector2 nearest = new Vector2(
                 MathHelper.Clamp(center.X, target.Left, target.Right),
@@ -61,7 +56,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             return Vector2.DistanceSquared(center, nearest) <= radius * radius;
         }
 
-        /// <summary>只在权威端清,Kill 自带同步</summary>
+        /// <summary>仅服务端清空全部敌对弹幕(由Kill同步)</summary>
         public static void ClearAll() {
             if (VaultUtils.isClient) {
                 return;
@@ -73,7 +68,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
         }
 
-        /// <summary>只清某一类,爆发摧毁暗物质球、喷射结束摧毁凝胶球都走它</summary>
+        /// <summary>仅服务端清空指定类型弹幕</summary>
         public static void ClearType<T>() where T : VSlimeHostileProjectile {
             if (VaultUtils.isClient) {
                 return;
@@ -85,7 +80,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
         }
 
-        /// <summary>存活的本 Boss 敌对弹幕数,连接段的杂波阀读它</summary>
+        /// <summary>统计存活的本Boss敌对弹幕数</summary>
         public static int CountAlive() {
             int count = 0;
             foreach (Projectile p in Main.ActiveProjectiles) {
@@ -96,10 +91,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             return count;
         }
 
-        /// <summary>
-        /// 弹体通用画法:加法残影和底光,再画实体贴图
-        /// 残影和弹体同一张图,宽度不低于弹体的一半
-        /// </summary>
+        /// <summary>通用弹体绘制(加法残影+底光+实体贴图)</summary>
         protected void DrawBolt(Texture2D tex, Rectangle frame, Color glow, float opacity, float scale, float glowScale, Vector2? stretch = null) {
             if (opacity <= 0.01f) {
                 return;

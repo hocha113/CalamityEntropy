@@ -7,21 +7,16 @@ using Terraria.GameContent;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
 {
-    /// <summary>
-    /// 绘制:限制圈 → 遮蔽金光后层 → 日轮 → 冲刺残影 → 本体(双翼、身体、双臂) → 白热叠层 → 手印 → 遮蔽金光前层 → 死亡光柱
-    /// 本体是有遮挡的像素贴图,走默认批次;发光层进加法批次,限制圈的暗带进直通道 AlphaBlend 批次
-    /// </summary>
+    /// <summary>绘制层序:限制圈→预告/冲击波→后金光→日轮→残影→本体→白热/手印→前金光→死亡光柱</summary>
     public partial class SunGoddess
     {
         private const string TexDir = "CalamityEntropy/Content/NPCs/SunMoonGods/Goddess/";
-        /// <summary>日轮光环的基准半径,随阶段放大</summary>
-        private const float HaloRadius = 84f;
+        private const float HaloRadius = 84f; //px,日轮基准半径
         private const int DeathRayCount = 9;
-        /// <summary>环绕残影个数(原版 -3..3 去掉 0)与冲刺尾随残影个数</summary>
-        private const int SpinCopies = 3;
-        private const int TrailCopies = 4;
-        /// <summary>限制圈一圈的分段数,半径 1600 时每段约 42 像素</summary>
-        private const int ArenaSegments = 240;
+        private const int SpinCopies = 3; //蓄势环绕残影半侧数(-3..3去0)
+        private const int TrailCopies = 4; //冲刺尾随残影数
+        private const int ArenaSegments = 240; //限制圈分段数
+        private const int ShockSegments = 96; //冲击波分段数
 
         private static Texture2D ArmTex => CEUtils.RequestTex(TexDir + "SunGoddessArm");
         private static Texture2D WingTex => CEUtils.RequestTex(TexDir + "SunGoddessWing");
@@ -35,7 +30,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             float shown = Alpha * blinkAlpha;
             float veil = Shroud * blinkAlpha;
             float time = Main.GlobalTimeWrappedHourly;
-            //抖动只是绘制偏移,用时间算而不掷骰,暂停时画面不跳
+            //按时间算绘制抖动,暂停不跳
             Vector2 shake = new Vector2(MathF.Sin(time * 97f), MathF.Cos(time * 71f)) * (5f * Context.ShakeStrength);
             Vector2 center = NPC.Center + shake;
             float rot = NPC.rotation;
@@ -45,6 +40,12 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
 
             if (ArenaShown > 0.01f) {
                 DrawArena(time);
+            }
+            if (Context.JudgmentCharge > 0f) {
+                DrawJudgmentTelegraph(NPC.Center, Context.JudgmentCharge, time);
+            }
+            if (Context.Shockwave > 0f) {
+                DrawShockwave(NPC.Center, Context.Shockwave);
             }
 
             GodDraw.BeginAdditive();
@@ -60,7 +61,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             }
             if (shown > 0.05f) {
                 DrawAfterimages(shown, swing, armLeft, armRight);
-                //翼后托一层火光
+                //翼后火光
                 DrawWings(center, rot, GodDraw.Add(SunVfx.Ember, (0.2f + 0.45f * HaloGlow) * shown), swing, 1.05f);
             }
             GodDraw.End();
@@ -95,10 +96,10 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         }
 
         #region 本体
-        /// <summary>翼根相对身体中心的位置,由左翼贴图中心偏移和翼根像素坐标折算</summary>
+        /// <summary>翼根相对身体中心偏移</summary>
         private static Vector2 WingRoot(Texture2D wing) => SunDirector.WingOffset + SunDirector.WingPivot - wing.Size() / 2f;
 
-        /// <summary>swing 为正时双翼朝下收拢,为负时上扬;右翼是左翼的镜像</summary>
+        /// <summary>绘制双翼(swing>0收拢,<0上扬,右翼镜像)</summary>
         private void DrawWings(Vector2 center, float rot, Color color, float swing, float scale = 1f) {
             Texture2D wing = WingTex;
             Vector2 at = center - Main.screenPosition;
@@ -113,7 +114,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             DrawWings(center, rot, color, swing);
             Texture2D body = TextureAssets.Npc[Type].Value;
             Main.spriteBatch.Draw(body, center - Main.screenPosition, null, color, rot, body.Size() / 2f, 1f, SpriteEffects.None, 0f);
-            //帧 5 的手臂横过身前,要盖在另一只手上
+            //帧5手臂横过身前,压在另一只手上
             if (armLeft == 5) {
                 DrawArm(center, rot, color, armRight, true);
                 DrawArm(center, rot, color, armLeft, false);
@@ -132,7 +133,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
                 right ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
         }
 
-        /// <summary>高速移动时的残影,速度过线才画,越旧越淡</summary>
+        /// <summary>高速残影(速度达阈值才绘,越旧越淡)</summary>
         private void DrawAfterimages(float shown, float swing, int armLeft, int armRight) {
             float speed = NPC.velocity.Length();
             float strength = GodDraw.Span(speed, 14f, 34f) * shown;
@@ -148,10 +149,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             }
         }
 
-        /// <summary>
-        /// 冲刺蓄势的金色残影:照原版 DrawNPCDirect_HallowBoss 的三维旋转,半径 200 起、随纵深加 150,整组再绕本体转
-        /// 冲刺中另有 4 个残影沿速度反方向拖在身后
-        /// </summary>
+        /// <summary>冲刺蓄势三维环绕残影与冲刺尾随残影</summary>
         private void DrawSpinCopies(Vector2 center, float rot, float swing, int armLeft, int armRight) {
             float spin = Context.DashSpin;
             int clock = Context.DashSpinClock;
@@ -185,7 +183,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         #endregion
 
         #region 发光层(调用前须在加法批次里)
-        /// <summary>日轮:底光、两层反向转的日冕、内外光环、一圈长短相间的光芒,阶段越高越大、光芒越多</summary>
+        /// <summary>绘制日轮与光芒(随阶段放大增多)</summary>
         private void DrawHalo(Vector2 haloCenter, float glow, float pulse, float time) {
             int phase = Phase;
             float size = 1f + 0.12f * (phase - 1) + 0.1f * pulse;
@@ -211,12 +209,14 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             }
         }
 
-        /// <summary>三阶段遮蔽本体的金光后层:大片辉光、两层反向转的日冕、放射光芒</summary>
+        /// <summary>三阶段金光遮蔽后层</summary>
         private static void DrawShroudBack(Vector2 center, float veil, float time) {
             GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(SunVfx.Ember, 0.45f * veil), 0f, 4.6f);
             GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(SunVfx.Gold, 0.4f * veil), 0f, 2.8f);
             GodDraw.Centered(GodDraw.Corona, center, GodDraw.Add(SunVfx.Gold, 0.55f * veil), time * 0.12f, 1.05f);
             GodDraw.Centered(GodDraw.Corona, center, GodDraw.Add(SunVfx.Ember, 0.45f * veil), -time * 0.09f, 1.3f);
+            GodDraw.Centered(GodDraw.BloomRing, center, GodDraw.Add(SunVfx.Gold, 0.5f * veil), 0f, GodDraw.RingScale(190f + 10f * MathF.Sin(time * 2f)));
+            GodDraw.Centered(GodDraw.BloomRing, center, GodDraw.Add(SunVfx.Ember, 0.35f * veil), 0f, GodDraw.RingScale(270f));
             for (int i = 0; i < 12; i++) {
                 float angle = time * 0.15f + MathHelper.TwoPi * i / 12f;
                 float length = 260f + 70f * MathF.Sin(time * 2.3f + i * 1.7f);
@@ -225,7 +225,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             }
         }
 
-        /// <summary>三阶段遮蔽本体的金光前层:盖在身上的白金辉光,本体只透出轮廓</summary>
+        /// <summary>三阶段金光遮蔽前层</summary>
         private static void DrawShroudFront(Vector2 center, float veil, float time) {
             float breathe = 1f + 0.06f * MathF.Sin(time * 3.1f);
             GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(SunVfx.Core, 0.5f * veil), 0f, 1.25f * breathe);
@@ -237,7 +237,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             return center + new Vector2(side * offset.X, offset.Y).RotatedBy(rot);
         }
 
-        /// <summary>掌心的小日轮</summary>
+        /// <summary>掌心光印</summary>
         private static void DrawSigil(Vector2 pos, float strength, float time) {
             GodDraw.Centered(GodDraw.Glow, pos, GodDraw.Add(SunVfx.Ember, 0.6f * strength), 0f, 0.45f);
             GodDraw.Centered(GodDraw.BloomRing, pos, GodDraw.Add(SunVfx.Gold, 0.8f * strength), 0f, GodDraw.RingScale(13f + 3f * MathF.Sin(time * 6f)));
@@ -245,14 +245,14 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             GodDraw.Centered(GodDraw.ThinStar, pos, GodDraw.Add(SunVfx.Gold, 0.8f * strength), -time * 1.3f + 0.6f, 0.22f * strength);
         }
 
-        /// <summary>死亡演出的光柱,随强度逐道迸出,方位按下标固定</summary>
+        /// <summary>死亡过场放射光柱</summary>
         private void DrawDeathRays(Vector2 center, float strength, float time) {
             for (int i = 0; i < DeathRayCount; i++) {
                 float open = GodDraw.Span(strength, i / (float)DeathRayCount, i / (float)DeathRayCount + 0.25f);
                 if (open <= 0f) {
                     continue;
                 }
-                //黄金角步进让相邻光柱落在远离彼此的方位
+                //黄金角分布光柱方位
                 float angle = NPC.whoAmI + i * 2.39996f + time * (i % 2 == 0 ? 0.25f : -0.2f);
                 Vector2 dir = angle.ToRotationVector2();
                 float length = (520f + 60f * (i % 4)) * open;
@@ -264,11 +264,43 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         }
         #endregion
 
+        #region 招式预告与冲击波
+        /// <summary>烈日裁决判定区两侧预告边线</summary>
+        private static void DrawJudgmentTelegraph(Vector2 center, float p, float time) {
+            float top = Main.screenPosition.Y - 100f;
+            float bottom = Main.screenPosition.Y + Main.screenHeight + 100f;
+            float half = SunDirector.JudgmentHitWidth * 0.5f;
+            float flicker = 0.85f + 0.15f * MathF.Sin(time * 20f);
+            GodDraw.BeginStraightAlpha();
+            for (int side = -1; side <= 1; side += 2) {
+                float x = center.X + side * half;
+                GodDraw.Line(new Vector2(x, top), new Vector2(x, bottom), 5f + 3f * p, GodDraw.Straight(SunVfx.Dark, 0.4f), 0.02f, GodDraw.SoftLineAlpha);
+            }
+            GodDraw.BeginAdditive();
+            for (int side = -1; side <= 1; side += 2) {
+                float x = center.X + side * half;
+                GodDraw.Line(new Vector2(x, top), new Vector2(x, bottom), 1.5f + 2.5f * p, GodDraw.Add(SunVfx.Gold, (0.35f + 0.65f * p) * flicker), 0.02f);
+            }
+            GodDraw.Line(new Vector2(center.X, top), new Vector2(center.X, bottom), 1f + 1.5f * p, GodDraw.Add(SunVfx.Core, 0.25f * p), 0.02f);
+            GodDraw.End();
+        }
+
+        /// <summary>太阳舞收尾金色冲击波</summary>
+        private static void DrawShockwave(Vector2 center, float p) {
+            float radius = SunDirector.DanceShockRadius * GodDraw.EaseOut(p);
+            float fade = 1f - p;
+            float half = MathHelper.Lerp(34f, 8f, p);
+            GodDraw.BeginStraightAlpha();
+            GodDraw.RingStrip(GodDraw.SoftLineAlpha, center, radius, half * 1.6f, GodDraw.Straight(SunVfx.Dark, 0.35f * fade), 0f, MathHelper.TwoPi, ShockSegments);
+            GodDraw.BeginAdditive();
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius, half, GodDraw.Add(SunVfx.Gold, 1.1f * fade), 0f, MathHelper.TwoPi, ShockSegments);
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius, half * 0.3f, GodDraw.Add(SunVfx.Core, fade), 0f, MathHelper.TwoPi, ShockSegments);
+            GodDraw.End();
+        }
+        #endregion
+
         #region 三阶段限制圈
-        /// <summary>
-        /// 金焰环墙:圈外一条朝外渐隐的暗琥珀带标出禁区,圈上两层反向滚动、半径起伏的火焰带,再压一条白金边线
-        /// 玩家靠近时整圈更亮;转三阶段时从本体处扩开
-        /// </summary>
+        /// <summary>三阶段金焰限制圈(外圈暗带+双层反向滚动火焰+内白金边)</summary>
         private void DrawArena(float time) {
             Vector2 c = Context.ArenaActive ? Context.ArenaCenter : NPC.Center;
             float radius = MathHelper.Lerp(160f, SunDirector.ArenaRadius, ArenaShown);
@@ -292,7 +324,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             GodDraw.End();
         }
 
-        /// <summary>整圈三角条,半径按角度与时间起伏,u 沿圈滚动;调用前须在 Immediate 批次里</summary>
+        /// <summary>整圈波动三角条(需 Immediate 批次)</summary>
         private static void FlameRing(Texture2D tex, Vector2 center, float radius, float halfWidth, Color color, float uRepeat, float uOffset,
             float wobble, float time, float phase) {
             Vector2 c = center - Main.screenPosition;

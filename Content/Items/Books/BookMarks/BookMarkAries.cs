@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>白羊座书签(2026-08-31 平衡案重做):攻击时召唤暗影之手伤害敌人(固定基伤35)。</summary>
+    /// <summary>白羊座书签,攻击召唤暗影之手(固定基伤35)</summary>
     public class AriesBMEffect : EBookProjectileEffect
     {
         public override void OnShoot(EntropyBookHeldProjectile book) {
@@ -36,7 +36,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         }
     }
 
-    /// <summary>暗影之手:在目标处升起的黑影爪击,短暂滞留造成伤害。</summary>
+    /// <summary>在目标处升起的暗影爪击弹幕</summary>
     public class AriesShadowHand : ModProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;
@@ -53,7 +53,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
             Projectile.localNPCHitCooldown = 40;
         }
         public override void AI() {
-            // 从下方升起再收拢的爪形黑雾
+            //爪形黑雾粒子
             float rise = 1f - Projectile.timeLeft / 36f;
             if (Main.rand.NextBool()) {
                 Dust d = Dust.NewDustDirect(Projectile.position + new Vector2(0, Projectile.height * (1f - rise)), Projectile.width, (int)(Projectile.height * rise), DustID.Shadowflame);

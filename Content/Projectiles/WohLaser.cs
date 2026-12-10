@@ -31,7 +31,6 @@ namespace CalamityEntropy.Content.Projectiles
                 Projectile.Center = Projectile.GetOwner().MountedCenter;
             Projectile.rotation = Projectile.velocity.ToRotation();
             for (float i = 0; i < 2000; i += 100) {
-                //HeavySmokeCal Configure是Calamity原构造顺序,跟PRT/EParticle统一尾参不是一回事
                 PRTLoader.NewParticle<PRT_HeavySmokeCal>(
                     Projectile.Center - Projectile.GetOwner().velocity + Projectile.velocity.normalize() * (i + Main.rand.NextFloat(0, 200)),
                     Projectile.velocity.normalize() * 26 * Main.rand.NextFloat() + CEUtils.randomPointInCircle(1) + Projectile.GetOwner().velocity,
@@ -70,7 +69,6 @@ namespace CalamityEntropy.Content.Projectiles
                 Color sparkColor2 = Color.DarkBlue;
 
                 float velc = 1f;
-                //这粒跟 AltSpark 成对出现时,寿命和速度系数沿用旧代码
                 PRTLoader.NewParticle<PRT_LineCal>(target.Center + Main.rand.NextVector2Circular(target.width * 0.5f, target.height * 0.5f) + Projectile.velocity * 1.2f, sparkVelocity2 * velc, Main.rand.NextBool() ? Color.Purple : Color.Purple, sparkScale2 * 1).Configure(false, (int)(sparkLifetime2 * 1));
 
             }

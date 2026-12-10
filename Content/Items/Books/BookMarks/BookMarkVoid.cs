@@ -37,7 +37,6 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
                 Projectile.NewProjectile(projectile.GetSource_FromThis(), target.Center, Vector2.Zero, ModContent.ProjectileType<VoidExplode>(), 0, 1, projectile.owner);
 
                 for (int i = 0; i < 24; i++) {
-                    //PRT_Smoke双色系各24颗,timeleftmax/Lifetime spawn后直赋
                     var p = PRTLoader.NewParticle<PRT_Smoke>(target.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(6, 16), new Color(140, 140, 255), 0.3f);
                     p.Lifetime = 26;
                     p.timeleftmax = 26;

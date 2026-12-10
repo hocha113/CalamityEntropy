@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Swirlblades
 {
     public class BlazingSwirlblade : ModItem, ICEChargeWeapon
     {
-        // 充能条 6 秒；原潜伏乘数 伤害0.35/弹速1.4 并入释放乘数
+        //充能条6秒,释放乘数:伤害0.35/弹速1.4
         public CEChargeProfile ChargeProfile => CEChargeProfile.ChargeBar(6f, 0.35f, 1.4f);
 
         public override void SetDefaults() {
@@ -59,9 +59,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Swirlblades
             return true;
         }
 
-        // 2026-08-31 平衡案删掉了 3.33 的配方、改挂拜月邪教徒 1/3,导致装灾厄时稀有度(亵渎后档)
-        // 与获取档位(月总前)对不上,轮刃链中段也断了。装灾厄时还原 3.33 配方并给拜月那行加门;
-        // 无灾厄什么都不注册,保持 4.0 现状
+        //装灾厄时走亵渎后轮刃链配方,无灾厄走月后替代配方
         public override void AddRecipes() {
             if (CECal.CalChainReady(CEID.Item_MoltenAmputator, CEID.Item_DivineGeode, CEID.Item_UnholyEssence)) {
                 CreateRecipe()

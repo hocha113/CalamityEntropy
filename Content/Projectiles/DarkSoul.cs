@@ -96,7 +96,6 @@ namespace CalamityEntropy.Content.Projectiles
             base.OnHitNPC(target, hit, damageDone);
             if (Projectile.timeLeft > 3) {
                 for (int i = 0; i < 32; i++) {
-                    //GlowSpark旧PRT/EParticle,Configure尾参统一签名那套
                     PRTLoader.NewParticle<PRT_GlowSpark>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(2, 7), Color.Red, Main.rand.NextFloat(0.1f, 0.16f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                 }
                 for (int i = 0; i < odp.Count; i++) {
@@ -108,7 +107,6 @@ namespace CalamityEntropy.Content.Projectiles
                 Projectile.timeLeft = 2;
                 Projectile.Resize(256, 256);
                 CEUtils.SetShake(target.Center, 6);
-                //DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
                 PRTLoader.NewParticle<PRT_DirectionalPulseRing>(target.Center, Vector2.Zero, Color.DarkRed, 0.1f).Configure(new Vector2(2f, 2f), 0, 1 * 0.85f, 36);
                 PRTLoader.NewParticle<PRT_DetailedExplosionCal>(target.Center, Vector2.Zero, Color.DarkRed, 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 1 * 0.65f, 26);
             }

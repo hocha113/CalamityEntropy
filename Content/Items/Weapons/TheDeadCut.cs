@@ -18,7 +18,7 @@ namespace CalamityEntropy.Content.Items.Weapons
 {
     public class TheDeadCut : ModItem, ICEChargeWeapon
     {
-        // 充能条 6 秒；原潜伏乘数 伤害0.25/弹速1/击退1 并入释放乘数
+        //充能条6秒,释放乘数:伤害0.25/弹速1/击退1
         public CEChargeProfile ChargeProfile => CEChargeProfile.ChargeBar(6f, 0.25f, 1f, 1f);
 
         public override void SetDefaults() {
@@ -39,7 +39,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             Item.shootSpeed = 16f;
             Item.DamageType = DamageClass.Melee;
             Item.ArmorPenetration = 50;
-            //名字走 AbyssalBlue 稀有度自绘。旧的 tooltipStyle = 3 配置一直被稀有度分支盖住从未生效,2026-09-19 随分发顺序统一一并删除
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             bool ult = CEChargeWeapon.TryConsume(player, Item);

@@ -4,40 +4,20 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer
 {
-    /// <summary>
-    /// 「轨道封锁」天幕的客户端驱动(与 <see cref="VDScreenFx"/> 同一租约模式,参照 CruiserSkyDrive):
-    /// 宿主每帧 <see cref="Report"/> 存在强度 / 阶段 / 本体位置 / 核心亮度,状态在拍点 <see cref="PushFlash"/>、
-    /// 主炮蓄力 <see cref="ReportCharge"/>;<see cref="Update"/>(VDScreenFxSystem.PostUpdateEverything)把上报值平滑进当前值,
-    /// 没人续租的通道自然衰减。天空件 VDSky 只读这里的当前值。
-    /// 纯表现:各端本地观察自己的状态机副本,不走包;dedServ 上一切上报直接返回
-    /// </summary>
+    /// <summary>虚空驱逐舰天幕客户端驱动(纯本地不同步,每帧 Report 续租,停更后衰减)</summary>
     public static class VDSkyDrive
     {
-        /// <summary>存在强度 0..1(平滑后),与 VDSky 的存在包络 opacity 相乘成可见强度</summary>
-        public static float Intensity { get; private set; }
-        /// <summary>阶段 1..3(平滑浮点,配色与网格半径插值用)</summary>
-        public static float Phase { get; private set; } = 1f;
-        /// <summary>星球侵蚀量 0..1(慢速逼近阶段档位)</summary>
-        public static float Erosion { get; private set; }
-        /// <summary>拍点闪光 0..1(自衰减)</summary>
-        public static float Flash { get; private set; }
-        /// <summary>冲击环当前半径(屏高单位),小于 0 为无环</summary>
-        public static float FlashRing { get; private set; } = -1f;
-        /// <summary>主炮蓄力 0..1</summary>
-        public static float Charge { get; private set; }
-        /// <summary>本体核心亮度 0..1(网格以本体为中心的亮化乘它)</summary>
-        public static float BossGlow { get; private set; }
-        /// <summary>本体世界坐标(天空件换算成屏幕 UV)</summary>
+        public static float Intensity { get; private set; }  //0..1
+        public static float Phase { get; private set; } = 1f;  //1..3
+        public static float Erosion { get; private set; }  //0..1
+        public static float Flash { get; private set; }  //瞬间闪光 0..1
+        public static float FlashRing { get; private set; } = -1f;  //屏高单位,<0 无环
+        public static float Charge { get; private set; }  //主炮蓄力 0..1
+        public static float BossGlow { get; private set; }  //0..1
         public static Vector2 BossWorldPos { get; private set; }
-        /// <summary>
-        /// 天幕视差原点:开打第一帧的本体位置。视差偏移按「相机 − 原点」算而不是绝对世界坐标,
-        /// 否则大世界里 13 万像素的横坐标会把星球推出屏幕、把星野 hash 的浮点精度吃光
-        /// </summary>
+        /// <summary>视差原点(开打首帧本体位置,避免大世界坐标浮点漂移)</summary>
         public static Vector2 OriginWorldPos { get; private set; }
-        /// <summary>本帧有宿主续租</summary>
         public static bool LeaseAlive { get; private set; }
-
-        /// <summary>任一通道仍有可见量(场景保活的判据)</summary>
         public static bool Active => Intensity > 0.004f;
 
         //上报槽(本帧)
@@ -70,7 +50,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
             pendCharge = Math.Max(pendCharge, MathHelper.Clamp(charge, 0f, 1f));
         }
 
-        /// <summary>拍点闪光(转阶段 / 主炮出手 1,hub 起势轻脉冲);同帧取最大</summary>
+        /// <summary>触发瞬间闪光(同帧取最大)</summary>
         public static void PushFlash(float strength) {
             if (Main.dedServ || strength <= 0f) {
                 return;
@@ -111,7 +91,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer
                 Erosion = MoveToward(Erosion, erosionTarget, VDDirector.SkyErosionPerTick);
             }
 
-            //闪光:同帧取最大后指数衰减;够强的拍点从本体处放一圈冲击环
+            //闪光取最大后衰减,达到门槛触发冲击环
             Flash = Math.Max(Flash * VDDirector.SkyFlashDecay, pendFlash);
             if (Flash < 0.003f) {
                 Flash = 0f;

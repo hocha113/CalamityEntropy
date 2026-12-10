@@ -7,10 +7,10 @@ using ConstellationItem = CalamityEntropy.Content.Items.Weapons.Aftermath.Conste
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.MassPoint
 {
-    //悠悠球,持续命中后在球心长出跟随的金边黑洞
+    //质点悠悠球,持续命中后于球心生成跟随黑洞
     public class MassPoint : ModItem
     {
-        //手柄智能光标的额外距离,单位格,按射程 45 格照星座球的 35(40 格)换算
+        //手柄智能光标额外距离(格)
         private const int GamepadRange = 39;
 
         public override void SetStaticDefaults() {
@@ -35,7 +35,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.MassPoint
             Item.rare = ItemRarityID.Cyan;
             Item.value = Item.sellPrice(gold: 32);
             Item.shoot = ModContent.ProjectileType<MassPointYoyo>();
-            Item.shootSpeed = 16f;
+            Item.shootSpeed = 32f;
         }
 
         public override bool MeleePrefix() => true;

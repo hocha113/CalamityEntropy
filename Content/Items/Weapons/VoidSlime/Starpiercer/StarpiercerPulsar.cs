@@ -11,18 +11,14 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
 {
-    /// <summary>
-    /// 穿天星点的脉冲星弹丸。直线高速飞行,碰到物块即散;命中敌人时向前迸出 45° 的弧形冲击波,并放出一道电弧
-    /// 冲击波与电弧都从命中点出发,冲击波不打这个敌人,电弧先电它再跳到下一个
-    /// localAI[0] 已过更新次数
-    /// </summary>
+    /// <summary>脉冲星弹丸,命中触发弧形冲击波与连锁电弧;localAI[0]=已过更新次数</summary>
     public class StarpiercerPulsar : ModProjectile
     {
         public const float Speed = 16f;                 //飞行速度,像素每次更新
         private const int ExtraUpdates = 1;             //每帧额外更新次数,合计 32 像素每帧
         private const int Size = 14;                    //判定边长,像素
         private const int LifeUpdates = 120;            //寿命,更新次数,合计 60 帧,约 120 格
-        private const float ShockwaveRatio = 0.5f;      //冲击波伤害占弹丸的比例,策划没写,任务文件定为 50%
+        private const float ShockwaveRatio = 0.5f;      //冲击波伤害倍率
         private const float ArcRatio = 0.2f;            //电弧伤害占弹丸的比例,弹丸即面板伤害
         private const float SpinSpeed = 0.2f;           //弹体自转,弧度每次更新
         private const float PulseAmplitude = 0.12f;     //弹体缩放起伏的幅度,比例

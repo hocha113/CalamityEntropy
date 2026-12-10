@@ -66,7 +66,6 @@ namespace CalamityEntropy.Content.Projectiles
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             target.AddBuff(BuffID.Frostburn, 400);
             SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode);
-            //PRT_DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center + Projectile.velocity * 3, Vector2.Zero, new Color(170, 170, 255), 0.1f).Configure(new Vector2(2f, 2f), 0, 0.5f, 20);
 
             PRTLoader.NewParticle<PRT_DetailedExplosionCal>(Projectile.Center + Projectile.velocity * 6, Vector2.Zero, new Color(140, 140, 255), 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 0.36f, 16);
@@ -77,7 +76,6 @@ namespace CalamityEntropy.Content.Projectiles
                 int sparkLifetime2 = Main.rand.Next(26, 35);
                 float sparkScale2 = Main.rand.NextFloat(1.2f, 1.6f);
                 Color sparkColor2 = Color.Lerp(Color.SkyBlue, Color.LightSkyBlue, Main.rand.NextFloat(0, 1));
-                //这粒跟 AltSpark 成对出现时,寿命和速度系数沿用旧代码
                 PRTLoader.NewParticle<PRT_LineCal>(Projectile.Center + Projectile.velocity * 3, sparkVelocity2, sparkColor2, sparkScale2).Configure(false, (int)(sparkLifetime2));
 
             }

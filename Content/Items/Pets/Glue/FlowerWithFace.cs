@@ -207,7 +207,7 @@ namespace CalamityEntropy.Content.Items.Pets.Glue
                                 dmg = 329;
                             if (CECal.DownedProvidence(EDownedBosses.downedNihilityTwin))
                                 dmg = 579;
-                            //死档回生:灾厄在场解锁 729 档,缺席恒假=4.0 现状
+                            //装灾厄时解锁729档
                             if (CECal.DownedDoG(false))
                                 dmg = 729;
                             if (CECal.DownedCalamitas(EDownedBosses.downedCruiser) || CECal.DownedExoMechs(EDownedBosses.downedCruiser))

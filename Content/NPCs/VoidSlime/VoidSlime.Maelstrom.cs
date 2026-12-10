@@ -6,22 +6,15 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.VoidSlime
 {
-    /// <summary>
-    /// 归墟的 75 格星象法阵:暗底随呼吸明暗,外圈是星轨与沿轨游走的星点,中圈是十二宫符号盘,十二道辐条连到边上的星座
-    /// 法阵随 CircleAngle 公转,星座 NPC 按同一个角度排位;法阵独立于限制圈的显现段,站在场地任何位置都看得见
-    /// </summary>
+    /// <summary>归墟75格星象法阵,随CircleAngle与12星座同步公转</summary>
     public partial class VoidSlime
     {
         private const int CircleSegments = 160;
         private const int TrackStars = 36;
-        /// <summary>符号盘半径占法阵半径的比例与符号大小</summary>
-        private const float PlateRadius = 0.66f;
-        private const float GlyphSize = 64f;
+        private const float PlateRadius = 0.66f; //符号盘半径占比
+        private const float GlyphSize = 64f; //px
 
-        /// <summary>
-        /// 十二宫符号的笔画,单位方框 [-1, 1],y 朝下,顺序白羊到双鱼;每个符号是几条折线
-        /// 圆弧按几个点近似,符号只当图案用,不追求字形精确
-        /// </summary>
+        /// <summary>十二宫折线笔画(白羊到双鱼,归一化[-1,1],y朝下)</summary>
         private static readonly Vector2[][][] Glyphs = BuildGlyphs();
 
         public static Vector2 CirclePoint(Vector2 center, float angle, int index, float radius)
@@ -35,12 +28,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             float angle = c.CircleAngle;
             float breathe = 0.75f + 0.25f * MathF.Sin(time * 1.4f);
 
-            //暗底:真 alpha 的暗紫圆盘,把法阵托出来
+            //暗紫底盘
             Texture2D disc = GodDraw.Disc;
             Main.spriteBatch.Draw(disc, center - Main.screenPosition, null, new Color(12, 4, 26) * (0.22f * breathe * k), 0f, disc.Size() / 2f, radius * 2.15f / disc.Width, SpriteEffects.None, 0f);
 
             GodDraw.BeginAdditive();
-            //外圈星轨:两道细环,星点沿轨反向游走
+            //外圈星轨与星点
             GodDraw.RingStrip(GodDraw.SoftLine, center, radius, 3f, GodDraw.Add(VSlimeVfx.Lavender, 0.75f * k), angle, MathHelper.TwoPi, CircleSegments);
             GodDraw.RingStrip(GodDraw.SoftLine, center, radius + 46f, 1.6f, GodDraw.Add(VSlimeVfx.VoidBright, 0.45f * k), -angle, MathHelper.TwoPi, CircleSegments);
             GodDraw.RingStrip(GodDraw.SoftLine, center, radius + 23f, 26f, GodDraw.Add(VSlimeVfx.VoidPurple, 0.18f * breathe * k), 0f, MathHelper.TwoPi, CircleSegments);
@@ -50,7 +43,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 GodDraw.Centered(GodDraw.ThinStar, center + a.ToRotationVector2() * (radius + 23f), GodDraw.Add(Color.White, 0.8f * twinkle * k), a, 0.2f);
             }
 
-            //中圈符号盘:两道环夹着十二宫符号,与外圈反向转
+            //中圈符号盘
             float plate = radius * PlateRadius;
             GodDraw.RingStrip(GodDraw.SoftLine, center, plate + 58f, 2f, GodDraw.Add(VSlimeVfx.Lavender, 0.55f * k), 0f, MathHelper.TwoPi, CircleSegments);
             GodDraw.RingStrip(GodDraw.SoftLine, center, plate - 58f, 2f, GodDraw.Add(VSlimeVfx.Lavender, 0.55f * k), 0f, MathHelper.TwoPi, CircleSegments);
@@ -60,7 +53,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 DrawGlyph(i, at, a + MathHelper.PiOver2, GodDraw.Add(VSlimeVfx.StarGold, 0.8f * k));
             }
 
-            //十二道辐条连到边上的星座,只画到星座外缘为止
+            //十二道辐条
             for (int i = 0; i < VSlimeDirector.Constellations; i++) {
                 Vector2 inner = CirclePoint(center, angle, i, plate + 70f);
                 Vector2 outer = CirclePoint(center, angle, i, radius - 110f);
@@ -100,30 +93,18 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         }
 
         private static Vector2[][][] BuildGlyphs() => new[] {
-            //白羊:竖干上两只卷角
-            new[] { Poly(0f, 0.9f, 0f, -0.2f, -0.25f, -0.65f, -0.55f, -0.8f, -0.8f, -0.6f, -0.75f, -0.3f), Poly(0f, -0.2f, 0.25f, -0.65f, 0.55f, -0.8f, 0.8f, -0.6f, 0.75f, -0.3f) },
-            //金牛:圆上一弯牛角
-            new[] { Circle(0f, 0.3f, 0.42f), Poly(-0.8f, -0.8f, -0.6f, -0.45f, -0.3f, -0.25f, 0f, -0.2f, 0.3f, -0.25f, 0.6f, -0.45f, 0.8f, -0.8f) },
-            //双子:两根柱子上下各一道横梁
-            new[] { Poly(-0.65f, -0.75f, 0f, -0.85f, 0.65f, -0.75f), Poly(-0.65f, 0.75f, 0f, 0.85f, 0.65f, 0.75f), Poly(-0.3f, -0.8f, -0.3f, 0.8f), Poly(0.3f, -0.8f, 0.3f, 0.8f) },
-            //巨蟹:一上一下两个卷
-            new[] { Poly(0.8f, -0.35f, 0.3f, -0.65f, -0.3f, -0.6f, -0.6f, -0.3f), Circle(-0.45f, -0.15f, 0.2f, 8), Poly(-0.8f, 0.35f, -0.3f, 0.65f, 0.3f, 0.6f, 0.6f, 0.3f), Circle(0.45f, 0.15f, 0.2f, 8) },
-            //狮子:小圈连一道打卷的尾巴
-            new[] { Circle(-0.45f, 0.35f, 0.28f, 10), Poly(-0.2f, 0.25f, -0.1f, -0.4f, 0.25f, -0.75f, 0.6f, -0.5f, 0.45f, 0.1f, 0.4f, 0.55f, 0.65f, 0.85f) },
-            //处女:三笔 m 加一个内卷
-            new[] { Poly(-0.8f, -0.6f, -0.8f, 0.7f), Poly(-0.8f, -0.4f, -0.55f, -0.7f, -0.35f, -0.4f, -0.35f, 0.7f), Poly(-0.35f, -0.4f, -0.1f, -0.7f, 0.1f, -0.4f, 0.1f, 0.6f, 0.35f, 0.85f), Poly(0.1f, 0.1f, 0.55f, -0.2f, 0.7f, 0.15f, 0.45f, 0.6f, 0.2f, 0.75f) },
-            //天秤:一道底横,上面一道带拱的横
-            new[] { Poly(-0.8f, 0.6f, 0.8f, 0.6f), Poly(-0.8f, 0.2f, -0.3f, 0.2f, -0.35f, -0.15f, -0.2f, -0.5f, 0f, -0.6f, 0.2f, -0.5f, 0.35f, -0.15f, 0.3f, 0.2f, 0.8f, 0.2f) },
-            //天蝎:三笔 m,末笔拖出箭头
-            new[] { Poly(-0.8f, -0.6f, -0.8f, 0.7f), Poly(-0.8f, -0.4f, -0.55f, -0.7f, -0.35f, -0.4f, -0.35f, 0.7f), Poly(-0.35f, -0.4f, -0.1f, -0.7f, 0.1f, -0.4f, 0.1f, 0.5f, 0.35f, 0.75f, 0.75f, 0.75f), Poly(0.5f, 0.5f, 0.78f, 0.75f, 0.5f, 0.98f) },
-            //射手:斜箭加一道横杆
-            new[] { Poly(-0.7f, 0.7f, 0.7f, -0.7f), Poly(0.15f, -0.7f, 0.7f, -0.7f, 0.7f, -0.15f), Poly(-0.45f, -0.05f, 0.05f, 0.45f) },
-            //摩羯:一道 V 后接一个圈尾
-            new[] { Poly(-0.8f, -0.6f, -0.5f, 0.55f, -0.15f, -0.55f, 0.1f, 0.35f, 0.45f, 0.15f, 0.62f, 0.5f, 0.4f, 0.82f, 0.08f, 0.62f, 0.12f, 0.36f) },
-            //水瓶:两道平行的折线
-            new[] { Poly(-0.85f, -0.15f, -0.5f, -0.45f, -0.15f, -0.15f, 0.2f, -0.45f, 0.55f, -0.15f, 0.85f, -0.42f), Poly(-0.85f, 0.4f, -0.5f, 0.1f, -0.15f, 0.4f, 0.2f, 0.1f, 0.55f, 0.4f, 0.85f, 0.13f) },
-            //双鱼:两道背对的弧,中间一道横
-            new[] { Poly(-0.6f, -0.8f, -0.3f, -0.4f, -0.22f, 0f, -0.3f, 0.4f, -0.6f, 0.8f), Poly(0.6f, -0.8f, 0.3f, -0.4f, 0.22f, 0f, 0.3f, 0.4f, 0.6f, 0.8f), Poly(-0.62f, 0f, 0.62f, 0f) },
+            new[] { Poly(0f, 0.9f, 0f, -0.2f, -0.25f, -0.65f, -0.55f, -0.8f, -0.8f, -0.6f, -0.75f, -0.3f), Poly(0f, -0.2f, 0.25f, -0.65f, 0.55f, -0.8f, 0.8f, -0.6f, 0.75f, -0.3f) }, //白羊
+            new[] { Circle(0f, 0.3f, 0.42f), Poly(-0.8f, -0.8f, -0.6f, -0.45f, -0.3f, -0.25f, 0f, -0.2f, 0.3f, -0.25f, 0.6f, -0.45f, 0.8f, -0.8f) }, //金牛
+            new[] { Poly(-0.65f, -0.75f, 0f, -0.85f, 0.65f, -0.75f), Poly(-0.65f, 0.75f, 0f, 0.85f, 0.65f, 0.75f), Poly(-0.3f, -0.8f, -0.3f, 0.8f), Poly(0.3f, -0.8f, 0.3f, 0.8f) }, //双子
+            new[] { Poly(0.8f, -0.35f, 0.3f, -0.65f, -0.3f, -0.6f, -0.6f, -0.3f), Circle(-0.45f, -0.15f, 0.2f, 8), Poly(-0.8f, 0.35f, -0.3f, 0.65f, 0.3f, 0.6f, 0.6f, 0.3f), Circle(0.45f, 0.15f, 0.2f, 8) }, //巨蟹
+            new[] { Circle(-0.45f, 0.35f, 0.28f, 10), Poly(-0.2f, 0.25f, -0.1f, -0.4f, 0.25f, -0.75f, 0.6f, -0.5f, 0.45f, 0.1f, 0.4f, 0.55f, 0.65f, 0.85f) }, //狮子
+            new[] { Poly(-0.8f, -0.6f, -0.8f, 0.7f), Poly(-0.8f, -0.4f, -0.55f, -0.7f, -0.35f, -0.4f, -0.35f, 0.7f), Poly(-0.35f, -0.4f, -0.1f, -0.7f, 0.1f, -0.4f, 0.1f, 0.6f, 0.35f, 0.85f), Poly(0.1f, 0.1f, 0.55f, -0.2f, 0.7f, 0.15f, 0.45f, 0.6f, 0.2f, 0.75f) }, //处女
+            new[] { Poly(-0.8f, 0.6f, 0.8f, 0.6f), Poly(-0.8f, 0.2f, -0.3f, 0.2f, -0.35f, -0.15f, -0.2f, -0.5f, 0f, -0.6f, 0.2f, -0.5f, 0.35f, -0.15f, 0.3f, 0.2f, 0.8f, 0.2f) }, //天秤
+            new[] { Poly(-0.8f, -0.6f, -0.8f, 0.7f), Poly(-0.8f, -0.4f, -0.55f, -0.7f, -0.35f, -0.4f, -0.35f, 0.7f), Poly(-0.35f, -0.4f, -0.1f, -0.7f, 0.1f, -0.4f, 0.1f, 0.5f, 0.35f, 0.75f, 0.75f, 0.75f), Poly(0.5f, 0.5f, 0.78f, 0.75f, 0.5f, 0.98f) }, //天蝎
+            new[] { Poly(-0.7f, 0.7f, 0.7f, -0.7f), Poly(0.15f, -0.7f, 0.7f, -0.7f, 0.7f, -0.15f), Poly(-0.45f, -0.05f, 0.05f, 0.45f) }, //射手
+            new[] { Poly(-0.8f, -0.6f, -0.5f, 0.55f, -0.15f, -0.55f, 0.1f, 0.35f, 0.45f, 0.15f, 0.62f, 0.5f, 0.4f, 0.82f, 0.08f, 0.62f, 0.12f, 0.36f) }, //摩羯
+            new[] { Poly(-0.85f, -0.15f, -0.5f, -0.45f, -0.15f, -0.15f, 0.2f, -0.45f, 0.55f, -0.15f, 0.85f, -0.42f), Poly(-0.85f, 0.4f, -0.5f, 0.1f, -0.15f, 0.4f, 0.2f, 0.1f, 0.55f, 0.4f, 0.85f, 0.13f) }, //水瓶
+            new[] { Poly(-0.6f, -0.8f, -0.3f, -0.4f, -0.22f, 0f, -0.3f, 0.4f, -0.6f, 0.8f), Poly(0.6f, -0.8f, 0.3f, -0.4f, 0.22f, 0f, 0.3f, 0.4f, 0.6f, 0.8f), Poly(-0.62f, 0f, 0.62f, 0f) }, //双鱼
         };
     }
 }

@@ -18,19 +18,19 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
     public class StarBlessingCluster : ModProjectile
     {
         #region 调参旋钮
-        //以下时长都按更新次数,每帧2次更新,同原版夜光:总寿命、剩余多少之前打旋缓行、剩余多少之后不再转向
-        public const int Life = 240;
-        public const int DriftUntil = 180;
+        //时长单位为更新次数(每帧2次):总寿命、缓行截止剩余、停止转向剩余
+        public const int Life = 240 * 3 / 2;
+        public const int DriftUntil = Life - 60;
         public const int HomeUntil = 20;
-        //缓行阶段每次更新的减速与最大偏转(弧度/更新),同原版
+        //缓行减速与偏转(弧度/更新)
         public const float DriftDrag = 0.97f;
         public const float DriftTurn = MathHelper.TwoPi * 0.125f / 30f;
-        //追踪速度(像素/更新)与转向插值上下限,同原版
-        public const float HomingSpeed = 30f;
+        //追踪速度(px/更新)与转向插值上下限
+        public const float HomingSpeed = 60f;
         public const float HomingLerpMin = 0.075f;
         public const float HomingLerpMax = 0.125f;
-        //索敌半径(像素);原版只找视线内的,这里不看视线,先找鞭子点名的目标
-        public const float SeekRange = 900f;
+        //索敌半径(px),穿墙索敌并优先鞭子标记目标
+        public const float SeekRange = 1800f;
         //判定边长(像素),同原版
         public const int Size = 30;
         //残影记录数与尾端缩放,同原版
@@ -132,6 +132,14 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
                 Projectile.ai[0] = next;
                 Projectile.netUpdate = true;
             }
+        }
+
+        //追踪时一次更新能走 60 像素,比判定还长,按这一步的线段扫,免得从小怪身边跳过去
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
+            if (projHitbox.Intersects(targetHitbox))
+                return true;
+            float point = 0f;
+            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center - Projectile.velocity, Projectile.Center, Size, ref point);
         }
 
         public override void OnKill(int timeLeft) {

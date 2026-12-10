@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>三个拍点都是等值判定,计时每帧 +1,不会漏拍,只在权威端生成</summary>
+    /// <summary>二阶段能量球:第 2/62/122 帧由服务端各投 9 颗定向能量球</summary>
     [VaultState((int)NihilityStateIndex.P2EnergyBall, typeof(NihilityStateContext))]
     public class NihilityP2EnergyBallState : NihilityStateBase
     {

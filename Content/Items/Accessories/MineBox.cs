@@ -14,7 +14,7 @@ namespace CalamityEntropy.Content.Items.Accessories
     {
         public static int BaseDamage = 75;
         public static float Dmg = 0.07f;
-        // 布雷间隔:每 5 秒 1 颗(rogue-weapons.md §三)
+        //布雷间隔(帧,每5秒1颗)
         public const int MineInterval = 300;
         public const float MineRange = 800f;
         private int mineTimer;
@@ -30,7 +30,6 @@ namespace CalamityEntropy.Content.Items.Accessories
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
             player.Entropy().addEquip(ID, !hideVisual);
-            // 新效果:远程伤害加成 + 周期在附近敌人脚下布雷(潜行体系退役)
             player.GetDamage(DamageClass.Ranged) += Dmg;
             if (mineTimer < MineInterval) {
                 mineTimer++;
@@ -77,7 +76,7 @@ namespace CalamityEntropy.Content.Items.Accessories
         public override void AI() {
             Projectile.light = (1 - Projectile.timeLeft / 90f);
             if (Projectile.timeLeft == 1) {
-                //矿井爆开,CalamityPorts的PulseRing/DetailedExplosion+AltSpark,数值没动
+                //地雷引爆特效
                 PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, Color.Orange, 0.1f).Configure(new Vector2(2f, 2f), 0, 0.78f, 46);
                 PRTLoader.NewParticle<PRT_DetailedExplosionCal>(Projectile.Center, Vector2.Zero, Color.OrangeRed, 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 0.63f, 30);
                 for (int i = 0; i < 32; i++) {

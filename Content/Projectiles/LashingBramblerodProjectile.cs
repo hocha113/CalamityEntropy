@@ -34,7 +34,7 @@ namespace CalamityEntropy.Content.Projectiles
             if (FlyProgress > 0.44f && FlyProgress < 0.88f)
                 //LifeLeaf bramble/silva装饰,旧PRT/EParticle LifeLeaf
                 PRTLoader.NewParticle<PRT_LifeLeaf>(points[points.Count - 1], CEUtils.randomPointInCircle(4), Color.White, Main.rand.NextFloat(0.8f, 1.2f))
-                    .Configure(1, false, PRTDrawModeEnum.AlphaBlend, CEUtils.randomRot());  //LifeLeaf bramble/silva装饰,旧EParticle LifeLeaf
+                    .Configure(1, false, PRTDrawModeEnum.AlphaBlend, CEUtils.randomRot());
 
             return base.PreAI();
         }

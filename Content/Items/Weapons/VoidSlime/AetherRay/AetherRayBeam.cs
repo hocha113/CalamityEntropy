@@ -12,82 +12,90 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
 {
-    /// <summary>
-    /// 以太射线的伽玛射线,Shoot 每次使用生成上下两道;不飞行,每次更新按同步鼠标重算发射口与方向,撞墙截断
-    /// ai[0] 发射口,-1 上 1 下;ai[1] 1 为接上一对、不再展开;localAI[0] 已过更新数,各端自数
-    /// 判伤 36 次更新,同侧来了更年轻的一道就当场让位,停火则不判伤、收窄淡出;寿命与无敌帧都按更新计,豆奶下仍无缝
-    /// </summary>
+    /// <summary>以太射线光束,不位移按鼠标重算并撞墙截断,同侧新光束到达即让位</summary>
+    //ai[0]发射口(-1上/1下),ai[1]1衔接不展开,localAI[0]更新数
     public class AetherRayBeam : ModProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;
 
         #region 调参旋钮
-        public static readonly int[] Sides = { -1, 1 };    //ai[0] 取值,上、下发射口
-        public const int NoTwin = -1;                   //twinSpawnIndex 缺省,不是朋友盒复制
-        public const int DamageUpdates = 36;            //更新,策划射线存在 36 帧
-        public const int HitCooldown = 12;              //更新,策划 12 点无敌帧
-        public const int FadeUpdates = 8;               //更新,停火后收窄淡出
-        public const int OpenUpdates = 4;               //更新,头一对射线展开
-        public const int KeepAlive = 2;                 //每次更新续上的 timeLeft,寿命由逻辑裁决
-        public const int HitboxSize = 16;               //像素,只占位,判定走 Colliding
-        public const float MaxLength = 1600f;           //像素,任务约 100 格
-        public const float ScanStep = 8f;               //像素,撞墙探测步长
-        public const float ScanRefine = 2f;             //像素,探到墙后回退细化
-        public const float BeamWidth = 16f;             //像素,可见宽度
-        public const float HitWidth = 22f;              //像素,判定宽度,比可见略宽
-        public const float OverloadDamageMult = 1.2f;   //策划过载 120%
-        //束形与暗鞘同虚空电场
-        public const float StartCap = 0.02f;            //起点渐隐占全长
-        public const float OpenEndCap = 0.24f;          //打空时末端渐隐占全长
-        public const float OpenEndTaper = 0.3f;         //打空时末端宽度比
+        public static readonly int[] Sides = { -1, 1 };    //ai[0]上/下发射口
+        public const int NoTwin = -1;                   //非朋友盒复制
+        public const int DamageUpdates = 36;            //判伤寿命(更新)
+        public const int HitCooldown = 12;              //局部无敌帧(更新)
+        public const int FadeUpdates = 8;               //停火淡出(更新)
+        public const int OpenUpdates = 4;               //首对展开(更新)
+        public const int KeepAlive = 2;
+        public const int HitboxSize = 16;               //占位(px),判定走Colliding
+        public const float MaxLength = 1600f;           //射程上限(px,100格)
+        public const float ScanStep = 8f;               //撞墙步长(px)
+        public const float ScanRefine = 2f;             //撞墙细化(px)
+        public const float BeamWidth = 24f;             //可见宽(px)
+        public const float HitWidth = 22f;              //判定宽(px)
+        public const float OverloadDamageMult = 1.2f;   //过载伤害倍率
+        //束形与暗鞘
+        public const float StartCap = 0.02f;
+        public const float OpenEndCap = 0.24f;
+        public const float OpenEndTaper = 0.3f;
         public const float BlockedEndCap = 0.015f;
         public const float BlockedEndTaper = 0.85f;
         public const float UnderlayWidthMult = 1.9f;
         public const float UnderlayOpacity = 0.45f;
-        public const float SeedSpread = 0.37f;          //两侧湍流种子错开
-        public const float MinVisible = 0.01f;          //低于此不透明度不画
-        //彩虹配色取原版最终棱镜 GetLastPrismHue 默认分支,六道各取色相 k/6
+        public const float SeedSpread = 0.37f;
+        public const float MinVisible = 0.01f;
+        //过载六股彩虹绞线
         public const int StrandCount = 6;
         public const float PrismSaturation = 1f;
         public const float PrismLuminance = 0.5f;
-        public const float HueFlowRate = 0.5f;          //色相每秒流过的圈数
-        public const float StrandAmplitude = 0.55f;     //绞绕摆幅占束宽
-        public const float StrandWave = 150f;           //像素,一个绞绕周期的长度
-        public const float StrandSpin = 7f;             //弧度每秒,绞绕流动
-        public const float StrandHalfWidth = 2.5f;      //像素
-        public const float StrandSpacing = 16f;         //像素,折线点距
+        public const float HueFlowRate = 0.5f;          //圈/秒
+        public const float StrandAmplitude = 0.55f;     //占束宽
+        public const float StrandWave = 150f;           //周期(px)
+        public const float StrandSpin = 7f;             //rad/秒
+        public const float StrandHalfWidth = 2.5f;      //px
+        public const float StrandSpacing = 16f;         //折线点距(px)
         public const float StrandIntensity = 0.9f;
-        public const float StrandBackDim = 0.3f;        //转到背面的股剩余亮度
-        public const float StrandCap = 0.04f;           //起点渐隐占全长
-        //光点
-        public const float FlareSize = 44f;             //发射口光晕直径,像素,随束宽缩放
-        public const float EndFlareSize = 56f;          //撞墙光晕直径,像素
+        public const float StrandBackDim = 0.3f;        //背面股亮度
+        public const float StrandCap = 0.04f;
+        //光点与粒子
+        public const float FlareSize = 44f;             //发射口光晕(px)
+        public const float EndFlareSize = 56f;          //撞墙光晕(px)
         public const float FlareIntensity = 0.8f;
-        public const float CoreFlareRatio = 0.45f;      //白核相对外晕
+        public const float CoreFlareRatio = 0.45f;
         public const float LightStrength = 0.5f;
-        //撞墙火花与沿线光尘,每帧一次
-        public const int WallSparkChance = 3;           //每帧 1/3
-        public const float WallSparkSpread = 1.1f;      //弧度
-        public const float WallSparkMinSpeed = 2f;      //像素每帧
-        public const float WallSparkMaxSpeed = 6f;
+        public const int WallSparkChance = 3;           //每帧1/3
+        public const float WallSparkSpread = 1.1f;      //rad
+        public const float WallSparkMinSpeed = 2f;      //px/帧
+        public const float WallSparkMaxSpeed = 6f;      //px/帧
         public const float WallSparkScale = 0.045f;
         public const int WallSparkLife = 12;            //帧
-        public const int MoteChance = 4;                //每帧 1/4
-        public const float MoteDrift = 1.2f;            //像素每帧,横向漂开
+        public const int MoteChance = 4;                //每帧1/4
+        public const float MoteDrift = 1.2f;            //px/帧
         public const float MoteMinScale = 0.25f;
         public const float MoteMaxScale = 0.4f;
         public const int MoteLife = 14;                 //帧
-        public const float MoteSpin = 0.1f;             //弧度每帧
+        public const float MoteSpin = 0.1f;             //rad/帧
         public const float MoteBloom = 1.3f;
-        public const int HitSparks = 3;
-        public const float HitSparkSpread = 0.6f;       //弧度,顺射线方向散开
-        public const float HitSparkMinSpeed = 3f;       //像素每帧
-        public const float HitSparkMaxSpeed = 8f;
-        public const float HitSparkScale = 0.05f;
-        public const int HitSparkLife = 12;             //帧
+        //三层光束(冰蓝外/品粉中/炽白芯,过载外中转彩虹)
+        public const float OuterLayerWidth = 2f;
+        public const float OuterLayerOpacity = 0.8f;
+        public const float MidLayerWidth = 1.25f;
+        public const float MidLayerOpacity = 0.9f;
+        public const float CoreLayerWidth = 0.55f;
+        public const float MidHueOffset = 0.33f;        //过载中层色相差
+        //枪口星爆与末端白芒(SharpTears,rad/秒)
+        public static readonly Vector2 MuzzleStarLong = new(0.55f, 3.4f);
+        public static readonly Vector2 MuzzleStarShort = new(0.45f, 2.1f);
+        public static readonly Vector2 MuzzleStarDiag = new(0.3f, 1.1f);
+        public static readonly Vector2 EndStarLong = new(0.6f, 2.6f);
+        public static readonly Vector2 EndStarShort = new(0.5f, 1.8f);
+        public const float StarPulse = 0.12f;
+        public const float StarPulseSpeed = 20f;
+        public const float EndGlowSize = 96f;           //末端光晕(px)
+        public const float OpenEndGlare = 0.55f;        //打空末端强度
         public static readonly Vector2 SparkSquash = new(0.3f, 1f);
-        public static readonly Color BeamColor = new(85, 138, 255);
-        public static readonly Color CoreColor = new(223, 248, 255);
+        public static readonly Color BeamColor = new(110, 200, 255);
+        public static readonly Color PinkColor = new(255, 120, 220);
+        public static readonly Color CoreColor = new(240, 250, 255);
         public static readonly Color UnderlayColor = new(18, 4, 36);
         #endregion
 
@@ -110,7 +118,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             return Main.hslToRgb(hue, PrismSaturation, PrismLuminance);
         }
 
-        /// <summary>Shoot 生成前调用,同侧还有在判伤的旧射线时新射线直接满宽接上</summary>
+        /// <summary>同侧存在判伤旧光束时新光束直接满宽衔接</summary>
         public static bool CanChain(int owner, int side, int twin) {
             int type = ModContent.ProjectileType<AetherRayBeam>();
             foreach (Projectile p in Main.ActiveProjectiles) {
@@ -165,7 +173,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             }
             Projectile.timeLeft = KeepAlive;
             Age++;
-            //在 AI 里销毁的这次更新不再判伤,交接当帧不叠打
+            //AI内销毁当更新不再判伤,交接不叠伤
             int twin = Projectile.Entropy().IndexOfTwistedTwinShootedThisProj;
             if (Age > DamageUpdates + FadeUpdates || HasYounger(Projectile.owner, Side, twin, Age)) {
                 Projectile.Kill();
@@ -181,7 +189,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         private void UpdateGeometry(Player player) {
             Vector2 aim = AetherRayHeld.AimOf(player);
             start = AetherRayHeld.EmitterPoint(player, aim, Side);
-            //发射口戳进墙里就不出光
+            //发射口在墙内时不出光
             blocked = true;
             length = Collision.CanHitLine(player.MountedCenter, 0, 0, start, 0, 0) ? Scan(start, aim, out blocked) : 0f;
             end = start + aim * length;
@@ -254,19 +262,6 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             }
         }
 
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            if (Main.dedServ) {
-                return;
-            }
-            Vector2 dir = Projectile.velocity;
-            Vector2 at = start + dir * MathHelper.Clamp(Vector2.Dot(target.Center - start, dir), 0f, length);
-            Color color = CurrentColor();
-            for (int i = 0; i < HitSparks; i++) {
-                Vector2 vel = dir.RotatedByRandom(HitSparkSpread) * Main.rand.NextFloat(HitSparkMinSpeed, HitSparkMaxSpeed);
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(at, vel, color, HitSparkScale).Configure(false, HitSparkLife, SparkSquash, true);
-            }
-        }
-
         public override bool ShouldUpdatePosition() {
             return false;
         }
@@ -278,21 +273,25 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             }
             float blend = AetherRayHeld.OverloadBlend(Projectile.owner);
             Color main = Color.Lerp(BeamColor, RainbowColor(0f), blend);
+            Color mid = Color.Lerp(PinkColor, RainbowColor(MidHueOffset), blend);
             float width = BeamWidth * Projectile.scale * env;
-            float widthEnd = width * (blocked ? BlockedEndTaper : OpenEndTaper);
+            float taper = blocked ? BlockedEndTaper : OpenEndTaper;
             float capEnd = blocked ? BlockedEndCap : OpenEndCap;
             float seed = Side * SeedSpread;
-            //亮背景上先压一层暗鞘,加法束才不被冲成白线;着色器缺失时不画
+            //暗鞘底层(着色器缺失跳过)
             if (VDBeamDraw.BeginTapered(UnderlayColor, UnderlayColor, UnderlayOpacity, seed, BlendState.AlphaBlend)) {
-                VDBeamDraw.TaperedQuad(start, end, width * UnderlayWidthMult, widthEnd * UnderlayWidthMult, 1f, capStart: StartCap, capEnd: capEnd);
+                VDBeamDraw.TaperedQuad(start, end, width * UnderlayWidthMult, width * taper * UnderlayWidthMult, 1f, capStart: StartCap, capEnd: capEnd);
                 VDBeamDraw.EndTapered();
             }
-            VDBeamDraw.DrawTapered(start, end, width, widthEnd, main, CoreColor, 1f, 1f, seed, endGlow: false, capStart: StartCap, capEnd: capEnd);
+            //冰蓝外层、品粉中层、炽白芯
+            VDBeamDraw.DrawTapered(start, end, width * OuterLayerWidth, width * OuterLayerWidth * taper, main, mid, 1f, OuterLayerOpacity, seed, endGlow: false, capStart: StartCap, capEnd: capEnd);
+            VDBeamDraw.DrawTapered(start, end, width * MidLayerWidth, width * MidLayerWidth * taper, mid, CoreColor, 1f, MidLayerOpacity, seed + 0.5f, endGlow: false, capStart: StartCap, capEnd: capEnd);
+            VDBeamDraw.DrawTapered(start, end, width * CoreLayerWidth, width * CoreLayerWidth * taper, CoreColor, Color.White, 1f, 1f, seed + 1f, endGlow: false, capStart: StartCap, capEnd: capEnd);
             GodDraw.BeginAdditive();
             if (blend > MinVisible) {
                 DrawStrands(width, capEnd, blend);
             }
-            DrawFlares(main, Projectile.scale * env, env);
+            DrawFlares(main, mid, Projectile.scale * env, env, capEnd);
             GodDraw.End();
             return false;
         }
@@ -321,23 +320,35 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
 
         private static float Twist(float distance, float time, float phase) => distance / StrandWave * MathHelper.TwoPi - time + phase;
 
-        //股转到主束背后时变暗,看起来是绕着主束绞
+        //背面股压暗营造环绕感
         private static float Depth(float distance, float time, float phase) {
             return MathHelper.Lerp(StrandBackDim, 1f, (MathF.Cos(Twist(distance, time, phase)) + 1f) * 0.5f);
         }
 
         private static float Edge(float t, float capEnd) => Math.Min(GodDraw.Span(t, 0f, StrandCap), GodDraw.Span(1f - t, 0f, capEnd));
 
-        private void DrawFlares(Color main, float scale, float env) {
+        //枪口星爆与末端白芒(撞墙满强度,打空衰减)
+        private void DrawFlares(Color main, Color mid, float scale, float env, float capEnd) {
             Texture2D glow = GodDraw.Glow;
+            Texture2D star = GodDraw.Spindle;
+            Vector2 so = star.Size() / 2f;
+            float angle = Projectile.velocity.ToRotation();
+            float pulse = 1f + StarPulse * MathF.Sin(Main.GlobalTimeWrappedHourly * StarPulseSpeed + Side);
             Color outer = GodDraw.Add(main, FlareIntensity * env);
             Color inner = GodDraw.Add(CoreColor, FlareIntensity * env);
             GodDraw.Centered(glow, start, outer, 0f, FlareSize * scale / glow.Width);
             GodDraw.Centered(glow, start, inner, 0f, FlareSize * CoreFlareRatio * scale / glow.Width);
-            if (blocked) {
-                GodDraw.Centered(glow, end, outer, 0f, EndFlareSize * scale / glow.Width);
-                GodDraw.Centered(glow, end, inner, 0f, EndFlareSize * CoreFlareRatio * scale / glow.Width);
-            }
+            GodDraw.Centered(star, start, GodDraw.Add(CoreColor, env), angle - MathHelper.PiOver2, MuzzleStarLong * (scale * pulse));
+            GodDraw.Centered(star, start, GodDraw.Add(mid, env), angle, MuzzleStarShort * (scale * pulse));
+            GodDraw.Centered(star, start, GodDraw.Add(main, 0.7f * env), angle + MathHelper.PiOver4, MuzzleStarDiag * (scale * pulse));
+            GodDraw.Centered(star, start, GodDraw.Add(main, 0.7f * env), angle - MathHelper.PiOver4, MuzzleStarDiag * (scale * pulse));
+
+            float glare = blocked ? 1f : OpenEndGlare;
+            Vector2 tip = blocked ? end : start + Projectile.velocity * (length * (1f - capEnd * 0.6f));
+            GodDraw.Centered(glow, tip, GodDraw.Add(main, FlareIntensity * env * glare), 0f, EndGlowSize * scale / glow.Width);
+            GodDraw.Centered(glow, tip, GodDraw.Add(Color.White, env * glare), 0f, EndFlareSize * CoreFlareRatio * scale / glow.Width);
+            GodDraw.Centered(star, tip, GodDraw.Add(Color.White, env * glare), angle - MathHelper.PiOver2 + Main.GlobalTimeWrappedHourly, EndStarLong * (scale * pulse));
+            GodDraw.Centered(star, tip, GodDraw.Add(CoreColor, env * glare), angle + Main.GlobalTimeWrappedHourly, EndStarShort * (scale * pulse));
         }
     }
 }

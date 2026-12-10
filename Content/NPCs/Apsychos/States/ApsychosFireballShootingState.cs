@@ -5,10 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Apsychos.States
 {
-    /// <summary>
-    /// 三连火球:尾巴前伸当炮口,齐射间隔除以 enrange。
-    /// <c>num1 &lt;= 5</c> 才停,所以实际打 6 轮,原判定原样保留,本状态自己管尾巴速度衰减
-    /// </summary>
+    /// <summary>三连火球:尾巴前伸齐射 6 轮,状态内自管尾巴速度衰减</summary>
     [VaultState((int)ApsychosStateIndex.FireballShooting, typeof(ApsychosStateContext))]
     public class ApsychosFireballShootingState : ApsychosStateBase
     {
@@ -49,7 +46,6 @@ namespace CalamityEntropy.Content.NPCs.Apsychos.States
                             Shoot<ApsychosFireball>(ctx, muzzle, dir.RotatedBy(ApsychosDirector.FireballSpreadP2) * ApsychosDirector.FireballSpeedP2 * enrange, ApsychosDirector.FireballDamageMult, ctx.Phase);
                             Shoot<ApsychosFireball>(ctx, muzzle, dir.RotatedBy(-ApsychosDirector.FireballSpreadP2) * ApsychosDirector.FireballSpeedP2 * enrange, ApsychosDirector.FireballDamageMult, ctx.Phase);
                         }
-                        //后坐是运动,各端都写;弹幕生成已在 Shoot 里守卫
                         tail.velocity = -tail.rotation.ToRotationVector2() * ApsychosDirector.FireballRecoil * enrange;
                         MarkNetUpdate(ctx);
                     }

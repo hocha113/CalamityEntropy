@@ -2,31 +2,27 @@
 
 namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
 {
-    /// <summary>
-    /// 每个阶段一张固定表按序循环,顺序照设计稿,没有随机也没有替补;转阶段时序号归零
-    /// 只权威端调
-    /// </summary>
+    /// <summary>各阶段固定出招表按序循环(转阶段序号归零,仅服务端调用)</summary>
     public static class VSlimeRotation
     {
-        //设计稿的 1,5,6,1,2,3,4:1 重力大跳,5 星辰利箭,6 彗星史莱姆,2 辉星坠落,3 彩虹激光,4 星辰射线
+        //一阶段:重力大跳,星辰利箭,彗星史莱姆,重力大跳,辉星坠落,空间裂隙,彩虹激光2.0
         private static readonly VSlimeStateIndex[] Phase1 =
         {
             VSlimeStateIndex.GravityJump, VSlimeStateIndex.StarArrows, VSlimeStateIndex.CometThrow, VSlimeStateIndex.GravityJump,
-            VSlimeStateIndex.StarRain, VSlimeStateIndex.RainbowLaser, VSlimeStateIndex.StarRays,
+            VSlimeStateIndex.StarRain, VSlimeStateIndex.SpacetimeRift, VSlimeStateIndex.RainbowLaser2,
         };
 
-        //设计稿的 7,1,4,5,3,1,2,4,6:7 辉星爆发,1 大跳 ex,4 辉星坠落 ex,5 星辰射线 ex,3 彩虹激光 ex,2 三体运动,6 星辰利箭 ex
+        //二阶段:辉星爆发,大跳ex,辉星坠落ex,彩虹激光2.0,空间裂隙ex,大跳ex,凝胶冲刺,辉星坠落ex
         private static readonly VSlimeStateIndex[] Phase2 =
         {
-            VSlimeStateIndex.StarBurst, VSlimeStateIndex.GravityJump, VSlimeStateIndex.StarRain, VSlimeStateIndex.StarRays,
-            VSlimeStateIndex.RainbowLaser, VSlimeStateIndex.GravityJump, VSlimeStateIndex.ThreeBody, VSlimeStateIndex.StarRain,
-            VSlimeStateIndex.StarArrows,
+            VSlimeStateIndex.StarBurst, VSlimeStateIndex.GravityJump, VSlimeStateIndex.StarRain, VSlimeStateIndex.RainbowLaser2,
+            VSlimeStateIndex.SpacetimeRift, VSlimeStateIndex.GravityJump, VSlimeStateIndex.GelDash, VSlimeStateIndex.StarRain,
         };
 
-        //设计稿的 1,4,3,2,5:1 终极黑洞,4 彩虹激光 2.0,3 黑洞对撞,2 辉星爆发 ex,5 最终闪光
+        //三阶段:终极黑洞,辉星爆发ex,黑洞对撞,末日恐惧,最终闪光
         private static readonly VSlimeStateIndex[] Phase3 =
         {
-            VSlimeStateIndex.UltimateHole, VSlimeStateIndex.RainbowLaser2, VSlimeStateIndex.HoleCollision, VSlimeStateIndex.StarBurst,
+            VSlimeStateIndex.UltimateHole, VSlimeStateIndex.StarBurst, VSlimeStateIndex.HoleCollision, VSlimeStateIndex.DoomsdayDread,
             VSlimeStateIndex.FinalFlash,
         };
 
@@ -36,7 +32,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public static VSlimeStateBase Create(VSlimeStateIndex state)
             => VaultStateRegistry<VSlimeStateContext>.Create((int)state) as VSlimeStateBase;
 
-        /// <summary>取表里当前一格并推进序号,序号随 SendExtraAI 过线</summary>
+        /// <summary>取当前招式并推进序号(随SendExtraAI同步)</summary>
         public static VSlimeStateIndex Pick(VSlimeStateContext ctx) {
             VSlimeStateIndex[] table = TableFor(ctx.Phase);
             int slot = ((ctx.AttackIndex % table.Length) + table.Length) % table.Length;

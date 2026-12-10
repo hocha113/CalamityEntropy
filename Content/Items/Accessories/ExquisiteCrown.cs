@@ -80,7 +80,6 @@ namespace CalamityEntropy.Content.Items.Accessories
         }
         public override void AI() {
             if (Projectile.localAI[2]++ == 0) {
-                //皇冠弹丸拖尾,ImpactCal+CritSparkCal都是CalamityPorts
                 PRTLoader.NewParticle<PRT_ImpactCal>(Projectile.Center, Vector2.Zero, new Color(255, 80, 80), 0.6f).Configure(0, 12);
             }
             Projectile.rotation += (Projectile.velocity.X > 0 ? 1 : -1) * 0.2f;

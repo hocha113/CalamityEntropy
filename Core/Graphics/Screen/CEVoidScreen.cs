@@ -13,16 +13,10 @@ using static CalamityEntropy.CalamityEntropy;
 
 namespace CalamityEntropy.Core.Graphics.Screen
 {
-    /// <summary>
-    /// 遮罩进交换缓冲,再由 cvoid / cvoid2 / cvoid3 / kscreen2 合成。依赖 RT,复古和迷幻整段跳过
-    /// DrawVoidStarWake 画的是喂给 cvoid2 的遮罩,不是可见精灵,不做兜底
-    /// </summary>
+    /// <summary>虚空 RT 合成通道(cvoid/cvoid2/cvoid3/kscreen2,复古/迷幻跳过)</summary>
     internal static class CEVoidScreen
     {
-        /// <summary>
-        /// 虚空遮罩:巡洋者刀光、黑洞弹、虚空怪与 PRT_Void 粒子的 cvmask 光斑一起画进交换缓冲,
-        /// 交给 <see cref="DrawVoidParticles"/> 与 <see cref="ApplyVoidBackground"/> 当着色器输入
-        /// </summary>
+        /// <summary>收集虚空弹幕与 PRT_Void 遮罩进 screenTargetSwap</summary>
         public static void DrawVoidMasks(GraphicsDevice graphicsDevice) {
             if (CEScreenPipeline.Screen0 == null) {
                 return;
@@ -62,7 +56,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
                 if (!pt.active || pt.Mod != Instance) {
                     continue;
                 }
-                //粒子必须是 PRT_Void 而且不是 PRT_Abyssal,两套 RT shader 分流,条件写反就画错桶
+                //仅处理 PRT_Void,排除走深渊通道的 PRT_Abyssal
                 if (pt is not PRT_Void || pt is PRT_Abyssal) {
                     continue;
                 }
@@ -83,7 +77,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
             Main.spriteBatch.End();
         }
 
-        /// <summary>PRT_Void 的 shape4→Screen1(Additive)→kscreen2→Screen2,不进常规 PRT 桶</summary>
+        /// <summary>PRT_Void shape4 -> Screen1 -> kscreen2 -> Screen2</summary>
         public static void DrawVoidParticles(GraphicsDevice graphicsDevice) {
             graphicsDevice.SetRenderTarget(CEScreenPipeline.Screen1);
             graphicsDevice.Clear(Color.Transparent);
@@ -93,11 +87,10 @@ namespace CalamityEntropy.Core.Graphics.Screen
                 if (!pt.active || pt.Mod != Instance) {
                     continue;
                 }
-                //过滤条件和 DrawNonPixVoid / CEAbyssScreen 镜像,is PRT_Abyssal 走另一套RT
                 if (pt is not PRT_Void || pt is PRT_Abyssal) {
                     continue;
                 }
-                if (pt is PRT_Void voidPt && voidPt.shape != 4)   //只有shape4进kscreen2合成,别的走常规PRT桶
+                if (pt is PRT_Void voidPt && voidPt.shape != 4)  //仅 shape4 进 kscreen2 合成
                 {
                     continue;
                 }
@@ -120,7 +113,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
             Main.spriteBatch.End();
         }
 
-        /// <summary>把 Screen2 的虚空遮罩经 cvoid 合成回主屏,这一步决定了虚空背景的整体观感</summary>
+        /// <summary>经 cvoid 将 Screen2 虚空遮罩合成回主屏</summary>
         public static void ApplyVoidBackground(GraphicsDevice graphicsDevice) {
             graphicsDevice.SetRenderTarget(Main.screenTarget);
             graphicsDevice.Clear(Color.Transparent);
@@ -144,7 +137,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
             Main.spriteBatch.End();
         }
 
-        /// <summary>寂静之翼专用的那条 cvoid3 通道,没有对应弹幕存活时整段不跑</summary>
+        /// <summary>寂静之翼 cvoid3 通道</summary>
         public static void DrawNonPixVoid(GraphicsDevice graphicsDevice) {
             if (CEScreenPipeline.Screen0 == null || !CEUtils.AnyActiveProj<WOHHeld>()) {
                 return;
@@ -182,10 +175,7 @@ namespace CalamityEntropy.Core.Graphics.Screen
             Main.spriteBatch.End();
         }
 
-        /// <summary>
-        /// 虚空星的尾迹与护盾遮罩,经 cvoid2 合成。历史函数名是 DrawRandomEffect,
-        /// 实际内容是虚空星轨迹 + 光语火焰 + 魔能护盾 + 巡洋者残影传送门
-        /// </summary>
+        /// <summary>虚空星轨迹、光语火焰、魔能护盾与传送门遮罩(经 cvoid2 合成)</summary>
         public static void DrawVoidStarWake(GraphicsDevice graphicsDevice) {
             CEScreenPipeline.CaptureScreenTo0(graphicsDevice);
 

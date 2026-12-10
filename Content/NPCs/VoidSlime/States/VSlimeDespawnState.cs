@@ -32,6 +32,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             ctx.AlphaDeclared = fade;
             ctx.SkyIntensity = fade;
             ctx.Squash = -0.2f;
+            ctx.SuppressHitSquash = true;
             if (Timer > VSlimeDirector.NoTargetDespawnFrames && IsServer) {
                 npc.active = false;
                 npc.netUpdate = true;

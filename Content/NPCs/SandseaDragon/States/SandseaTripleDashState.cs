@@ -8,10 +8,7 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
 {
     /// <summary>
-    /// 二阶段 1 三连冲:跃到玩家侧上方,大战吼,随后瞄准玩家连冲三次,每次冲 60 格
-    /// 不画预警线:每冲前收速、弓身、张口、眼光一闪,第 12 帧锁定航向后只沿锁定方向修正,动作本身就是预告
-    /// 末冲带 4 只沙鲨随行(上下各 2),沿途留下 12 发锁定玩家的毒牙
-    /// 子阶段:0 升空 1 战吼,第 i 冲占 2+3i 前摇、3+3i 冲刺、4+3i 收速掉头,最后是收尾;LockedAngle 存本冲的航向
+    /// 二阶段三连冲(末冲沿途散射毒牙);子阶段 0升空 1战吼,每冲占前摇/冲刺/掉头三段,LockedAngle 存本冲航向
     /// </summary>
     [VaultState((int)SandseaStateIndex.TripleDash, typeof(SandseaStateContext))]
     public class SandseaTripleDashState : SandseaStateBase
@@ -27,7 +24,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
         private const float RoarTurnSpeed = 5f;
         /// <summary>前摇开头的速度,随后收到 DashWindupSpeed;太慢转不动头</summary>
         private const float WindupEntrySpeed = 9f;
-        /// <summary>锁向时航向偏离头部朝向的上限,出冲那一拍头不甩</summary>
+        /// <summary>锁向时航向偏离头部朝向的上限,避免出冲瞬间甩头</summary>
         private const float DashAimClamp = 0.6f;
         /// <summary>收速段的减速度</summary>
         private const float BrakeAccel = 1.6f;
@@ -93,7 +90,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
             }
         }
 
-        /// <summary>前摇:收速、弓身、张口,头转向玩家;锁向那一拍之后只朝锁定航向修正</summary>
+        /// <summary>前摇:收速、弓身、张口,头转向玩家;锁向后只朝锁定航向修正</summary>
         private void RunWindup(SandseaStateContext ctx, int index) {
             NPC npc = ctx.Npc;
             int t = PhaseTime(ctx);
@@ -115,14 +112,8 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
                     float heading = Heading(ctx);
                     float diff = MathHelper.WrapAngle(ToTarget(ctx) - heading);
                     ctx.LockedAngle = heading + MathHelper.Clamp(diff, -DashAimClamp, DashAimClamp);
-                    if (index == SandseaDirector.DashCount - 1) {
-                        SpawnEscorts(ctx);
-                    }
                     MarkNetUpdate(ctx);
                 }
-            }
-            if (locked && index == SandseaDirector.DashCount - 1) {
-                ctx.EscortHold = true;
             }
             if (IsServer && t >= SandseaDirector.DashWindup) {
                 SetPhase(ctx, ctx.Combo + 1);
@@ -139,7 +130,6 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
             ctx.JawOpen = 0.9f;
             ctx.GlowBoost = 0.8f;
             bool last = index == SandseaDirector.DashCount - 1;
-            ctx.EscortHold = last;
 
             if (CueEnter(ctx)) {
                 ctx.ShakeStrength = 0.5f;
@@ -192,16 +182,6 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
             }
             Vector2 dir = (aim - pos).SafeNormalize(Vector2.UnitY);
             Shoot<SandseaVenomNeedle>(ctx, pos, dir * SandseaDirector.NeedleStartSpeed, SandseaDirector.DmgFang, SandseaVenomNeedle.ModeTrail);
-        }
-
-        /// <summary>上下各一列沙鲨,ai[2] 是带符号的队形位,种类各自随机</summary>
-        private static void SpawnEscorts(SandseaStateContext ctx) {
-            NPC npc = ctx.Npc;
-            for (int k = 1; k <= SandseaDirector.EscortPerSide; k++) {
-                for (int s = -1; s <= 1; s += 2) {
-                    Shoot<SandseaEscortShark>(ctx, npc.Center, Vector2.Zero, SandseaDirector.DmgShark, Main.rand.Next(4), npc.whoAmI, s * k);
-                }
-            }
         }
     }
 }

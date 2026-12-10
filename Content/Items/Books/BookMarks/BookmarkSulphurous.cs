@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
 
     public partial class BookmarkSulphurousBMEffect : EBookProjectileEffect
     {
-        // 2026-08-31 平衡案:无泡泡期间改为造成诅咒狱火(原辐射减益退役)
+        //无泡泡充能期间命中施加诅咒狱火
         public override void OnHitNPC(Projectile projectile, NPC target, int damageDone) {
             if (projectile.GetOwner().Entropy().SulphurousBubbleRecharge < 3600) {
                 target.AddBuff(BuffID.CursedInferno, Time);

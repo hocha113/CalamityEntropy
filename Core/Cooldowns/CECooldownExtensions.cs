@@ -22,10 +22,7 @@ namespace CalamityEntropy.Core.Cooldowns
             => player.GetModPlayer<CECooldownPlayer>().Clear();
     }
 
-    /// <summary>
-    /// 形状对齐原 CalamityUtils 冷却扩展
-    /// 不要和灾厄的 using 同文件,AddCooldown / HasCooldown 会二义
-    /// </summary>
+    /// <summary>冷却扩展(勿与灾厄命名空间同文件引用,避免 AddCooldown/HasCooldown 二义)</summary>
     public static class CECooldownExtensions
     {
         /// <summary>EntropyCooldowns 替代 .Entropy() 取冷却,查找失败会抛异常</summary>

@@ -44,7 +44,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
                     float progress = k / (float)count;
                     Vector2 vel = new Vector2(0f, -SunDirector.PhoenixRingLaunchSpeed).RotatedBy(MathHelper.TwoPi * progress);
                     Vector2 pos = npc.Center + SunGoddess.HaloOffset;
-                    Shoot<SunGoddessBird>(ctx, pos, vel, SunDirector.DmgProj, ctx.Target.whoAmI, SunDirector.PhoenixCruiseSpeed(ctx.Phase));
+                    Shoot<SunGoddessBird>(ctx, pos, vel, SunDirector.DmgPhoenix, ctx.Target.whoAmI, SunDirector.PhoenixCruiseSpeed(ctx.Phase));
                     ctx.HaloPulse = Math.Max(ctx.HaloPulse, 0.5f);
                 }
             }

@@ -38,7 +38,6 @@ namespace CalamityEntropy.Content.Items.Armor.Smoldering
             player.setBonus = Mod.GetLocalization("SmolderingSetBonus").Value;
             player.Entropy().smolderingSet = true;
             player.maxMinions += 1;
-            // 潜行体系退役:原潜行条(上限0.8)按容量×10%换算为大招充能速度
             player.GetModPlayer<CEChargePlayer>().ChargeRateMult += 0.08f;
         }
         public override void UpdateEquip(Player player) {

@@ -10,17 +10,12 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.Acropolis
 {
-    /// <summary>
-    /// 挂架期位置由本体直写,出膛后自己积分,两种都清 netOffset
-    /// 鱼叉不进位置预测器,直写位置会和预测冲突
-    /// 扎墙只由权威端判定,判定后再把鱼叉插进 40px,OnLauncher、Back、Stuck、PullCD、sVel 要过线
-    /// </summary>
+    /// <summary>卫城机器鱼叉实体:挂架期跟随枪口,扎墙由服务端判定并同步状态字段</summary>
     public class Harpoon : ModNPC
     {
         public override void SetStaticDefaults() {
             Main.npcFrameCount[NPC.type] = 1;
             NPCID.Sets.MustAlwaysDraw[NPC.type] = true;
-            // 图鉴隐藏:原灾厄隐藏扩展的原版等价写法
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = new NPCID.Sets.NPCBestiaryDrawModifiers() { Hide = true };
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
@@ -71,7 +66,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             CEBossHost.RunAnchoredPartFrame(NPC);
             PullCD--;
             if (NPC.localAI[1]++ == 0) {
-                //原代码两个分支都写的是 velocity.X,这个笔误原样保留
                 if (NPC.velocity.X == 0)
                     NPC.velocity.X = 0.02f;
                 if (NPC.velocity.Y == 0)
@@ -121,7 +115,7 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
             Player target = owner.target.ToPlayer();
 
-            //扎墙是决策:它会把自己往墙里再插一段,所以只在权威端裁决并立刻过线
+            //服务端判定扎墙并顺来速插深 40px 后立即同步
             if (!VaultUtils.isClient
                 && NPC.noTileCollide
                 && CEUtils.getDistance(owner.Center, target.Center) > AcropolisDirector.StickOwnerToTargetMin
@@ -140,7 +134,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             if (!Stuck) {
                 return;
             }
-            //拽拉本身各端都跑:请求里写的三个量全部过线,客户端照样把本体拖过去
             NPC.velocity *= 0;
             if (CEUtils.getDistance(owner.Center, NPC.Center) > AcropolisDirector.PullReleaseDistance) {
                 am.RequestHarpoonPull();
@@ -157,7 +150,6 @@ namespace CalamityEntropy.Content.NPCs.Acropolis
             }
         }
 
-        /// <summary>定长块。原版这个实体完全没有 ExtraAI,五个状态字段从不过线</summary>
         public override void SendExtraAI(BinaryWriter writer) {
             writer.Write(OnLauncher);
             writer.Write(Stuck);

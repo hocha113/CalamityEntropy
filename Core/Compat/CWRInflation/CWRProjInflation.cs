@@ -7,14 +7,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Core.Compat.CWRInflation
 {
-    /// <summary>
-    /// 异界复苏联动——弹幕端统一通胀钩子：
-    /// 1) 42 种护甲被动 / 饰品触发 / 坐骑 / 固定伤书签友方弹幕按所属阶段乘 S_wpn；
-    /// 2) Ratziel / HorizonssKey 成长仆从因以未缩放的 Item.damage 写入 originalDamage，在 ModifyHitNPC 实时应用成长倍率；
-    /// 3) CE 肉后/月后 Boss 敌对弹幕按 Architecture A（已继承 NPC.damage×StatMult）/ Architecture B（硬编码）精准缩放；
-    /// 4) VDAftermath 世界态 37 种原版余波敌怪发出的敌对弹幕同步放大；
-    /// 5) 太阳女神（SunGoddess）全部秒杀弹幕严格豁免。
-    /// </summary>
+    /// <summary>CWR 联动弹幕通胀:缩放友方固定伤衍生、成长仆从、CE 敌对弹幕与 VDAftermath 原版弹幕,豁免太阳女神</summary>
     internal sealed class CWRProjInflation : GlobalProjectile
     {
         public override bool IsLoadingEnabled(Mod mod) => CWRCompatBridge.Active;
@@ -24,7 +17,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 return;
             }
 
-            // 1. 友方固定伤衍生弹幕（护甲被动 / 饰品触发 / 书签仆从）
+            //友方固定伤衍生弹幕
             if (projectile.friendly && !projectile.hostile) {
                 float friendlyMult = CWRInflationTable.GetFriendlyProcMult(projectile);
                 if (friendlyMult != 1f) {
@@ -36,17 +29,16 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 return;
             }
 
-            // 2. 敌对弹幕缩放
             if (!projectile.hostile) {
                 return;
             }
 
-            // 太阳女神秒杀弹幕硬性豁免
+            //豁免太阳女神秒杀弹幕
             if (source is EntitySource_Parent { Entity: NPC srcNpc } && srcNpc.ModNPC is SunGoddess) {
                 return;
             }
 
-            // 2a. CE 自有敌对弹幕（含 Architecture A 与 Architecture B 基类族）
+            //CE 敌对弹幕
             if (CWRInflationTable.TryGetHostileProjRule(projectile, out HostileProjRule rule)) {
                 float mult = rule.ScalesWithProjModeMult
                     ? rule.Mult * CWRCompatBridge.ProjModeMult
@@ -57,7 +49,7 @@ namespace CalamityEntropy.Core.Compat.CWRInflation
                 return;
             }
 
-            // 2b. VDAftermath 世界态 37 种原版神圣/地牢余波怪发出的原版敌对弹幕
+            //VDAftermath 余波怪发出的原版敌对弹幕
             if (VDAftermath.Active
                 && source is EntitySource_Parent { Entity: NPC aftermathNpc }
                 && VDAftermath.StatBoosts.ContainsKey(aftermathNpc.type)) {

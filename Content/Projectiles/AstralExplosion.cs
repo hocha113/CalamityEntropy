@@ -26,8 +26,7 @@ namespace CalamityEntropy.Content.Projectiles
         public override void AI() {
             if (Projectile.ai[0] == 0) {
                 CEUtils.PlaySound("explosion", 1, Projectile.Center, 4);
-                //PRT_DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
-                PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, new Color(160, 120, 255), 0.1f).Configure(new Vector2(2f, 2f), 0, 2 * 0.85f, 46);  //DirectionalPulseRing Configure是Calamity ring原构造,scale/rotation/lifetime顺序固定
+                PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, new Color(160, 120, 255), 0.1f).Configure(new Vector2(2f, 2f), 0, 2 * 0.85f, 46);
                 PRTLoader.NewParticle<PRT_DetailedExplosionCal>(Projectile.Center, Vector2.Zero, new Color(180, 156, 255), 0f).Configure(Vector2.One, Main.rand.NextFloat(-5, 5), 2.2f * 0.65f, 30);
             }
             Projectile.ai[0]++;

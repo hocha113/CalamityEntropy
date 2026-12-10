@@ -6,7 +6,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.NihilityTwin.States
 {
-    /// <summary>小细胞超过 8 在选招被重掷,NewNPC 原没有权威端守卫,这里补上</summary>
+    /// <summary>二阶段分裂增殖:第 2 帧服务端生成 3 只小细胞并持续环射</summary>
     [VaultState((int)NihilityStateIndex.P2Split, typeof(NihilityStateContext))]
     public class NihilityP2SplitState : NihilityStateBase
     {

@@ -1,4 +1,5 @@
 ﻿using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ModLoader;
@@ -14,7 +15,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
 
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
         }
         public override void SetDefaults() {
             Projectile.width = 256;

@@ -32,7 +32,6 @@ namespace CalamityEntropy.Content.Items.Accessories
         public static string ID = "LurkersCharm";
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
-            // 新效果:盗贼伤害转全伤害,潜行回复转大招充能速度(潜行体系退役)
             player.GetDamage(DamageClass.Generic) += damage;
             player.Entropy().moveSpeed += MoveSpeed;
             player.jumpSpeedBoost += Player.jumpSpeed * jumpSpeed;

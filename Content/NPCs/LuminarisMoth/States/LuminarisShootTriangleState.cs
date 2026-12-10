@@ -6,19 +6,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
 {
-    /// <summary>
-    /// 三角弹绕圈:
-    /// <list type="bullet">
-    /// <item>200 → 161:入位到玩家侧上方(水平 ±440、上方 440)</item>
-    /// <item>160:记下此刻到玩家的距离与方位角,当作后面绕圈的半径与初始角</item>
-    /// <item>159 → 148:每帧转 30 度(12 帧正好一圈),逐帧射三角弹(偶数帧蓝、奇数帧红),并把绕圈中心持续钉在玩家身上</item>
-    /// <item>147 → -1:每帧转 10 度,绕的是<b>快转段最后记下的那个玩家位置</b>(固定点),约 4.1 圈</item>
-    /// </list>
-    /// <para>
-    /// <c>Vec2</c> 在这一招里被挪用成「上一帧位置」:每帧开头写入当前中心,位置改写之后再用它算朝向。
-    /// <c>Num2</c> 是逐帧累加的绕圈角,直接决定位置,所以它必须过线
-    /// </para>
-    /// </summary>
+    /// <summary>绕圈三角弹:入位后快转一圈交替发射红蓝三角弹,随后绕定锚点慢转</summary>
     [VaultState((int)LuminarisStateIndex.ShootTriangle, typeof(LuminarisStateContext))]
     public class LuminarisShootTriangleState : LuminarisStateBase
     {
@@ -36,7 +24,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
 
             if (c == LuminarisDirector.ShootTriangleFrames) {
                 if (IsServer) {
-                    //原代码在这里骰 num3,但本状态<b>从不读它</b>,骰点和过线原样保留
                     ctx.Num3 = Main.rand.NextBool() ? -1 : 1;
                     MarkNetUpdate(ctx);
                 }
@@ -57,7 +44,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
                     ctx.Num2 += MathHelper.ToRadians(LuminarisDirector.ShootTriangleFastStep);
                     npc.Center = player.Center + ctx.Num2.ToRotationVector2() * ctx.Num1;
                     if (IsServer) {
-                        //散射方向与速度抖动都吃随机数,只影响弹幕,所以整段收在权威端
                         if (c % 2 == 0) {
                             Shoot<LuminarisTriangleShootBlue>(ctx, npc.Center, TriangleShotVelocity(npc, player, enrange));
                         }
@@ -66,11 +52,9 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
                         }
                     }
                     npc.rotation = (npc.Center - ctx.Vec2).ToRotation() + MathHelper.PiOver2;
-                    //快转段每帧把绕圈中心钉在玩家身上,慢转段接手时用的就是最后这一帧的值
                     ctx.Vec1 = player.Center;
                 }
                 else {
-                    //本状态每帧开头已经把速度清零了,所以这一句阻尼没有效果,原样保留
                     npc.velocity *= LuminarisDirector.ShootTriangleSlowDrag;
                     ctx.Num2 += MathHelper.ToRadians(LuminarisDirector.ShootTriangleSlowStep);
                     npc.Center = ctx.Vec1 + ctx.Num2.ToRotationVector2() * ctx.Num1;
@@ -81,7 +65,6 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth.States
             return Tick(ctx, c);
         }
 
-        /// <summary>三角弹初速:朝玩家方向偏 ±36 度,速度 10 × 随机 0.8~1.2 × enrange</summary>
         private static Vector2 TriangleShotVelocity(NPC npc, Player player, float enrange)
             => (player.Center - npc.Center).normalize().RotatedBy(MathHelper.ToRadians(LuminarisDirector.ShootTriangleSpread) * (Main.rand.NextBool() ? 1 : -1))
                 * LuminarisDirector.ShootTriangleProjSpeed

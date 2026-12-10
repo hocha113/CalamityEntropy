@@ -106,12 +106,10 @@ namespace CalamityEntropy.Content.Projectiles.Pets.Abyss
                 Projectile.tileCollide = false;
                 Projectile.rotation = Projectile.velocity.ToRotation();
                 for (int i = 0; i < 2; i++) {
-                    //宠物拖尾PRT_Void,Opacity直赋对齐旧VoidParticles
                     var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center, new Vector2(0.3f, 0).RotatedBy(Main.rand.NextDouble() * Math.PI * 2), Color.White, 1f);
-                    p.Opacity = 0.4f;  //Opacity旧初始化器值
+                    p.Opacity = 0.4f;
                 }
                 for (int i = 0; i < 2; i++) {
-                    //velocity/2偏移那圈也是旧VoidParticles双环spawn
                     var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center - Projectile.velocity / 2, new Vector2(0.3f, 0).RotatedBy(Main.rand.NextDouble() * Math.PI * 2), Color.White, 1f);
                     p.Opacity = 0.4f;
                 }

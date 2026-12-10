@@ -174,7 +174,6 @@ namespace CalamityEntropy.Content.Items.Weapons.AzafureMissileLauncher
 
                 for (int i = 0; i < 3; i++) {
                     Vector2 center = Projectile.Center - new Vector2(0, Projectile.velocity.Y / 2f);
-                    //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
                     var la = PRTLoader.NewParticle<PRT_LightAlt>(center, Vector2.Zero, Color.OrangeRed, 0.36f);
                     la.ScaleAdd = new Vector2(1f, 0);
                     la.Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 18);
@@ -184,7 +183,6 @@ namespace CalamityEntropy.Content.Items.Weapons.AzafureMissileLauncher
                 }
                 CEUtils.PlaySound("aprclaunch", Main.rand.NextFloat(1, 1.4f), Projectile.Center, 16);
                 for (float i = 0.5f; i < 1; i += 0.025f) {
-                    //旧对象初始化器拆成字段直赋+Configure,顺序别反
                     var p = PRTLoader.NewParticle<PRT_Smoke>(Projectile.Center - Projectile.velocity * (1 - i), CEUtils.randomPointInCircle(0.5f), Color.OrangeRed, Main.rand.NextFloat(0.05f, 0.07f));
                     p.timeleftmax = 18;
                     p.Lifetime = 18;

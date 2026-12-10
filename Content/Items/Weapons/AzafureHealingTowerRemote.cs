@@ -152,8 +152,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                         healing.Heal(1);
                     }
                     for (int i = 0; i < 3; i++) {
-                        //EParticle→PRT,HealingParticle Configure设AlphaBlend
-                        //AlphaBlend桶,PRTDrawMode只能Configure设不能塞SetProperty
                         PRTLoader.NewParticle<PRT_HealingParticle>(healing.position + CEUtils.randomPoint(new Rectangle(-6, -6, 12 + healing.width, 12 + healing.height)), new Vector2(0, -2), Color.White, 0.8f)
                             .Configure(1, true, PRTDrawModeEnum.AlphaBlend);
                     }

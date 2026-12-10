@@ -14,21 +14,15 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.NPCs.SpiritFountain
 {
-    /// <summary>
-    /// 血量经 realLife 转发给本体,本体常年免伤
-    /// 魂环是锚定部件,只清平滑,不进预测纠偏器,预测器会和直写位置冲突
-    /// 骰点只在权威端
-    /// </summary>
+    /// <summary>灵泉魂环:血量经 realLife 转发至本体,锚定部件清平滑,随机与生成仅在服务端执行</summary>
     public class SpiritRing : ModNPC
     {
         public override void SetStaticDefaults() {
             Main.npcFrameCount[NPC.type] = 1;
-            // 图鉴隐藏:原灾厄隐藏扩展的原版等价写法
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = new NPCID.Sets.NPCBestiaryDrawModifiers() { Hide = true };
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
             NPCID.Sets.MustAlwaysDraw[Type] = true;
-            //位置多数帧由本体直写,原版平滑对它纯属噪声,还会让环和柱子错位
             NPCID.Sets.NoMultiplayerSmoothingByType[Type] = true;
         }
 
@@ -66,7 +60,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             LProgress = 0;
         }
 
-        /// <summary>脱柱插值和回旋飞行的闸必须过线,分叉后靠自身收敛不回来</summary>
+        //同步沿柱偏移、插值与脱柱回旋状态
         public override void SendExtraAI(BinaryWriter writer) {
             writer.Write(columnOffset);
             writer.Write(Lerping);
@@ -92,11 +86,9 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
         public bool OnColumn = true;
         public bool BMRCd = false;
 
-        /// <summary>权威端(服务端或单机)。骰点、生成只在这里做;运动数学各端都要跑</summary>
         private static bool IsServer => Main.netMode != NetmodeID.MultiplayerClient;
 
         public override void AI() {
-            //锚定部件:只清原版平滑,不进预测纠偏器
             CEBossHost.RunAnchoredPartFrame(NPC);
 
             if (flag) {
@@ -109,7 +101,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
 
 
             if (!owner.active || owner.ModNPC is not SpiritFountain) {
-                //部件消失是世界写入:只在权威端做并发包。客户端自己抹掉就再也回不来了
                 if (IsServer) {
                     NPC.active = false;
                     if (Main.netMode == NetmodeID.Server) {
@@ -123,7 +114,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             NPC.scale = owner.scale;
             NPC.Entropy().VoidTouchDR = owner.Entropy().VoidTouchDR;
             NPC.defense = owner.defense;
-            // 原灾厄 DR 镜像删除:本体(灵泉)从未设置灾厄 DR,该行恒为 0 的空转
             NPC.dontTakeDamage = fountain.DontTakeDmg;
             NPC.realLife = (int)NPC.ai[0];
             NPC.lifeMax = owner.lifeMax;
@@ -134,8 +124,7 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
 
             bool DontSetPos = false;
             bool DontSetRot = false;
-            //原 == 1,aiTimer 带 ±2 收养,跨过第 1 帧会拿着上一招的预警画满 280 帧
-            //这次清零是幂等的,提前到换态帧再清一次,判据改成区间
+            //用区间清预警,防同步收养跨过第 1 帧
             if (fountain.aiTimer <= 1) {
                 AlphaLaserWarning = 0;
             }
@@ -168,10 +157,8 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
 
             if (fountain.ai == SpiritFountainStateIndex.Boomerang) {
                 if (fountain.aiTimer == 10 && IsServer) {
-                    //脱柱目标偏移只在权威端骰,结果随 ExtraAI 过线;客户端拿到之后照常跑插值
                     LerpTo(Main.rand.NextFloat(-1800, 1800));
                     if (fountain.phase == 3) {
-                        //三阶段改成按 Index 均匀铺开,直接盖掉上一行骰出来的值,原样保留
                         LerpTo(Index * 1200);
                     }
                     NPC.netUpdate = true;
@@ -188,7 +175,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
                         if (fountain.phase == 3) {
                             NPC.velocity.Y = 0;
                         }
-                        //决策点:脱柱锁向。各端都算得出方向,但玩家位置有插值差,让权威端立刻对账
                         if (IsServer) {
                             NPC.netUpdate = true;
                         }
@@ -219,8 +205,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
                                 AlphaLaserWarning = 0;
                                 NPC.rotation = CEUtils.RotateTowardsAngle(NPC.rotation, 0, 0.12f, false);
                             }
-                            //随机初速只在权威端骰,结果随弹幕本体过线;客户端不空转 Main.rand。
-                            //等值判定安全:权威端的 localAI[1] 从不被收养(ReceiveExtraAI 只在客户端跑),严格单调
                             if (NPC.localAI[1] == 66 && fountain.phase == 2 && IsServer) {
                                 fountain.Shoot(ModContent.ProjectileType<SpiritBullet>(), NPC.Center, CEUtils.randomRot().ToRotationVector2() * 4, 1, owner.whoAmI, 2, 1);
                             }
@@ -242,7 +226,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
                     }
                 }
                 else {
-                    //原代码这条 else 里又判了一次同样的条件,恒为假,整块到不了,原样保留
                     if (fountain.num1 > (fountain.phase == 3 ? Math.Abs(Index) : (Index + 1) / 2f)) {
                         drawColorLerp = new Color(255, 40, 40);
                     }
@@ -266,7 +249,6 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
                 int targetTime = (int)(fountain.phase == 3 ? 82 : (fountain.phase == 2 ? 98 : 120) / fountain.enrage);
                 if (fountain.aiTimer < 416 || Lerping || AlphaLaserWarning > 0) {
                     if (fountain.aiTimer % (targetTime + 28) == 0 && IsServer) {
-                        //同上:换驻点的骰点只在权威端
                         LerpTo(Main.rand.NextFloat(-1200, 1200));
                         NPC.netUpdate = true;
                     }
@@ -297,14 +279,10 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
             if (fountain.ai == SpiritFountainStateIndex.RingFountains) {
                 DontSetPos = true;
                 DontSetRot = true;
-                //扶正从 == 1 放宽成区间,SyncNPC 不带 rotation,跨过第 1 帧会顶着上一招朝向抛飞
-                //写的是常量 0,提前一帧清一次等价
                 if (fountain.aiTimer <= 1) {
                     NPC.rotation = 0;
                 }
-                //抛飞初速仍钉死在恰好第 1 帧:权威端计时不被收养,严格单调,骰一次就是一次
                 if (fountain.aiTimer == 1 && IsServer) {
-                    //只在权威端骰,原版 NPC 同步自带 velocity,立刻发包让客户端接上
                     NPC.velocity = new Vector2(Main.rand.NextFloat(-45, 45), -6);
                     NPC.netUpdate = true;
                 }
@@ -374,17 +352,13 @@ namespace CalamityEntropy.Content.NPCs.SpiritFountain
                 if (counter % (t + 42) < t)
                     NPC.damage = 0;
                 if (counter % (t + 42) == 1 && IsServer) {
-                    //同上:换驻点的骰点只在权威端
                     LerpTo(Main.rand.NextFloat(-1200, 1200));
                     NPC.netUpdate = true;
                 }
-                //counter 对 51 取余时触发 HadLine,跟 LerpTo 的切换同步,不是每帧都有
                 if (counter % (t + 42) == 51 && !Main.dedServ) {
-                    //HadLine成对spawn(hm=0.36)旧SpiritRing双轨残影,column.id决定offset朝向
                     Vector2 offset = column.id == 0 ? new Vector2(column.Num < 0 ? 1 : -1, 0) : new Vector2(0, column.Num < 0 ? 1 : -1);
                     PRTLoader.NewParticle<PRT_HadLine>(NPC.Center + offset * 80, Vector2.Zero, Color.LightBlue, 3f)
                         .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, offset.ToRotation(), 32).hm = 0.36f;
-                    //lifetime 32短帧,ShouldUpdatePosition=false位移全靠rotation
                     PRTLoader.NewParticle<PRT_HadLine>(NPC.Center + offset * 80, Vector2.Zero, Color.LightBlue, 3f)
                         .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, offset.ToRotation(), 32).hm = 0.36f;
 

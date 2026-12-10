@@ -50,7 +50,6 @@ namespace CalamityEntropy.Content.Projectiles
             PRTLoader.NewParticle<PRT_HeavySmokeCal>(projectile.Center + direction * 46f, smokeSpeed + projectile.velocity, color, Main.rand.NextFloat(0.6f, 1.2f)).Configure(0.8f, 20, 0, false, 0, true);
 
             if (Main.rand.NextBool(2)) {
-                //EHeavySmoke AdditiveBlend+Spin/HueShift字段,Configure只管opacity和分桶
                 var smokeGlow = PRTLoader.NewParticle<PRT_EHeavySmoke>(
                     projectile.Center + direction * 46f,
                     smokeSpeed + projectile.velocity,

@@ -13,15 +13,15 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.SharkSquad
     /// </summary>
     public class SharkSquadStaff : ModItem
     {
-        public const int BaseDamage = 140;                     //面板;对齐 T4b 沙海龙 8 栏整队输出
+        public const int BaseDamage = 140;                     //面板伤害
         public const int UseFrames = 30;                       //使用间隔(帧)
         public const int ManaCost = 10;
         public const float BaseKnockback = 3f;
         public const float AimSpeed = 1f;                      //原版据此算传给 Shoot 的初速,这里不用,照本仓召唤杖给非零值
-        public const int SellGold = 10;                        //售价(金币),策划原文
+        public const int SellGold = 10;                        //售价(金币)
         public const int SquadSize = 4;
         public const float SlotsEach = 2f;                     //每只占的仆从栏
-        public const float SquadSlots = SquadSize * SlotsEach; //策划: 整队 8 栏
+        public const float SquadSlots = SquadSize * SlotsEach; //整队占用栏位
         public const float SlotEpsilon = 0.001f;               //栏位是浮点数,比较时留的余量
         public const int BuffKickFrames = 3;                   //先给几帧增益,下一帧起由增益自己续
         public const int AltUse = 2;                           //altFunctionUse 的右键值

@@ -58,7 +58,6 @@ namespace CalamityEntropy.Content.Items.Books
         public float seekerRot = 0;
         public override EBookStatModifer getBaseModifer() {
             var m = base.getBaseModifer();
-            // 2026-08-31 平衡案:去除吸血特性
             m.armorPenetration += 40;
             return m;
         }
@@ -69,7 +68,7 @@ namespace CalamityEntropy.Content.Items.Books
             return new TabooVolumeBookBaseEffect();
         }
         public int seekerCd = 0;
-        /// <summary>硫磺暴弹内置CD(3秒固定,不吃攻速;2026-08-31 平衡案)。</summary>
+        /// <summary>硫磺暴弹内置冷却(帧,固定3秒不吃攻速)</summary>
         public int gigaCd = 0;
         public override int frameChange => 3;
         public float seekerRotTarget = 0;
@@ -97,7 +96,7 @@ namespace CalamityEntropy.Content.Items.Books
 
         }
         public override bool CanShoot() {
-            // 硫磺暴弹冷却期间不允许主动射击(顺带不耗蓝);索魂者射击不走此闸门
+            //硫磺暴弹冷却期间禁止主动射击(不耗蓝),索魂者射击不受限
             return gigaCd <= 0 && base.CanShoot();
         }
         public override bool Shoot() {

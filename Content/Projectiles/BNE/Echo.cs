@@ -25,7 +25,6 @@ namespace CalamityEntropy.Content.Projectiles.BNE
             Projectile.MaxUpdates = 4;
         }
         public override void AI() {
-            //PRT_EchoCircle rotation走Configure尾参,旧构造最后一个rotation参数
             PRTLoader.NewParticle<PRT_EchoCircle>(Projectile.Center, Projectile.velocity, Color.White, 1f)
                 .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, Projectile.velocity.ToRotation());  //AdditiveBlend+rotation都在Configure,跟EParticle尾参顺序不同
         }

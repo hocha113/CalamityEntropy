@@ -16,6 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
         public const float AimSpeed = 15f;         //原版星光,px/帧,刺击弹幕每帧照此前移
         public const int SellGold = 30;
         public const int SpriteSize = 56;          //贴图边长,px
+        public static readonly Vector3 HoldLight = new(0.55f, 0.4f, 0.15f);
 
         public override void SetDefaults() {
             Item.width = SpriteSize;
@@ -38,6 +39,11 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
         }
 
         public override bool MeleePrefix() => true;
+
+        public override void HoldItem(Player player) {
+            if (!Main.dedServ)
+                Lighting.AddLight(player.Center, HoldLight);
+        }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, 0f, NoontideRapierStab.GetStabScale(player, Item));

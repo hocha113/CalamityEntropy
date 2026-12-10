@@ -95,7 +95,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.MinionCheck<CinderCore>();
             if (Projectile.localAI[0] == 0) {
                 for (int i = 0; i < 16; i++)
-                    //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                     PRTLoader.NewParticle<PRT_GlowLightParticle>(Projectile.Center, CEUtils.randomPointInCircle(9), Color.OrangeRed, Main.rand.NextFloat(0.6f, 1f)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 22);
                 float scale = 1f;
                 PRTLoader.NewParticle<PRT_CustomPulse>(Projectile.Center, Vector2.Zero, new Color(255, 230, 60), 0.005f).Configure("CalamityEntropy/Assets/Particles/FlameExplosion", Vector2.One, CEUtils.randomRot(), 0.005f, scale * 0.06f, 8);
@@ -209,7 +208,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
         public override void OnKill(int timeLeft) {
             float scale = 0.5f;
-            //CustomPulse贴图路径Configure现传,Texture属性填白图应付框架
             PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.OrangeRed * 0.95f, scale * 0.8f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 6);
             PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, Color.White * 0.95f, scale * 0.5f).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 6);
             CEUtils.PlaySound("cinderExplosion", Main.rand.NextFloat(1.2f, 1.5f), Projectile.Center, 8, 0.36f);
@@ -243,7 +241,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 Vector2 want = (target.Center - Projectile.Center).SafeNormalize(Projectile.velocity.SafeNormalize(Vector2.UnitX)) * Speed;
                 Projectile.velocity = (Projectile.velocity * HomingInertia + want) / (HomingInertia + 1f);
             }
-            //光效走AdditiveBlend,Configure尾参lifetime对齐旧timeLeft
             PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center - Projectile.velocity + CEUtils.randomPointInCircle(3), CEUtils.randomPointInCircle(3), Color.Firebrick, 0.4f).Configure(1f, 8, Main.rand.NextFloat(-0.1f, 0.1f), true);
         }
 

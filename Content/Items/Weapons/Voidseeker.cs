@@ -29,7 +29,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             Item.rare = ModContent.RarityType<NihilityBlue>();
             Item.shoot = ModContent.ProjectileType<VoidseekerProj>();
             Item.shootSpeed = 10f;
-            // 实测反馈改判:镰刀挥砍归近战(原并入原版时曾判远程),弹幕侧同步
+            //镰刀挥砍归近战,与弹幕侧保持一致
             Item.DamageType = DamageClass.Melee;
         }
 

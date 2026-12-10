@@ -210,7 +210,6 @@ namespace CalamityEntropy.Content.Items.Books
             base.AI();
             Projectile.rotation = Projectile.velocity.ToRotation();
             for (float i = 0; i < 1; i += 0.05f) {
-                //PRT_GlowLightParticle拖尾,lightColor/AlphaShrink spawn后赋再Configure
                 var p = PRTLoader.NewParticle<PRT_GlowLightParticle>(Projectile.Center + Projectile.velocity * Main.rand.NextFloat(), Vector2.Zero, color * 1f, 0.6f);
                 p.lightColor = color * 0.12f;
                 p.AlphaShrink = false;

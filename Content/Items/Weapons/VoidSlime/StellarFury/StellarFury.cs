@@ -8,25 +8,21 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StellarFury
 {
     /// <summary>
-    /// 星之怒,法杖,发射白光包裹的黑色魔法导弹,直线飞行;命中敌人时在命中点留下滞留 1.5 秒的迷你黑洞
+    /// 星之怒,持续施法的法杖:脚底亮起橙色法阵,法杖朝光标,杖前悬一颗小太阳,见 StellarFuryHeld
+    /// 小太阳锁定玩家周围 66 格内最多 5 个敌人,向每个拉一道只打它自己的太阳射线;按住期间每 20 帧扣一次魔力,魔力不够就收手
     /// </summary>
     public class StellarFury : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 520;              //对齐 T10 虚空史莱姆魔法档
-        public const int UseTime = 20;                  //帧,任务建议
-        public const int ManaCost = 12;                 //任务建议
-        public const float Knockback = 4f;
-        public const int SellGold = 32;                 //策划 32 金
+        //0a684846 面板 520 时单体约每秒 4840(导弹 150% 每 20 帧,黑洞 80% 共享 10 帧冷却);射线单体每 9 帧 200%,反推面板约 360
+        public const int BaseDamage = 360;
+        public const int UseTime = 20;                  //帧,同时是魔力结算间隔
+        public const int ManaCost = 12;
+        public const float Knockback = 2f;
+        public const int SellGold = 32;
         public const int SpriteSize = 56;               //物品图边长,像素
-        public const float MissileDamageMult = 1.5f;    //策划导弹 150%
-        public const float HoleDamageMult = 0.8f;       //策划黑洞 80%
-        public const float TipReach = 48f;              //像素,杖头离手,导弹从这里出
-        public const int GelCost = 8;                   //策划 8 超新星凝胶
-        public const float CastPitch = 1.2f;
-        public const float CastPitchVariance = 0.15f;
-        public const float CastVolume = 0.5f;
-        public const int CastMaxInstances = 3;
+        public const int GelCost = 8;
+        public const int SunlightCost = 8;
         #endregion
 
         public override void SetStaticDefaults() {
@@ -40,30 +36,28 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StellarFury
             Item.mana = ManaCost;
             Item.useTime = Item.useAnimation = UseTime;
             Item.useStyle = ItemUseStyleID.Shoot;
+            Item.channel = true;
             Item.noMelee = true;
-            Item.autoReuse = true;
+            Item.noUseGraphic = true;
             Item.knockBack = Knockback;
-            Item.UseSound = CEUtils.GetSound("shootMissileLarge", CastPitch, CastMaxInstances, CastVolume) with { PitchVariance = CastPitchVariance };
             Item.rare = ItemRarityID.Cyan;
             Item.value = Item.sellPrice(gold: SellGold);
-            Item.shoot = ModContent.ProjectileType<StellarFuryMissile>();
-            Item.shootSpeed = StellarFuryMissile.Speed;
+            Item.shoot = ModContent.ProjectileType<StellarFuryHeld>();
+            Item.shootSpeed = 1f;
         }
 
+        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[ModContent.ProjectileType<StellarFuryHeld>()] <= 0;
+
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            //从杖头出,杖头卡进墙时退回手上
-            Vector2 tip = position + velocity.SafeNormalize(Vector2.UnitX * player.direction) * TipReach;
-            if (!Collision.CanHitLine(position, 0, 0, tip, 0, 0)) {
-                tip = position;
-            }
-            Projectile.NewProjectile(source, tip, velocity, type, (int)(damage * MissileDamageMult), knockback, player.whoAmI, (int)(damage * HoleDamageMult));
+            Projectile.NewProjectile(source, player.MountedCenter, velocity.SafeNormalize(Vector2.UnitX * player.direction), type, damage, knockback, player.whoAmI);
             return false;
         }
 
         public override void AddRecipes() {
             CreateRecipe()
-                .AddIngredient(ItemID.InfernoFork)
+                .AddIngredient<VoidPathology>()
                 .AddIngredient<SupernovaGel>(GelCost)
+                .AddIngredient<BlazingSunlight>(SunlightCost)
                 .AddTile(ModContent.TileType<GalaxySolidifierTile>())
                 .Register();
         }

@@ -189,7 +189,6 @@ namespace CalamityEntropy.Content.Items.Donator.BreakStar
                             num = (RotP * -2f) / (1 / add);
                             Projectile.ResetLocalNPCHitImmunity();
                             PlaySound = false;
-                            //PRT_DirectionalPulseRing Configure scale/rotation/lifetime顺序固定,CalamityPorts
                             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center + Projectile.velocity.normalize() * 500 * Projectile.scale, player.velocity + Projectile.velocity.normalize() * -32 * Projectile.scale, new Color(80, 80, 255), 0.1f).Configure(new Vector2(0.3f, 1), Projectile.velocity.ToRotation(), 1f * Projectile.scale, 16);
                         }
                         RotP += num;

@@ -1,45 +1,65 @@
-//死兆星的最终闪光,画在一个从根部张开的扇形三角条上,两个 technique 都是 ps-only
-//条带的 u 沿射线从根部 0 到远端 1,v 跨扇面 0..1;顶点色只用 a,当强度
-//射线:白色主体,边框是一道参差的黑边,体内夹着朝远端奔流的黑色流光,根部收紧、远端散开
-//预警:半透明的彩虹扇面,两条亮边,一串条纹朝远端推
-//输出预乘色:白色部分加亮,黑色部分是真遮挡;没有分支与循环,只含 uniform 的运算在 C# 里算好
-sampler uImage0 : register(s0);//批次的白图,不取样
-sampler uImage1 : register(s1);//SageFogNoise:R 大团,G 中频,B 细丝,LinearWrap
+//黑洞射线(ps-only),u 沿射线 0-1,v 跨宽 0-1,顶点色 a 为强度
+//输出预乘色配 AlphaBlend:亮部叠加,黑芯遮挡
+sampler uImage0 : register(s0);
+sampler uImage1 : register(s1);
 
-float4 uFlash;//x 时间(秒),y 射线全长(像素),z 扇面张角(弧度),w 未用
-
-float3 Hue(float h)
-{
-    return saturate(abs(frac(h + float3(0.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0);
-}
+float4 uFlash;//x 时间(秒),y 射线全长(px),z 主体半宽(px),w 种子偏移
+float4 uOuterColor;//rgb 外晕主色,w 外晕强度
+float4 uRimColor;//rgb 视界锋刃热色,w 锋刃强度
 
 float4 BeamFunc(float4 color : COLOR0, float2 uv : TEXCOORD0) : COLOR0
 {
     float t = uFlash.x;
     float px = uv.x * uFlash.y;
+    float halfW = max(uFlash.z, 4.0);
+    float seed = uFlash.w;
     float across = abs(uv.y * 2.0 - 1.0);
-    //扇面在离根部 px 处的弧长,按它取噪声,远处的花纹不会被拉得比近处粗
-    float arc = px * uFlash.z;
-    float2 q = float2(px * 0.0016 - t * 0.9, uv.y * max(arc, 60.0) * 0.0021);
-    float jag = tex2D(uImage1, q).g;
-    float edge = 0.86 + 0.08 * (jag - 0.5);
-    float body = 1.0 - smoothstep(edge - 0.05, edge, across);
-    //黑边:紧贴在主体外沿的一道暗带,外侧再柔一点
-    float border = smoothstep(edge - 0.13, edge - 0.03, across) * (1.0 - smoothstep(edge + 0.06, edge + 0.12, across));
-    //黑色流光:沿射线拉长的细丝朝远端奔流,只在主体靠外的七成里出现,正中保持纯白
-    //沿射线方向的取样频率只有横向的十分之一,细丝被拉成顺着射线的长条
-    float2 sq = float2(px * 0.00045 - t * 0.75, uv.y * max(arc, 60.0) * 0.0055 + 0.37);
-    float fil = tex2D(uImage1, sq).b;
-    float streak = smoothstep(0.86, 0.97, fil) * smoothstep(0.22, 0.55, across) * body;
-    //根部 40 像素收紧,远端最后两成散开
-    float root = saturate(px / 40.0);
-    float far = 1.0 - smoothstep(0.78, 1.0, uv.x);
-    float hot = 0.86 + 0.14 * (1.0 - across);
-    float lightA = body * (1.0 - streak) * root * far;
-    float darkA = saturate(border * 0.95 + streak * 0.9) * root * far;
-    float3 rgb = float3(1.0, 1.0, 1.0) * (lightA * hot);
-    float alpha = saturate(lightA * 0.85 + darkA);
-    return float4(rgb, alpha) * color.a;
+
+    //噪声 UV 按宽度折算
+    float uTile = px / max(halfW * 9.0, 96.0);
+    float2 q1 = float2(uTile - t * 2.4 + seed, uv.y * 1.65 + seed * 0.37);
+    float2 q2 = float2(uTile * 1.9 - t * 4.1 - seed * 0.5, uv.y * 3.1 - t * 0.35 + seed);
+    float n1 = tex2D(uImage1, q1).r;
+    float n2 = tex2D(uImage1, q2).r;
+    float turb = n1 * 0.62 + n2 * 0.38;
+
+    //纵向高频流丝
+    float2 qf = float2(uTile * 0.55 - t * 5.2 + seed * 1.3, uv.y * 5.0 + (n1 - 0.5) * 0.4);
+    float fil = tex2D(uImage1, qf).r;
+
+    //主宽占比约 0.36(四边形 2.8 倍主体半宽)
+    float coreEdge = 0.19 + 0.055 * (turb - 0.5) + 0.025 * sin(px * 0.04 - t * 18.0 + seed * 6.283);
+    float outerEdge = 0.78 + 0.14 * (turb - 0.5);
+
+    //黑芯与视界锋刃
+    float coreMask = 1.0 - smoothstep(coreEdge - 0.045, coreEdge + 0.018, across);
+    float rimDist = abs(across - (coreEdge + 0.05));
+    float rimCore = exp(-rimDist * rimDist * 210.0) * (0.78 + 0.45 * fil);
+    float rimGlow = exp(-rimDist * rimDist * 38.0) * (0.65 + 0.55 * turb);
+
+    //外焰与紫红光晕
+    float coronaMask = smoothstep(coreEdge - 0.02, coreEdge + 0.13, across) * (1.0 - smoothstep(0.30, min(outerEdge, 0.86), across));
+    float corona = coronaMask * (0.48 + 0.88 * turb) * (0.75 + 0.45 * fil);
+    float outerFade = 1.0 - smoothstep(0.16, 0.84, across);
+    float sheath = outerFade * outerFade * 0.36;
+
+    //黑芯内部虚空流丝
+    float innerVein = pow(saturate(fil), 4.0) * coreMask * smoothstep(0.02, coreEdge, across) * 0.42;
+
+    //两端渐隐
+    float root = smoothstep(0.0, 36.0, px);
+    float farEnd = 1.0 - smoothstep(0.90, 1.0, uv.x);
+    float along = root * farEnd;
+
+    float3 violetGlow = float3(0.52, 0.16, 0.86);
+    float3 plasmaRgb = uOuterColor.rgb * (corona * uOuterColor.w * 1.15)
+        + violetGlow * (outerFade * outerFade * (0.28 + 0.35 * n2))
+        + uRimColor.rgb * (rimGlow * uRimColor.w * 0.95)
+        + float3(1.0, 0.98, 0.92) * (rimCore * 1.35);
+
+    float3 finalRgb = plasmaRgb * (1.0 - coreMask * 0.92) + float3(0.75, 0.58, 1.0) * innerVein;
+    float finalA = saturate(sheath + coreMask * 0.96 + rimGlow * 0.25) * along * color.a;
+    return float4(finalRgb * (along * color.a), finalA);
 }
 
 float4 WarnFunc(float4 color : COLOR0, float2 uv : TEXCOORD0) : COLOR0
@@ -47,14 +67,14 @@ float4 WarnFunc(float4 color : COLOR0, float2 uv : TEXCOORD0) : COLOR0
     float t = uFlash.x;
     float px = uv.x * uFlash.y;
     float across = abs(uv.y * 2.0 - 1.0);
-    float3 prism = Hue(uv.y * 0.9 + px * 0.0006 - t * 0.5);
-    float fill = 0.16 * (1.0 - 0.35 * across);
-    float rim = smoothstep(0.86, 0.97, across) * (1.0 - smoothstep(0.985, 1.0, across));
-    float pulse = pow(0.5 + 0.5 * sin(px * 0.018 - t * 9.0), 6.0) * 0.22;
-    float root = saturate(px / 60.0);
-    float far = 1.0 - smoothstep(0.7, 1.0, uv.x);
-    float3 rgb = (prism * (fill + pulse) + lerp(prism, float3(1.0, 1.0, 1.0), 0.5) * rim * 0.9) * (root * far);
-    return float4(rgb * color.a, 0.0);
+    float ln = saturate(1.0 - across);
+    float sharp = ln * ln * ln;
+    float halo = ln * ln * 0.32;
+    float pulse = pow(0.5 + 0.5 * sin(px * 0.022 - t * 14.0 + uFlash.w * 6.283), 8.0);
+    float along = smoothstep(0.0, 32.0, px) * (1.0 - smoothstep(0.88, 1.0, uv.x));
+    float3 rgb = uOuterColor.rgb * (halo + sharp * (0.7 + 0.9 * pulse))
+        + uRimColor.rgb * (sharp * sharp * (0.85 + 1.1 * pulse));
+    return float4(rgb * (along * color.a), 0.0);
 }
 
 technique Beam

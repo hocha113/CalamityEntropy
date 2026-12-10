@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //BloomParticle,旧版粒子系统搬来,pulse用1-Pow(1-Completion,4)是Calamity原曲线
+    //脉冲缩放曲线 1 - (1 - Completion)^4
     public class PRT_BloomCal : BasePRT
     {
         public float OriginalScale;

@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet.States
 {
-    /// <summary>二阶段闪现周期 46、开火周期 50,故意不同周期</summary>
+    /// <summary>四轮符文弹(二阶段闪现46帧与开火50帧错开)</summary>
     [VaultState((int)ProphetStateIndex.RuneVolley, typeof(ProphetStateContext))]
     public class ProphetRuneVolleyState : ProphetStateBase
     {
@@ -17,7 +17,6 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
             float difficult = ctx.Difficult;
             int phase = ctx.Phase;
 
-            //运动:各端都跑
             npc.velocity *= ProphetDirector.VolleyDrag;
             npc.velocity += (npc.Center - target.Center).normalize().RotatedBy(MathHelper.PiOver2)
                 * (npc.Center.X < target.Center.X ? ProphetDirector.VolleyOrbitAccel : -ProphetDirector.VolleyOrbitAccel);
@@ -25,7 +24,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                 ProphetDirector.VolleyRotateRate, false);
 
             int blinkPeriod = phase == 1 ? ProphetDirector.VolleyBlinkPeriodP1 : ProphetDirector.VolleyBlinkPeriodP2;
-            //掷骰只在权威端:落点随包过线
+            //仅服务端随机落点并同步
             if (ctx.Countdown >= ProphetDirector.VolleyActiveUntil && ctx.Countdown % blinkPeriod == 0 && IsServer) {
                 Teleport(ctx, target.Center + target.velocity.SafeNormalize(CEUtils.randomRot().ToRotationVector2())
                     * ProphetDirector.VolleyBlinkRadius / difficult);
@@ -40,7 +39,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                 Vector2 aim = (target.Center - npc.Center).normalize();
                 float spread = phase == 1 ? ProphetDirector.VolleySpreadP1 : ProphetDirector.VolleySpreadP2;
                 int layers = phase == 1 ? ProphetDirector.VolleyLayersP1 : ProphetDirector.VolleyLayersP2;
-                //判定是 <=,所以含正中那一发共 layers + 1 层
+                //含中弹共layers+1层
                 for (int i = 0; i <= layers; i++) {
                     if (i == 0) {
                         Shoot<RuneTorrent>(ctx, npc.Center, aim * difficult, damage, 4,
@@ -54,7 +53,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet.States
                     }
                 }
 
-                //后坐是运动,各端都写;弹幕生成已在 Shoot 里守卫
+                //后坐各端同算
                 npc.velocity += (npc.Center - target.Center).normalize() * ProphetDirector.VolleyRecoil;
                 MarkNetUpdate(ctx);
             }

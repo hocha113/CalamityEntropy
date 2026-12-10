@@ -3,20 +3,24 @@ using CalamityEntropy.Content.Projectiles.VoidSlime;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
+using Terraria.ID;
 using Terraria.Utilities;
 
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 星辰利箭:传送到玩家周围,一秒内流水般朝玩家连射 12 发星云箭矢;随即传送到玩家前进方向附近,再连射 15 发;一阶段重复 4 次,二阶段 3 次
-    /// 二阶段每一发都是十字齐射:一支瞄准玩家,另外三支与它成十字,随着玩家移动整个十字跟着转
-    /// 传送走宿主的星门闪现,出发点与落点各亮一次星门,落地后一小段没有接触伤害
+    /// 星辰利箭:闪现至玩家22格展开5道顺时针旋转预警线(1度/帧),75帧后沿线连射300帧
+    /// 起始角使玩家居中,线角仅依赖同步LockedAngle与Timer各端同算
     /// </summary>
     [VaultState((int)VSlimeStateIndex.StarArrows, typeof(VSlimeStateContext))]
     public class VSlimeStarArrowsState : VSlimeStateBase
     {
-        private static int BlinkFrames => VSlimeDirector.TeleportOut + VSlimeDirector.TeleportIn;
-        private static int Half => BlinkFrames + VSlimeDirector.ArrowVolleyFrames;
+        private const int WarnStart = VSlimeDirector.TeleportOut + VSlimeDirector.TeleportIn;
+        private const int FireStart = WarnStart + VSlimeDirector.ArrowWarn;
+        private const int FireEnd = FireStart + VSlimeDirector.ArrowFire;
+        private const int Tail = 24;
+        private const int LineAppear = 12;
+        private const float MuzzleOffset = 50f; //箭矢沿线出生偏移(px)
 
         public override VSlimeStateIndex StateIndex => VSlimeStateIndex.StarArrows;
 
@@ -27,62 +31,76 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 
         protected override IVaultState<VSlimeStateContext> Run(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
-            int halves = VSlimeDirector.ArrowRounds(ctx.Phase) * 2;
-            if (Timer >= halves * Half + 20) {
+            if (Timer >= FireEnd + Tail) {
                 return EndAttack(ctx);
             }
-            int h = Math.Min(Timer / Half, halves - 1);
-            int local = Timer - h * Half;
             Direct(ctx);
             npc.velocity *= 0.85f;
             ctx.RimGlow = 0.5f;
+            ctx.SuppressHitSquash = Timer < FireEnd;
 
-            if (At(h * Half) && h < halves) {
-                Teleport(ctx, h);
+            if (At(0)) {
+                Teleport(ctx);
             }
-            int count = h % 2 == 0 ? VSlimeDirector.ArrowVolleyA : VSlimeDirector.ArrowVolleyB;
-            int interval = Math.Max(1, VSlimeDirector.ArrowVolleyFrames / count);
-            int shot = Every(h * Half + BlinkFrames, interval, count);
+            if (At(WarnStart)) {
+                Lock(ctx);
+            }
+            if (Timer >= WarnStart) {
+                float appear = VSlimeDirector.Progress(Timer, WarnStart, LineAppear);
+                float fade = VSlimeDirector.Progress(Timer, FireEnd, Tail);
+                bool warning = Timer < FireStart;
+                float flicker = warning && Timer > FireStart - 20 ? 0.75f + 0.25f * MathF.Sin(Timer * 1.6f) : 1f;
+                ctx.FanCount = VSlimeDirector.ArrowLines;
+                ctx.FanAngle = LineAngle(ctx, 0);
+                ctx.FanStrength = appear * (warning ? flicker : 0.35f) * (1f - fade);
+                ctx.Squash = warning ? 0.2f * VSlimeDirector.Progress(Timer, WarnStart, VSlimeDirector.ArrowWarn) : 0.08f * MathF.Sin(Timer * 0.9f);
+            }
+            if (At(FireStart)) {
+                ctx.Pulse = 0.6f;
+                ctx.Owner.KickSpring(-0.25f);
+                VSlimeVfx.Cue("soulshine", npc.Center, 1.5f, 0.6f, 2);
+            }
+            int shot = Every(FireStart, VSlimeDirector.ArrowInterval, VSlimeDirector.ArrowFire / VSlimeDirector.ArrowInterval);
             if (shot >= 0) {
-                Fire(ctx, h, shot);
-            }
-            if (local >= BlinkFrames) {
-                ctx.Squash = 0.12f * MathF.Sin(local * 0.9f);
+                Fire(ctx, shot);
             }
             return null;
         }
 
-        /// <summary>偶数次传到玩家身边随机方位,奇数次传到玩家前进方向的前方;落点收进限制圈</summary>
-        private static void Teleport(VSlimeStateContext ctx, int h) {
+        /// <summary>第k道线朝向(屏幕y朝下,角增为顺时针)</summary>
+        private float LineAngle(VSlimeStateContext ctx, int k)
+            => ctx.LockedAngle + (Timer - WarnStart) * VSlimeDirector.ArrowSpin + MathHelper.TwoPi * k / VSlimeDirector.ArrowLines;
+
+        /// <summary>闪现至玩家周围22格(限入限制圈)</summary>
+        private static void Teleport(VSlimeStateContext ctx) {
             if (!IsServer) {
                 return;
             }
-            UnifiedRandom rng = Rng(ctx, h + 1);
-            Player target = ctx.Target;
-            Vector2 dest;
-            if (h % 2 == 0 || target.velocity.LengthSquared() < 9f) {
-                dest = target.Center + rng.NextFloat(MathHelper.TwoPi).ToRotationVector2() * VSlimeDirector.ArrowTeleportDistance;
-            }
-            else {
-                Vector2 ahead = target.velocity.SafeNormalize(Vector2.UnitX);
-                dest = target.Center + ahead.RotatedBy(rng.NextFloat(-0.45f, 0.45f)) * VSlimeDirector.ArrowTeleportDistance * 1.15f;
-            }
+            UnifiedRandom rng = Rng(ctx, 1);
+            Vector2 dest = ctx.Target.Center + rng.NextFloat(MathHelper.TwoPi).ToRotationVector2() * VSlimeDirector.ArrowTeleportDistance;
             ctx.Owner.StartBlink(VSlimeDirector.ClampToArena(ctx, dest, 160f));
         }
 
-        /// <summary>每发朝玩家当前位置,方向按正弦轻轻摆,连起来像一股水流;二阶段四向十字</summary>
-        private static void Fire(VSlimeStateContext ctx, int h, int shot) {
+        /// <summary>起始角偏半格使玩家居中(各端同算,服务端同步校正)</summary>
+        private static void Lock(VSlimeStateContext ctx) {
+            ctx.LockedAngle = (ctx.Target.Center - ctx.Npc.Center).ToRotation() + MathHelper.Pi / VSlimeDirector.ArrowLines;
+            ctx.Owner.KickSpring(0.3f);
+            VSlimeVfx.Cue("lasercharge", ctx.Npc.Center, 1.4f, 0.55f, 2);
+            if (IsServer) {
+                MarkNetUpdate(ctx);
+            }
+        }
+
+        private void Fire(VSlimeStateContext ctx, int shot) {
             NPC npc = ctx.Npc;
-            ctx.Owner.KickSpring(0.08f);
-            VSlimeVfx.Sound(Terraria.ID.SoundID.Item117 with { Volume = 0.35f, Pitch = 0.5f + shot * 0.02f, MaxInstances = 6 }, npc.Center);
+            ctx.Owner.KickSpring(0.06f);
+            VSlimeVfx.Sound(SoundID.Item117 with { Volume = 0.3f, Pitch = 0.4f + (shot % 6) * 0.04f, MaxInstances = 6 }, npc.Center);
             if (!IsServer) {
                 return;
             }
-            float aim = (ctx.Target.Center - npc.Center).ToRotation() + 0.1f * MathF.Sin(shot * 0.9f + h);
-            int arms = ctx.Phase >= VSlimeForm.Singularity ? 4 : 1;
-            for (int k = 0; k < arms; k++) {
-                Vector2 dir = (aim + MathHelper.PiOver2 * k).ToRotationVector2();
-                Shoot<VSlimeNebulaArrow>(ctx, npc.Center + dir * 40f, dir * VSlimeDirector.ArrowSpeed, VSlimeDirector.DmgNebulaArrow);
+            for (int k = 0; k < VSlimeDirector.ArrowLines; k++) {
+                Vector2 dir = LineAngle(ctx, k).ToRotationVector2();
+                Shoot<VSlimeNebulaArrow>(ctx, npc.Center + dir * MuzzleOffset, dir * VSlimeDirector.ArrowSpeed, VSlimeDirector.DmgNebulaArrow);
             }
         }
     }

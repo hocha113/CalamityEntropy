@@ -133,7 +133,6 @@ namespace CalamityEntropy.Content.Projectiles
             }
             if (Projectile.ai[0] > 12) {
                 for (int i = 0; i < 10; i++) {
-                    //PRT_Void字段直赋对齐旧VoidParticles,Opacity/ad/multShrink Configure管不了
                     var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center + Projectile.rotation.ToRotationVector2() * 30 - Projectile.velocity * ((float)i * 0.1f), Vector2.Zero, Color.White, 1f);
                     p.Opacity = 0.105f;
                 }
@@ -177,7 +176,6 @@ namespace CalamityEntropy.Content.Projectiles
         }
         public bool eff = true;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            //命中爆发DirectionalPulseRing+DetailedExplosionCal,Configure是CalamityPorts原构造
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(target.Center, Vector2.Zero, Color.Purple, 0.1f).Configure(new Vector2(2f, 2f), 0, (Projectile.IsEmpowered() ? 2 : 1) * 0.85f, (Projectile.IsEmpowered() ? 46 : 36));
             if (Projectile.IsEmpowered() && Main.myPlayer == Projectile.owner && eff) {
                 eff = false;

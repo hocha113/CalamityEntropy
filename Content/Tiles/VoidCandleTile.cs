@@ -11,7 +11,6 @@ namespace CalamityEntropy.Content.Tiles
 {
     public class VoidCandleTile : ModTile
     {
-        // 脱离灾厄:原灾厄 LouderPhantomPhoenix2,按 sound-map 替换为自有音效
         public static readonly SoundStyle ActivationSound = new("CalamityEntropy/Assets/Sounds/soulScreem");
 
         public override void SetStaticDefaults() {

@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.Buffs;
+using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Core.Graphics;
 using InnoVault;
@@ -24,7 +25,7 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
 
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {
-            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), 270);
+            target.AddDebuffFixed(ModContent.BuffType<VoidTouch>(), CruiserDirector.VoidTouchHitFrames);
         }
         public override void SetDefaults() {
             Projectile.width = 32;
@@ -54,9 +55,8 @@ namespace CalamityEntropy.Content.Projectiles.Cruiser
                 Projectile.alpha += 255 / 40;
             }
             for (float i = 0; i < 1; i += 0.25f) {
-                //PRT_Void字段直赋对齐旧VoidParticles,Opacity/ad/multShrink Configure管不了
                 var p = PRTLoader.NewParticle<PRT_Void>(Projectile.Center - Projectile.velocity * (i + 0.42f), new Vector2(0.2f, 0).RotatedBy(CEUtils.randomRot()), Color.White, 1f);
-                p.Opacity = 0.14f;  //Opacity旧初始化器字段,Configure管不了
+                p.Opacity = 0.14f;
             }
             Projectile.rotation = Projectile.velocity.ToRotation();
             Projectile.velocity *= 1.01f;

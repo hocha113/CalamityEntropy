@@ -4,8 +4,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles
 {
-    //本身不画,PreDraw恒false,每2tick吐PRT_AbyssalLine(常规PRT斩击线,不是PRT_Abyssal metaball)
-    //子线mode:旧逻辑Additive vs 其余全NonPremultiplied,跟屏幕特效管线/EnablePixelEffect无关
+    //发射器粒子(自身不绘制,每 2 帧生成 PRT_AbyssalLine)
     public class PRT_MultiSlash : BasePRT
     {
         public bool Glow = true;
@@ -45,7 +44,6 @@ namespace CalamityEntropy.Content.Particles
                 p.xdec = xdec;
                 p.xscale = xscale;
                 p.endColor = endColor;
-                //子粒子mode:旧逻辑Additive vs 其余全进NonPremultiplied
                 p.Configure(Opacity, Glow, useAdditive ? PRTDrawModeEnum.AdditiveBlend : PRTDrawModeEnum.NonPremultiplied, CEUtils.randomRot(), 8);
             }
         }

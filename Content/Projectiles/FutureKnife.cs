@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Projectiles
             Main.projFrames[Projectile.type] = 1;
         }
         public override void SetDefaults() {
-            //盗贼并入近战(rogue-weapons: ProphecyFlyingKnife→近战)
+            //脱灾:原盗贼归入近战
             Projectile.DamageType = DamageClass.Melee;
             Projectile.width = 64;
             Projectile.height = 64;
@@ -30,7 +30,7 @@ namespace CalamityEntropy.Content.Projectiles
         public override void AI() {
             if (!Main.dedServ) {
                 if (trail == null) {
-                    //TrailParticle不开CanPool,odp轨迹List池化会闪上一条
+                    //轨迹粒子不池化,避免复用残留
                     trail = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, Color.AliceBlue * 0.6f, Projectile.scale * 0.6f * (Projectile.IsEmpowered() ? 2 : 1)).Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0);
                     trail.maxLength = 16;
                 }
@@ -51,7 +51,6 @@ namespace CalamityEntropy.Content.Projectiles
                 }
             }
             if (Projectile.timeLeft <= 78 && !Main.dedServ && CEUtils.getDistance(Projectile.Center, Main.LocalPlayer.Center) < 1600) {
-                //RuneParticle字段(homing/target)旧初始化器拆成spawn后直赋
                 PRTLoader.NewParticle<PRT_RuneParticle>(Projectile.Center, CEUtils.randomRot().ToRotationVector2() * Main.rand.NextFloat(-0.6f, 0.6f), Color.White, 0.6f).Configure(1, true, PRTDrawModeEnum.AlphaBlend, 0);
             }
         }

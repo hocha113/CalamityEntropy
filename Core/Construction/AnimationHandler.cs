@@ -2,30 +2,12 @@
 {
     public struct AnimationHandler(int slots)
     {
-        /// <summary>
-        /// 当前动画进度
-        /// </summary>
-        public int[] CurAniProgress = new int[slots];
-        /// <summary>
-        /// 总动画长度
-        /// </summary>
-        public int[] TotalAniProgress = new int[slots];
-        /// <summary>
-        /// 辅助
-        /// </summary>
+        public int[] CurAniProgress = new int[slots];    //当前帧
+        public int[] TotalAniProgress = new int[slots];  //总帧数
         public float[] AuxFloat = new float[slots];
-        /// <summary>
-        /// 标记是否完成动画
-        /// </summary>
         public bool[] Finished = new bool[slots];
-        /// <summary>
-        /// 旋转速度增量
-        /// </summary>
-        public float[] RotSpeed = new float[slots];
+        public float[] RotSpeed = new float[slots];      //旋转速度增量
     }
-    /// <summary>
-    /// 动画进程类型
-    /// </summary>
     public class AnimationState
     {
         public const int Begin = 0;

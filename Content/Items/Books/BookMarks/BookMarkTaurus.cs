@@ -44,7 +44,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
         public override void OnHitNPC(Projectile projectile, NPC target, int damageDone) {
             if (projectile.ModProjectile is AstralBullet)
                 return;
-            // 只分裂熵书本体弹幕;衍生弹幕与召唤类弹幕(魔剑/魔锤等)不分裂(2026-08-31 平衡案)
+            //仅分裂熵书本体弹幕,衍生与召唤弹幕不分裂
             if (projectile.ModProjectile is EBookBaseProjectile src && !src.mainProj)
                 return;
             if (projectile.ModProjectile is BaseBookMinion)
@@ -66,7 +66,7 @@ namespace CalamityEntropy.Content.Items.Books.BookMarks
                         m.homing = esb.homing;
                         m.quickTime = 20;
                         m.ShooterModProjectile = esb.ShooterModProjectile;
-                        // 分裂产物视作本体弹幕的延续,保持书签效果可触发(仍受1秒内置CD约束)
+                        //分裂产物继承本体标记,可继续触发书签效果(受1秒内置CD约束)
                         m.mainProj = true;
                         m.shotRound = esb.shotRound;
                         if (m.penetrate > 0) {

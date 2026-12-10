@@ -81,7 +81,6 @@ namespace CalamityEntropy.Content.Items.Weapons
         public Vector2 topPos => Projectile.Center + Projectile.velocity.normalize() * 84 * Projectile.scale;
         public override void AI() {
             if (Projectile.localAI[2]++ == 0) {
-                // 原灾厄 WulfrumTreasurePinger.ScanBeepSound（WulfrumPing 变体），按 sound-map 换自有
                 SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/WulfrumPingReady") { PitchVariance = 0.1f }, Projectile.Center);
             }
             Player player = Projectile.GetOwner();

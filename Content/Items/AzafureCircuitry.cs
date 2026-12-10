@@ -6,10 +6,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items
 {
-    /// <summary>
-    /// 阿扎弗电路:前期地狱工业材料,承接原灾厄 MysteriousCircuitry / EnergyCore(material-map §一)。
-    /// 获取:地狱工业组件提炼产出、地狱工业结构宝箱。
-    /// </summary>
+    /// <summary>阿扎弗电路,地狱工业基础材料</summary>
     public class AzafureCircuitry : ModItem
     {
         public override void SetStaticDefaults() {

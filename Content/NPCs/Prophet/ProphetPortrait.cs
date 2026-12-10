@@ -173,7 +173,7 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             }
         }
 
-        //==================== 绘制 ====================
+        //绘制
 
         public override void Draw(SpriteBatch sb, in CEPortraitFrame frame) {
             DrawSky(sb, in frame);

@@ -44,7 +44,7 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         public override bool ShouldUpdatePosition() => !Charging;
 
         public override void AI() {
-            //timeLeft 不过线,首帧各端自己定
+            //timeLeft 不同步,首帧各端自设
             if (Projectile.localAI[1] == 0f) {
                 Projectile.localAI[1] = 1f;
                 Projectile.timeLeft = Life;

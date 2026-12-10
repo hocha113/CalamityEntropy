@@ -105,7 +105,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 if (!Hitted) {
                     Color clr = new Color(120, 120, 255);
                     Vector2 vel = Projectile.velocity.RotatedBy(MathHelper.PiOver2).normalize();
-                    //VelChangingSpark/CustomPulse是CalamityPorts,Configure对齐Calamity原构造不是统一五参
                     PRTLoader.NewParticle<PRT_VelChangingSpark>(Projectile.Center + Projectile.velocity.normalize() * 22 + vel * 20, vel * 1, clr * 0.95f, 0.2f).Configure(-Projectile.velocity.normalize() * 16, "CalamityEntropy/Assets/Particles/BloomCircle", 7, new Vector2(1.2f, 1f), true, false, 0, 1.0f, 0.34f);
                     PRTLoader.NewParticle<PRT_VelChangingSpark>(Projectile.Center + Projectile.velocity.normalize() * 22 - vel * 20, -vel * 1, clr * 0.95f, 0.2f).Configure(-Projectile.velocity.normalize() * 16, "CalamityEntropy/Assets/Particles/BloomCircle", 7, new Vector2(1.2f, 1f), true, false, 0, 1.0f, 0.34f);
                     PRTLoader.NewParticle<PRT_VelChangingSpark>(Projectile.Center + Projectile.velocity.normalize() * 22 + vel * 20, vel * 1, clr * 0.95f, 0.2f).Configure(-Projectile.velocity.normalize() * 8, "CalamityEntropy/Assets/Particles/BloomCircle", 7, new Vector2(1.2f, 1f), true, false, 0, 1.0f, 0.34f);
@@ -185,7 +184,6 @@ namespace CalamityEntropy.Content.Items.Weapons
                 CEUtils.PlaySound("CarverHit", p, Projectile.Center, 8, 0.6f);
                 Vector2 v = Projectile.rotation.ToRotationVector2();
                 for (float i = 0; i < MathHelper.TwoPi; i += MathHelper.PiOver4) {
-                    //带Cal后缀是CalamityPorts,Configure签名对齐Calamity原构造不是统一五参
                     PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center, v.RotatedBy(i), Color.SkyBlue, 0.03f).Configure(false, 16, new Vector2(24, 2), true, false);
                     PRTLoader.NewParticle<PRT_VoidSparkCal>(Projectile.Center, v.RotatedBy(i), Color.Black, 0.4f).Configure(false, 16, renderLayer: PRTRenderLayer.AfterPlayers);
                 }
@@ -288,7 +286,6 @@ namespace CalamityEntropy.Content.Items.Weapons
             gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, ve1a.ToArray(), 0, ve1a.Count - 2);
             gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, ve2a.ToArray(), 0, ve2a.Count - 2);
             Main.spriteBatch.End();
-            //旧Blend既不是Additive也不是AlphaBlend,Configure传NonPremultipliedBlend落第三桶
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, SamplerState.AnisotropicWrap, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
             gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, ve1b.ToArray(), 0, ve1b.Count - 2);
             gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, ve2b.ToArray(), 0, ve2b.Count - 2);

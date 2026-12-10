@@ -42,14 +42,14 @@ namespace CalamityEntropy.Content.Particles
         }
 
         public override void AI() {
-            Velocity *= Slowdown;   //Slowdown默认0.92,老代码原值,迁移纪律不改
+            Velocity *= Slowdown;
         }
 
         public override bool PreDraw(SpriteBatch sb) {
             float remaining = 1f - LifetimeCompletion;
             Texture2D tex = PRTExtraTextures.Glow2.Value;   //PreDraw走ExtraTextures VaultLoaden,Texture属性只是同名路径
             Vector2 origin = tex.Size() / 2f;
-            for (int i = 0; i < 5; i++)   //5次叠画是旧Draw原样,别嫌浪费改成1次
+            for (int i = 0; i < 5; i++)   //5 次叠画增强辉光
             {
                 sb.Draw(tex, Position - Main.screenPosition, null, Color * remaining, Rotation, origin, Scale, SpriteEffects.None, 0);
                 sb.Draw(tex, Position - Main.screenPosition, null, CenterColor * remaining, Rotation, origin, Scale * CenterScale, SpriteEffects.None, 0);

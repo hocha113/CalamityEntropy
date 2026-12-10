@@ -81,13 +81,11 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                 normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<VoidScales>(), 1, 88, 128));
             }
             npcLoot.Add(normalOnly);
-            // 遗物:原灾厄复仇/大师条件对齐原版大师掉落惯例(difficulty-map)
             npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ModContent.ItemType<CruiserRelic>()));
 
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<CruiserTrophy>(), 10));
 
-            // 首杀传记:承接原灾厄按人实例掉落语义
-            // 龙牙 65-80 与 BookmarkMarivium 的原始飞龙职能承接已在 EGlobalNPC 统一登记,此处不重复
+            //首杀按人掉落传记(龙牙与 BookmarkMarivium 已在 EGlobalNPC 登记)
             npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<CruiserLore>(), 1, 1, 1, new LoreFirstKill()));
         }
 

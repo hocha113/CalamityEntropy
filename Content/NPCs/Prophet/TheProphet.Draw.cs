@@ -8,17 +8,17 @@ using Terraria;
 
 namespace CalamityEntropy.Content.NPCs.Prophet
 {
-    /// <summary>netOffset 已清,骨架根按 Center 推进,收包时尾根不跳</summary>
+    /// <summary>netOffset 已清零,骨架根按 Center 推进</summary>
     public partial class TheProphet
     {
-        //本体、两种翅、尾带与尾环的贴图都由 Rigs2D 骨架件持有(Assets/Rigs/Prophet.rig.json),这里不再声明贴图字段
+        //贴图由 Rigs2D 骨架(Assets/Rigs/Prophet.rig.json)持有
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) {
             if (!RigReady) {
                 return false;
             }
             if (Main.zenithWorld) {
-                //天顶世界:骨架只出翅与尾(body 件已隐藏),本体仍由旧巡洋舰替身按原样绘制
+                //天顶世界骨架仅绘翅与尾,本体由旧巡洋舰绘制
                 DrawRig(spriteBatch);
                 return zenithAI.PreDraw(NPC, spriteBatch, screenPos, drawColor);
             }
@@ -27,7 +27,6 @@ namespace CalamityEntropy.Content.NPCs.Prophet
         }
 
         public void Draw() {
-            //天顶世界走上面那条分支,这一行到不了,原代码就有,原样保留
             if (Main.zenithWorld) {
                 spawnAnm = 0;
             }
@@ -108,13 +107,13 @@ namespace CalamityEntropy.Content.NPCs.Prophet
             }
         }
 
-        /// <summary>尾带、尾环、内翅、外翅、本体,带状件自己切 Immediate 再回到 Deferred</summary>
+        /// <summary>绘制骨架(尾带、尾环、内翅、外翅、本体)</summary>
         private void DrawRig(SpriteBatch spriteBatch) {
             Rig2DDrawContext ctx = Rig2DDrawContext.World().Flat(Color.White);
             Rig2DRenderer.DrawAll(spriteBatch, rig, in ctx);
         }
 
-        /// <summary>出生光环的取点:61 个点绕一圈,随全局时间反向旋转,c 控制转速与方向</summary>
+        /// <summary>生成出生光环采样点(61点),c 控制转速与方向</summary>
         public List<Vector2> GP(float distAdd = 0, float c = 1) {
             float dist = distAdd;
             List<Vector2> points = new List<Vector2>();

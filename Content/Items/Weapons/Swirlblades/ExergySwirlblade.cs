@@ -21,7 +21,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Swirlblades
 {
     public class ExergySwirlblade : ModItem, ICEChargeWeapon
     {
-        // 充能条 5 秒；原潜伏乘数 伤害0.6/弹速1.2 并入释放乘数
+        //充能条5秒,释放乘数:伤害0.6/弹速1.2
         public CEChargeProfile ChargeProfile => CEChargeProfile.ChargeBar(5f, 0.6f, 1.2f);
 
         public override void SetDefaults() {
@@ -53,7 +53,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Swirlblades
             return false;
         }
         public override void AddRecipes() {
-            // 2026-08-31 平衡案:"灵魂轮刃"按轮刃链裁定为上一级符文轮刃
+            //由符文轮刃升级
             CreateRecipe()
                 .AddIngredient(ModContent.ItemType<RunicSwirlblade>())
                 .AddCalOrOwn(CEID.Item_MeldBlob, 8, ItemID.FragmentNebula, 10)
@@ -252,7 +252,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Swirlblades
             if (Projectile.Entropy().FirstFrames) {
                 SoundStyle ShootSound = new("CalamityEntropy/Assets/Sounds/SawShot", 2) { PitchRange = (0.2f, 0.7f), Volume = 0.4f };
                 SoundEngine.PlaySound(ShootSound, Projectile.Center);
-                //ai[1] 随生成包同步，各端首帧本地打标即可
+                //ai[1] 随生成包同步,各端首帧本地标记
                 if (Projectile.ai[1] > 0)
                     Projectile.SetEmpowered(false);
                 for (int i = 0; i < 16; i++) {

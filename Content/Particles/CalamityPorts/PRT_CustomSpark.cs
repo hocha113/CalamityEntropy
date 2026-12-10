@@ -5,7 +5,7 @@ using Terraria;
 
 namespace CalamityEntropy.Content.Particles.CalamityPorts
 {
-    //CustomSpark,旧版粒子系统那批,贴图路径构造参数传入和CustomPulse同款
+    //自定义火花贴图粒子(路径由 Configure 传入)
     public class PRT_CustomSpark : BasePRT
     {
         public string TexPath = "CalamityEntropy/Assets/Particles/GlowSpark";

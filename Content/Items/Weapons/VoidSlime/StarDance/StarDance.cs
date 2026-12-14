@@ -14,8 +14,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarDance
     public class StarDance : ModItem
     {
         #region 调参旋钮
-        //0a684846 面板 195 时单体约每秒 2160;三颗星每秒共 10 发黑洞星,单体按每发约 1.2 次命中算每秒 12 倍,反推面板约 180
-        public const int BaseDamage = 180;
+        public const int BaseDamage = 350;
         /// <summary>魔力结算间隔(帧)与每次扣的魔力</summary>
         public const int ManaTick = 12;
         public const int ManaCost = 10;

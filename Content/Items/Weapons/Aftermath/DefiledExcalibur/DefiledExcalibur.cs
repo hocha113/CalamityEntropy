@@ -6,6 +6,7 @@ using System;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
+using Terraria.Graphics.Renderers;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -17,7 +18,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.DefiledExcalibur
     /// </summary>
     public class DefiledExcalibur : ModItem
     {
-        public const int BaseDamage = 370;
+        public const int BaseDamage = 260;
         public const int HealAmount = 2;
         public const int HealCooldown = 10;
         public const float PhantomMult = 0.6f;
@@ -103,10 +104,74 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.DefiledExcalibur
             Projectile.NewProjectile(owner.GetSource_FromThis(), target.Center + dir * dist, -dir * DefiledExcaliburPhantom.Speed, ModContent.ProjectileType<DefiledExcaliburPhantom>(),
                 (int)(Projectile.damage * DefiledExcalibur.PhantomMult), Projectile.knockBack * 0.4f, Projectile.owner, 0f, dist + PhantomOvershoot);
         }
+
+        //血红色换色的原版泰拉刃命中特效(对照 Spawn_TerraBlade 三组十字星芒与血红粒子)
+        protected override void HitFx(NPC target) {
+            if (Main.dedServ) {
+                return;
+            }
+            Vector2 pos = target.Center;
+            Vector2 sweep = (Projectile.rotation + Dir * MathHelper.PiOver2).ToRotationVector2();
+            float baseAngle = sweep.ToRotation() + MathHelper.PiOver2;
+            const float life = 30f;
+            const float x = 3f;
+            Color outerBlood = new(0.85f, 0.08f, 0.14f, 0.5f);
+            Color midCrimson = new(1f, 0.18f, 0.2f, 0.5f);
+            Color innerScarlet = new(0.95f, 0.06f, 0.12f, 1f);
+
+            for (int i = 0; i < 4; i++) {
+                Vector2 v = (MathHelper.PiOver2 * i + baseAngle).ToRotationVector2() * 4f;
+                PrettySparkleParticle p = CreateBloodTerraSparkle(pos, outerBlood, v.ToRotation(), new Vector2(x, 0.5f) * 1.1f, -v * 0.2f, life, 0.35f);
+                if (i % 2 == 1) {
+                    p.Scale *= 1.5f;
+                    p.Velocity *= 2f;
+                }
+                Main.ParticleSystem_World_OverPlayers.Add(p);
+            }
+            for (float s = -1f; s <= 1f; s += 2f) {
+                Vector2 v = (MathHelper.PiOver2 * s + baseAngle).ToRotationVector2() * 2f;
+                PrettySparkleParticle p = CreateBloodTerraSparkle(pos, midCrimson, v.ToRotation(), new Vector2(x, 0.5f) * 1.1f, v.RotatedBy(MathHelper.PiOver2) * 0.5f, life, 0.35f);
+                Main.ParticleSystem_World_OverPlayers.Add(p);
+            }
+            for (int i = 0; i < 4; i++) {
+                Vector2 v = (MathHelper.PiOver2 * i + baseAngle).ToRotationVector2() * 4f;
+                PrettySparkleParticle p = CreateBloodTerraSparkle(pos, innerScarlet, v.ToRotation(), new Vector2(x, 0.5f) * 0.7f, v * 0.2f, life, 1f);
+                if (i % 2 == 1) {
+                    p.Scale *= 1.5f;
+                    p.Velocity *= 2f;
+                }
+                Main.ParticleSystem_World_OverPlayers.Add(p);
+
+                Dust d1 = Dust.NewDustPerfect(pos, DustID.RedTorch, v.RotatedBy(Main.rand.NextFloatDirection() * MathHelper.TwoPi * 0.025f) * Main.rand.NextFloat());
+                d1.noGravity = true;
+                d1.scale = 0.9f;
+                Dust d2 = Dust.NewDustPerfect(pos, DustID.Blood, -v.RotatedBy(Main.rand.NextFloatDirection() * MathHelper.TwoPi * 0.025f) * Main.rand.NextFloat());
+                d2.noGravity = true;
+                d2.scale = 1.4f;
+            }
+        }
+
+        private static PrettySparkleParticle CreateBloodTerraSparkle(Vector2 pos, Color tint, float rot, Vector2 scale, Vector2 vel, float life, float additive) {
+            return new PrettySparkleParticle {
+                ColorTint = tint,
+                LocalPosition = pos,
+                Rotation = rot,
+                Scale = scale,
+                FadeInNormalizedTime = 5E-06f,
+                FadeOutNormalizedTime = 0.95f,
+                TimeToLive = life,
+                FadeOutEnd = life,
+                FadeInEnd = life / 2f,
+                FadeOutStart = life / 2f,
+                AdditiveAmount = additive,
+                Velocity = vel,
+                DrawVerticalAxis = false,
+            };
+        }
     }
 
     /// <summary>
-    /// 虚空邪教徒的黑色幻影:纯黑半透明剪影,暗紫描边与血红眼芒,身后拖黑烟;直线冲穿目标,飞满 ai[1] 的路程后化作一缕黑烟散去
+    /// 虚空邪教徒幻影:清晰高对比实体剪影配绯紫描边与血红眼芒,去除移动黑烟;直线冲穿目标,飞满 ai[1] 路程后化作暗炎消散
     /// 无限穿透,每个敌人吃一次;localAI[0] 已飞路程
     /// </summary>
     public class DefiledExcaliburPhantom : ModProjectile
@@ -116,11 +181,12 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.DefiledExcalibur
         public const float Speed = 26f;
         private const int FadeInFrames = 6;
         private const float FadeOutDistance = 120f;
-        private const float DrawScale = 0.9f;
+        private const float DrawScale = 0.95f;
         private const int TrailLength = 6;
-        private static readonly Color Rim = new(70, 14, 60);
-        private static readonly Color Eye = new(255, 40, 60);
-        private static readonly Color Smoke = new(14, 8, 16);
+        private static readonly Color BodyTint = new(195, 165, 210);
+        private static readonly Color AfterimageTint = new(96, 22, 68);
+        private static readonly Color Rim = new(195, 38, 108);
+        private static readonly Color Eye = new(255, 44, 64);
         /// <summary>眼睛在贴图里相对中心的位置</summary>
         private static readonly Vector2 EyeOffset = new(4f, -20f);
 
@@ -155,22 +221,14 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.DefiledExcalibur
                 Projectile.Kill();
                 return;
             }
-            if (!Main.dedServ && Main.rand.NextBool(2)) {
-                PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + Main.rand.NextVector2Circular(16f, 24f), -Projectile.velocity * 0.12f, Smoke, Main.rand.NextFloat(0.5f, 0.8f))
-                    .Configure(0.7f * Projectile.Opacity, Main.rand.Next(26, 40), Main.rand.NextFloat(-0.04f, 0.04f));
-            }
         }
 
         public override void OnKill(int timeLeft) {
             if (Main.dedServ) {
                 return;
             }
-            for (int i = 0; i < 6; i++) {
-                PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + Main.rand.NextVector2Circular(20f, 30f), Main.rand.NextVector2Circular(1.5f, 1.5f) + Vector2.UnitY * -0.6f,
-                    Smoke, Main.rand.NextFloat(0.7f, 1.1f)).Configure(0.8f, Main.rand.Next(36, 52), Main.rand.NextFloat(-0.05f, 0.05f));
-            }
             for (int i = 0; i < 8; i++) {
-                Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame, Main.rand.NextVector2Circular(3f, 3f), 0, default, 1.2f);
+                Dust d = Dust.NewDustPerfect(Projectile.Center, i % 2 == 0 ? DustID.Shadowflame : DustID.RedTorch, Main.rand.NextVector2Circular(3.2f, 3.2f), 0, default, 1.2f);
                 d.noGravity = true;
             }
         }
@@ -186,18 +244,18 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.DefiledExcalibur
                     continue;
                 }
                 float t = 1f - i / (float)Projectile.oldPos.Length;
-                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, null, Color.Black * (0.3f * t * a), 0f, origin, DrawScale, fx, 0f);
+                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, null, AfterimageTint * (0.42f * t * a), 0f, origin, DrawScale, fx, 0f);
             }
             Vector2 pos = Projectile.Center - Main.screenPosition;
             for (int k = 0; k < 4; k++) {
-                Vector2 offset = (MathHelper.PiOver2 * k + MathHelper.PiOver4).ToRotationVector2() * 2f;
-                Main.spriteBatch.Draw(tex, pos + offset, null, Rim * (0.55f * a), 0f, origin, DrawScale, fx, 0f);
+                Vector2 offset = (MathHelper.PiOver2 * k + MathHelper.PiOver4).ToRotationVector2() * 1.8f;
+                Main.spriteBatch.Draw(tex, pos + offset, null, Rim * (0.85f * a), 0f, origin, DrawScale, fx, 0f);
             }
-            Main.spriteBatch.Draw(tex, pos, null, Color.Black * (0.8f * a), 0f, origin, DrawScale, fx, 0f);
+            Main.spriteBatch.Draw(tex, pos, null, BodyTint * a, 0f, origin, DrawScale, fx, 0f);
             Vector2 eye = Projectile.Center + new Vector2(EyeOffset.X * Projectile.spriteDirection, EyeOffset.Y) * DrawScale;
             GodDraw.BeginAdditive();
-            GodDraw.Centered(GodDraw.Glow, eye, GodDraw.Add(Eye, 0.8f * a), 0f, 0.08f);
-            GodDraw.Centered(GodDraw.ThinStar, eye, GodDraw.Add(Eye, a), 0f, 0.18f);
+            GodDraw.Centered(GodDraw.Glow, eye, GodDraw.Add(Eye, 0.9f * a), 0f, 0.09f);
+            GodDraw.Centered(GodDraw.ThinStar, eye, GodDraw.Add(Eye, a), 0f, 0.2f);
             GodDraw.End();
             return false;
         }

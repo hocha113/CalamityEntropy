@@ -25,7 +25,8 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             if (Main.dedServ) {
                 return;
             }
-            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.55f * size, Pitch = 0.2f, MaxInstances = 6 }, pos);
+            bool mainBlast = size >= 1f;
+            SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/explosionbig") with { Volume = mainBlast ? 0.72f : 0.42f, Pitch = mainBlast ? -0.05f : 0.25f, PitchVariance = 0.12f, MaxInstances = mainBlast ? 4 : 3 }, pos);
             PRTLoader.NewParticle<PRT_PulseRing>(pos, Vector2.Zero, Orange, 0.1f).Configure(1.1f * size, 14);
             PRTLoader.NewParticle<PRT_SparkleCal>(pos, Vector2.Zero, Core, 1.3f * size).Configure(Orange, 12, 0f, 2f);
             for (int i = 0; i < (int)(14 * size); i++) {
@@ -39,15 +40,15 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         }
     }
 
-    /// <summary>辉光集束火箭:40格内全速追踪,无目标67%巡航,炸开分出6发花瓣子火箭</summary>
+    /// <summary>辉光集束火箭:52格内全速追踪,无目标67%巡航,炸开分出6发花瓣子火箭</summary>
     public class OrbitCannonRocket : ModProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.RocketI;
 
         public const float FullSpeed = 16f;
         public const float CruiseMult = 0.67f;
-        public const float SeekRange = 40f * 16f;
-        public const float Turn = 0.1f;
+        public const float SeekRange = 52f * 16f;
+        public const float Turn = 0.165f;
         public const int Petals = 6;
         public const float PetalTargetRange = 800f;
         private const int TrailLength = 12;
@@ -76,7 +77,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             if (target != null) {
                 heading = Vector2.Lerp(heading, Projectile.DirectionTo(target.Center), Turn).SafeNormalize(heading);
             }
-            Projectile.velocity = Vector2.Lerp(Projectile.velocity, heading * speed, 0.2f);
+            Projectile.velocity = Vector2.Lerp(Projectile.velocity, heading * speed, 0.26f);
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
             Lighting.AddLight(Projectile.Center, 1f, 0.55f, 0.2f);
             if (!Main.dedServ) {

@@ -1,4 +1,5 @@
-﻿using CalamityEntropy.Content.Particles;
+﻿using CalamityEntropy.Content.Items.Armor.Sunblaze;
+using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
@@ -51,6 +52,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
         public const float EnvelopeFall = 0.5f;
         public const float CoreOpacity = 0.5f;
         public const float CoreShrink = 0.6f;
+        public const int BurnFrames = 5 * 60;           //本体攻击附5秒烈阳灼烧
         //刺剑本体命中不播额外特效
         public const float ScaleResync = 0.02f;         //缩放变化超阈值才同步
         public const float StabVolume = 0.55f;
@@ -131,17 +133,18 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
             }
         }
 
-        //左右各发一颗太阳火球
+        //从玩家攻击方向以外的随机方向发射1颗太阳火球
         private void FireBolt(Player owner, Vector2 dir) {
             Vector2 mouse = owner.mouseWorld();
             NPC target = CEUtils.FindTarget_HomingProj(Projectile, mouse, NoontideRapierBolt.SeekRadius);
             int damage = (int)(Projectile.damage * NoontideRapierBolt.DamageMult);
             float knockback = Projectile.knockBack * NoontideRapierBolt.KnockbackMult;
-            for (int side = -1; side <= 1; side += 2) {
-                float spread = side * Main.rand.NextFloat(NoontideRapierBolt.SpreadMin, NoontideRapierBolt.SpreadMax);
-                Vector2 velocity = dir.RotatedBy(spread) * NoontideRapierBolt.LaunchSpeed;
-                Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + dir * NoontideRapierBolt.SpawnOffset, velocity, ModContent.ProjectileType<NoontideRapierBolt>(), damage, knockback, Projectile.owner, target?.whoAmI ?? -1, mouse.X, mouse.Y);
-            }
+            int side = Main.rand.NextBool() ? 1 : -1;
+            //避开前方攻击锥(±72°以内),在侧翼与身后随机方向生成
+            float angleOffset = side * Main.rand.NextFloat(MathHelper.ToRadians(72f), MathHelper.Pi);
+            Vector2 launchDir = dir.RotatedBy(angleOffset);
+            Vector2 velocity = launchDir * NoontideRapierBolt.LaunchSpeed;
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + launchDir * NoontideRapierBolt.SpawnOffset, velocity, ModContent.ProjectileType<NoontideRapierBolt>(), damage, knockback, Projectile.owner, target?.whoAmI ?? -1, mouse.X, mouse.Y);
         }
 
         private bool StabHits(Rectangle box, Rectangle target) {
@@ -168,6 +171,10 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) {
             modifiers.HitDirectionOverride = Projectile.direction;
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
+            target.AddBuff(ModContent.BuffType<SunblazeBurn>(), BurnFrames);
         }
 
         public override bool PreDraw(ref Color lightColor) {

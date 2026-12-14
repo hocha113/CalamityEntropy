@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
         //命中:1 是刀光命中,2 是这一挥的第一下(另加震屏)
         public const float BladeHit = 1f;
         public const float FirstBladeHit = 2f;
-        public const float HitShake = 5f;
+        public const float HitShake = 3.5f;
         public const float ShakeRange = 1600f;
         public const int FlareBurnFrames = 180;
         public const float BlastDamageMult = 0.5f;
@@ -43,8 +43,8 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
             Item.height = 92;
             Item.damage = 440;
             Item.DamageType = DamageClass.Melee;
-            Item.useTime = 22;
-            Item.useAnimation = 22;
+            Item.useTime = 18;
+            Item.useAnimation = 18;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.knockBack = 7f;
             Item.noMelee = true;

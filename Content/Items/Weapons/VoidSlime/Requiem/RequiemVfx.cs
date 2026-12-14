@@ -44,21 +44,17 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public static void MuzzleFlash(Vector2 pos, Vector2 aim, Color tint, Vector2 carry) {
             if (Main.dedServ)
                 return;
-            PRT_ShineParticle flash = PRTLoader.NewParticle<PRT_ShineParticle>(pos, carry, Color.Lerp(tint, Color.White, FlashWhiten), FlashScale);
-            flash.Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, aim.ToRotation(), FlashLife);
-            flash.drawScale = FlashStretch;
-            Sparks(pos, aim, FlashSparks, FlashSparkSpread, FlashSparkSpeedMin, FlashSparkSpeedMax, tint, Color.White, FlashSparkLife, carry);
             Lighting.AddLight(pos, tint.ToVector3() * FlashLight);
         }
 
-        /// <summary>沿 dir 扇形喷出的发光火花</summary>
+        /// <summary>沿 dir 扇形喷出的细火花(不使用拉伸白色速度线)</summary>
         public static void Sparks(Vector2 pos, Vector2 dir, int count, float spread, float speedMin, float speedMax, Color a, Color b, int life, Vector2 carry = default) {
             if (Main.dedServ)
                 return;
             for (int i = 0; i < count; i++) {
                 Vector2 v = dir.RotatedByRandom(spread) * Main.rand.NextFloat(speedMin, speedMax) + carry;
                 Color c = Color.Lerp(a, b, Main.rand.NextFloat());
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(pos, v, c, Main.rand.NextFloat(SparkScaleMin, SparkScaleMax)).Configure(false, life, SparkSquash, true);
+                PRTLoader.NewParticle<PRT_SparkCal>(pos, v, c, Main.rand.NextFloat(0.45f, 0.75f)).Configure(false, life);
             }
         }
 

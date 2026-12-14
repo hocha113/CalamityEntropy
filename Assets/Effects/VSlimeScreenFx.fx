@@ -74,8 +74,9 @@ float4 PixelFunc(float2 uv : TEXCOORD0) : COLOR0
     float rays = 0.84 + 0.1 * sin(wtheta * 23.0 + 1.3) + 0.06 * sin(wtheta * 41.0 - 0.7);
     float reachW = wr * rays / front;
     float prof = exp(-reachW * reachW * 2.5);
-    float light = white * (8.0 * prof + 3.0 * white * white);
+    float light = white * (8.0 * prof + 4.5 * white * white);
     float3 lit = 1.0 - (1.0 - saturate(col.rgb)) * exp(-light * float3(1.0, 0.97, 1.0));
+    lit = lerp(lit, float3(1.0, 1.0, 1.0), smoothstep(0.65, 0.98, white));
     col.rgb = lerp(col.rgb, lit, saturate(white * 4.0));
 
     return lerp(orig, col, saturate(uOpacity));

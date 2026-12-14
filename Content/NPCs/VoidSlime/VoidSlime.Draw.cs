@@ -591,34 +591,80 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         private const int RippleSegments = 72;
         private static readonly Vector2[] ripplePoints = new Vector2[RippleSegments + 1];
 
-        private static readonly Color HoleMagenta = new(200, 40, 140);
-        private static readonly Color HoleWhiteGold = new(255, 240, 200);
+        private static readonly Color HoleMagenta = new(190, 35, 130);
+        private static readonly Color HoleCrimson = new(235, 60, 24);
+        private static readonly Color HoleWhiteGold = new(255, 244, 210);
         private const int HoleRingSegments = 96;
+        private const float HoleDiskTilt = -0.32f; //吸积盘倾角(rad)
+        private const int DiskArcSegments = 48;
+        private static readonly Vector2[] diskArcPoints = new Vector2[DiskArcSegments + 1];
 
-        /// <summary>终极黑洞(外晕/熔橙环/VDSingularity抗锯齿视界/白金细缘与波纹)</summary>
+        /// <summary>绘制倾斜椭圆吸积盘半弧(front=false为后半盘,front=true为跨过黑洞前方的赤道盘,带滚动等离子流纹)</summary>
+        internal static void DrawTiltedDiskHalf(Vector2 center, float major, float minor, float tilt, float halfWidth, Color color, bool front) {
+            Vector2 right = tilt.ToRotationVector2();
+            Vector2 down = right.RotatedBy(MathHelper.PiOver2);
+            float start = front ? 0f : MathHelper.Pi;
+            for (int i = 0; i <= DiskArcSegments; i++) {
+                float u = i / (float)DiskArcSegments;
+                float a = start + MathHelper.Pi * u;
+                diskArcPoints[i] = center + right * (MathF.Cos(a) * major) + down * (MathF.Sin(a) * minor);
+            }
+            float scroll = Main.GlobalTimeWrappedHourly * (front ? -1.45f : 1.45f);
+            GodDraw.Strip(GodDraw.SoftLine, diskArcPoints, t => {
+                float taper = MathF.Sin(t * MathHelper.Pi);
+                return halfWidth * (0.35f + 0.65f * taper);
+            }, t => {
+                float edge = MathF.Sin(t * MathHelper.Pi);
+                //多普勒左侧微亮、两端柔和收口
+                float doppler = front ? (0.85f + 0.25f * MathF.Sin(t * MathHelper.Pi * 0.85f + 0.2f)) : 0.72f;
+                return GodDraw.Add(color, (0.2f + 0.8f * edge) * doppler);
+            });
+            //叠加流动的炽热吸积流纹,避免吸积盘呈静态塑料光带
+            GodDraw.Strip(GodDraw.FireStreak, diskArcPoints, t => {
+                float taper = MathF.Sin(t * MathHelper.Pi);
+                return halfWidth * (0.42f + 0.72f * taper);
+            }, t => {
+                float edge = MathF.Sin(t * MathHelper.Pi);
+                float doppler = front ? (0.7f + 0.25f * MathF.Sin(t * MathHelper.Pi * 0.85f + 0.2f)) : 0.55f;
+                return GodDraw.Add(color, edge * doppler * 0.65f);
+            }, scroll, scroll + 2.4f);
+        }
+
+        /// <summary>终极黑洞(星际卡冈图雅分层:后盘与南北引力透镜弧/升级VDSingularity核心/前方倾斜赤道吸积流/炽白光子环与时空涟漪)</summary>
         private void DrawUltimateHole(Vector2 center, float radius, float opacity) {
             if (radius <= 2f) {
                 return;
             }
             float time = drawClock;
             Texture2D glow = GodDraw.Glow;
-            float spin = time * 0.01f;
+            float spin = time * 0.012f;
+            float tilt = HoleDiskTilt + 0.04f * MathF.Sin(time * 0.015f);
+
+            //后层:深空红紫晕 + 引力透镜上下拱弧 + 后半倾斜吸积盘
             GodDraw.BeginAdditive();
-            GodDraw.Centered(glow, center, GodDraw.Add(HoleMagenta, 0.55f * opacity), 0f, radius * 5.6f / glow.Width);
-            GodDraw.Centered(glow, center, GodDraw.Add(VSlimeVfx.HoleRed, 0.6f * opacity), 0f, radius * 3.4f / glow.Width);
-            GodDraw.Centered(glow, center, GodDraw.Add(VSlimeVfx.HoleEmber, 0.55f * opacity), 0f, radius * 2.5f / glow.Width);
-            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.16f, radius * 0.16f, GodDraw.Add(VSlimeVfx.HoleRed, 0.7f * opacity), spin, MathHelper.TwoPi, HoleRingSegments);
-            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.06f, radius * 0.08f, GodDraw.Add(VSlimeVfx.HoleEmber, 0.9f * opacity), -spin, MathHelper.TwoPi, HoleRingSegments);
+            GodDraw.Centered(glow, center, GodDraw.Add(HoleMagenta, 0.42f * opacity), 0f, radius * 5.8f / glow.Width);
+            GodDraw.Centered(glow, center, GodDraw.Add(VSlimeVfx.HoleRed, 0.5f * opacity), 0f, radius * 3.4f / glow.Width);
+            GodDraw.Centered(glow, center, GodDraw.Add(VSlimeVfx.HoleEmber, 0.45f * opacity), 0f, radius * 2.35f / glow.Width);
+            //上下引力弯曲光拱(爱因斯坦透镜环)
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.12f, radius * 0.14f, GodDraw.Add(HoleCrimson, 0.55f * opacity), spin, MathHelper.TwoPi, HoleRingSegments);
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.05f, radius * 0.075f, GodDraw.Add(VSlimeVfx.HoleEmber, 0.78f * opacity), -spin, MathHelper.TwoPi, HoleRingSegments);
+            DrawTiltedDiskHalf(center, radius * 2.45f, radius * 0.44f, tilt, radius * 0.24f, HoleCrimson * (0.68f * opacity), false);
+            DrawTiltedDiskHalf(center, radius * 2.15f, radius * 0.36f, tilt, radius * 0.13f, VSlimeVfx.HoleEmber * (0.85f * opacity), false);
+            DrawTiltedDiskHalf(center, radius * 1.85f, radius * 0.29f, tilt, radius * 0.055f, HoleWhiteGold * (0.75f * opacity), false);
             GodDraw.End();
 
-            //VDSingularity逐像素抗锯齿黑视界与旋流盘
-            DrawSwirl(center, radius / HoleCoreFraction, HoleCoreFraction, VSlimeVfx.HoleEmber, HoleWhiteGold, 1.4f, opacity);
+            //中层:升级版VDSingularity(纯黑视界 + ISCO暗缝 + 炽白光子环 + 高对比等离子旋流)
+            DrawSwirl(center, radius / HoleCoreFraction, HoleCoreFraction, VSlimeVfx.HoleEmber, HoleWhiteGold, 1.55f, opacity);
 
+            //前层:横越黑洞正面的赤道吸积带 + 炽白光子锐边 + 脉冲引力波纹
             GodDraw.BeginAdditive();
-            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.008f, Math.Max(2.5f, radius * 0.016f), GodDraw.Add(HoleWhiteGold, opacity), 0f, MathHelper.TwoPi, HoleRingSegments);
+            DrawTiltedDiskHalf(center, radius * 2.45f, radius * 0.44f, tilt, radius * 0.22f, HoleCrimson * (0.72f * opacity), true);
+            DrawTiltedDiskHalf(center, radius * 2.15f, radius * 0.36f, tilt, radius * 0.12f, VSlimeVfx.HoleEmber * (0.95f * opacity), true);
+            DrawTiltedDiskHalf(center, radius * 1.88f, radius * 0.30f, tilt, radius * 0.052f, HoleWhiteGold * (0.95f * opacity), true);
+            GodDraw.RingStrip(GodDraw.SoftLine, center, radius * 1.006f, Math.Max(2.2f, radius * 0.014f), GodDraw.Add(HoleWhiteGold, 0.92f * opacity), 0f, MathHelper.TwoPi, HoleRingSegments);
             for (int k = 0; k < RippleCount; k++) {
                 float phase = (time + k * RipplePeriod / (float)RippleCount) % RipplePeriod / RipplePeriod;
-                float r = radius * (1.05f + 0.55f * phase);
+                float r = radius * (1.06f + 0.58f * phase);
                 float fade = (1f - phase) * (1f - phase) * VSlimeDirector.Progress((int)(phase * 100f), 0, 8);
                 float wobble = radius * 0.025f * (1f + phase);
                 for (int i = 0; i <= RippleSegments; i++) {
@@ -626,8 +672,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                     float rr = r + wobble * (MathF.Sin(a * 5f + time * 0.05f + k) + 0.6f * MathF.Sin(a * 9f - time * 0.07f));
                     ripplePoints[i] = center + a.ToRotationVector2() * rr;
                 }
-                Color ring = GodDraw.Add(Color.Lerp(HoleWhiteGold, VSlimeVfx.HoleEmber, phase), 0.75f * fade * opacity);
-                float half = 3f + 5f * (1f - phase);
+                Color ring = GodDraw.Add(Color.Lerp(HoleWhiteGold, VSlimeVfx.HoleEmber, phase), 0.7f * fade * opacity);
+                float half = 2.8f + 4.5f * (1f - phase);
                 GodDraw.Strip(GodDraw.SoftLine, ripplePoints, _ => half, _ => ring);
             }
             GodDraw.End();

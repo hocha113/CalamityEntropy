@@ -1,9 +1,11 @@
 ﻿using CalamityEntropy.Assets.Register;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
 using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Terraria;
 using Terraria.GameContent;
@@ -37,30 +39,30 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
         //引力爆炸 125%
         private const float BlastMult = 1.25f;
         //拖影: 残影数量(每次更新记一个)、起始不透明度、最末一个残影的横向宽度
-        private const int TrailLength = 10;
-        private const float TrailOpacity = 0.55f;
-        private const float TrailMinWidth = 0.5f;
+        private const int TrailLength = 16;
+        private const float TrailOpacity = 0.62f;
+        private const float TrailMinWidth = 0.45f;
         //光晕(Glow2 原图 256 像素)不透明度
-        private const float GlowOpacity = 0.7f;
+        private const float GlowOpacity = 0.85f;
         //瞬移起点的闪光(Glow2)大小与存活帧数
-        private const float DepartFlashScale = 0.22f;
-        private const int DepartFlashLife = 8;
-        //瞬移起点与撞墙时的火花(GlowSpark 原图 2048 像素): 数量、速度区间(像素/帧)、大小、存活帧数、向后散开的角度(弧度)
-        private const int DepartSparks = 4;
-        private const int WallSparks = 3;
+        private const float DepartFlashScale = 0.28f;
+        private const int DepartFlashLife = 10;
+        //瞬移起点与撞墙时的火花: 数量、速度区间(像素/帧)、存活帧数、向后散开的角度(弧度)
+        private const int DepartSparks = 6;
+        private const int WallSparks = 5;
         private const float SparkSpeedMin = 3f;
-        private const float SparkSpeedMax = 6f;
-        private const float SparkScale = 0.025f;
-        private const int SparkLife = 12;
+        private const float SparkSpeedMax = 7f;
+        private const int SparkLife = 14;
         private const float SparkSpread = MathHelper.PiOver2;
 
         //光晕沿箭身拉长的横纵缩放
-        private static readonly Vector2 GlowScale = new(0.12f, 0.4f);
-        private static readonly Vector2 SparkSquash = new(0.5f, 1.4f);
-        private static readonly Color TrailTint = new(170, 110, 255);
-        private static readonly Color GlowPurple = new(136, 35, 159);
-        private static readonly Color RiftGold = new(255, 214, 120);
-        private static readonly Vector3 ArrowLight = new(0.4f, 0.2f, 0.6f);
+        private static readonly Vector2 GlowScale = new(0.16f, 0.5f);
+        private static readonly Color TrailTint = new(175, 112, 255);
+        private static readonly Color GlowPurple = new(148, 52, 210);
+        private static readonly Color RiftGold = new(255, 218, 128);
+        private static readonly Color CoreWhite = new(255, 248, 232);
+        private static readonly Vector3 ArrowLight = new(0.55f, 0.28f, 0.82f);
+        private static readonly List<Vector2> ribbonPoints = new(TrailLength + 1);
 
         private Vector2 riftStart;
         //只在主人端有意义: 引力爆炸已经放过
@@ -120,8 +122,14 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
             }
             if (Projectile.FinalExtraUpdate())
                 Projectile.localAI[0]++;
-            if (!Main.dedServ)
+            if (!Main.dedServ) {
                 Lighting.AddLight(Projectile.Center, ArrowLight);
+                if (Projectile.FinalExtraUpdate() && Main.rand.NextBool(3)) {
+                    Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(4f, 4f), Main.rand.NextBool(3) ? DustID.GoldFlame : DustID.PurpleTorch,
+                        -Projectile.velocity * 0.08f, 0, default, Main.rand.NextFloat(0.75f, 1.1f));
+                    d.noGravity = true;
+                }
+            }
         }
 
         /// <summary>可追踪已包含非友方、可受伤、非假人;取路径上最先碰到的那个,入口点之前不能有墙</summary>
@@ -170,11 +178,16 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
         }
 
         private void DepartBurst() {
+            float rot = Projectile.velocity.ToRotation();
+            //起点撕裂门环与终点穿出闪光
+            PRTLoader.NewParticle<PRT_DirectionalPulseRing>(riftStart, Vector2.Zero, GlowPurple, 0.06f).Configure(new Vector2(0.32f, 1.05f), rot, 0.55f, 12);
+            PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, RiftGold, 0.06f).Configure(new Vector2(0.32f, 1.05f), rot, 0.52f, 11);
             PRTLoader.NewParticle<PRT_ShineParticle>(riftStart, Vector2.Zero, GlowPurple, DepartFlashScale).Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, 0f, DepartFlashLife);
+            PRTLoader.NewParticle<PRT_SparkleCal>(riftStart, Vector2.Zero, CoreWhite, 0.72f).Configure(RiftGold, 11, 0f, 1.8f);
             Vector2 back = -Projectile.velocity.SafeNormalize(Vector2.UnitY);
             for (int i = 0; i < DepartSparks; i++) {
                 Vector2 velocity = back.RotatedByRandom(SparkSpread) * Main.rand.NextFloat(SparkSpeedMin, SparkSpeedMax);
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(riftStart, velocity, RiftGold, SparkScale).Configure(false, SparkLife, SparkSquash, true);
+                PRTLoader.NewParticle<PRT_SparkCal>(riftStart, velocity, i % 2 == 0 ? RiftGold : TrailTint, Main.rand.NextFloat(0.55f, 0.85f)).Configure(false, SparkLife);
             }
         }
 
@@ -198,26 +211,49 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
             if (timeLeft <= 0 || Main.dedServ)
                 return;
             Vector2 back = -Projectile.velocity.SafeNormalize(Vector2.UnitY);
+            PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, CoreWhite, 0.65f).Configure(GlowPurple, 10, 0f, 1.6f);
             for (int i = 0; i < WallSparks; i++) {
                 Vector2 velocity = back.RotatedByRandom(SparkSpread) * Main.rand.NextFloat(SparkSpeedMin, SparkSpeedMax);
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center, velocity, RiftGold, SparkScale).Configure(false, SparkLife, SparkSquash, true);
+                PRTLoader.NewParticle<PRT_SparkCal>(Projectile.Center, velocity, i % 2 == 0 ? RiftGold : TrailTint, Main.rand.NextFloat(0.55f, 0.85f)).Configure(false, SparkLife);
             }
         }
 
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = TextureAssets.Projectile[Type].Value;
             Vector2 origin = tex.Size() / 2f;
+            Vector2 half = Projectile.Size / 2f;
+
+            //紫金双层能量流带拖尾
+            ribbonPoints.Clear();
+            ribbonPoints.Add(Projectile.Center);
+            for (int i = 1; i < TrailLength; i++) {
+                if (Projectile.oldPos[i] == Vector2.Zero || Projectile.oldPos[i] == Projectile.oldPos[i - 1])
+                    break;
+                ribbonPoints.Add(Projectile.oldPos[i] + half);
+            }
+            if (ribbonPoints.Count >= 2) {
+                GodDraw.BeginAdditive();
+                GodDraw.Strip(GodDraw.SoftLine, ribbonPoints, t => MathHelper.Lerp(8.5f, 1f, t), t => GodDraw.Add(Color.Lerp(GlowPurple, TrailTint, t), 0.72f * (1f - t)));
+                GodDraw.Strip(GodDraw.SoftLine, ribbonPoints, t => MathHelper.Lerp(3f, 0.4f, t), t => GodDraw.Add(Color.Lerp(CoreWhite, RiftGold, t), 0.9f * (1f - t)));
+                GodDraw.End();
+            }
+
             for (int i = TrailLength - 1; i > 0; i--) {
-                if (Projectile.oldPos[i] == Vector2.Zero)
+                if (Projectile.oldPos[i] == Vector2.Zero || Projectile.oldPos[i] == Projectile.oldPos[i - 1])
                     continue;
                 float fade = 1f - i / (float)TrailLength;
-                Vector2 pos = Projectile.oldPos[i] + Projectile.Size / 2f - Main.screenPosition;
+                Vector2 pos = Projectile.oldPos[i] + half - Main.screenPosition;
                 Main.EntitySpriteDraw(tex, pos, null, TrailTint * (fade * TrailOpacity), Projectile.rotation, origin, Projectile.scale * new Vector2(MathHelper.Lerp(TrailMinWidth, 1f, fade), 1f), SpriteEffects.None);
             }
             Vector2 center = Projectile.Center - Main.screenPosition;
             Texture2D glow = CEExtraAssets.Glow;
             Main.EntitySpriteDraw(glow, center, null, (GlowPurple with { A = 0 }) * GlowOpacity, Projectile.rotation, glow.Size() / 2f, GlowScale * Projectile.scale, SpriteEffects.None);
             Main.EntitySpriteDraw(tex, center, null, Color.White, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None);
+            //箭尖金芒高光
+            GodDraw.BeginAdditive();
+            Vector2 tip = Projectile.Center + Projectile.velocity.SafeNormalize(Vector2.UnitX) * 14f;
+            GodDraw.Centered(GodDraw.StarSolid, tip, GodDraw.Add(RiftGold, 0.85f), Projectile.rotation, 0.12f * Projectile.scale);
+            GodDraw.End();
             return false;
         }
     }

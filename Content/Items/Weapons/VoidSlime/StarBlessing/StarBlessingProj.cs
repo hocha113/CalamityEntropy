@@ -18,7 +18,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
     {
         #region 调参旋钮
         public const int SegmentCount = 21;
-        public const float LengthMult = 2.1f * 1.33f;  //鞭长倍率
+        public const float LengthMult = 2.1f * 1.33f * 0.9f; //鞭长倍率
         //贴图自上而下分段的高度(像素):柄、中星、小星、鞭梢
         public const int HandlePx = 22;
         public const int StarPx = 14;

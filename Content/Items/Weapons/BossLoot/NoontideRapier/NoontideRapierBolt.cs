@@ -7,6 +7,7 @@ using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.Graphics.Renderers;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -52,22 +53,10 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
         public const int StardustInterval = 3;          //每几次更新洒一粒
         public const float StardustSpread = 10f;
         public const float StardustDrift = 0.8f;
-        //月耀爆炸
+        //命中爆炸音效
         public const float BlastVolume = 0.35f;
         public const float BlastPitchVariance = 0.2f;
         public const int MaxSounds = 3;
-        public const float BlastBloomScale = 1.3f;
-        public const int BlastBloomLife = 16;
-        public const float BlastRingStart = 0.12f;
-        public const float BlastRingEnd = 0.9f;
-        public const int BlastRingLife = 18;
-        public const int BlastFlameDust = 10;
-        public const int BlastSmokeDust = 4;
-        public const int BlastSparks = 8;
-        public const float BlastSparkMinSpeed = 3f;
-        public const float BlastSparkMaxSpeed = 10f;
-        public const float BlastSparkScale = 0.045f;
-        public const int BlastSparkLife = 16;
 
         public static readonly Color TrailHead = new(255, 214, 90, 120);
         public static readonly Color TrailTail = new(255, 120, 20, 50);
@@ -75,10 +64,6 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
         public static readonly Color CoreColor = new(255, 252, 232, 255);
         public static readonly Color StarColor = new(255, 236, 160, 0);
         public static readonly Color StardustGold = new(255, 210, 90);
-        public static readonly Color SparkGold = new(255, 220, 120);
-        public static readonly Color BlastGold = new(255, 186, 60);
-        public static readonly Vector2 SparkSquash = new(0.4f, 1f);
-        public static readonly Vector2 RingSquish = new(1f, 1f);
         public static readonly Vector3 LightColor = new(0.8f, 0.6f, 0.2f);
         private static readonly SoundStyle BlastSound = SoundID.Item14 with { Volume = BlastVolume, PitchVariance = BlastPitchVariance, MaxInstances = MaxSounds, SoundLimitBehavior = SoundLimitBehavior.IgnoreNew };
 
@@ -162,24 +147,53 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
             }
         }
 
-        //金色爆炸特效与音效
+        //命中时播放火红色换色星星吉他命中特效(对齐原版 Spawn_StellarTune 几何与曲线)
         public override void OnKill(int timeLeft) {
             if (Main.dedServ)
                 return;
             SoundEngine.PlaySound(BlastSound, Projectile.Center);
-            PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, CoreColor, BlastBloomScale).Configure(HaloColor, BlastBloomLife, 0f, 2.2f);
-            PRTLoader.NewParticle<PRT_DirectionalPulseRing>(Projectile.Center, Vector2.Zero, BlastGold, BlastRingStart).Configure(RingSquish, 0f, BlastRingEnd, BlastRingLife);
-            for (int i = 0; i < BlastFlameDust; i++) {
-                Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.GoldFlame, Main.rand.NextVector2Circular(6f, 6f), 0, default, Main.rand.NextFloat(1.6f, 2.4f));
-                d.noGravity = true;
+            if (timeLeft > 0)
+                SpawnFieryStellarTune(Projectile.Center);
+        }
+
+        private static void SpawnFieryStellarTune(Vector2 pos) {
+            float baseAngle = Main.rand.NextFloat() * MathHelper.TwoPi;
+            const float count = 5f;
+            Vector2 baseScale = new(0.7f);
+            const float life = 60f;
+            for (float i = 0f; i < 1f; i += 1f / count) {
+                float angle = MathHelper.TwoPi * i + baseAngle + Main.rand.NextFloatDirection() * 0.25f;
+                Vector2 velMag = 1.5f * baseScale;
+                Vector2 offset = Main.rand.NextVector2Circular(12f, 12f) * baseScale;
+                Color tint = Main.rand.NextBool()
+                    ? Color.Lerp(new Color(255, 58, 22), new Color(255, 138, 32), Main.rand.NextFloat())
+                    : Color.Lerp(new Color(220, 18, 24), new Color(255, 80, 24), Main.rand.NextFloat());
+                PrettySparkleParticle p = new PrettySparkleParticle {
+                    Velocity = angle.ToRotationVector2() * velMag,
+                    AccelerationPerFrame = angle.ToRotationVector2() * -(velMag / life),
+                    ColorTint = tint,
+                    LocalPosition = pos + offset,
+                    Rotation = angle,
+                    Scale = baseScale * (Main.rand.NextFloat() * 0.8f + 0.2f),
+                    TimeToLive = life,
+                    FadeInEnd = 20f,
+                    FadeOutStart = 30f,
+                    FadeOutEnd = 45f,
+                };
+                Main.ParticleSystem_World_OverPlayers.Add(p);
             }
-            for (int i = 0; i < BlastSmokeDust; i++) {
-                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Smoke, 0f, 0f, 100, default, 1.5f);
-            }
-            for (int i = 0; i < BlastSparks; i++) {
-                Vector2 vel = Main.rand.NextVector2Unit() * Main.rand.NextFloat(BlastSparkMinSpeed, BlastSparkMaxSpeed);
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center, vel, SparkGold, BlastSparkScale).Configure(false, BlastSparkLife, SparkSquash, true);
-            }
+            //中心火红星芒定心,强化命中聚焦感
+            PrettySparkleParticle core = new PrettySparkleParticle {
+                ColorTint = new Color(255, 92, 28),
+                LocalPosition = pos,
+                Rotation = baseAngle,
+                Scale = new Vector2(1.05f),
+                TimeToLive = 26f,
+                FadeInEnd = 7f,
+                FadeOutStart = 12f,
+                FadeOutEnd = 26f,
+            };
+            Main.ParticleSystem_World_OverPlayers.Add(core);
         }
 
         public override bool PreDraw(ref Color lightColor) {

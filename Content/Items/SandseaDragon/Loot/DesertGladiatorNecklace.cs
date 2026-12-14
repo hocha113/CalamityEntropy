@@ -8,7 +8,7 @@ namespace CalamityEntropy.Content.Items.SandseaDragon.Loot
     public class DesertGladiatorNecklace : ModItem
     {
         #region 数值
-        public const float DamageBonus = 0.08f;
+        public const float DamageBonus = 0.10f;
         public const int ArmorPenetration = 10;
         public const float SandAccelMult = 1.3f;  //沙地加速度倍率
         public const float SandTopSpeedMph = 40f;  //站在沙地上时补到的最大移速(秒表读数,mph)

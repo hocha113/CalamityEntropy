@@ -7,7 +7,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
     {
         //基础数值
 
-        public const int BaseLife = 227000;  //227000/454000/681000
+        public const int BaseLife = 232000;  //232000/464000/696000
         public const int BaseDamage = 126;  //接触 126/252/378
         public const int BaseDefense = 70;
         public const float DRPhase12 = 0.12f;
@@ -318,9 +318,9 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         public const int SkyWyvernFrame = WindupBarrage;
         public const float SkyPassHeight = 50f * 16f;
         public const float SkyPassHalfSpan = 1300f;
-        public const int SkyPassFrames = 90;
-        public const int SkyPassStride = 130;
-        public const int SkyPasses = 2;
+        public const int SkyPassFrames = 80;
+        public const int SkyPassStride = 87;
+        public const int SkyPasses = 3;
         public const float SkyFlakeSpacing = 180f;
         public const float SkyFlakeFall = 3f;
         public const float SkyFlakeAccel = 0.03f;
@@ -334,7 +334,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         public const int SkyWyvernSegments = 24;
         public const int SkyWyvernLife = SkyPassStride * (SkyPasses - 1) + SkyPassFrames + 50;
 
-        //裂隙斩
+        //裂隙斩(保留旧弹幕常量)与P3核弹双圈
 
         public const int RiftAimFrames = WindupContact;
         public const int RiftRaiseFrames = 12;
@@ -352,11 +352,23 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         public static readonly Vector2 RiftHoverOffset = new Vector2(300f, -260f);
         public const int RiftTail = 16;
 
+        public const int NukeBurstWindup = WindupBarrage;  //投掷前摇(帧)
+        public const int NukeBurstFuse = 150;  //2.5秒引信(帧)
+        public const float NukeBurstRadius = 24f * 16f;  //核弹爆炸半径(24格)
+        public const float NukeBurstDrag = 0.955f;  //抛出后每帧阻尼
+        public const float NukeBurstThrowMin = 10f;  //抛出初速下限
+        public const float NukeBurstThrowMax = 24f;  //抛出初速上限
+        public const int NukeBurstOuterCount = 16;  //外圈紫菱弹数目
+        public const int NukeBurstInnerCount = 15;  //内圈紫菱弹数目
+        public const float NukeBurstOuterSpeed = 13.5f;  //外圈速度
+        public const float NukeBurstInnerSpeed = 8.5f;  //内圈速度
+        public const int NukeBurstTail = 25;  //炸后收招(帧)
+
         //轨道轰炸
 
         public const int OrbitalAscendFrames = 30;
         public const int OrbitalMarkFrames = 50;
-        public static int OrbitalPillars(int phase) => phase >= 3 ? 4 : 3;
+        public static int OrbitalPillars(int phase) => 5;
         public const int OrbitalPillarStagger = 10;
         public const float OrbitalPillarWidth = 120f;
         public const int OrbitalPillarDamageDelay = 6;
@@ -369,7 +381,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         public const float OrbitalFarDepth = 1.6f;
         public static readonly Vector2 OrbitalLandOffset = new Vector2(200f, -300f);
 
-        //收缩环门
+        //收缩环门(保留旧弹幕常量)与P1导弹连射
 
         public static readonly Vector2 GateHoverOffset = new Vector2(220f, -320f);
         public const int GateWindup = WindupBarrage;
@@ -384,6 +396,16 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         public static float GateGapStepDeg(int phase) => phase >= 3 ? 105f : 75f;
         public const float GateCenterLead = 10f;
         public const int GateTail = 20;
+
+        public static readonly Vector2 BarrageHoverOffset = new Vector2(260f, -300f);  //导弹连射悬停偏移
+        public const int BarrageWindup = WindupBarrage;  //连射前摇(帧)
+        public const int BarrageDuration = 180;  //持续3秒(帧)
+        public const int BarrageInterval = 10;  //每秒6发(每10帧1发)
+        public const int BarrageCount = 18;  //总计18发追踪导弹
+        public const float BarrageMissileSpeed = 16f;  //导弹飞速
+        public const float BarragePodOffset = 46f;  //左右挂架发弹侧偏(px)
+        public const float BarrageFlareRad = 0.28f;  //左右交替外张角(rad)
+        public const int BarrageTail = 24;  //收招(帧)
 
         //轰炸掠袭
 
@@ -444,9 +466,9 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         public const int CannonChargeFrames = 75;
         public const int CannonGuideLead = 40;
         public const float CannonSilenceAt = 0.72f;
-        public const int CannonSweepFrames = 150;
-        public const float CannonSweepDegrees = 180f;
-        public const float CannonStartOffsetDeg = CannonSweepDegrees / 2f;
+        public const int CannonSweepFrames = 180;  //240度/80度每秒=3秒
+        public const float CannonSweepDegrees = 240f;  //恒定向上扫过240度
+        public const float CannonStartOffsetDeg = 30f;  //玩家方向下方偏移30度
         public const float CannonBeamWidth = 160f;
         public const float CannonBeamLength = 4000f;
         public const float CannonRecoil = 8f;

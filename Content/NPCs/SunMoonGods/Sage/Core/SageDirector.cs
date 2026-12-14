@@ -7,7 +7,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
     {
         //基础数值
 
-        public const int BaseLife = 360000; //360000/720000/1080000
+        public const int BaseLife = 324000; //324000/648000/972000
         public const int BaseDamage = 152; //152/304/456(仅冲刺开启)
         public const int BaseDefense = 72;
         public const float DamageReduction = 0.18f;

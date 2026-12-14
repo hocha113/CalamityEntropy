@@ -1,4 +1,6 @@
-﻿using InnoVault;
+﻿using CalamityEntropy.Content.Items.Armor.Sunblaze;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
+using InnoVault;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -16,9 +18,10 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods
     public abstract class GodHostileProjectile : ModProjectile
     {
         public abstract GodKind Kind { get; }
-        public virtual int DebuffType => -1; //命中减益ID,-1无
-        public virtual int DebuffTime => 120;
+        public virtual int DebuffType => Kind == GodKind.Sun ? ModContent.BuffType<SunblazeBurn>() : -1; //命中减益ID,-1无
+        public virtual int DebuffTime => Kind == GodKind.Sun ? SunDirector.SunblazeBurnFrames : 120;
         public virtual int DefaultTimeLeft => 300;
+        private int spawnAge; //出生后经过帧数
 
         public override void SetDefaults() {
             Projectile.hostile = true;
@@ -33,6 +36,18 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods
         }
 
         public virtual void SetExtraDefaults() {
+        }
+
+        public override bool PreAI() {
+            spawnAge++;
+            return true;
+        }
+
+        public override bool CanHitPlayer(Player target) {
+            if (Kind == GodKind.Sun && spawnAge < SunDirector.SpawnGraceFrames) {
+                return false;
+            }
+            return true;
         }
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info) {

@@ -25,7 +25,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public static readonly Vector2 GripOrigin = new(18f, 32f);      //像素,贴图握把点
         public static readonly Vector2 MuzzleFromGrip = new(58f, -19f); //像素,朝右时枪口相对握把点
         public const int HitboxSize = 16;           //像素,不造成伤害
-        public const float RoundSpeed = 14f;        //像素/更新,安息弹自带 4 次额外更新
+        public const float RoundSpeed = 21f;        //弹速+50%(像素/更新,安息弹自带4次额外更新)
         public const float PlayerKick = 3f;         //像素/帧,开火把持有者向后推
         public const float ShakeStrength = 14f;
 
@@ -90,6 +90,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public override void SetDefaults() {
             Projectile.width = HitboxSize;
             Projectile.height = HitboxSize;
+            Projectile.scale = Requiem.HeldScale;
             Projectile.friendly = false;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -152,7 +153,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         }
 
         private Vector2 Muzzle(float rot, int dir) {
-            Vector2 local = new(MuzzleFromGrip.X, MuzzleFromGrip.Y * dir);
+            Vector2 local = new(MuzzleFromGrip.X * Projectile.scale, MuzzleFromGrip.Y * Projectile.scale * dir);
             return Projectile.Center + local.RotatedBy(rot);
         }
 
@@ -162,7 +163,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
             if (!Collision.CanHit(owner.MountedCenter, 0, 0, muzzle, 0, 0))
                 muzzle = owner.MountedCenter;
             if (Projectile.owner == Main.myPlayer) {
-                Projectile.NewProjectile(Projectile.GetSource_FromThis(), muzzle, aim * RoundSpeed, ModContent.ProjectileType<RequiemRound>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(), owner.MountedCenter, aim * RoundSpeed, ModContent.ProjectileType<RequiemRound>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                 owner.velocity -= aim * PlayerKick;
             }
             recoilAngle = RecoilKickAngle;
@@ -175,17 +176,10 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
                 return;
             CEUtils.PlaySound("sniper_rifle", ShotPitch, muzzle, ShotMaxInstances, ShotVolume);
             CEUtils.PlaySound("crack", CrackPitch, muzzle, ShotMaxInstances, CrackVolume);
-            PRT_ShineParticle flash = PRTLoader.NewParticle<PRT_ShineParticle>(muzzle, Vector2.Zero, RequiemVfx.GoldWhite, FlashScale);
-            flash.Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, aim.ToRotation(), FlashLife);
-            flash.drawScale = FlashStretch;
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(muzzle + aim * RingAhead, aim * RingDrift, RequiemVfx.Gold, RingStart).Configure(RingSquish, aim.ToRotation(), RingEnd, RingLife);
             PRTLoader.NewParticle<PRT_DirectionalPulseRing>(muzzle + aim * BlastRingAhead, aim * RingDrift * 2f, RequiemVfx.GoldWhite, RingStart).Configure(RingSquish, aim.ToRotation(), BlastRingEnd, BlastRingLife);
             if (Main.LocalPlayer.Distance(muzzle) < FireFlashRange) {
                 CalamityEntropy.FlashEffectStrength = Math.Max(CalamityEntropy.FlashEffectStrength, FireFlash);
-            }
-            for (int i = 0; i < LineSparks; i++) {
-                Vector2 v = aim.RotatedByRandom(LineSpread) * Main.rand.NextFloat(LineSpeedMin, LineSpeedMax);
-                PRTLoader.NewParticle<PRT_LineCal>(muzzle, v, Color.Lerp(RequiemVfx.Gold, RequiemVfx.GoldWhite, Main.rand.NextFloat()), Main.rand.NextFloat(LineScaleMin, LineScaleMax)).Configure(false, LineLife);
             }
             for (int i = 0; i < SmokePuffs; i++) {
                 Vector2 v = aim.RotatedByRandom(LineSpread) * Main.rand.NextFloat(SmokeSpeedMin, SmokeSpeedMax);
@@ -205,7 +199,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
                 PRTLoader.NewParticle<PRT_HeavySmokeCal>(at, Main.rand.NextVector2Circular(1f, 1f), RequiemVfx.Soot * SmokeOpacity, SummonSmokeScale).Configure(1f, SummonSmokeLife, SmokeSpin);
             for (int i = 0; i < SummonGlints; i++) {
                 Vector2 v = Main.rand.NextVector2Unit() * SummonGlintSpeed;
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(at, v, RequiemVfx.Gold, RequiemVfx.SparkScaleMin).Configure(false, SummonGlintLife, RequiemVfx.SparkSquash, true);
+                PRTLoader.NewParticle<PRT_SparkCal>(at, v, RequiemVfx.Gold, Main.rand.NextFloat(0.45f, 0.7f)).Configure(false, SummonGlintLife);
             }
         }
 

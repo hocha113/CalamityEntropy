@@ -63,7 +63,6 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.States
                     float x = TornadoX(ctx);
                     float floor = SandseaTerrain.Surface(x, ctx.Target.Center.Y);
                     Shoot<SandseaMaelstrom>(ctx, new Vector2(x, floor - SandseaDirector.MaelstromHeight / 2f), Vector2.Zero, SandseaDirector.DmgTornado, npc.whoAmI, x, floor);
-                    SandseaWeather.Start();
                     MarkNetUpdate(ctx);
                 }
                 ctx.EyeFlash = 1f;

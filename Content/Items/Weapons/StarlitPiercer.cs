@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons
     public class StarlitPiercer : ModItem
     {
         public override void SetDefaults() {
-            Item.damage = 26;
+            Item.damage = 36;
             Item.DamageType = DamageClass.Melee;
             Item.width = 58;
             Item.noUseGraphic = true;

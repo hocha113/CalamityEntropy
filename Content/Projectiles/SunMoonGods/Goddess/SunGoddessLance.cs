@@ -64,7 +64,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             }
         }
 
-        public override bool? CanDamage() => Age >= HarmlessFrames ? null : false;
+        public override bool? CanDamage() => Flying ? null : false;
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
             Vector2 half = Projectile.rotation.ToRotationVector2() * HitHalfLength;
@@ -188,10 +188,10 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
     public class SunGoddessPrism : SunGoddessLance
     {
         protected override int SpriteId => ProjectileID.EmpressBlade;
-        protected override float SpriteScale => 1.3f;
+        protected override float SpriteScale => 1f;
         protected override float FlySpeed => SunDirector.PrismSpeed;
-        protected override float HitHalfLength => 56f;
-        protected override float HitWidth => 12f;
+        protected override float HitHalfLength => 43f;
+        protected override float HitWidth => 9f;
         protected override int TelegraphFrames => SunDirector.LanceTelegraphFrames + (int)Projectile.ai[2];
         protected override bool Misted => false;
         protected override Color BodyColor => new(255, 228, 120);

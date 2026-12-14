@@ -9,8 +9,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 终极黑洞:逼近30格后45帧长成半径25格黑洞并悬顶20格持续5秒,吸玩家并从120格外吸入彩虹星弹
-    /// 成形前无伤害(吸力上限4.2px/帧,跟速30格/秒);死于视界触发中微子死亡文本
+    /// 终极黑洞:逼近30格后45帧长成半径25格黑洞,成形后以20格/秒缓慢追击玩家持续5秒,强吸玩家并吸入减速彩虹星弹
+    /// 成形前抬升留安全距且无伤害(吸力上限8.4px/帧);死于视界触发中微子死亡文本
     /// </summary>
     [VaultState((int)VSlimeStateIndex.UltimateHole, typeof(VSlimeStateContext))]
     public class VSlimeUltimateHoleState : VSlimeStateBase
@@ -72,7 +72,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 npc.velocity = dist > 1f ? to / dist * Math.Min(dist, VSlimeDirector.HoleRiseSpeed) : Vector2.Zero;
             }
             else if (Timer < CloseFrom) {
-                Hover(ctx, HoverPoint(ctx, Timer), VSlimeDirector.HoleFollowSpeed, 0.06f, 160f);
+                //成形后以20格/秒直接缓慢追击玩家(不再只悬停头顶)
+                Hover(ctx, ctx.Target.Center, VSlimeDirector.HoleChaseSpeed, 0.08f, 40f);
             }
             else {
                 Direct(ctx);

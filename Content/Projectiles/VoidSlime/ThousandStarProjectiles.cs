@@ -136,14 +136,14 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
     {
         public override string Texture => "CalamityEntropy/Assets/Extra/Glow";
 
-        public const int Life = 60;
+        public const int Life = 120; //2倍更新下仍飞行60帧,飞行速度翻倍(56px/帧)防穿墙穿怪
         public const float BlastMultOrange = 8f;
         public const float BlastMultBlue = 12f;
         public const float FireballMultOrange = 0.8f;
         public const float FireballMultBlue = 1f;
         public const int Fireballs = 5;
         public const float FireballSpeed = 9f;
-        private const int TrailLength = 10;
+        private const int TrailLength = 18;
 
         private bool Blue => Projectile.ai[0] >= 1f;
 
@@ -158,12 +158,13 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Magic;
             Projectile.penetrate = 1;
+            Projectile.extraUpdates = 1;
             Projectile.timeLeft = Life;
             Projectile.ignoreWater = true;
         }
 
         public override void AI() {
-            Projectile.rotation += 0.3f;
+            Projectile.rotation += 0.15f;
             ThousandStarPalette pal = ThousandStarPalette.For(Blue);
             Lighting.AddLight(Projectile.Center, pal.Body.ToVector3() * 1.2f);
             if (!Main.dedServ) {
@@ -250,14 +251,14 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public override void AI() {
             ThousandStarPalette pal = ThousandStarPalette.For(Blue);
             if (Age == 0f && !Main.dedServ) {
-                SoundEngine.PlaySound(SoundID.Item14 with { Volume = 1f, Pitch = Blue ? 0.1f : -0.3f }, Projectile.Center);
-                SoundEngine.PlaySound(SoundID.DD2_BetsyFireballImpact with { Volume = 0.9f, Pitch = Blue ? 0.3f : -0.2f }, Projectile.Center);
+                SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/LunarPlankExplode") with { Volume = Blue ? 0.65f : 0.55f, Pitch = Blue ? 0.15f : -0.15f, PitchVariance = 0.08f, MaxInstances = 3 }, Projectile.Center);
+                SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/VoidBomb") with { Volume = 0.72f, Pitch = Blue ? 0.2f : -0.1f, PitchVariance = 0.08f, MaxInstances = 3 }, Projectile.Center);
                 CEUtils.SetShake(Projectile.Center, Blue ? 7f : 5f, 2400f);
                 PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, pal.Body, 0.2f).Configure(3.2f, 20);
-                for (int i = 0; i < 26; i++) {
-                    Vector2 v = Main.rand.NextVector2Circular(14f, 14f);
-                    PRTLoader.NewParticle<PRT_HeavySmokeCal>(Projectile.Center + v * 4f, v * 0.6f, pal.Dark, Main.rand.NextFloat(0.8f, 1.4f))
-                        .Configure(0.85f, Main.rand.Next(40, 60), Main.rand.NextFloat(-0.05f, 0.05f));
+                for (int i = 0; i < 10; i++) {
+                    Vector2 sv = Main.rand.NextVector2Circular(11f, 11f);
+                    PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center + sv * 2.5f, sv * 0.4f, pal.Core, Main.rand.NextFloat(0.75f, 1.35f))
+                        .Configure(pal.Body, Main.rand.Next(18, 28), Main.rand.NextFloat(-0.08f, 0.08f), 1.8f);
                 }
                 for (int i = 0; i < 40; i++) {
                     Vector2 v = Main.rand.NextVector2CircularEdge(1f, 1f) * Main.rand.NextFloat(6f, 20f);

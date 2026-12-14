@@ -1,16 +1,19 @@
 ﻿using CalamityEntropy.Content.NPCs.VoidSlime.Core;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using CalamityEntropy.Content.Projectiles.VoidSlime;
+using CalamityEntropy.Content.Skies;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
+using Terraria.GameContent.Events;
 using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 死兆星尾杀:黑幕压满缩圈75格,吸入星系后爆25发辉星并触发白光清场结算
+    /// 死兆星尾杀:黑幕压满缩圈75格,吸入星系后爆25发辉星,随后按月亮领主式全屏白光清场退场
+    /// 白光铺满屏时隐去本体并撤除虚空天幕与黑幕,白光松开褪去的一刻立刻结算爆出宝藏袋
     /// 收尾起点写入Combo同步(吸收结束240帧未清完则强制收尾)
     /// </summary>
     [VaultState((int)VSlimeStateIndex.Finale, typeof(VSlimeStateContext))]
@@ -52,6 +55,10 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             float dark = hidden ? 0f : VSlimeDirector.Progress(Timer, 0, Still);
             ctx.SkyDarkness = dark;
             ctx.Blackout = dark;
+            if (hidden) {
+                ctx.SkyIntensity = 0f;
+                ctx.ArenaActive = false;
+            }
 
             if (!ending) {
                 Absorb(ctx);
@@ -114,7 +121,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return false;
         }
 
-        /// <summary>收尾第e帧:爆星、白光吞满清场隐身,褪去后服务端结算</summary>
+        /// <summary>收尾第e帧:放射白芒→月亮领主式全屏吞白→全白瞬撤天幕隐本体→褪白即刻结算爆出宝藏袋</summary>
         private void Ending(VSlimeStateContext ctx, int e, bool hidden) {
             NPC npc = ctx.Npc;
             int combo = ctx.Combo;
@@ -123,11 +130,16 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             if (At(combo)) {
                 Burst(ctx);
             }
-            if (e < WhiteRelease) {
+            if (e < WhiteFull) {
                 ctx.RayBurst = VSlimeDirector.Progress(e, RayFrom, VSlimeDirector.FinaleRayRise);
             }
             if (e >= WhiteFrom && e < WhiteRelease) {
-                VSlimeScreenFx.PushWhiteout(npc.Center, VSlimeDirector.Smooth(VSlimeDirector.Progress(e, WhiteFrom, VSlimeDirector.FinaleWhiteRise)));
+                float wp = VSlimeDirector.Smooth(VSlimeDirector.Progress(e, WhiteFrom, VSlimeDirector.FinaleWhiteRise));
+                VSlimeScreenFx.PushWhiteout(npc.Center, wp);
+                //联动原版月总白光幕:固定请求1f使whitening按+0.02/帧恰好在WhiteFull(50帧)铺满1.0纯白
+                if (!Main.dedServ) {
+                    MoonlordDeathDrama.RequestLight(1f, npc.Center);
+                }
             }
             if (At(combo + RayFrom)) {
                 VSlimeVfx.Cue("VividClarityBeamAppear", npc.Center, 0.6f, 1f, 1);
@@ -139,8 +151,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
             if (At(combo + WhiteFull)) {
                 VSlimeHostileProjectile.ClearAll();
-                VSlimeVfx.SkyFlash(1f);
+                VSlimeSkyDrive.ClearImmediate();
                 VSlimeVfx.Cue("truemoonlighthit", npc.Center, 0.5f, 1f, 2);
+            }
+            if (At(combo + WhiteRelease)) {
+                VSlimeVfx.Stardust(npc.Center, 36, 4f, 14f, 1.35f);
+                VSlimeVfx.Burst(npc.Center, 3.6f, Color.White, VSlimeVfx.Lavender);
             }
             if (e >= Finish && IsServer && !ctx.DeathFinished) {
                 ctx.DeathFinished = true;

@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Assets.Register;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
+using CalamityEntropy.Core.Graphics;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -10,17 +11,16 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
 {
-    /// <summary>魂之挽歌,三段循环(两段挥砍放追踪灵魂,三段掷剑追斩)</summary>
+    /// <summary>魂之挽歌,回旋镖模式:直飞50格或60格内索敌追斩4次(4帧局部无敌),返回时于目标头顶裂隙降下4个80%追踪灵魂</summary>
     public class ElegyOfSouls : ModItem
     {
-        public const int BaseDamage = 130;
-        public const int UseFrames = 24;
-        public const float SoulMult = 0.75f;
+        public const int BaseDamage = 200;
+        public const int UseFrames = 40;
+        public const float SoulMult = 0.8f;
         public const int SwingSouls = 3;
         public const float SoulSpread = 0.35f;
         public const float SoulLaunchSpeed = 12f;
-        public const float ThrowMinDistance = 160f;
-        public const float ThrowMaxDistance = 1000f;
+        public const float ThrowMaxDistance = 50f * 16f; //直飞50格后返回
         private const float BaseKnockback = 6f;
         private const int SpriteWidth = 96;
         private const int SpriteHeight = 92;
@@ -34,33 +34,28 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
             Item.DamageType = DamageClass.Melee;
             Item.useTime = UseFrames;
             Item.useAnimation = UseFrames;
-            Item.useStyle = ItemUseStyleID.Shoot;
+            Item.useStyle = ItemUseStyleID.Swing;
             Item.knockBack = BaseKnockback;
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.autoReuse = true;
             Item.UseSound = null;
-            Item.shoot = ModContent.ProjectileType<ElegyOfSoulsHeld>();
-            Item.shootSpeed = 12f;
+            Item.shoot = ModContent.ProjectileType<ElegyOfSoulsThrown>();
+            Item.shootSpeed = ElegyOfSoulsThrown.OutSpeed;
             Item.rare = ItemRarityID.Cyan;
             Item.value = Item.sellPrice(gold: SellGold);
         }
 
-        public override bool MeleePrefix() => true;
-
-        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[ModContent.ProjectileType<ElegyOfSoulsThrown>()] < 1;
+        //回旋镖前缀规则:吃近战攻速但不出传奇词条
+        public override bool MeleePrefix() => false;
+        public override bool WeaponPrefix() => true;
+        public override bool AllowPrefix(int pre) => pre != PrefixID.Legendary && pre != PrefixID.Legendary2;
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            int step = player.GetModPlayer<ElegyOfSoulsPlayer>().NextStep();
-            if (step < 2) {
-                Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, step == 0 ? -1f : 1f);
-                return false;
-            }
-            float distance = MathHelper.Clamp(Main.MouseWorld.Distance(player.Center), ThrowMinDistance, ThrowMaxDistance);
-            Vector2 dir = velocity.SafeNormalize(Vector2.UnitX);
-            Projectile.NewProjectile(source, player.Center, dir * ElegyOfSoulsThrown.OutSpeed, ModContent.ProjectileType<ElegyOfSoulsThrown>(), damage, knockback,
-                player.whoAmI, 0f, 0f, distance);
-            CEUtils.PlaySound("sf_use", 0.6f, player.Center, volume: 0.8f * CEUtils.WeapSound);
+            Vector2 dir = velocity.SafeNormalize(Vector2.UnitX * player.direction);
+            Projectile.NewProjectile(source, player.MountedCenter, dir * ElegyOfSoulsThrown.OutSpeed, type, damage, knockback,
+                player.whoAmI, 0f, 0f, -1f);
+            CEUtils.PlaySound("sf_use", 0.72f, player.Center, 4, 0.75f * CEUtils.WeapSound);
             return false;
         }
 
@@ -200,28 +195,37 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         }
     }
 
-    /// <summary>掷出剑刃,ai[0]0飞出/1追斩/2飞回,ai[1]已斩次数,ai[2]飞出距离</summary>
-    //localAI[0]已飞路程,localAI[1]追斩帧数,主人端定态同步
+    /// <summary>回旋镖剑刃:带分形同款刀光与白色残影,直飞50格或60格内索敌减速追斩4次(4帧局部无敌)后高速旋回并在目标头顶裂隙降下4魂</summary>
+    //ai[0]0飞出/1追斩/2高速返回,ai[1]已斩次数,ai[2]锁定目标NPC下标(-1无);localAI[0]已飞路程,localAI[1]追斩帧数
     public class ElegyOfSoulsThrown : ModProjectile
     {
         public override string Texture => "CalamityEntropy/Content/Items/Weapons/Aftermath/ElegyOfSouls/ElegyOfSouls";
 
-        public const float OutSpeed = 30f;
-        public const float SeekRange = 25f * 16f;
-        public const float StrikeSpeed = 34f;
-        public const float StrikeTurn = 0.25f;
-        public const float ReturnSpeed = 36f;
-        public const float CatchDistance = 50f;
-        public const int Strikes = 5;
-        public const int StrikeTimeout = 180;
-        public const int SoulsPerStrike = 2;
-        public const float SoulHeight = 30f * 16f;
-        public const float SoulSideOffset = 60f;
-        private const float Spin = 0.55f;
+        public const float OutSpeed = 28f;
+        public const float MaxOutDistance = 50f * 16f; //直飞50格返回
+        public const float SeekRange = 60f * 16f; //60格索敌半径
+        public const float StrikeSpeed = 30f;
+        public const float StrikeTurn = 0.28f;
+        public const float ReturnSpeed = 40f;
+        public const float CatchDistance = 54f;
+        public const int Strikes = 4; //打满4次伤害后返回
+        public const int HitCooldown = 4; //4帧局部无敌帧
+        public const int StrikeTimeout = 150;
+        public const int ReturnSouls = 4; //返回时落下4个追踪灵魂
+        public const float SoulHeight = 24f * 16f; //目标头顶时空裂缝高度
+        public const float SoulSideSpan = 90f;
+        private const float SpinNormal = 0.52f;
+        private const float SpinReturn = 0.86f;
         private const int SyncInterval = 10;
-        private const int TrailLength = 10;
+        private const int TrailLength = 14;
+        private static readonly Color SmearDark = new(70, 105, 190);
+        private static readonly Color SmearLight = new(225, 240, 255);
 
         private int State => (int)Projectile.ai[0];
+        private int spinSign;
+        private Vector2 lastHitCenter;
+        private bool hasHitTarget;
+        private bool soulsReleased;
 
         public override void SetStaticDefaults() {
             ProjectileID.Sets.TrailCacheLength[Type] = TrailLength;
@@ -229,16 +233,25 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         }
 
         public override void SetDefaults() {
-            Projectile.width = 60;
-            Projectile.height = 60;
+            Projectile.width = 68;
+            Projectile.height = 68;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Melee;
             Projectile.penetrate = -1;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 10;
+            Projectile.localNPCHitCooldown = HitCooldown;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 600;
+        }
+
+        private NPC LockedTarget() {
+            int idx = (int)Projectile.ai[2];
+            if (idx < 0 || idx >= Main.maxNPCs) {
+                return null;
+            }
+            NPC npc = Main.npc[idx];
+            return npc.CanBeChasedBy(Projectile) && npc.Distance(Projectile.Center) <= SeekRange * 1.25f ? npc : null;
         }
 
         public override void AI() {
@@ -247,42 +260,117 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
                 Projectile.Kill();
                 return;
             }
+            if (spinSign == 0) {
+                spinSign = Projectile.velocity.X >= 0f ? 1 : -1;
+            }
             bool mine = Projectile.owner == Main.myPlayer;
-            Projectile.rotation += Spin * (Projectile.velocity.X >= 0f ? 1f : -1f);
+            float spin = State == 2 ? SpinReturn : SpinNormal;
+            Projectile.rotation += spin * spinSign;
+
             switch (State) {
-                case 0:
+                case 0: {
                     Projectile.localAI[0] += Projectile.velocity.Length();
-                    if (Projectile.localAI[0] >= Projectile.ai[2] && mine) {
-                        SetState(1);
+                    if (mine) {
+                        //先干脆脱手飞出约4帧(110px)再启动60格索敌减速,避免贴脸瞬间卡在手里
+                        if (Projectile.localAI[0] >= 110f) {
+                            NPC near = Projectile.FindTargetWithinRange(SeekRange);
+                            if (near != null) {
+                                Projectile.velocity *= 0.45f;
+                                Projectile.ai[2] = near.whoAmI;
+                                SetState(1);
+                                break;
+                            }
+                        }
+                        if (Projectile.localAI[0] >= MaxOutDistance) {
+                            BeginReturn(owner);
+                        }
                     }
                     break;
-                case 1:
+                }
+                case 1: {
                     Projectile.localAI[1]++;
-                    NPC target = Projectile.FindTargetWithinRange(SeekRange);
+                    NPC target = LockedTarget();
+                    if (target == null && mine) {
+                        target = Projectile.FindTargetWithinRange(SeekRange);
+                        if (target != null) {
+                            Projectile.ai[2] = target.whoAmI;
+                            Projectile.netUpdate = true;
+                        }
+                    }
                     if (target == null || Projectile.localAI[1] > StrikeTimeout) {
                         if (mine) {
-                            SetState(2);
+                            BeginReturn(owner);
                         }
                         break;
                     }
-                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, Projectile.DirectionTo(target.Center) * StrikeSpeed, StrikeTurn);
+                    Vector2 toTarget = target.Center - Projectile.Center;
+                    float dist = toTarget.Length();
+                    float wantSpeed = dist < 110f ? StrikeSpeed * 0.65f : StrikeSpeed;
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, toTarget.SafeNormalize(Vector2.UnitY) * wantSpeed, StrikeTurn);
                     break;
-                default:
+                }
+                default: {
                     Vector2 toOwner = owner.Center - Projectile.Center;
-                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, toOwner.SafeNormalize(Vector2.UnitY) * ReturnSpeed, 0.2f);
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, toOwner.SafeNormalize(Vector2.UnitY) * ReturnSpeed, 0.24f);
                     if (toOwner.Length() < CatchDistance && mine) {
                         Projectile.Kill();
                         return;
                     }
                     break;
+                }
             }
+
             if (mine && Projectile.timeLeft % SyncInterval == 0) {
                 Projectile.netUpdate = true;
             }
-            Lighting.AddLight(Projectile.Center, 0.5f, 0.65f, 1f);
+            Lighting.AddLight(Projectile.Center, 0.55f, 0.7f, 1f);
             if (!Main.dedServ && Main.rand.NextBool(2)) {
-                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(30f, 30f), DustID.DungeonSpirit, -Projectile.velocity * 0.1f, 0, default, 1.1f);
+                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(34f, 34f), DustID.DungeonSpirit, -Projectile.velocity * 0.1f, 0, default, 1.15f);
                 d.noGravity = true;
+            }
+        }
+
+        private void BeginReturn(Player owner) {
+            if (State == 2) {
+                return;
+            }
+            ReleaseReturnSouls();
+            //给返回瞬间一记朝向玩家的起转拉回速度
+            Vector2 toOwner = (owner.Center - Projectile.Center).SafeNormalize(Vector2.UnitY);
+            Projectile.velocity = toOwner * (ReturnSpeed * 0.65f);
+            SetState(2);
+        }
+
+        /// <summary>剑体返回时从目标头顶开启时空裂缝落下4个80%面板追踪灵魂</summary>
+        private void ReleaseReturnSouls() {
+            if (soulsReleased || Projectile.owner != Main.myPlayer) {
+                return;
+            }
+            NPC target = LockedTarget();
+            if (!hasHitTarget && target == null) {
+                return;
+            }
+            soulsReleased = true;
+            Vector2 anchor = target != null ? target.Center : lastHitCenter;
+            Vector2 riftCenter = anchor + new Vector2(0f, -SoulHeight);
+            //于目标头顶开启全端同步的时空裂隙演出
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), riftCenter, Vector2.Zero, ModContent.ProjectileType<ElegyOfSoulsRift>(), 0, 0f, Projectile.owner);
+            int damage = (int)(Projectile.damage * ElegyOfSouls.SoulMult);
+            for (int i = 0; i < ReturnSouls; i++) {
+                float u = ReturnSouls > 1 ? i / (float)(ReturnSouls - 1) : 0.5f;
+                float offX = MathHelper.Lerp(-SoulSideSpan, SoulSideSpan, u);
+                Vector2 from = riftCenter + new Vector2(offX, Main.rand.NextFloat(-16f, 16f));
+                Vector2 vel = new Vector2(offX * 0.03f, 8.5f + Main.rand.NextFloat(-1f, 1.5f));
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(), from, vel, ModContent.ProjectileType<ElegyOfSoulsSoul>(), damage,
+                    Projectile.knockBack * 0.3f, Projectile.owner, 1f);
+            }
+            if (!Main.dedServ) {
+                CEUtils.PlaySound("soulshine", 1.15f, riftCenter, 4, 0.55f * CEUtils.WeapSound);
+                for (int i = 0; i < 14; i++) {
+                    Vector2 p = riftCenter + new Vector2(Main.rand.NextFloat(-SoulSideSpan, SoulSideSpan), Main.rand.NextFloat(-12f, 12f));
+                    Dust d = Dust.NewDustPerfect(p, DustID.DungeonSpirit, new Vector2(Main.rand.NextFloat(-1.5f, 1.5f), Main.rand.NextFloat(1f, 4f)), 0, default, 1.5f);
+                    d.noGravity = true;
+                }
             }
         }
 
@@ -292,21 +380,26 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
-            ExcaliburHitFx.Spawn(target.Center, new Color(0.85f, 0.9f, 1f, 0.5f), Color.White, DustID.SilverFlame, 1.2f);
-            CEUtils.PlaySound("sf_hit", 1.1f, target.Center, volume: 0.8f * CEUtils.WeapSound);
+            ExcaliburHitFx.Spawn(target.Center, new Color(0.85f, 0.9f, 1f, 0.5f), Color.White, DustID.SilverFlame, 1.15f);
+            CEUtils.PlaySound("sf_hit", 1.1f, target.Center, 6, 0.7f * CEUtils.WeapSound);
             if (Projectile.owner != Main.myPlayer) {
                 return;
             }
-            int damage = (int)(Projectile.damage * ElegyOfSouls.SoulMult);
-            for (int i = 0; i < SoulsPerStrike; i++) {
-                float side = i == 0 ? -1f : 1f;
-                Vector2 from = target.Center + new Vector2(side * SoulSideOffset, -SoulHeight);
-                Projectile.NewProjectile(Projectile.GetSource_FromThis(), from, new Vector2(side * 2f, 8f), ModContent.ProjectileType<ElegyOfSoulsSoul>(), damage,
-                    Projectile.knockBack * 0.3f, Projectile.owner, 1f);
+            lastHitCenter = target.Center;
+            hasHitTarget = true;
+            Projectile.ai[2] = target.whoAmI;
+            if (State == 0) {
+                Projectile.velocity *= 0.45f;
+                SetState(1);
             }
-            Projectile.ai[1]++;
-            if (Projectile.ai[1] >= Strikes) {
-                SetState(2);
+            if (State == 1) {
+                Projectile.ai[1]++;
+                if (Projectile.ai[1] >= Strikes) {
+                    BeginReturn(Main.player[Projectile.owner]);
+                }
+                else {
+                    Projectile.netUpdate = true;
+                }
             }
         }
 
@@ -314,19 +407,103 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
             Texture2D tex = Projectile.GetTexture();
             Vector2 origin = tex.Size() / 2f;
             Vector2 half = Projectile.Size / 2f;
-            GodDraw.BeginAdditive();
+            Vector2 centerScreen = Projectile.Center - Main.screenPosition;
+            int dir = spinSign == 0 ? 1 : spinSign;
+
+            //白色残影与分形同款双层旋转刀光(SemiCircularSmear + SlashSmear)
+            Main.spriteBatch.UseBlendState(BlendState.Additive);
             for (int i = Projectile.oldPos.Length - 1; i >= 1; i--) {
                 if (Projectile.oldPos[i] == Vector2.Zero) {
                     continue;
                 }
                 float t = 1f - i / (float)Projectile.oldPos.Length;
-                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, null, GodDraw.Add(new Color(150, 190, 255), 0.5f * t), Projectile.oldRot[i], origin,
-                    Projectile.scale, SpriteEffects.None, 0f);
+                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, null, Color.White * (0.62f * t * t), Projectile.oldRot[i], origin,
+                    Projectile.scale * (0.88f + 0.12f * t), SpriteEffects.None, 0f);
             }
-            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(new Color(140, 180, 255), 0.5f), 0f, 0.7f);
-            GodDraw.End();
-            Main.spriteBatch.Draw(tex, Projectile.Center - Main.screenPosition, null, Color.Lerp(lightColor, Color.White, 0.5f), Projectile.rotation, origin, Projectile.scale,
+            Texture2D bs = CEExtraAssets.SemiCircularSmear;
+            Texture2D ss = CEExtraAssets.SlashSmear;
+            float smearRot = Projectile.rotation + MathHelper.ToRadians(32) * -dir;
+            float smearScale = Projectile.scale * (State == 2 ? 1.65f : 1.45f);
+            Main.spriteBatch.Draw(bs, centerScreen, null, Color.Lerp(SmearDark, SmearLight, 0.55f) * 0.85f, smearRot, bs.Size() / 2f, smearScale, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(bs, centerScreen, null, SmearLight * 0.65f, smearRot + MathHelper.Pi, bs.Size() / 2f, smearScale * 0.9f, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(ss, centerScreen, null, Color.White * 0.88f, smearRot, ss.Size() / 2f, smearScale * 0.96f, dir > 0 ? SpriteEffects.None : SpriteEffects.FlipVertically, 0f);
+            Main.spriteBatch.Draw(GodDraw.Glow, centerScreen, null, new Color(165, 205, 255) * 0.42f, 0f, GodDraw.Glow.Size() / 2f, 0.68f, SpriteEffects.None, 0f);
+            Main.spriteBatch.ExitShaderRegion();
+
+            Main.spriteBatch.Draw(tex, centerScreen, null, Color.Lerp(lightColor, Color.White, 0.55f), Projectile.rotation, origin, Projectile.scale,
                 SpriteEffects.None, 0f);
+            return false;
+        }
+    }
+
+    /// <summary>魂之挽歌返回时于目标头顶张开的时空裂隙(纯视觉,各端同步绘制)</summary>
+    public class ElegyOfSoulsRift : ModProjectile
+    {
+        public override string Texture => CEUtils.WhiteTexPath;
+
+        private const int Life = 36;
+        private const int OpenFrames = 8;
+        private const int CloseFrames = 10;
+        private const float HalfSpan = 108f;
+        private const int Segments = 18;
+        private static readonly Vector2[] riftPts = new Vector2[Segments];
+        private static readonly Color RiftDeep = new(14, 10, 32);
+        private static readonly Color RiftBlue = new(90, 155, 255);
+        private static readonly Color RiftPale = new(220, 240, 255);
+
+        private float Age => Projectile.localAI[0];
+
+        public override void SetDefaults() {
+            Projectile.width = 16;
+            Projectile.height = 16;
+            Projectile.friendly = false;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+            Projectile.timeLeft = Life;
+        }
+
+        public override bool? CanDamage() => false;
+        public override bool ShouldUpdatePosition() => false;
+
+        public override void AI() {
+            Projectile.localAI[0]++;
+            float env = GodDraw.EaseOut(Math.Min(1f, Age / OpenFrames)) * GodDraw.Span(Projectile.timeLeft, 0f, CloseFrames);
+            Lighting.AddLight(Projectile.Center, RiftBlue.ToVector3() * (0.9f * env));
+            if (!Main.dedServ && Main.rand.NextBool(2) && env > 0.25f) {
+                Vector2 p = Projectile.Center + new Vector2(Main.rand.NextFloat(-HalfSpan, HalfSpan) * env, Main.rand.NextFloat(-6f, 6f));
+                Dust d = Dust.NewDustPerfect(p, DustID.DungeonSpirit, new Vector2(Main.rand.NextFloat(-0.6f, 0.6f), Main.rand.NextFloat(1.5f, 3.8f)), 0, default, 1.1f * env);
+                d.noGravity = true;
+            }
+        }
+
+        public override bool PreDraw(ref Color lightColor) {
+            float open = GodDraw.EaseOut(Math.Min(1f, Age / OpenFrames));
+            float fade = GodDraw.Span(Projectile.timeLeft, 0f, CloseFrames);
+            float env = open * fade;
+            if (env <= 0.01f) {
+                return false;
+            }
+            float span = HalfSpan * open;
+            float time = Main.GlobalTimeWrappedHourly;
+            for (int i = 0; i < Segments; i++) {
+                float u = i / (float)(Segments - 1);
+                float x = MathHelper.Lerp(-span, span, u);
+                float jagged = MathF.Sin(u * MathHelper.Pi) * MathF.Sin(u * 13f + Projectile.whoAmI) * 5.5f;
+                riftPts[i] = Projectile.Center + new Vector2(x, jagged);
+            }
+            //外层冰蓝裂隙光晕 + 中层暗黑空间裂口 + 亮白边缘与中心星芒
+            GodDraw.BeginAdditive();
+            GodDraw.Strip(GodDraw.SoftLine, riftPts, t => 26f * MathF.Sin(t * MathHelper.Pi) * env, t => GodDraw.Add(RiftBlue, 0.78f * env));
+            GodDraw.End();
+
+            GodDraw.BeginStraightAlpha();
+            GodDraw.Strip(GodDraw.SoftLineAlpha, riftPts, t => 11f * MathF.Sin(t * MathHelper.Pi) * env, t => GodDraw.Straight(RiftDeep, 0.94f * env));
+            GodDraw.End();
+
+            GodDraw.BeginAdditive();
+            GodDraw.Strip(GodDraw.SoftLine, riftPts, t => 3.2f * MathF.Sin(t * MathHelper.Pi) * env, t => GodDraw.Add(RiftPale, 0.95f * env));
+            GodDraw.Centered(GodDraw.ThinStar, Projectile.Center, GodDraw.Add(RiftPale, 0.85f * env), time * 1.4f, new Vector2(0.75f, 0.28f) * env);
+            GodDraw.End();
             return false;
         }
     }

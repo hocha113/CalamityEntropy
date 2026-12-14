@@ -32,8 +32,8 @@ namespace CalamityEntropy.Content.Items.Armor.Starmoon
 
         public override void UpdateArmorSet(Player player) {
             player.setBonus = Mod.GetLocalization("StarmoonMagicSetBonus").Value;
-            player.GetDamage(DamageClass.Magic) += 0.13f;
-            player.GetCritChance(DamageClass.Magic) += 13;
+            player.GetDamage(DamageClass.Magic) += 0.10f;
+            player.GetCritChance(DamageClass.Magic) += 10;
             player.GetModPlayer<StarmoonArmorPlayer>().MagicSet = true;
         }
 

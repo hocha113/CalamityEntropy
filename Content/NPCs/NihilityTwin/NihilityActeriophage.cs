@@ -446,7 +446,7 @@ namespace CalamityEntropy.Content.NPCs.NihilityTwin
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<StarlessNight>(), 5, 1, 1, 4));
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<NihilityBacteriophageWand>(), 5, 1, 1, 4));
                 normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<VoidPathology>(), 5, 1, 1, 4));
-                normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ManmadeCalamity>(), 10));
+                normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<ManmadeCalamity>(), 5, 1, 1, 2));
                 normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<NihilityFragments>(), 1, 18, 24));
                 normalOnly.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ChaoticPiece>(), 1, 18, 24));
             }

@@ -11,7 +11,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
     //火球冷却挂玩家身上(松手不重置),仅本人端有效
     public class NoontideRapierPlayer : ModPlayer
     {
-        public const int BoltInterval = 20;   //帧(0.33秒,不吃攻速)
+        public const int BoltInterval = 10;   //帧(约0.17秒,生成速率翻倍,不吃攻速)
 
         private int boltCooldown;
 

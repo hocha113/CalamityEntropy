@@ -21,8 +21,8 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
     }
 
     /// <summary>
-    /// 主序星哨兵:贴背景太阳位置每20帧向125格内目标发射光球,落山或10分钟后消失
-    /// 首帧服务端快进至白天4:30并广播(使用者本端先改),位置仅使用者计算并每30帧同步
+    /// 主序星哨兵:贴背景太阳或月亮位置每20帧向125格内目标发射光球,落山或10分钟后消失
+    /// ai[0]=0白天太阳哨兵,ai[0]=1夜晚将月亮化为太阳哨兵;不改变世界时间,位置仅使用者计算并每30帧同步
     /// </summary>
     public class MainSeqSentry : ModProjectile
     {
@@ -32,11 +32,12 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public const int FireInterval = 20;
         public const float Range = 125f * 16f;
         public const float OrbLaunchSpeed = 10f;
-        public const int NightGrace = 60; //等时间同步宽限(帧)
+        public const int PhaseGrace = 60; //等时间同步宽限(帧)
         public const int SyncInterval = 30;
-        public const float FallbackHeight = 600f; //地下或夜晚备选高度(px)
+        public const float FallbackHeight = 600f; //地下或备用高度(px)
         private const float ScreenMargin = 60f; //屏幕边距(px)
 
+        private bool MoonMode => Projectile.ai[0] >= 1f;
         private float Age => Projectile.localAI[1];
 
         public override void SetStaticDefaults() {
@@ -56,8 +57,11 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Projectile.netImportant = true;
         }
 
-        /// <summary>将背景太阳屏幕位置换算为世界坐标(非使用者或地下取头顶高空)</summary>
-        public static Vector2 SunWorldPosition(Player player) {
+        /// <summary>兼容旧入口:按当前昼夜换算背景天体世界坐标</summary>
+        public static Vector2 SunWorldPosition(Player player) => CelestialWorldPosition(player, !Main.dayTime);
+
+        /// <summary>将背景太阳(白天)或月亮(夜晚)屏幕位置换算为世界坐标(非使用者或地下取头顶高空)</summary>
+        public static Vector2 CelestialWorldPosition(Player player, bool moonMode) {
             if (Main.dedServ || player.whoAmI != Main.myPlayer) {
                 return player.Center - new Vector2(0f, FallbackHeight);
             }
@@ -66,11 +70,15 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             float x = w * 0.5f;
             float y = h * 0.12f;
             bool underground = player.Center.Y > Main.worldSurface * 16f;
-            if (Main.dayTime && !underground) {
-                float sunWidth = TextureAssets.Sun.Width();
+            bool phaseMatch = moonMode ? !Main.dayTime : Main.dayTime;
+            if (phaseMatch && !underground) {
+                double span = moonMode ? 32400.0 : 54000.0;
+                double halfSpan = span * 0.5;
+                int moonIdx = Math.Clamp(Main.moonType, 0, TextureAssets.Moon.Length - 1);
+                float bodyWidth = moonMode ? TextureAssets.Moon[moonIdx].Width() : TextureAssets.Sun.Width();
                 double t = Main.time;
-                x = (float)(t / 54000.0 * (w + sunWidth * 2f)) - sunWidth;
-                double curve = t < 27000.0 ? Math.Pow(1.0 - t / 54000.0 * 2.0, 2.0) : Math.Pow((t / 54000.0 - 0.5) * 2.0, 2.0);
+                x = (float)(t / span * (w + bodyWidth * 2f)) - bodyWidth;
+                double curve = t < halfSpan ? Math.Pow(1.0 - t / span * 2.0, 2.0) : Math.Pow((t / span - 0.5) * 2.0, 2.0);
                 float bgTop = (float)(-Main.screenPosition.Y / (Main.worldSurface * 16.0 - 600.0) * 200.0);
                 y = bgTop + (float)(curve * 250.0) + 180f;
             }
@@ -85,10 +93,13 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             bool mine = Projectile.owner == Main.myPlayer;
             if (Projectile.localAI[0] == 0f) {
                 Projectile.localAI[0] = 1f;
-                SkipToMorning(mine);
+                if (!Main.dedServ) {
+                    SoundEngine.PlaySound(SoundID.Item4 with { Pitch = -0.3f });
+                }
             }
             Projectile.localAI[1]++;
-            if (Age > NightGrace && !Main.dayTime) {
+            bool phaseEnded = MoonMode ? Main.dayTime : !Main.dayTime;
+            if (Age > PhaseGrace && phaseEnded) {
                 if (mine) {
                     Projectile.Kill();
                 }
@@ -96,7 +107,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
             Projectile.velocity = Vector2.Zero;
             if (mine) {
-                Projectile.Center = SunWorldPosition(owner);
+                Projectile.Center = CelestialWorldPosition(owner, MoonMode);
                 if ((int)Age % SyncInterval == 0) {
                     Projectile.netUpdate = true;
                 }
@@ -104,22 +115,13 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                     Fire(owner);
                 }
             }
+            if (MoonMode && !Main.dedServ && Main.rand.NextBool(4)) {
+                Vector2 offset = Main.rand.NextVector2CircularEdge(22f, 22f);
+                Dust d = Dust.NewDustPerfect(Projectile.Center + offset, Main.rand.NextBool() ? DustID.SolarFlare : DustID.GoldFlame,
+                    offset * 0.06f + new Vector2(0f, -0.6f), 0, default, Main.rand.NextFloat(0.9f, 1.35f));
+                d.noGravity = true;
+            }
             Lighting.AddLight(Projectile.Center, 0.9f, 0.7f, 0.3f);
-        }
-
-        /// <summary>服务端快进至清晨并广播(使用者本端先改防延迟)</summary>
-        private static void SkipToMorning(bool mine) {
-            if (Main.netMode == NetmodeID.MultiplayerClient && !mine) {
-                return;
-            }
-            Main.dayTime = true;
-            Main.time = 0.0;
-            if (Main.netMode == NetmodeID.Server) {
-                NetMessage.SendData(MessageID.WorldData);
-            }
-            if (!Main.dedServ) {
-                SoundEngine.PlaySound(SoundID.Item4 with { Pitch = -0.3f });
-            }
         }
 
         private void Fire(Player owner) {
@@ -143,16 +145,28 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                 Projectile.damage, Projectile.knockBack, Projectile.owner, target.whoAmI);
         }
 
-        /// <summary>太阳处日冕与聚光提示</summary>
+        /// <summary>太阳/化日月亮处日冕与聚光提示</summary>
         public override bool PreDraw(ref Color lightColor) {
             float time = Main.GlobalTimeWrappedHourly;
             float appear = MathHelper.Clamp(Age / 30f, 0f, 1f);
             float pulse = 0.85f + 0.15f * MathF.Sin(time * 3f);
+            if (MoonMode) {
+                //夜晚化月为日:深金不透明日球遮住冷月面,叠双层反旋日冕等离子纹与柔光球壳
+                Texture2D disc = GodDraw.Disc;
+                Texture2D smoke = CEUtils.getExtraTex("Smoke");
+                Vector2 center = Projectile.Center - Main.screenPosition;
+                Main.spriteBatch.Draw(disc, center, null, new Color(185, 72, 16) * appear, 0f, disc.Size() / 2f, 54f / disc.Width * pulse, SpriteEffects.None, 0f);
+                Main.spriteBatch.Draw(disc, center, null, MainSeqColors.Orange * (0.95f * appear), 0f, disc.Size() / 2f, 46f / disc.Width * pulse, SpriteEffects.None, 0f);
+                GodDraw.BeginAdditive();
+                GodDraw.Centered(smoke, Projectile.Center, GodDraw.Add(MainSeqColors.Gold, 0.78f * appear), time * 0.65f, 56f / smoke.Width * pulse);
+                GodDraw.Centered(smoke, Projectile.Center, GodDraw.Add(MainSeqColors.Core, 0.55f * appear), -time * 0.9f, 38f / smoke.Width * pulse);
+                GodDraw.End();
+            }
             GodDraw.BeginAdditive();
-            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(MainSeqColors.Gold, 0.35f * appear), 0f, 1.1f * pulse);
-            GodDraw.Centered(GodDraw.Corona, Projectile.Center, GodDraw.Add(MainSeqColors.Orange, 0.3f * appear), time * 0.2f, 0.32f);
-            GodDraw.Centered(GodDraw.BloomRing, Projectile.Center, GodDraw.Add(MainSeqColors.Gold, 0.4f * appear), 0f, GodDraw.RingScale(46f * pulse));
-            GodDraw.Centered(GodDraw.ThinStar, Projectile.Center, GodDraw.Add(MainSeqColors.Core, 0.5f * appear), time * 0.6f, 0.6f);
+            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(MainSeqColors.Gold, (MoonMode ? 0.55f : 0.35f) * appear), 0f, 1.15f * pulse);
+            GodDraw.Centered(GodDraw.Corona, Projectile.Center, GodDraw.Add(MainSeqColors.Orange, (MoonMode ? 0.48f : 0.3f) * appear), time * 0.2f, 0.34f);
+            GodDraw.Centered(GodDraw.BloomRing, Projectile.Center, GodDraw.Add(MainSeqColors.Gold, 0.45f * appear), 0f, GodDraw.RingScale(46f * pulse));
+            GodDraw.Centered(GodDraw.ThinStar, Projectile.Center, GodDraw.Add(MainSeqColors.Core, (MoonMode ? 0.7f : 0.5f) * appear), time * 0.6f, 0.6f);
             GodDraw.End();
             return false;
         }

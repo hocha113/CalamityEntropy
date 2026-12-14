@@ -9,7 +9,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Dawnlight
     public class Dawnlight : ModItem
     {
         //其余参数参原版泰拉棱镜(ItemID 5005)
-        private const int BaseDamage = 250;
+        private const int BaseDamage = 175;
         private const int UseFrames = 36;           //帧
         private const int ReuseDelay = 2;           //帧
         private const float Knockback = 4f;

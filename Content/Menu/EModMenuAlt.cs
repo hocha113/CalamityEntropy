@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Menu
         public int counter = 0;
         public override Asset<Texture2D> SunTexture => ModContent.Request<Texture2D>("CalamityEntropy/Assets/Extra/white");
         public override Asset<Texture2D> MoonTexture => ModContent.Request<Texture2D>("CalamityEntropy/Assets/Extra/white");
-        public override int Music => MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/startmenu");
+        public override int Music => MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/startmenu_church");
         public override Asset<Texture2D> Logo => ModContent.Request<Texture2D>("CalamityEntropy/Assets/Extra/Logo");
         public override string DisplayName => Mod.GetLocalization("Menu.Church").Value;
         public override bool PreDrawLogo(SpriteBatch spriteBatch, ref Vector2 logoDrawCenter, ref float logoRotation, ref float logoScale, ref Color drawColor) {

@@ -31,7 +31,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Swirlblades
             Item.useAnimation = Item.useTime = 30;
             Item.width = 74;
             Item.height = 74;
-            Item.damage = 265;
+            Item.damage = 220;
             Item.crit = 7;
             Item.ArmorPenetration = 25;
             Item.UseSound = SoundID.Item1;

@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             ItemID.Sets.ItemsThatAllowRepeatedRightClick[Item.type] = true;
         }
         public override void SetDefaults() {
-            Item.damage = 1950;
+            Item.damage = 1200;
             Item.crit = 10;
             Item.DamageType = DamageClass.Melee;
             Item.width = 64;

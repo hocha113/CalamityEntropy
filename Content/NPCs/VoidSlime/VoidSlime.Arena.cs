@@ -60,8 +60,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             float over = dist - Context.ArenaRadius;
             if (over > 0f && dist > 1f) {
                 Vector2 inward = toCenter / dist;
-                //尾杀期间圈外只吸不附衰变
-                if (!Context.Dying) {
+                //尾杀期间及限制圈未完全扩散完成前只吸不附衰变
+                if (!Context.Dying && Context.ArenaRadius >= Context.ArenaRadiusTarget - 1f) {
                     player.AddBuff(ModContent.BuffType<CosmicDecay>(), VSlimeDirector.DecayRefreshFrames);
                 }
                 float pull = VSlimeDirector.ArenaPullSpeed * MathHelper.Clamp(over / VSlimeDirector.ArenaPullFullDepth, 0.2f, 1f);

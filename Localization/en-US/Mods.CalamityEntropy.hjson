@@ -46,11 +46,12 @@ Items: {
 	}
 
 	GelstarBlade: {
-		DisplayName: Gelstar Blade
+		DisplayName: Cosmic Warp
 		Tooltip:
 			'''
-			Throws a fast cosmic scythe
-			Hitting an enemy releases several infinitely piercing phantom blades
+			Throws a spinning blade that splits after traveling or on hit into orbiting redshift and blueshift black holes
+			The split center erupts with space slashes while each black hole releases homing rainbow stars inward
+			Receives half benefit from melee attack speed
 			'''
 	}
 
@@ -76,7 +77,7 @@ Items: {
 		DisplayName: Main Sequence
 		Tooltip:
 			'''
-			Fast-forwards time to dawn and turns the sun into a sentry
+			Turns the celestial body in the sky into your sentry
 			Only one can be summoned at a time
 			'''
 	}
@@ -432,10 +433,8 @@ Items: {
 		Tooltip:
 			'''
 			A rune engraved with a sundial and the phases of the moon. Holding it, you can feel time flowing
-			Use during the day to summon the avatar of the Sun Goddess. Its trial is merciless, and a single hit can crush you
-			[c/ff0000:Divine Foresight and the Oracle Deck may buy you a sliver of hope]
-			Use at night to summon the avatar of the Starmoon Sage. Its trial escalates step by step, so do not let your guard down until the very end
-			[c/ff0000:Try not to get hit repeatedly]
+			Use during the day to summon the avatar of the Sun Goddess
+			Use at night to summon the avatar of the Starmoon Sage
 			Not consumable
 			'''
 	}
@@ -859,8 +858,8 @@ Items: {
 		DisplayName: Entropic Faquir Cuisses
 		Tooltip:
 			'''
-			14% increased attack damage
-			12% increased critical strike chance
+			10% increased attack damage
+			10% increased critical strike chance
 			20% increased movement speed
 			'''
 	}
@@ -869,8 +868,8 @@ Items: {
 		DisplayName: Entropic Faquir Breastplate
 		Tooltip:
 			'''
-			16% increased attack damage
-			8% increased critical strike chance
+			12% increased attack damage
+			5% increased critical strike chance
 			'''
 	}
 
@@ -1123,7 +1122,7 @@ Items: {
 
 	HolyMantle: {
 		DisplayName: Holy Mantle
-		Tooltip: Generates a holy barrier that can take all damage from an attack once every 150 seconds
+		Tooltip: Generates a holy barrier that can take all damage from an attack once every 120 seconds
 	}
 
 	ToyKnife: {
@@ -1608,8 +1607,8 @@ Items: {
 		DisplayName: Moonstar Bullet
 		Tooltip:
 			'''
+			Ignores 60 defense
 			Passes through tiles
-			Splits in two on hitting the edge of the screen, bouncing toward the nearest enemy
 			'''
 	}
 
@@ -1635,7 +1634,7 @@ Items: {
 		DisplayName: Harmony Pact
 		Tooltip:
 			'''
-			Reduces magic damage by 30%
+			Reduces magic damage by 25%
 			Magic critical strikes heal the team member with the lowest life
 			Halves the drawbacks of Mana Sickness, and dealing magic damage restores a little mana
 			'A testament to the balance of yin and yang'
@@ -1660,7 +1659,7 @@ Items: {
 		DisplayName: Starspirit Quiver
 		Tooltip:
 			'''
-			12% increased bow damage
+			15% increased bow damage
 			20% chance not to consume arrows and greatly increases arrow speed
 			'''
 	}
@@ -1724,8 +1723,8 @@ Items: {
 		DisplayName: Night Knight's Sash
 		Tooltip:
 			'''
-			Increases your max number of minions by 3
-			Minion attacks inflict [cebuff:Daybreak]
+			Increases your max number of minions by 2
+			Minion attacks inflict [cebuff:CalamityEntropy/SunblazeBurn]
 			Striking enemies with a whip grants a temporary boost
 			'''
 	}
@@ -2664,7 +2663,7 @@ Items: {
 		Tooltip:
 			'''
 			Calls down a storm of infernal feathers that inflict [cebuff:CalamityEntropy/LifeOppress] and [cebuff:CalamityEntropy/Dragonfire]
-			Infernal feathers will also return to the player on hit, restoring between 10 and 14 life
+			Infernal feathers will also return to the player on hit, restoring between 2 and 4 life
 			Every 7th swing instead calls down a giant blade that inflicts [cebuff:BetsysCurse]
 			Holding Right Click will charge the blade, releasing Right Click at full charge will release a torrent of fire slashes
 			'''
@@ -4187,7 +4186,7 @@ Items: {
 		Tooltip:
 			'''
 			5% increased summon damage
-			Gain 2 defense for each minion slot you have with a maximum of 6 defense
+			Gain 1 defense for each minion slot you have with a maximum of 3 defense
 			'''
 	}
 
@@ -4421,7 +4420,7 @@ Items: {
 			+40 maximum life
 			+2/s life regeneration
 			Grants the Honey buff to you and nearby teammates
-			Increases the debuff damage you deal by 50%
+			Increases the debuff damage you deal by 33%
 			Attacks inflict Frostburn, Venom and Cursed Inferno, each with a 10% chance, for 1 to 5 seconds
 			'''
 	}
@@ -6386,7 +6385,7 @@ Items: {
 		Tooltip:
 			'''
 			Increases armor penetration by 10
-			Increases damage by 8%
+			Increases damage by 10%
 			Grants immunity to suffocation from sand blocks
 			Slightly increases your mobility while standing on sand
 			'''
@@ -6492,8 +6491,7 @@ Items: {
 		DisplayName: Elegy of Souls
 		Tooltip:
 			'''
-			Swings release homing souls
-			Every third attack throws the spinning blade, which repeatedly slashes nearby enemies and calls forth more souls
+			Throws a spinning blade that hunts down enemies and summons souls upon returning
 			'A silent indictment of suffering'
 			'''
 	}
@@ -6673,7 +6671,7 @@ Items: {
 		DisplayName: Moonrise
 		Tooltip:
 			'''
-			Sprays flames and homing fireballs
+			Sprays sticky homing flames, lunar flames, and homing fireballs that inflict [cebuff:CalamityEntropy/DeepSpaceFrostbite]
 			Right Click to switch between three modes, changing what it fires
 			Uses gel as ammo and ignores 35 enemy defense
 			66% chance to not consume ammo
@@ -6907,14 +6905,13 @@ SunblazeSummonSetBonus:
 	'''
 StarmoonMagicSetBonus:
 	'''
-	13% increased magic damage and critical strike chance
+	10% increased magic damage and critical strike chance
 	Magic critical hits create a Star Cross Burst on the target, at most once every 3 seconds
-	The Star Cross Burst deals 900 base magic damage and heals you for 8 life when it fades
+	The Star Cross Burst deals 600 base magic damage and heals you for 8 life when it fades
 	'''
 StarmoonRangedSetBonus:
 	'''
 	25% chance not to consume ammo
-	Arrows you fire do not drop
 	Rockets, grenades and other ranged explosives you fire cannot hurt you
 	The nearest enemy within 100 tiles is marked by the moon
 	Hitting the marked enemy with ranged attacks grants [cebuff:CalamityEntropy/StarlightLock] for 5 seconds
@@ -7862,6 +7859,7 @@ Projectiles: {
 	ManmadeCalamityCell.DisplayName: Void Cell
 	MoonriseHeld.DisplayName: Moonrise
 	MoonriseFlame.DisplayName: Moonfire
+	MoonriseStickyFlame.DisplayName: Lunar Sticky Flame
 	MoonriseFireball.DisplayName: Moonlit Fireball
 	EventHorizonSlash.DisplayName: Shattered Galaxy
 	MassPointYoyo.DisplayName: Mass Point
@@ -7944,9 +7942,11 @@ Projectiles: {
 	MainSeqSentry.DisplayName: Main Sequence
 	MainSeqSunOrb.DisplayName: Sun Orb
 	MainSeqFlare.DisplayName: Solar Flare
-	GelstarBoomerang.DisplayName: Gelstar Blade
-	GelstarSlash.DisplayName: Black Slash
-	GelstarPhantom.DisplayName: Phantom Blade
+	GelstarBoomerang.DisplayName: Cosmic Warp
+	HubbleBlueshift.DisplayName: Hubble Blueshift
+	HubbleRedshift.DisplayName: Hubble Redshift
+	CosmicWarpSpaceSlash.DisplayName: Space Slash
+	CosmicWarpRainbowStar.DisplayName: Rainbow Star
 	OrbitCannonRocket.DisplayName: Radiant Cluster Rocket
 	OrbitCannonPetal.DisplayName: Radiant Rocket
 	ThousandStarHeld.DisplayName: Thousand Star Staff
@@ -7968,6 +7968,7 @@ Projectiles: {
 	ElegyOfSoulsHeld.DisplayName: Elegy of Souls
 	ElegyOfSoulsThrown.DisplayName: Elegy of Souls
 	ElegyOfSoulsSoul.DisplayName: Homing Soul
+	ElegyOfSoulsRift.DisplayName: Spacetime Rift
 	SunAloftSlash.DisplayName: Sun Aloft
 	DefiledExcaliburSlash.DisplayName: Defiled Excalibur
 	DefiledExcaliburPhantom.DisplayName: Void Cultist Phantom

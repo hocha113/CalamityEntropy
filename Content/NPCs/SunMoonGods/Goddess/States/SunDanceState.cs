@@ -88,14 +88,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             float offset = Main.rand.NextFloat(MathHelper.TwoPi);
             for (int i = 0; i < ring; i++) {
                 Vector2 dir = (offset + MathHelper.TwoPi * i / ring).ToRotationVector2();
-                Shoot<SunGoddessSolarOrb>(ctx, npc.Center + dir * 30f, dir * SunDirector.DanceOrbRingSpeed, SunDirector.DmgSolarOrb);
-            }
-            Vector2 aim = npc.DirectionTo(ctx.Target.Center);
-            int aimed = SunDirector.DanceOrbAimed;
-            for (int i = 0; i < aimed; i++) {
-                float spread = (i - (aimed - 1) * 0.5f) * SunDirector.DanceOrbAimedSpread;
-                Vector2 dir = aim.RotatedBy(spread);
-                Shoot<SunGoddessSolarOrb>(ctx, npc.Center + dir * 40f, dir * SunDirector.DanceOrbAimedSpeed, SunDirector.DmgSolarOrb);
+                Shoot<SunGoddessSolarOrb>(ctx, npc.Center + dir * 30f, dir * SunDirector.DanceOrbRingSpeed, SunDirector.DmgSolarOrb, 0f, SunDirector.DanceOrbScale);
             }
         }
     }

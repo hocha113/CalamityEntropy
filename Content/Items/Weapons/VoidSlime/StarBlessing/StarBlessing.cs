@@ -10,7 +10,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarBlessing
     public class StarBlessing : BaseWhipItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 250;
+        public const int BaseDamage = 200;
         public const int UseFrames = 30;  //帧
         public const float Knockback = 3f;
         public const float WhipSpeed = 4f;  //出鞭速度(px/帧),决定鞭长

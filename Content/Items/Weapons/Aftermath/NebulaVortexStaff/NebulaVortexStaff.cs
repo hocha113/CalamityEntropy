@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NebulaVortexStaff
     {
         #region 调参旋钮
         //面板伤害;使用间隔(帧);魔力
-        public const int BaseDamage = 225;
+        public const int BaseDamage = 110;
         public const int UseTime = 30;
         public const int ManaCost = 40;
         public const float Knockback = 2f;

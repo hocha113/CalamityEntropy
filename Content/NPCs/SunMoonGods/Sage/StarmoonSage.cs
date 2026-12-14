@@ -35,8 +35,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
         public SageStateContext Context { get; private set; }
         private readonly CEBossNetMotion netMotion = new();
         private Player targetPlayer;
-        private int musicNormal;
-        private int musicLate;
         private Vector2 lastSeenCenter; //上一帧位置,客户端瞬移补特效起点
         public PRT_ProminenceTrail DashTrail; //冲刺尾焰(仅本地)
         private bool laserAlive; //场上有符文激光时提升减伤
@@ -99,9 +97,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
             NPC.DeathSound = null;
             NPC.value = Item.buyPrice(gold: 20);
             if (!Main.dedServ) {
-                musicNormal = MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/SpectralForesight");
-                musicLate = MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/Prophet2");
-                Music = musicNormal;
+                Music = MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/StarmoonSageBoss");
             }
         }
 
@@ -434,7 +430,6 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage
                 Vector2 dir = NPC.velocity.SafeNormalize(NPC.rotation.ToRotationVector2());
                 DashTrail.AddPoint(NPC.Center + dir * (NPC.velocity.Length() + ProphetDirector.TrailPointForward));
             }
-            Music = Context.Phase >= 2 ? musicLate : musicNormal;
             GodSkyDrive.Moon.Report(Context.SkyIntensity, Context.Phase, NPC.Center);
             SageDarkFx.Report(Context.Darkness);
             Lighting.AddLight(NPC.Center, 0.55f * Alpha, 0.7f * Alpha, 1.3f * Alpha);

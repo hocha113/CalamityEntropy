@@ -3,31 +3,29 @@ using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 
 namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 {
     /// <summary>
-    /// 耀斑火球:猛冲途中像日耀柱那样向上抛出,受重力先升后落,拖一条火焰尾,核心是压暗底的白热球
-    /// localAI[0] 存活帧
+    /// 耀斑火球:复刻原版日耀柱喷射的耀斑火球(NPCID.SolarGoop)观感与火焰尾迹,做成不可被玩家击破的敌对弹幕
+    /// 继承 GodHostileProjectile 自动享 0.4s 生成宽限与 1.5s 烈阳灼烧;localAI[0] 存活帧
     /// </summary>
     public class SunGoddessFlareBall : GodHostileProjectile
     {
-        public override string Texture => "CalamityEntropy/Assets/Extra/Glow";
+        public override string Texture => "Terraria/Images/NPC_" + NPCID.SolarGoop;
         public override GodKind Kind => GodKind.Sun;
         public override int DefaultTimeLeft => SunDirector.FlareLife;
 
         private const int FadeInFrames = 6;
-        private const int TrailLength = 14;
-        /// <summary>火尾头部与尾端的可见半宽</summary>
-        private const float TrailHead = 13f;
-        private const float TrailTail = 3f;
+        private const int TrailLength = 20;
 
         private float Age => Projectile.localAI[0];
 
         public override void SetStaticDefaults() {
             ProjectileID.Sets.TrailCacheLength[Type] = TrailLength;
-            ProjectileID.Sets.TrailingMode[Type] = 0;
+            ProjectileID.Sets.TrailingMode[Type] = 2;
             ProjectileID.Sets.DrawScreenCheckFluff[Type] = 600;
         }
 
@@ -39,19 +37,62 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
         public override void AI() {
             Projectile.localAI[0]++;
             Projectile.velocity.Y = Math.Min(Projectile.velocity.Y + SunDirector.FlareGravity, SunDirector.FlareMaxFall);
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            Lighting.AddLight(Projectile.Center, 1.1f, 0.6f, 0.2f);
-            if (!Main.dedServ) {
-                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(10f, 10f), DustID.SolarFlare,
-                    -Projectile.velocity * 0.2f + Main.rand.NextVector2Circular(1f, 1f), 100, default, Main.rand.NextFloat(0.9f, 1.4f));
-                d.noGravity = true;
+            Projectile.rotation = Projectile.velocity.ToRotation() - MathHelper.PiOver2;
+            Lighting.AddLight(Projectile.Center, 1.15f, 0.65f, 0.25f);
+
+            if (Main.dedServ) {
+                return;
+            }
+            //首帧爆喷一簇日耀烈焰粒子(对齐原版NPC_519)
+            if (Age == 1f) {
+                for (int i = 0; i < 13; i++) {
+                    int idx = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch,
+                        Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f, 90, default, 2.5f);
+                    Dust d = Main.dust[idx];
+                    d.noGravity = true;
+                    d.fadeIn = 1f;
+                    d.velocity *= 4f;
+                    d.noLight = true;
+                }
+            }
+            //飞行途中的炽烈火屑尾迹(对齐原版NPC_519)
+            for (int i = 0; i < 3; i++) {
+                if (Main.rand.Next(3) < 2) {
+                    int idx = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch,
+                        Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f, 90, default, 2.5f);
+                    Dust d = Main.dust[idx];
+                    d.noGravity = true;
+                    d.velocity *= 0.2f;
+                    d.fadeIn = 1f;
+                    if (Main.rand.NextBool(6)) {
+                        d.velocity *= 30f;
+                        d.noGravity = false;
+                        d.noLight = true;
+                    }
+                    else {
+                        d.velocity = Projectile.DirectionFrom(d.position) * d.velocity.Length();
+                    }
+                }
             }
         }
 
         public override bool? CanDamage() => Age >= FadeInFrames ? null : false;
 
         public override void OnKill(int timeLeft) {
-            SunVfx.Embers(Projectile.Center, 10, 2f, 6f);
+            if (Main.dedServ) {
+                return;
+            }
+            //消散时沿残影轨迹炸开日耀火星(对齐原版NPC_519 HitEffect)
+            for (int i = 0; i < Projectile.oldPos.Length; i += 3) {
+                Vector2 pos = Projectile.oldPos[i] == Vector2.Zero ? Projectile.position : Projectile.oldPos[i];
+                for (int k = 0; k < 5; k++) {
+                    int dustType = Utils.SelectRandom(Main.rand, DustID.Torch, DustID.IchorTorch, DustID.OrangeTorch);
+                    int idx = Dust.NewDust(pos, Projectile.width, Projectile.height, dustType, 0f, -2.5f, 200);
+                    Dust d = Main.dust[idx];
+                    d.velocity *= 2.4f;
+                    d.scale += Main.rand.NextFloat();
+                }
+            }
         }
 
         public override bool PreDraw(ref Color lightColor) {
@@ -59,35 +100,28 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             if (fade <= 0.01f) {
                 return false;
             }
-            Texture2D streak = SunGoddessFx.Streak;
-            Texture2D soft = SunGoddessFx.Soft;
-            Vector2 half = Projectile.Size / 2f;
-            float time = Main.GlobalTimeWrappedHourly;
+            Main.instance.LoadNPC(NPCID.SolarGoop);
+            Texture2D tex = TextureAssets.Npc[NPCID.SolarGoop].Value;
+            Vector2 origin = tex.Size() / 2f;
+            Vector2 halfSize = Projectile.Size / 2f;
+            Vector2 drawPos = Projectile.Center - Main.screenPosition;
+            Color bodyColor = Color.Lerp(lightColor, Color.White, 0.4f) * fade;
 
-            //火尾:暗琥珀衬底 → 橙身 → 白热芯,头宽尾窄
-            Vector2 prev = Projectile.Center;
-            int count = Projectile.oldPos.Length;
-            for (int i = 1; i < count; i++) {
-                Vector2 old = Projectile.oldPos[i];
-                if (old == Vector2.Zero) {
-                    break;
+            Main.spriteBatch.Draw(tex, drawPos, null, bodyColor, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None, 0f);
+
+            int len = Projectile.oldPos.Length;
+            float decay = 1f / len * 0.7f;
+            for (int i = len - 1; i >= 0; i--) {
+                if (Projectile.oldPos[i] == Vector2.Zero) {
+                    continue;
                 }
-                Vector2 point = old + half;
-                float t = i / (float)count;
-                float w = MathHelper.Lerp(TrailHead, TrailTail, t);
-                float k = fade * (1f - t * t);
-                SunGoddessFx.Segment(streak, prev, point, w * 1.5f, SunGoddessFx.Solid(SunGoddessFx.DarkAmber, 0.4f * k));
-                SunGoddessFx.Segment(streak, prev, point, w, SunGoddessFx.Glow(Color.Lerp(SunGoddessFx.Orange, SunGoddessFx.Amber, t), 0.8f * k));
-                SunGoddessFx.Segment(streak, prev, point, w * 0.35f, SunGoddessFx.Glow(SunGoddessFx.WhiteHot, 0.6f * k * (1f - t)));
-                prev = point;
+                float progress = (len - i) / (float)len;
+                Color trailColor = Color.Pink * (1f - decay * i) * fade;
+                trailColor.A = (byte)(trailColor.A * (1f - progress));
+                Vector2 pos = Projectile.oldPos[i] + halfSize - Main.screenPosition;
+                float scale = Projectile.scale * MathHelper.Lerp(0.3f, 1.1f, progress);
+                Main.spriteBatch.Draw(tex, pos, null, trailColor, Projectile.oldRot[i], origin, scale, SpriteEffects.None, 0f);
             }
-
-            Vector2 c = Projectile.Center;
-            float flicker = 0.9f + 0.1f * MathF.Sin(time * 22f + Projectile.whoAmI * 1.7f);
-            SunGoddessFx.Dot(soft, c, SunGoddessFx.Solid(SunGoddessFx.DarkAmber, 0.6f * fade), 50f);
-            SunGoddessFx.Dot(SunGoddessFx.Smoke, c, SunGoddessFx.Glow(SunGoddessFx.Orange, 0.45f * fade), 76f * flicker, time * 2f + Projectile.whoAmI);
-            SunGoddessFx.Dot(soft, c, SunGoddessFx.Glow(SunGoddessFx.Gold, 0.85f * fade), 44f * flicker);
-            SunGoddessFx.Dot(soft, c, SunGoddessFx.Glow(SunGoddessFx.WhiteHot, fade), 22f);
             return false;
         }
     }

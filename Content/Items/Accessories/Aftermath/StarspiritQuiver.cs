@@ -5,12 +5,12 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
     /// <summary>
-    /// 星灵箭袋:弓弩与尖桩发射器伤害 ×1.12;箭速、击退与 20% 不耗箭沿用原版魔法箭袋的 magicQuiver 标记
-    /// 不再叠魔法箭袋的 +10% 箭伤,乘算的 12% 取代它
+    /// 星灵箭袋:弓弩与尖桩发射器伤害×1.15;箭速、击退与20%不耗箭沿用原版魔法箭袋的magicQuiver标记
+    /// 不再叠魔法箭袋的+10%箭伤,乘算的15%取代它
     /// </summary>
     public class StarspiritQuiver : ModItem
     {
-        public const float BowDamageMult = 1.12f;
+        public const float BowDamageMult = 1.15f;
 
         public override void SetDefaults() {
             Item.width = 38;

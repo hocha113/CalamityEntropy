@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
     public class DaybreakAegis : ModItem
     {
         public const int LifeBonus = 40;
-        public const int DashDamage = 1000;             //冲撞与破晓爆炸共用,吃近战加成
+        public const int DashDamage = 500; //冲撞与破晓爆炸共用,吃近战加成
         public const float DashKnockback = 9f;          //原版日耀冲刺同值
         public const int DashImmuneFrames = 12;
         public const int FlareBurnFrames = 180;

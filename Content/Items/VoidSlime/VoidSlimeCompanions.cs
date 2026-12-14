@@ -46,9 +46,37 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         }
     }
 
-    /// <summary>史莱姆坐骑:连跳、免摔落伤害,带两秒滞空;贴图两帧,0 正常 1 压扁</summary>
+    /// <summary>史莱姆坐骑:连跳、免摔落伤害、垂直升降速度翻倍(同黏鞍),带两秒滞空;贴图两帧,0正常1压扁</summary>
     public class VoidSlimeMount : ModMount
     {
+        private static bool inExtraVerticalStep;
+
+        public override void Load() {
+            On_Player.DryCollision += ExtraVerticalStep;
+        }
+
+        public override void Unload() {
+            On_Player.DryCollision -= ExtraVerticalStep;
+        }
+
+        //对齐原版史莱姆坐骑(Player.Update中IsConsideredASlimeMount):空中额外执行一次仅纵向的DryCollision使升降速度翻倍
+        private static void ExtraVerticalStep(On_Player.orig_DryCollision orig, Player self, bool fallThrough, bool ignorePlats) {
+            orig(self, fallThrough, ignorePlats);
+            if (inExtraVerticalStep || !self.mount.Active || self.mount.Type != ModContent.MountType<VoidSlimeMount>()
+                || self.velocity.Y == 0f || self.SlimeDontHyperJump) {
+                return;
+            }
+            inExtraVerticalStep = true;
+            try {
+                float vx = self.velocity.X;
+                self.velocity.X = 0f;
+                orig(self, fallThrough, ignorePlats);
+                self.velocity.X = vx;
+            }
+            finally {
+                inExtraVerticalStep = false;
+            }
+        }
         public override void SetStaticDefaults() {
             MountData.buff = ModContent.BuffType<VoidSlimeMountBuff>();
             MountData.spawnDust = DustID.PurpleTorch;

@@ -484,6 +484,10 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) {
             int dir = Math.Sign(target.Center.X - Owner.Center.X);
             modifiers.HitDirectionOverride = dir == 0 ? facing : dir;
+            //右键蓄力旋斩本体倍率减半
+            if (Mode == 2) {
+                modifiers.SourceDamage *= 0.5f;
+            }
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {

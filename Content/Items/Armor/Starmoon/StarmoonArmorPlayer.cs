@@ -10,7 +10,7 @@ namespace CalamityEntropy.Content.Items.Armor.Starmoon
     public class StarmoonArmorPlayer : ModPlayer
     {
         public const int CrossBurstCooldown = 180;
-        public const int CrossBurstBaseDamage = 900;
+        public const int CrossBurstBaseDamage = 600;
         public const float MarkRange = 100 * 16;
         public const int StarlightLockTime = 300;
 
@@ -116,22 +116,6 @@ namespace CalamityEntropy.Content.Items.Armor.Starmoon
         public override void Update(Player player, ref int buffIndex) {
             player.GetDamage(DamageClass.Ranged) += 0.2f;
             player.GetCritChance(DamageClass.Ranged) += 20;
-        }
-    }
-
-    /// <summary>星月射手套的箭矢不下坠,各端按拥有者的套装状态各自压住重力计时</summary>
-    public class StarmoonArrowGlobalProjectile : GlobalProjectile
-    {
-        public override bool PreAI(Projectile projectile) {
-            //原版箭矢 ai[0] 是重力计时,到 15 开始下坠
-            if (projectile.arrow && projectile.friendly && projectile.aiStyle == ProjAIStyleID.Arrow && projectile.ai[0] > 1f
-                && projectile.owner >= 0 && projectile.owner < Main.maxPlayers) {
-                Player owner = Main.player[projectile.owner];
-                if (owner.active && owner.GetModPlayer<StarmoonArmorPlayer>().RangedSet) {
-                    projectile.ai[0] = 1f;
-                }
-            }
-            return true;
         }
     }
 

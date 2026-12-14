@@ -28,7 +28,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.MassPoint
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.UseSound = SoundID.Item1;
-            Item.damage = 205;
+            Item.damage = 420;
             Item.DamageType = DamageClass.MeleeNoSpeed;
             Item.knockBack = 3f;
             Item.channel = true;

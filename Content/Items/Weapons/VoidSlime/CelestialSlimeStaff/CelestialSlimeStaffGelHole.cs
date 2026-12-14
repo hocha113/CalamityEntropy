@@ -7,12 +7,12 @@ using VoidSlimeNPC = CalamityEntropy.Content.NPCs.VoidSlime.VoidSlime;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
 {
-    /// <summary>小型凝胶黑洞,跟随目标并复用VDSingularity金色旋流绘制</summary>
-    //ai[0]跟随的敌人下标
+    /// <summary>小型凝胶黑洞,黏附于命中边缘跟随目标并复用VDSingularity金色旋流绘制</summary>
+    //ai[0]跟随敌人下标,ai[1]/ai[2]相对目标中心的边缘黏附偏移
     public class CelestialSlimeStaffGelHole : ModProjectile
     {
         #region 调参旋钮
-        public const float Radius = 48f;                //px(3格)
+        public const float Radius = 38f;                //略微缩小视觉与判定尺寸(48->38)
         public const int Lifetime = 54;                 //帧(0.9秒)
         public const int HitCooldown = 36;              //局部无敌帧
         public const int ArmorPen = 40;
@@ -65,7 +65,13 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
         public override void AI() {
             int index = (int)Projectile.ai[0];
             NPC host = index >= 0 && index < Main.maxNPCs ? Main.npc[index] : null;
-            Projectile.velocity = host != null && host.active ? host.velocity : Vector2.Zero;
+            if (host != null && host.active) {
+                Projectile.Center = host.Center + new Vector2(Projectile.ai[1], Projectile.ai[2]);
+                Projectile.velocity = Vector2.Zero;
+            }
+            else {
+                Projectile.velocity = Vector2.Zero;
+            }
             Lighting.AddLight(Projectile.Center, Disk.ToVector3() * LightStrength * Open);
             if (Main.dedServ) {
                 return;

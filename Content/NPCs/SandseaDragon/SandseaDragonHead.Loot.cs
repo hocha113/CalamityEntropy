@@ -42,6 +42,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
 
         public override void OnKill() {
             NPC.SetEventFlagCleared(ref EDownedBosses.downedSandseaDragon, -1);
+            SandseaWeather.Start();
         }
     }
 }

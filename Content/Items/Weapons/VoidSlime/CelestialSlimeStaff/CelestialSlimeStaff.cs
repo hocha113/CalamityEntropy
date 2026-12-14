@@ -10,7 +10,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
     public class CelestialSlimeStaff : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 190;
+        public const int BaseDamage = 125;
         public const int UseFrames = 36;            //帧
         public const int ManaCost = 10;
         public const float Knockback = 2f;

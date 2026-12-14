@@ -20,12 +20,11 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private const int ItemLockFrames = 3;
         private const int SheetFrames = 3;              //竖排帧数(帧号=模式)
         private const int FlameInterval = 6;            //喷火间隔(帧)
-        private const int NewBallInterval = 7;          //新月火球间隔(帧)
+        private const int NewStickyInterval = 23;       //新月黏附火焰间隔(帧)
         private const int HalfBallInterval = 20;        //弦月火球间隔(帧)
         private const float ReachMult = 1.33f;          //射程倍率
         private const float WhiteReach = 38f * 16f * ReachMult;     //白焰射程(px,约50.5格)
         private const float BlueReach = 50f * 16f * ReachMult;      //蓝焰射程(px,约66.5格)
-        private const float NewBallSpeedMult = 2f;      //新月火球速度倍率
         private const float FlameSpread = 0.04f;        //rad
         private const float FlameSpeedJitter = 0.04f;
         private const float BallSpread = 0.1f;          //rad
@@ -164,8 +163,14 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
                 FireFlame(player, origin, aim, damage, knockback);
             }
             if (ball) {
-                modPlayer.BallCooldown = Mode == Moonrise.ModeNew ? NewBallInterval : HalfBallInterval;
-                FireBall(origin, aim, damage, knockback);
+                if (Mode == Moonrise.ModeNew) {
+                    modPlayer.BallCooldown = NewStickyInterval;
+                    FireStickyFlame(origin, aim, damage, knockback);
+                }
+                else {
+                    modPlayer.BallCooldown = HalfBallInterval;
+                    FireBall(origin, aim, damage, knockback);
+                }
             }
             return true;
         }
@@ -182,16 +187,23 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             muzzleFlash = 1f;
         }
 
+        private void FireStickyFlame(Vector2 origin, Vector2 aim, int damage, float knockback) {
+            int stickyDmg = (int)(damage * MoonriseStickyFlame.DamageMult);
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin, aim.RotatedByRandom(BallSpread) * MoonriseStickyFlame.LaunchSpeed,
+                ModContent.ProjectileType<MoonriseStickyFlame>(), stickyDmg, knockback, Projectile.owner, -1f);
+            recoil += BallRecoil;
+            muzzleFlash = 1f;
+        }
+
         private void FireBall(Vector2 origin, Vector2 aim, int damage, float knockback) {
-            float speedMult = Mode == Moonrise.ModeNew ? NewBallSpeedMult : 1f;
-            Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin, aim.RotatedByRandom(BallSpread) * (MoonriseFireball.LaunchSpeed * speedMult), ModContent.ProjectileType<MoonriseFireball>(), damage, knockback, Projectile.owner, MoonriseFireball.NoTarget, speedMult);
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin, aim.RotatedByRandom(BallSpread) * MoonriseFireball.LaunchSpeed, ModContent.ProjectileType<MoonriseFireball>(), damage, knockback, Projectile.owner, MoonriseFireball.NoTarget, 1f);
             recoil += BallRecoil;
             muzzleFlash = 1f;
         }
 
         //远端按同间隔补枪口火光与后坐
         private void MirrorShots() {
-            int interval = SpraysFlame ? FlameInterval : NewBallInterval;
+            int interval = SpraysFlame ? FlameInterval : NewStickyInterval;
             if (Timer % interval == 0f) {
                 recoil += SpraysFlame ? FlameRecoil : BallRecoil;
                 muzzleFlash = 1f;

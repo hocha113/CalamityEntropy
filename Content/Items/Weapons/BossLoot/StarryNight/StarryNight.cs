@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.StarryNight
         #region 调参旋钮
         public const int BaseDamage = 185;
         public const int UseTime = 20;                      //帧
-        public const int ManaCost = 12;
+        public const int ManaCost = 16;
         public const float Knockback = 3f;
         public const int SellGold = 30;
         public const int SpriteSize = 32;                   //px

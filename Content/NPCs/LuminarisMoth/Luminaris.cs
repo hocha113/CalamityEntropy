@@ -71,7 +71,7 @@ namespace CalamityEntropy.Content.NPCs.LuminarisMoth
             NPC.width = 96;
             NPC.height = 96;
             NPC.damage = 63;
-            NPC.defense = 10;
+            NPC.defense = 28;
             NPC.lifeMax = 25800;
             NPC.HitSound = SoundID.NPCHit32;
             NPC.DeathSound = SoundID.NPCDeath22;

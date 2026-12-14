@@ -90,8 +90,6 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         }
 
         public override void OnKill(int timeLeft) {
-            Vector2 back = -Projectile.velocity.SafeNormalize(Vector2.UnitX);
-            RequiemVfx.Sparks(Projectile.Center, back, DeathSparks, DeathSparkSpread, DeathSparkSpeedMin, DeathSparkSpeedMax, RequiemVfx.GoldDeep, RequiemVfx.GoldWhite, DeathSparkLife);
         }
 
         private static readonly Vector2[] tracer = new Vector2[TrailLength + 1];

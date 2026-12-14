@@ -21,6 +21,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
         private const int FadeOutFrames = 15;
 
         private float Age => Projectile.localAI[0];
+        private float SizeScale => Projectile.ai[1] > 0f ? Projectile.ai[1] : 1f;
 
         public override void SetStaticDefaults() {
             ProjectileID.Sets.TrailCacheLength[Type] = SunDirector.SolarOrbTrailLength;
@@ -52,6 +53,14 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 
         public override bool? CanDamage() => Age >= FadeInFrames ? null : false;
 
+        public override void ModifyDamageHitbox(ref Rectangle hitbox) {
+            float s = SizeScale;
+            if (s != 1f) {
+                int half = (int)(11f * s);
+                hitbox = new Rectangle((int)Projectile.Center.X - half, (int)Projectile.Center.Y - half, half * 2, half * 2);
+            }
+        }
+
         public override bool PreDraw(ref Color lightColor) {
             float fade = MathHelper.Clamp(Age / FadeInFrames, 0f, 1f) * MathHelper.Clamp(Projectile.timeLeft / (float)FadeOutFrames, 0f, 1f);
             if (fade <= 0.01f) {
@@ -62,6 +71,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             Texture2D spark = SunGoddessFx.Spark;
             float time = Main.GlobalTimeWrappedHourly;
 
+            float s = SizeScale;
             //星点拖尾:越往后越小越暗,每三个点里亮一颗小星芒
             int count = Projectile.oldPos.Length;
             for (int i = count - 1; i >= 1; i--) {
@@ -72,13 +82,13 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
                 float t = i / (float)count;
                 Vector2 p = old + half;
                 float k = (1f - t) * fade;
-                SunGoddessFx.Dot(soft, p, SunGoddessFx.Glow(Color.Lerp(SunGoddessFx.Gold, SunGoddessFx.Orange, t), 0.5f * k), 30f * (1f - 0.7f * t));
+                SunGoddessFx.Dot(soft, p, SunGoddessFx.Glow(Color.Lerp(SunGoddessFx.Gold, SunGoddessFx.Orange, t), 0.5f * k), 30f * s * (1f - 0.7f * t));
                 if (i % 3 == 0) {
-                    SunGoddessFx.Dot(spark, p, SunGoddessFx.Glow(SunGoddessFx.WhiteHot, 0.7f * k), 16f * (1f - 0.5f * t), time * 3f + i);
+                    SunGoddessFx.Dot(spark, p, SunGoddessFx.Glow(SunGoddessFx.WhiteHot, 0.7f * k), 16f * s * (1f - 0.5f * t), time * 3f + i);
                 }
             }
 
-            DrawBody(Projectile.Center, 1f, fade, Projectile.rotation, Projectile.whoAmI);
+            DrawBody(Projectile.Center, s, fade, Projectile.rotation, Projectile.whoAmI);
             return false;
         }
 

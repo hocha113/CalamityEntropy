@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Content.Buffs;
 using CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff;
+using CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff;
 using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.Particles;
 using InnoVault.PRT;
@@ -54,13 +55,15 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
         /// <summary>头、体、尾共用的弹幕承伤结算,isSegment 为体节或尾节</summary>
         public void ApplyProjectileHitModifiers(Projectile projectile, ref NPC.HitModifiers modifiers, bool isSegment) {
             if (projectile.type == ProjectileID.FinalFractal) {
-                if (isSegment) {
-                    modifiers.FinalDamage *= CruiserDirector.ZenithSegmentDamageMult;
-                }
+                modifiers.FinalDamage *= CruiserDirector.ZenithDamageMult;
                 return;
             }
             if (projectile.type == ModContent.ProjectileType<CelestialSlimeStaffGelHole>() || projectile.type == ModContent.ProjectileType<CelestialSlimeStaffRay>()) {
+                modifiers.FinalDamage *= CruiserDirector.CelestialSlimeDamageMult;
                 return;
+            }
+            if (projectile.type == ModContent.ProjectileType<SatelliteStaffExplosion>()) {
+                modifiers.FinalDamage *= CruiserDirector.SatelliteExplosionDamageMult;
             }
             HitRecord hr = null;
             foreach (var hrc in hitRecords) {

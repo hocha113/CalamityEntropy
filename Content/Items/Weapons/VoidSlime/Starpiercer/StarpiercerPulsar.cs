@@ -11,7 +11,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
 {
-    /// <summary>脉冲星弹丸,命中触发弧形冲击波与连锁电弧;localAI[0]=已过更新次数</summary>
+    /// <summary>脉冲星弹丸,命中触发圆形冲击波与连锁电弧;localAI[0]=已过更新次数</summary>
     public class StarpiercerPulsar : ModProjectile
     {
         public const float Speed = 16f;                 //飞行速度,像素每次更新
@@ -77,6 +77,9 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Starpiercer
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
+            if (Projectile.owner != Main.myPlayer) {
+                return;
+            }
             Vector2 forward = Projectile.velocity.SafeNormalize(Vector2.UnitX);
             IEntitySource source = Projectile.GetSource_FromThis();
             Projectile.NewProjectile(source, Projectile.Center, forward, ModContent.ProjectileType<StarpiercerShockwave>(), (int)(Projectile.damage * ShockwaveRatio), Projectile.knockBack, Projectile.owner, target.whoAmI);

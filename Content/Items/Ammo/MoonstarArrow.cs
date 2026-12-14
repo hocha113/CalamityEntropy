@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Ammo
         }
 
         public override void SetDefaults() {
-            Item.damage = 25;
+            Item.damage = 15;
             Item.DamageType = DamageClass.Ranged;
             Item.width = 18;
             Item.height = 46;
@@ -40,14 +40,14 @@ namespace CalamityEntropy.Content.Items.Ammo
     }
 
     /// <summary>
-    /// 飞出一段后由拥有者在原地分出一支复制体(50% 伤害、0.85 倍速,随生成包同步),本体与复制体都弱追踪
-    /// ai[0] 复制体,ai[2] 收束;localAI[0] 飞行更新计数,只在拥有者端用
+    /// 飞出一段后由拥有者在原地分出一支复制体(75%伤害、0.85倍速,随生成包同步),本体与复制体都弱追踪
+    /// ai[0]复制体,ai[2]收束;localAI[0]飞行更新计数,只在拥有者端用
     /// </summary>
     public class MoonstarArrowProj : TracerAmmoProj
     {
         #region 调参旋钮
         public const int SplitUpdate = 10;              //按更新计,约 5 帧
-        public const float CloneDamage = 0.5f;
+        public const float CloneDamage = 0.75f;
         public const float CloneSpeed = 0.85f;
         public const float HomingRange = 520f;          //像素
         public const float HomingTurn = 0.018f;         //弧度每更新
@@ -98,7 +98,8 @@ namespace CalamityEntropy.Content.Items.Ammo
                     (int)(Projectile.damage * CloneDamage), Projectile.knockBack * CloneDamage, Projectile.owner, 1f);
             }
             Home();
-            Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+            //箭矢贴图朝下,减半圆周让箭头始终朝向速度方向
+            Projectile.rotation = Projectile.velocity.ToRotation() - MathHelper.PiOver2;
             Lighting.AddLight(Projectile.Center, (IsClone ? CloneBody : Body).ToVector3() * 0.35f);
         }
 

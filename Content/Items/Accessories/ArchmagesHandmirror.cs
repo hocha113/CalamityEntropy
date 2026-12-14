@@ -8,7 +8,7 @@ namespace CalamityEntropy.Content.Items.Accessories
 {
     public class ArchmagesHandmirror : ModItem
     {
-        public static int EnhancedManaFlat = 75;
+        public static int EnhancedManaFlat = 100;
         public override void SetStaticDefaults() {
             ItemID.Sets.AnimatesAsSoul[Type] = true;
             Main.RegisterItemAnimation(Type, new DrawAnimationVertical(5, 5));

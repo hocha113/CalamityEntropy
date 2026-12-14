@@ -51,6 +51,21 @@ namespace CalamityEntropy.Content.Skies
             pendFlash = Math.Max(pendFlash, MathHelper.Clamp(strength, 0f, 1f));
         }
 
+        /// <summary>尾杀全白清场时瞬时撤除天幕,白光褪去即见正常世界天空</summary>
+        public static void ClearImmediate() {
+            if (Main.dedServ) {
+                return;
+            }
+            Intensity = 0f;
+            Darkness = 0f;
+            Flash = 0f;
+            pendIntensity = 0f;
+            pendDarkness = 0f;
+            pendFlash = 0f;
+            pendLease = false;
+            leaseAlive = false;
+        }
+
         internal static void Update() {
             bool wasAlive = leaseAlive;
             leaseAlive = pendLease;

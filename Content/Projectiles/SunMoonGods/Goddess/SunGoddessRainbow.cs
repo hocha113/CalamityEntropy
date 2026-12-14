@@ -52,7 +52,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 
         public override bool? CanDamage() => Armed && Projectile.Opacity > 0.4f ? null : false;
 
-        public override bool CanHitPlayer(Player target) => Armed;
+        public override bool CanHitPlayer(Player target) => base.CanHitPlayer(target) && Armed;
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
             if (projHitbox.Intersects(targetHitbox)) {

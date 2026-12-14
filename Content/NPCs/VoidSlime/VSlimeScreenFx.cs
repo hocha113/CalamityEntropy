@@ -34,8 +34,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         /// <summary>反色满值保持 3 帧,之后每帧乘 0.72,约 10 帧褪完</summary>
         private const int InvertHold = 3;
         private const float InvertDecay = 0.72f;
-        /// <summary>白光断报后每帧乘 0.985,从满值褪到一成约 150 帧;前沿半径(屏高为 1)随强度的平方从 0.04 推到 2.24,盖过整屏</summary>
-        private const float WhiteDecay = 0.985f;
+        /// <summary>白光断报后按月亮领主节奏线性褪去(约60帧平稳还原世界),前沿保持覆盖全屏</summary>
+        private const float WhiteFadeStep = 0.017f;
         private const float WhiteFrontBase = 0.04f;
         private const float WhiteFrontSpan = 2.2f;
 
@@ -134,8 +134,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 whiteCenter = pendWhiteCenter;
                 white = pendWhite;
             }
+            else if (pendWhite >= 0.99f) {
+                whiteCenter = pendWhiteCenter;
+                white = 1f;
+            }
             else {
-                white *= WhiteDecay;
+                white = Math.Max(0f, white - WhiteFadeStep);
             }
             if (white < 0.003f) {
                 white = 0f;

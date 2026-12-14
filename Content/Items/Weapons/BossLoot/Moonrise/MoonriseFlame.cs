@@ -1,4 +1,5 @@
-﻿using CalamityEntropy.Content.Particles;
+﻿using CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon;
+using CalamityEntropy.Content.Particles;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -220,6 +221,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
+            target.AddBuff(ModContent.BuffType<DeepSpaceFrostbite>(), MoonriseStickyFlame.DebuffFrames);
             Projectile.damage = (int)(Projectile.damage * PierceFalloff);
         }
 

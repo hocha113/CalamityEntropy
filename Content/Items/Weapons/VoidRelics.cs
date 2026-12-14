@@ -31,7 +31,7 @@ namespace CalamityEntropy.Content.Items.Weapons
         }
 
         public override void SetDefaults() {
-            Item.damage = 920;
+            Item.damage = 550;
             Item.crit = 0;
             Item.DamageType = DamageClass.Summon;
             Item.width = 64;

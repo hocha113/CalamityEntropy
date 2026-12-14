@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Items.Weapons.CrystalBalls
         public override void SetDefaults() {
             Item.width = 44;
             Item.height = 44;
-            Item.damage = 340;
+            Item.damage = 200;
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.useAnimation = Item.useTime = 20;

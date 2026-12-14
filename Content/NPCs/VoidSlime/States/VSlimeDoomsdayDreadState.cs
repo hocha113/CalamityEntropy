@@ -8,8 +8,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 末日恐惧:头顶30格悬停540帧(减伤50%),落金色暗离子球并随机施放横竖黑日激光
-    /// 出线帧表线性缩间隔预计算(各端一致),位置朝向仅服务端随机并随弹幕同步
+    /// 末日恐惧:头顶30格悬停8秒(480帧,减伤50%),洒落金光黑洞星(数目降20%)并释放竖直偏斜10~20度的黑日激光
+    /// 激光生成间隔从40帧起4秒内加速至24帧,预警45帧,随机横区玩家左右各25格;出线帧表预计算各端一致
     /// </summary>
     [VaultState((int)VSlimeStateIndex.DoomsdayDread, typeof(VSlimeStateContext))]
     public class VSlimeDoomsdayDreadState : VSlimeStateBase
@@ -18,20 +18,34 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
         private const int Tail = 30;
         private const int ActiveEnd = Lead + VSlimeDirector.DreadDuration;
         private const int End = ActiveEnd + Tail;
-        private static readonly int[] BeamBeats = BuildBeats();
+        private static readonly int[] BeamBeats = BuildBeamBeats();
+        private static readonly int[] OrbBeats = BuildOrbBeats();
 
         public override VSlimeStateIndex StateIndex => VSlimeStateIndex.DoomsdayDread;
 
         public override Vector2 AnchorFor(VSlimeStateContext ctx) => OverheadAnchor(ctx, VSlimeDirector.DreadHeight);
 
-        /// <summary>相对Lead的出线帧表(末道在技能结束前射完)</summary>
-        private static int[] BuildBeats() {
+        /// <summary>相对Lead的激光出线帧表(末道在技能结束前射完)</summary>
+        private static int[] BuildBeamBeats() {
             List<int> beats = new();
             int t = 0;
             while (t + VSlimeDirector.DreadBeamWarn + VSlimeDirector.DreadBeamFire <= VSlimeDirector.DreadDuration) {
                 beats.Add(t);
                 float k = Math.Min(1f, t / (float)VSlimeDirector.DreadBeamRamp);
                 t += (int)MathF.Round(MathHelper.Lerp(VSlimeDirector.DreadBeamIntervalStart, VSlimeDirector.DreadBeamIntervalEnd, k));
+            }
+            return beats.ToArray();
+        }
+
+        /// <summary>相对Lead的黑洞星落点帧表(每7.5帧1发,精确降幅20%)</summary>
+        private static int[] BuildOrbBeats() {
+            List<int> beats = new();
+            for (int k = 0; ; k++) {
+                int t = (int)MathF.Round(k * VSlimeDirector.DreadOrbInterval);
+                if (t >= VSlimeDirector.DreadDuration) {
+                    break;
+                }
+                beats.Add(t);
             }
             return beats.ToArray();
         }
@@ -56,8 +70,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 VSlimeVfx.Cue("BlackholeSpawn", npc.Center, 0.6f, 0.8f, 2);
                 VSlimeVfx.SkyFlash(0.6f);
             }
-            if (active && IsServer && Every(Lead, VSlimeDirector.DreadOrbInterval, VSlimeDirector.DreadDuration / VSlimeDirector.DreadOrbInterval) >= 0) {
-                DropOrb(ctx);
+            if (active && IsServer) {
+                for (int i = 0; i < OrbBeats.Length; i++) {
+                    if (At(Lead + OrbBeats[i])) {
+                        DropOrb(ctx);
+                    }
+                }
             }
             for (int i = 0; i < BeamBeats.Length; i++) {
                 if (At(Lead + BeamBeats[i])) {
@@ -73,15 +91,18 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             Shoot<VSlimeIonOrb>(ctx, pos, vel, VSlimeDirector.DmgIonOrb);
         }
 
-        /// <summary>玩家周围15格内随机横竖激光</summary>
+        /// <summary>玩家左右各25格内随机生成仅竖直方向、带10~20度随机倾角的黑日激光</summary>
         private static void SpawnBeam(VSlimeStateContext ctx) {
             ctx.Owner.KickSpring(0.08f);
             if (!IsServer) {
                 return;
             }
-            bool vertical = Main.rand.NextBool();
-            Vector2 pos = ctx.Target.Center + Main.rand.NextVector2Square(-VSlimeDirector.DreadBeamScatter, VSlimeDirector.DreadBeamScatter);
-            Shoot<VSlimeBlackSunBeam>(ctx, pos, Vector2.Zero, VSlimeDirector.DmgBlackSun, vertical ? MathHelper.PiOver2 : 0f,
+            float tiltRad = MathHelper.ToRadians(Main.rand.NextFloat(VSlimeDirector.DreadBeamTiltMinDeg, VSlimeDirector.DreadBeamTiltMaxDeg));
+            float angle = MathHelper.PiOver2 + (Main.rand.NextBool() ? tiltRad : -tiltRad);
+            Vector2 pos = new Vector2(
+                ctx.Target.Center.X + Main.rand.NextFloat(-VSlimeDirector.DreadBeamScatter, VSlimeDirector.DreadBeamScatter),
+                ctx.Target.Center.Y);
+            Shoot<VSlimeBlackSunBeam>(ctx, pos, Vector2.Zero, VSlimeDirector.DmgBlackSun, angle,
                 VSlimeDirector.DreadBeamWarn, VSlimeDirector.DreadBeamFire);
         }
     }

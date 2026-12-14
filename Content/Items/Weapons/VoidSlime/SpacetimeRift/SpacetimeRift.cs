@@ -1,5 +1,7 @@
 ﻿using CalamityEntropy.Content.Items.VoidSlime;
+using CalamityEntropy.Content.Particles.CalamityPorts;
 using CalamityEntropy.Content.Tiles;
+using InnoVault.PRT;
 using System;
 using Terraria;
 using Terraria.DataStructures;
@@ -15,7 +17,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
     public class SpacetimeRift : ModItem
     {
         //面板伤害、击退
-        public const int BaseDamage = 170;
+        public const int BaseDamage = 245;
         private const float BaseKnockback = 2f;
         //一轮的动作时长、相邻两支的间隔(帧)与每轮支数;日暮是 30、2、5,每秒同样 10 支
         private const int RoundFrames = 18;
@@ -54,6 +56,21 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
             Item.value = Item.sellPrice(gold: SellGold);
         }
 
+        private static readonly Color BowRiftPurple = new(156, 72, 235);
+        private static readonly Color BowRiftGold = new(255, 214, 120);
+
+        public override void HoldItem(Player player) {
+            //拉弓期间弓弦前聚拢裂隙微光粒子
+            if (Main.dedServ || player.itemAnimation <= 0 || !Main.rand.NextBool(2)) {
+                return;
+            }
+            Vector2 aim = (player.mouseWorld() - player.MountedCenter).SafeNormalize(Vector2.UnitX * player.direction);
+            Vector2 bowFront = player.MountedCenter + aim * 24f;
+            Vector2 from = bowFront + Main.rand.NextVector2CircularEdge(26f, 26f);
+            Dust d = Dust.NewDustPerfect(from, Main.rand.NextBool() ? DustID.PurpleTorch : DustID.GoldFlame, (bowFront - from) * 0.14f, 0, default, Main.rand.NextFloat(0.85f, 1.25f));
+            d.noGravity = true;
+        }
+
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             int shot = Math.Clamp(player.ItemUsesThisAnimation - 1, 0, ShotsPerRound - 1);
             int slot = player.direction == 1 ? ShotsPerRound - 1 - shot : shot;
@@ -67,6 +84,23 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SpacetimeRift
             float straight = Utils.GetLerpValue(AimBlendFar, AimBlendNear, mouse.Distance(position), true);
             Vector2 direction = Vector2.Lerp((mouse - origin).SafeNormalize(aim), aim, straight).SafeNormalize(aim);
             Projectile.NewProjectile(source, origin, direction * velocity.Length(), ModContent.ProjectileType<SpacetimeRiftArrow>(), damage, knockback, player.whoAmI);
+            //拉弓撕裂特效:首箭在弓前张开椭圆紫金裂环,每箭出弦绽放星芒
+            if (!Main.dedServ) {
+                if (shot == 0) {
+                    Vector2 bowPortal = position + aim * 26f;
+                    PRTLoader.NewParticle<PRT_DirectionalPulseRing>(bowPortal, aim * 0.6f, BowRiftPurple, 0.08f)
+                        .Configure(new Vector2(0.35f, 1.05f), aim.ToRotation(), 0.58f, 13);
+                    PRTLoader.NewParticle<PRT_DirectionalPulseRing>(bowPortal, aim * 0.6f, BowRiftGold, 0.05f)
+                        .Configure(new Vector2(0.32f, 0.95f), aim.ToRotation(), 0.42f, 11);
+                }
+                PRTLoader.NewParticle<PRT_SparkleCal>(origin, direction * 1.2f, BowRiftGold, 0.55f)
+                    .Configure(BowRiftPurple, 10, Main.rand.NextFloat(-0.15f, 0.15f), 1.6f);
+                for (int i = 0; i < 2; i++) {
+                    Vector2 sv = direction.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f)) * Main.rand.NextFloat(2f, 5f);
+                    Dust d = Dust.NewDustPerfect(origin, i == 0 ? DustID.PurpleTorch : DustID.GoldFlame, sv, 0, default, Main.rand.NextFloat(0.9f, 1.3f));
+                    d.noGravity = true;
+                }
+            }
             return false;
         }
 

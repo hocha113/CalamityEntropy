@@ -98,10 +98,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             NPC.DeathSound = null;
             NPC.value = 0f;
             if (!Main.dedServ) {
-                //无专属曲时回退巡游者BGM
-                musicSlot = MusicLoader.MusicExists(Mod, "Assets/Sounds/Music/VoidSlimeBoss")
-                    ? MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/VoidSlimeBoss")
-                    : MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/CruiserBoss");
+                musicSlot = MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/VoidSlimeBoss");
                 Music = musicSlot;
             }
         }

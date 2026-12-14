@@ -15,7 +15,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
         private static readonly VDStateIndex[] Phase1 =
         {
             VDStateIndex.ArcFireball, VDStateIndex.PhantomDash, VDStateIndex.ClosingGates, VDStateIndex.VoidFlame,
-            VDStateIndex.PhantomFleet, VDStateIndex.PhaseLaser, VDStateIndex.HomingMissiles, VDStateIndex.RiftCut,
+            VDStateIndex.PhantomFleet, VDStateIndex.HomingMissiles, VDStateIndex.PhaseLaser,
         };
 
         /// <summary>首手轨道轰炸是阶段签名</summary>
@@ -49,11 +49,11 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
                 case VDStateIndex.TeleportFire:
                 case VDStateIndex.HomingMissiles:
                 case VDStateIndex.BombingRun:
+                case VDStateIndex.ClosingGates:
                     return VDAttackFamily.Barrage;
                 case VDStateIndex.PhaseLaser:
                 case VDStateIndex.RiftCut:
                 case VDStateIndex.OrbitalStrike:
-                case VDStateIndex.ClosingGates:
                     return VDAttackFamily.Zone;
                 case VDStateIndex.Singularity:
                     return VDAttackFamily.Gravity;
@@ -85,7 +85,7 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.Core
                 case VDStateIndex.Reinforcement: {
                     bool ground = ctx.TargetValid && VDVfx.HasGroundBelow(ctx.Target.Center);
                     bool room = NPC.CountNPCS(ModContent.NPCType<VoidVanguardCultist>()) < VDDirector.MaxVanguards;
-                    return ground && room ? candidate : VDStateIndex.RiftCut;
+                    return ground && room ? candidate : (ctx.Phase >= 3 ? VDStateIndex.RiftCut : VDStateIndex.PhaseLaser);
                 }
                 default:
                     return candidate;

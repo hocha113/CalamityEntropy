@@ -12,9 +12,9 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.NecromancerPrimer
     {
         #region 调参旋钮
         //面板伤害;使用间隔(帧);每次使用的魔力
-        public const int BaseDamage = 180;
+        public const int BaseDamage = 260;
         public const int UseTime = 10;
-        public const int ManaCost = 8;
+        public const int ManaCost = 24;
         public const float Knockback = 2f;
         //每次使用召出的幽魂数
         public const int SpiritsPerUse = 2;

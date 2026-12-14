@@ -15,9 +15,9 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
         public override GodKind Kind => GodKind.Sun;
         public override int DefaultTimeLeft => SunDirector.DawnTotalFrames + 10;
 
-        private const float SwordScale = 2.4f;
-        private const float HitHalfLength = 100f;
-        private const float HitWidth = 26f;
+        private const float SwordScale = 1.2f;
+        private const float HitHalfLength = 52f;
+        private const float HitWidth = 14f;
         private static readonly Color BodyColor = new(255, 226, 130);
 
         //仅服务端出招记录

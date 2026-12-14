@@ -38,7 +38,7 @@ namespace CalamityEntropy.Content.Projectiles
                     float d = (mo * 0.024f - 4.5f * 0.024f) * Projectile.GetOwner().direction * ((Projectile.ai[0] % 50 < 25) ? 1 : -1);
                     if (owner.CheckMana(5, true)) {
                         if (Main.myPlayer == Projectile.owner) {
-                            Vector2 vel = Projectile.velocity.RotatedBy(d) * 1f;
+                            Vector2 vel = Projectile.velocity.RotatedBy(d) * 0.5f;
                             Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center - vel * 4, vel, ModContent.ProjectileType<DivineRadienceBullet>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                         }
                         if (!Main.dedServ) {

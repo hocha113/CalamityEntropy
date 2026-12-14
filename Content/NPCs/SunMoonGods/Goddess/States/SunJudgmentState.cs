@@ -65,7 +65,12 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
             }
             int orb = Every(charge + SunDirector.JudgmentOrbDelay, beamEnd, SunDirector.JudgmentOrbInterval);
             if (orb >= 0 && IsServer) {
-                SpawnOrb(ctx, beamEnd - Timer + SunDirector.JudgmentEndFrames / 2);
+                int orbLife = beamEnd - Timer + SunDirector.JudgmentEndFrames / 2;
+                SpawnOrb(ctx, orbLife);
+                //每3拍追加1发,火球总数+33%
+                if (orb % 3 == 0) {
+                    SpawnOrb(ctx, orbLife);
+                }
             }
             return Timer >= end ? EndAttack(ctx) : null;
         }

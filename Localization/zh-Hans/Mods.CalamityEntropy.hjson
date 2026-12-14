@@ -46,11 +46,12 @@ Items: {
 	}
 
 	GelstarBlade: {
-		DisplayName: 凝星刃
+		DisplayName: 寰宇折跃
 		Tooltip:
 			'''
-			扔出一把高速飞行的宇宙镰刀
-			命中目标时会产生数个无限穿透的幻影刀刃
+			掷出旋转利刃，飞行一段距离或命中后分裂为绕轨旋转的红移与蓝移黑洞
+			分裂中心会爆发多道空间斩切，黑洞沿途向内释放追踪彩虹辉星
+			受近战攻速加成减半
 			'''
 	}
 
@@ -76,7 +77,7 @@ Items: {
 		DisplayName: 主序星
 		Tooltip:
 			'''
-			使用时将时间快进至清晨，并将太阳化作哨兵
+			将天上的星球变成你的哨兵
 			最多只能召唤一次
 			'''
 	}
@@ -422,10 +423,8 @@ Items: {
 		Tooltip:
 			'''
 			刻着日晷与月相的符文，握在手里能感觉到时间在流动
-			白天使用召唤太阳女神的化身，祂的考验冷酷无情，仅一击便能将你粉碎
-			[c/ff0000:预知宝珠和神谕卡组或许能帮你争取一线生机]
-			夜晚使用召唤星月贤者的化身，祂的考验层层递进，直到最后也不能掉以轻心
-			[c/ff0000:尽量避免被连续击中]
+			白天使用召唤太阳女神的化身
+			夜晚使用召唤星月贤者的化身
 			不会被消耗
 			'''
 	}
@@ -850,8 +849,8 @@ Items: {
 		DisplayName: 虚空行者腿甲
 		Tooltip:
 			'''
-			+14%伤害
-			+12%暴击率
+			+10%伤害
+			+10%暴击率
 			+20%移动速度
 			'''
 	}
@@ -860,8 +859,8 @@ Items: {
 		DisplayName: 虚空行者胸甲
 		Tooltip:
 			'''
-			+16% 伤害
-			+8% 暴击率
+			+12% 伤害
+			+5% 暴击率
 			'''
 	}
 
@@ -1172,7 +1171,7 @@ Items: {
 			'''
 			给予抵挡一次伤害的圣盾
 			该效果只会在玩家受到超过100点伤害时生效
-			该效果有150秒冷却时间
+			该效果有120秒冷却时间
 			由神圣之地小怪掉落
 			'''
 	}
@@ -1707,8 +1706,8 @@ Items: {
 		DisplayName: 星月弹
 		Tooltip:
 			'''
-			无视物块阻拦
-			击中屏幕边缘时分裂成两发，反弹向最近的敌人
+			无视60点防御力
+			可以穿透物块
 			'''
 	}
 
@@ -1734,7 +1733,7 @@ Items: {
 		DisplayName: 调和契约
 		Tooltip:
 			'''
-			降低30%魔法伤害
+			降低25%魔法伤害
 			魔法暴击会治疗团队中生命值最低的成员
 			减半魔力病的负面效果，造成魔法伤害时恢复少量魔力值
 			“阴阳平衡的见证”
@@ -1759,7 +1758,7 @@ Items: {
 		DisplayName: 星灵箭袋
 		Tooltip:
 			'''
-			弓弩的伤害增加12%
+			弓弩的伤害增加15%
 			降低20%弓箭消耗几率并大幅提升箭速
 			'''
 	}
@@ -1823,8 +1822,8 @@ Items: {
 		DisplayName: 暗夜骑士饰带
 		Tooltip:
 			'''
-			最大仆从数量增加3个
-			召唤物攻击时造成[cebuff:Daybreak]减益
+			最大仆从数量增加2个
+			召唤物攻击时造成[cebuff:CalamityEntropy/SunblazeBurn]减益
 			用鞭子攻击敌人为你提供临时的增幅
 			'''
 	}
@@ -4274,7 +4273,7 @@ Items: {
 		Tooltip:
 			'''
 			+5%召唤伤害
-			每有一个召唤栏位，增加2点防御，最多增加6点
+			每有一个召唤栏位，增加1点防御，最多增加3点
 			'''
 	}
 
@@ -4505,7 +4504,7 @@ Items: {
 			+40 最大生命值
 			+2/s 生命再生
 			给予你和附近队友蜂蜜增益
-			你造成的减益伤害增加50%
+			你造成的减益伤害增加33%
 			攻击时施加霜冻、酸性毒液与咒火，每种各有10%概率，持续1到5秒
 			'''
 	}
@@ -6453,7 +6452,7 @@ Items: {
 		Tooltip:
 			'''
 			增加10点护甲穿透
-			增加8%伤害
+			增加10%伤害
 			使你免疫沙块的窒息效果
 			站在沙地上时略微增加你的机动性
 			'''
@@ -6559,8 +6558,7 @@ Items: {
 		DisplayName: 魂之挽歌
 		Tooltip:
 			'''
-			挥砍时释放追踪灵魂
-			第三次攻击掷出旋转剑刃，连续斩击附近的目标并唤出更多灵魂
+			发射追杀敌人的旋转刀刃，在返回时召唤灵魂
 			“对苦难的无声控诉”
 			'''
 	}
@@ -6740,7 +6738,7 @@ Items: {
 		DisplayName: 月上梢头
 		Tooltip:
 			'''
-			能够喷射火焰和追踪火球
+			能够喷射黏附追踪火焰、月焰和追踪火球，攻击造成[cebuff:CalamityEntropy/DeepSpaceFrostbite]减益
 			右键能在三种模式间切换，调整发射弹药的类型
 			使用凝胶作为弹药并忽视敌人35点防御力
 			66%的概率不消耗弹药
@@ -6966,14 +6964,13 @@ SunblazeSummonSetBonus:
 	'''
 StarmoonMagicSetBonus:
 	'''
-	魔法伤害和魔法暴击率增加13%
+	魔法伤害和魔法暴击率增加10%
 	魔法攻击暴击时，在目标处产生十字星爆，每3秒最多触发一次
-	十字星爆造成900点基础魔法伤害，消失时为你恢复8点生命值
+	十字星爆造成600点基础魔法伤害，消失时为你恢复8点生命值
 	'''
 StarmoonRangedSetBonus:
 	'''
 	攻击时有25%概率不消耗弹药
-	射出的箭矢不会下坠
 	自己发射的火箭、榴弹等远程爆炸物不会炸伤自己
 	为100格内离你最近的敌人加上月亮标记
 	远程攻击命中被标记的敌人时，获得5秒[cebuff:CalamityEntropy/StarlightLock]
@@ -7920,6 +7917,7 @@ Projectiles: {
 	ManmadeCalamityCell.DisplayName: 虚空细胞
 	MoonriseHeld.DisplayName: 月上梢头
 	MoonriseFlame.DisplayName: 月焰
+	MoonriseStickyFlame.DisplayName: 月华黏焰
 	MoonriseFireball.DisplayName: 月华火球
 	EventHorizonSlash.DisplayName: 破碎星河
 	MassPointYoyo.DisplayName: 质点
@@ -8002,9 +8000,11 @@ Projectiles: {
 	MainSeqSentry.DisplayName: 主序星
 	MainSeqSunOrb.DisplayName: 太阳光球
 	MainSeqFlare.DisplayName: 日耀
-	GelstarBoomerang.DisplayName: 凝星刃
-	GelstarSlash.DisplayName: 黑色斩切
-	GelstarPhantom.DisplayName: 幻影刀刃
+	GelstarBoomerang.DisplayName: 寰宇折跃
+	HubbleBlueshift.DisplayName: 哈勃蓝移
+	HubbleRedshift.DisplayName: 哈勃红移
+	CosmicWarpSpaceSlash.DisplayName: 空间斩切
+	CosmicWarpRainbowStar.DisplayName: 彩虹辉星
 	OrbitCannonRocket.DisplayName: 辉光集束火箭
 	OrbitCannonPetal.DisplayName: 辉光火箭
 	ThousandStarHeld.DisplayName: 千星杖
@@ -8026,6 +8026,7 @@ Projectiles: {
 	ElegyOfSoulsHeld.DisplayName: 魂之挽歌
 	ElegyOfSoulsThrown.DisplayName: 魂之挽歌
 	ElegyOfSoulsSoul.DisplayName: 追踪灵魂
+	ElegyOfSoulsRift.DisplayName: 时空裂隙
 	SunAloftSlash.DisplayName: 日上三竿
 	DefiledExcaliburSlash.DisplayName: 玷污圣剑
 	DefiledExcaliburPhantom.DisplayName: 虚空邪教徒幻影

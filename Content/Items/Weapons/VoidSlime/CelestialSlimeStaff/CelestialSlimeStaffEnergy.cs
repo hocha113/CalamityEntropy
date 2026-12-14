@@ -18,15 +18,15 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
         public const int Size = 14;                     //px
         public const float DrawScale = 0.8f;
         public const float BodyScale = 0.9f;
-        public const int Lifetime = 240;                //更新(2次/帧)
+        public const int Lifetime = 420;                //更新(2次/帧)
         public const int FadeUpdates = 16;              //尾段渐隐(更新)
         public const int DriftUpdates = 24;             //漂移段(更新)
         public const float DriftDrag = 0.93f;
-        public const float HomingSpeed = 32f;           //px/更新
+        public const float HomingSpeed = 12.8f;         //px/更新(弹速-60%)
         public const float HomingLerpMin = 0.06f;
         public const float HomingLerpMax = 0.3f;
         public const int HomingRampUpdates = 20;        //转向爬升(更新)
-        public const float RetargetRange = 2400f;       //重索敌半径(px)
+        public const float RetargetRange = 1600f;       //重索敌半径(100格)
         public const float IdleAccel = 1.04f;           //无目标加速比
         public const float LightStrength = 0.45f;
         //拖尾与星芒

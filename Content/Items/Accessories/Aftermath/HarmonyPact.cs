@@ -7,7 +7,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
     public class HarmonyPact : ModItem
     {
-        public const float MagicDamageMult = 0.7f;
+        public const float MagicDamageMult = 0.75f;
 
         public override void SetDefaults() {
             Item.width = 34;
@@ -41,7 +41,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
     public class HarmonyPactPlayer : ModPlayer
     {
         public const int HealAmount = 10;
-        public const int HealCooldown = 120;            //帧
+        public const int HealCooldown = 75; //帧
         public const int ManaPerTick = 1;
         public const int ManaInterval = 3;              //帧
         public const int ManaPopupInterval = 60;        //回魔飘字合并间隔,帧
@@ -83,7 +83,8 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
                 Player.statMana = Math.Min(Player.statMana + ManaPerTick, Player.statManaMax2);
                 manaPending += ManaPerTick;
             }
-            if (hit.Crit && healTimer <= 0) {
+            //月噬禁用触发治疗,同幽魂套
+            if (hit.Crit && healTimer <= 0 && !Player.moonLeech) {
                 Player ally = FindLowestAlly();
                 if (ally != null) {
                     healTimer = HealCooldown;
@@ -92,11 +93,11 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
             }
         }
 
-        //无队伍时只看自己,满血者不计
+        //无队伍时只看自己,满血或身中月噬者不计
         private Player FindLowestAlly() {
             Player best = null;
             foreach (Player p in Main.ActivePlayers) {
-                if (p.dead || p.statLife >= p.statLifeMax2) {
+                if (p.dead || p.moonLeech || p.statLife >= p.statLifeMax2) {
                     continue;
                 }
                 if (p.whoAmI != Player.whoAmI && (Player.team == 0 || p.team != Player.team)) {

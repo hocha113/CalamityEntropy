@@ -10,7 +10,7 @@ namespace CalamityEntropy.Content.Items.Weapons.CrystalBalls
         public override void SetDefaults() {
             Item.width = 44;
             Item.height = 44;
-            Item.damage = 48;
+            Item.damage = 28;
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.useAnimation = Item.useTime = 20;
@@ -22,7 +22,7 @@ namespace CalamityEntropy.Content.Items.Weapons.CrystalBalls
             Item.value = Item.buyPrice(0, 35);
             Item.rare = ItemRarityID.LightPurple;
             Item.shoot = ModContent.ProjectileType<DivineRadienceHoldout>();
-            Item.shootSpeed = 16f;
+            Item.shootSpeed = 8f;
             Item.mana = 10;
             Item.DamageType = DamageClass.Magic;
         }

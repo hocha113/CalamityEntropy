@@ -11,7 +11,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
     /// </summary>
     public class VSlimeIonOrb : VSlimeBatchedProjectile
     {
-        private const int TrailLength = 8;
+        private const int TrailLength = 20; //加长金色拖尾
         private const float HitRadius = 12f;
         private const float MaxSpeed = 12f;
 
@@ -36,7 +36,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
             Projectile.rotation += 0.12f;
             Projectile.localAI[0]++;
-            Lighting.AddLight(Projectile.Center, 0.8f, 0.5f, 0.15f);
+            Lighting.AddLight(Projectile.Center, 1.05f, 0.78f, 0.25f);
         }
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => CircleHits(Projectile.Center, HitRadius, targetHitbox);
@@ -47,7 +47,9 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             if (VSlimeTrail.Gather(Projectile, TrailLength + 1) < 2) {
                 return;
             }
-            VSlimeTrail.AddLerp(10f, new Color(255, 170, 70), new Color(150, 60, 10), 0.8f * Appear);
+            //双层金光拖尾:宽幅金晕包裹 + 亮金白芯
+            VSlimeTrail.AddLerp(18f, new Color(255, 220, 100), new Color(210, 115, 20), 0.9f * Appear);
+            VSlimeTrail.AddLerp(7.5f, new Color(255, 252, 210), new Color(255, 190, 65), 0.95f * Appear);
         }
 
         internal override void DrawLight(SpriteBatch sb) {
@@ -55,14 +57,18 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             float a = Appear;
             Vector2 pos = Projectile.Center - Main.screenPosition;
             Texture2D glow = GodDraw.Glow;
-            sb.Draw(glow, pos, null, GodDraw.Add(new Color(255, 150, 60), 0.45f * a), 0f, glow.Size() / 2f, 0.3f, SpriteEffects.None, 0f);
-            sb.Draw(flare, pos, null, GodDraw.Add(Color.White, 0.9f * a), -Projectile.rotation, flare.Size() / 2f, 1.25f, SpriteEffects.None, 0f);
+            Texture2D ring = GodDraw.BloomRing;
+            //多层金光包裹暗芯黑洞星
+            sb.Draw(glow, pos, null, GodDraw.Add(new Color(255, 195, 70), 0.7f * a), 0f, glow.Size() / 2f, 0.46f, SpriteEffects.None, 0f);
+            sb.Draw(ring, pos, null, GodDraw.Add(new Color(255, 232, 130), 0.85f * a), Projectile.rotation * 0.4f, ring.Size() / 2f, GodDraw.RingScale(21f), SpriteEffects.None, 0f);
+            sb.Draw(flare, pos, null, GodDraw.Add(new Color(255, 240, 170), 0.98f * a), -Projectile.rotation, flare.Size() / 2f, 1.38f, SpriteEffects.None, 0f);
+            sb.Draw(glow, pos, null, GodDraw.Add(new Color(255, 250, 215), 0.5f * a), 0f, glow.Size() / 2f, 0.22f, SpriteEffects.None, 0f);
         }
 
         /// <summary>金环暗芯的本体,真 alpha 贴图,夜空和白雾上都托得出轮廓</summary>
         internal override void DrawSolid(SpriteBatch sb) {
             Texture2D tex = Terraria.GameContent.TextureAssets.Projectile[Type].Value;
-            sb.Draw(tex, Projectile.Center - Main.screenPosition, null, Color.White * Appear, Projectile.rotation * 0.5f, tex.Size() / 2f, 1.25f, SpriteEffects.None, 0f);
+            sb.Draw(tex, Projectile.Center - Main.screenPosition, null, Color.White * Appear, Projectile.rotation * 0.5f, tex.Size() / 2f, 1.32f, SpriteEffects.None, 0f);
         }
     }
 }

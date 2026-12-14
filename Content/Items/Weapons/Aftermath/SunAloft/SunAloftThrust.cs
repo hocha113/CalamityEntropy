@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
         public const float Reach = 192f;
         public const int HitWidth = 64;
         public const float LanceWidth = 40f;
-        public const float StrikeShake = 9f;
+        public const float StrikeShake = 6.5f;
 
         private int timer;
         private bool init = true;

@@ -8,8 +8,8 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.Projectiles.VoidSlime
 {
     /// <summary>
-    /// 彩色辉星(128/256/384,VSlimeRenderer合批,色相按identity各端一致)
-    /// ai[0]:0扩散(ai[1]倍率,ai[2]上限),1坠落,2蓝追踪,3吸入(ai[1]本体,ai[2]半径),4天降
+    /// 彩色/大号紫色辉星(VSlimeRenderer合批,色相按identity各端一致)
+    /// ai[0]:0扩散(ai[1]倍率,ai[2]上限),1坠落,2蓝追踪,3吸入(ai[1]本体,ai[2]半径),4天降,5大号紫星(ai[1]倍率,ai[2]上限)
     /// </summary>
     public class VSlimeStar : VSlimeBatchedProjectile
     {
@@ -18,6 +18,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public const int ModeHoming = 2;
         public const int ModeFeed = 3;
         public const int ModeSky = 4;
+        public const int ModeRiftPurple = 5;
 
         public const float HitRadius = 21f;
         private const int TrailLength = 10;
@@ -27,8 +28,11 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public override string Texture => "CalamityEntropy/Assets/Extra/Star2";
 
         private int Mode => (int)Projectile.ai[0];
+        private bool IsLargePurple => Mode == ModeRiftPurple;
+        private float VisualScale => IsLargePurple ? VSlimeDirector.RiftStarScale : 1f;
+        private float EffectiveHitRadius => IsLargePurple ? HitRadius * 1.35f : HitRadius;
         private float Age => Projectile.localAI[0];
-        private float Hue => Mode == ModeHoming ? 0.6f : Projectile.identity * 0.61803f % 1f;
+        private float Hue => Mode == ModeHoming ? 0.6f : IsLargePurple ? 0.78f : Projectile.identity * 0.61803f % 1f;
         private float Appear => GodDraw.Span(Age, 0f, 6f) * GodDraw.Span(Projectile.timeLeft, 0f, 12f);
 
         public override void SetStaticDefaults() {
@@ -47,15 +51,17 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                 Projectile.localAI[1] = 1f;
                 Projectile.timeLeft = Mode switch {
                     ModeRain => 300,
-                    ModeFeed => 240,
+                    ModeFeed => 360,
                     ModeHoming => 260,
+                    ModeRiftPurple => 220,
                     _ => 240,
                 };
             }
             Projectile.localAI[0]++;
             Vector2 v = Projectile.velocity;
             switch (Mode) {
-                case ModeBurst: {
+                case ModeBurst:
+                case ModeRiftPurple: {
                     float accel = Projectile.ai[1] > 0f ? Projectile.ai[1] : 1f;
                     float max = Projectile.ai[2] > 0f ? Projectile.ai[2] : 30f;
                     if (v.LengthSquared() < max * max) {
@@ -113,7 +119,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
         }
 
-        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => Age > 4f && CircleHits(Projectile.Center, HitRadius, targetHitbox);
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => Age > 4f && CircleHits(Projectile.Center, EffectiveHitRadius, targetHitbox);
 
         internal override void AddTrail() {
             float a = Appear;
@@ -122,6 +128,10 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
             if (Mode == ModeHoming) {
                 VSlimeTrail.AddLerp(TrailWidth, new Color(170, 220, 255), new Color(40, 70, 210), 0.95f * a);
+            }
+            else if (IsLargePurple) {
+                VSlimeTrail.AddLerp(TrailWidth * 1.55f, new Color(220, 150, 255), new Color(105, 35, 215), 0.95f * a);
+                VSlimeTrail.AddLerp(TrailWidth * 0.65f, new Color(255, 235, 255), new Color(185, 110, 255), 0.85f * a);
             }
             else {
                 VSlimeTrail.AddRainbow(TrailWidth, Hue, 0.55f, 0.95f * a);
@@ -137,12 +147,15 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Texture2D cross = GodDraw.ThinStar;
             Texture2D glow = GodDraw.Glow;
             Vector2 pos = Projectile.Center - Main.screenPosition;
-            Color hue = Mode == ModeHoming ? new Color(110, 170, 255) : Main.hslToRgb(Hue, 1f, 0.62f);
+            Color hue = Mode == ModeHoming ? new Color(110, 170, 255)
+                : IsLargePurple ? new Color(195, 100, 255)
+                : Main.hslToRgb(Hue, 1f, 0.62f);
+            float vs = VisualScale;
             float twinkle = 0.85f + 0.15f * MathF.Sin(Age * 0.4f + Projectile.identity);
-            sb.Draw(glow, pos, null, GodDraw.Add(hue, 0.55f * a), 0f, glow.Size() / 2f, 0.45f, SpriteEffects.None, 0f);
-            sb.Draw(cross, pos, null, GodDraw.Add(hue, 0.8f * a), Projectile.rotation + MathHelper.PiOver4, cross.Size() / 2f, CrossScale * 0.5f, SpriteEffects.None, 0f);
-            sb.Draw(cross, pos, null, GodDraw.Add(Color.White, a * twinkle), 0f, cross.Size() / 2f, new Vector2(CrossScale * 0.8f, CrossScale), SpriteEffects.None, 0f);
-            sb.Draw(glow, pos, null, GodDraw.Add(Color.White, 0.7f * a), 0f, glow.Size() / 2f, 0.105f, SpriteEffects.None, 0f);
+            sb.Draw(glow, pos, null, GodDraw.Add(hue, (IsLargePurple ? 0.7f : 0.55f) * a), 0f, glow.Size() / 2f, 0.45f * vs, SpriteEffects.None, 0f);
+            sb.Draw(cross, pos, null, GodDraw.Add(hue, (IsLargePurple ? 0.95f : 0.8f) * a), Projectile.rotation + MathHelper.PiOver4, cross.Size() / 2f, CrossScale * 0.5f * vs, SpriteEffects.None, 0f);
+            sb.Draw(cross, pos, null, GodDraw.Add(Color.White, a * twinkle), 0f, cross.Size() / 2f, new Vector2(CrossScale * 0.8f, CrossScale) * vs, SpriteEffects.None, 0f);
+            sb.Draw(glow, pos, null, GodDraw.Add(Color.White, (IsLargePurple ? 0.85f : 0.7f) * a), 0f, glow.Size() / 2f, 0.105f * vs, SpriteEffects.None, 0f);
         }
     }
 }

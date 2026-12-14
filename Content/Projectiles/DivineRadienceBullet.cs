@@ -32,7 +32,7 @@ namespace CalamityEntropy.Content.Projectiles
             drawcount++;
             Projectile.velocity *= 0.985f;
             if (Projectile.ai[2]++ >= 12) {
-                Projectile.HomingToNPCNearby(3, 0.86f, 210);
+                Projectile.HomingToNPCNearby(1.5f, 0.86f, 210);
             }
             if (Projectile.timeLeft < 25f)
                 Projectile.Opacity -= 1 / 25f;

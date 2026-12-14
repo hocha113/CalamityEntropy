@@ -39,15 +39,16 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         public const float CoreGlowIdle = 0.35f;        //常态亮度,过载升至1
         public const float LightStrength = 0.6f;
         public const float MaxTurn = 0.09f;             //瞄准限速(rad/帧)
-        //射线嗡鸣声(Item15)
-        public const int HumInterval = 20;              //帧
-        public const float HumVolume = 0.45f;
-        public const float HumPitch = -0.1f;
-        public const float OverloadPitch = 0.25f;
-        public const int HumInstances = 3;
-        public const float StartVolume = 0.5f;
+        //专用以太射线持续嗡鸣(prophetlaserloop,1秒纯正能量束持续声)
+        public const int HumInterval = 38;              //帧
+        public const float HumVolume = 0.34f;
+        public const float HumPitch = -0.08f;
+        public const float OverloadPitch = 0.3f;
+        public const int HumInstances = 2;
+        public const float StartVolume = 0.65f;
         public const float ToggleVolume = 0.55f;
         public const int SoundInstances = 2;
+        private static readonly SoundStyle RayLoopSound = new("CalamityEntropy/Assets/Sounds/prophetlaserloop");
         public static readonly Color CoreViolet = new(136, 35, 159);
         #endregion
 
@@ -190,7 +191,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
             bool firing = AetherRayBeam.AnyAlive(Projectile.owner);
             if (firing && --humTimer <= 0) {
                 humTimer = HumInterval;
-                SoundEngine.PlaySound(SoundID.Item15 with { Volume = HumVolume, Pitch = MathHelper.Clamp(HumPitch + OverloadPitch * overloadVisual, -1f, 1f), MaxInstances = HumInstances }, at);
+                SoundEngine.PlaySound(RayLoopSound with { Volume = HumVolume, Pitch = MathHelper.Clamp(HumPitch + OverloadPitch * overloadVisual, -1f, 1f), MaxInstances = HumInstances }, at);
             }
         }
 

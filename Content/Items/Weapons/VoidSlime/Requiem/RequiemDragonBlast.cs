@@ -70,10 +70,6 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
             for (int i = 0; i < 3; i++) {
                 PRTLoader.NewParticle<PRT_HeavySmokeCal>(c, Main.rand.NextVector2Circular(1.5f, 1.5f), new Color(50, 30, 30), Main.rand.NextFloat(0.8f, 1.2f)).Configure(0.5f, 40, Main.rand.NextFloat(-0.03f, 0.03f));
             }
-            for (int i = 0; i < SparkCount; i++) {
-                Vector2 v = Main.rand.NextVector2Unit() * Main.rand.NextFloat(4f, 10f);
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(c, v, Color.Lerp(Hot, Flame, Main.rand.NextFloat()), 0.04f).Configure(false, 16, new Vector2(0.4f, 1.4f), true);
-            }
             for (int i = 0; i < 8; i++) {
                 Dust d = Dust.NewDustPerfect(c, DustID.SolarFlare, Main.rand.NextVector2Circular(6f, 6f), 0, default, 1.3f);
                 d.noGravity = true;

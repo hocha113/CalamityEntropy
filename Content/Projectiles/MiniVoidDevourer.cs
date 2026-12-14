@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Content.Projectiles.Pets.Abyss;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -29,9 +30,15 @@ namespace CalamityEntropy.Content.Projectiles
             Projectile.netImportant = true;
         }
 
+        private const float IdleOrbitRadius = 68f;
+        private const float IdleOrbitAngularSpeed = 0.075f;
+        private const float ChaseSpeed = 19f;
+        private const float CloseCoilSpeed = 14.5f;
+
         public Vector2 bodyP = Vector2.Zero;
         public Vector2 tailP = Vector2.Zero;
-        private int chargeCd = 0;
+        private float orbitAngle;
+        private float weaveTimer;
 
         public override void AI() {
             Player owner = Projectile.GetOwner();
@@ -42,33 +49,49 @@ namespace CalamityEntropy.Content.Projectiles
             if (owner.Entropy().VFHelmSummoner) {
                 Projectile.timeLeft = 2;
             }
-            if (chargeCd > 0) {
-                chargeCd--;
-            }
-            NPC target = owner.HasMinionAttackTargetNPC && Main.npc[owner.MinionAttackTargetNPC].active
-                ? Main.npc[owner.MinionAttackTargetNPC]
+            weaveTimer += 1f;
+            NPC manual = owner.HasMinionAttackTargetNPC ? Main.npc[owner.MinionAttackTargetNPC] : null;
+            NPC target = manual != null && manual.CanBeChasedBy(Projectile) && Projectile.Distance(manual.Center) < 1600f
+                ? manual
                 : FindTarget(Projectile, 1100);
             if (target != null && target.active) {
+                //持续紧贴撕咬目标:远距离高速直追,近距离沿平滑8字轨迹反复穿行目标中心避免原地抽搐
                 Vector2 toTarget = target.Center - Projectile.Center;
-                if (chargeCd <= 0 && toTarget.Length() < 900) {
-                    // 俯冲冲撞,冲过后短暂盘旋再入(沧溟龙契式节奏)
-                    Projectile.velocity = toTarget.SafeNormalize(Vector2.UnitX) * 21f;
-                    chargeCd = 40;
+                float dist = toTarget.Length();
+                Vector2 dir = toTarget.SafeNormalize(Vector2.UnitX);
+                if (dist > 84f) {
+                    Vector2 desired = dir * ChaseSpeed;
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, desired, 0.18f);
                 }
                 else {
-                    Projectile.velocity *= 0.97f;
-                    Projectile.velocity += toTarget.SafeNormalize(Vector2.Zero) * 0.5f;
+                    float phase = weaveTimer * 0.14f;
+                    Vector2 aimPos = target.Center + new Vector2(MathF.Cos(phase) * 48f, MathF.Sin(phase * 2f) * 28f);
+                    Vector2 desired = (aimPos - Projectile.Center).SafeNormalize(dir) * CloseCoilSpeed;
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, desired, 0.22f);
                 }
             }
             else {
-                Vector2 idle = owner.Center + new Vector2(-owner.direction * 60, -60);
-                Projectile.velocity = (Projectile.velocity + (idle - Projectile.Center) * 0.02f) * 0.94f;
-                if (CEUtils.getDistance(Projectile.Center, owner.Center) > 1400) {
-                    Projectile.Center = idle;
-                    bodyP = tailP = idle;
+                //常态围绕玩家稳定转小圈
+                orbitAngle = MathHelper.WrapAngle(orbitAngle + IdleOrbitAngularSpeed);
+                Vector2 orbitPoint = owner.Center + orbitAngle.ToRotationVector2() * IdleOrbitRadius;
+                Vector2 tangent = (orbitAngle + MathHelper.PiOver2).ToRotationVector2() * (IdleOrbitRadius * IdleOrbitAngularSpeed);
+                Vector2 toOrbit = orbitPoint - Projectile.Center;
+                float dOwner = CEUtils.getDistance(Projectile.Center, owner.Center);
+                if (dOwner > 1400f) {
+                    Projectile.Center = orbitPoint;
+                    Projectile.velocity = tangent;
+                    bodyP = tailP = orbitPoint;
+                }
+                else {
+                    Vector2 desired = toOrbit.Length() > 140f
+                        ? toOrbit.SafeNormalize(Vector2.UnitX) * 16f
+                        : tangent + toOrbit * 0.18f;
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, desired, 0.22f);
                 }
             }
-            Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+            if (Projectile.velocity.LengthSquared() > 0.04f) {
+                Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+            }
 
             if (bodyP == Vector2.Zero) {
                 bodyP = tailP = Projectile.Center;

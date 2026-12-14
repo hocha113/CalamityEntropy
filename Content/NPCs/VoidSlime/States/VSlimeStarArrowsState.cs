@@ -47,12 +47,13 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
             if (Timer >= WarnStart) {
                 float appear = VSlimeDirector.Progress(Timer, WarnStart, LineAppear);
-                float fade = VSlimeDirector.Progress(Timer, FireEnd, Tail);
                 bool warning = Timer < FireStart;
                 float flicker = warning && Timer > FireStart - 20 ? 0.75f + 0.25f * MathF.Sin(Timer * 1.6f) : 1f;
-                ctx.FanCount = VSlimeDirector.ArrowLines;
-                ctx.FanAngle = LineAngle(ctx, 0);
-                ctx.FanStrength = appear * (warning ? flicker : 0.35f) * (1f - fade);
+                if (warning) {
+                    ctx.FanCount = VSlimeDirector.ArrowLines;
+                    ctx.FanAngle = LineAngle(ctx, 0);
+                    ctx.FanStrength = appear * flicker;
+                }
                 ctx.Squash = warning ? 0.2f * VSlimeDirector.Progress(Timer, WarnStart, VSlimeDirector.ArrowWarn) : 0.08f * MathF.Sin(Timer * 0.9f);
             }
             if (At(FireStart)) {

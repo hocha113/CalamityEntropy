@@ -125,8 +125,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
                 return;
             }
             if (Timer == 0f) {
-                CEUtils.PlaySound("flamethrower start", 0.8f, Projectile.Center, 2, 0.7f);
-                SoundEngine.PlaySound(SoundID.Item34 with { Pitch = -0.6f, Volume = 0.6f }, Projectile.Center);
+                CEUtils.PlaySound("lasercharge", 1f, Projectile.Center, 2, 0.85f);
+                SoundEngine.PlaySound(SoundID.Item34 with { Pitch = -0.6f, Volume = 0.35f }, Projectile.Center);
             }
             Vector2 muzzle = Muzzle;
             float c = Charge;

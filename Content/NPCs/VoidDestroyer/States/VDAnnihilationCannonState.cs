@@ -7,8 +7,8 @@ using Terraria;
 namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
 {
     /// <summary>
-    /// P3 压轴:闪到玩家头顶蓄力(导引线标出扫射起点,在玩家对侧)→ 出手后本体钉死,主炮从对侧扫过正下方到玩家一侧 →
-    /// 过热下沉冒烟。解法是躲到炮口水平线以上,或者沿扫射方向跑出射线尾;过热期间减伤清零,是整场最大的输出窗
+    /// P3 压轴:闪到玩家头顶蓄力(导引线标出玩家方向下方偏移30°起点)→ 出手后本体钉死,主炮必然向上以80°/s扫过240° →
+    /// 过热下沉冒烟(过热期间减伤清零,是整场最大的输出窗)
     /// </summary>
     [VaultState((int)VDStateIndex.AnnihilationCannon, typeof(VDStateContext))]
     public class VDAnnihilationCannonState : VDStateBase
@@ -97,11 +97,16 @@ namespace CalamityEntropy.Content.NPCs.VoidDestroyer.States
             if (Timer == 1) {
                 VDVfx.Sound("VoidAnticipation", 0.55f, npc.Center, 2, 1.2f);
             }
-            //导引线拍:出手前 40 帧掷扫射起点(玩家对侧),之后死向
+            //导引线拍:出手前40帧锁定玩家方向下方偏移30度为起点,之后死向
             int guideStart = VDDirector.CannonChargeFrames - VDDirector.CannonGuideLead;
             if (Timer == guideStart && IsServer) {
-                ctx.SideDir = ctx.Target.Center.X >= npc.Center.X ? 1 : -1;
-                ctx.RolledAngles[0] = MathHelper.PiOver2 + ctx.SideDir * MathHelper.ToRadians(VDDirector.CannonStartOffsetDeg);
+                Vector2 toTarget = ctx.Target.Center - ctx.Owner.CorePos;
+                if (Math.Abs(toTarget.X) >= 1f) {
+                    ctx.SideDir = toTarget.X >= 0f ? 1 : -1;
+                }
+                float aimAngle = toTarget.SafeNormalize(Vector2.UnitY).ToRotation();
+                //玩家在右(+1)时下方为顺时针(+30°)、向上扫为逆时针(-1);玩家在左(-1)时对称反号
+                ctx.RolledAngles[0] = aimAngle + ctx.SideDir * MathHelper.ToRadians(VDDirector.CannonStartOffsetDeg);
                 npc.netUpdate = true;
             }
             if (Timer >= guideStart) {

@@ -58,7 +58,6 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
             if (owner.GetModPlayer<RequiemPlayer>().TryStartHealCooldown()) {
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), target.Center, Main.rand.NextVector2CircularEdge(6f, 6f), ModContent.ProjectileType<RequiemHealPulse>(), 0, 0f, Projectile.owner);
             }
-            RequiemVfx.Sparks(target.Center, Projectile.velocity.SafeNormalize(Vector2.UnitX), 5, 0.6f, 3f, 8f, Pale, Color.White, 12);
         }
 
         public override bool PreDraw(ref Color lightColor) {

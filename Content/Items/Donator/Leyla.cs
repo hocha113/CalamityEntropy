@@ -12,8 +12,8 @@ namespace CalamityEntropy.Content.Items.Donator
     public class Leyla : ModItem, IDonatorItem
     {
         public string DonatorName => "Fortun3Rod1on";
-        //装灾厄按进度成长,无灾厄固定+50% DoT
-        public static float DoTBonus => CERef.Has ? DoTDmgMult(Level()) : 0.5f;
+        //装灾厄按进度成长,无灾厄固定+33% DoT
+        public static float DoTBonus => CERef.Has ? DoTDmgMult(Level()) : 0.33f;
 
         public override void SetDefaults() {
             Item.width = 32;

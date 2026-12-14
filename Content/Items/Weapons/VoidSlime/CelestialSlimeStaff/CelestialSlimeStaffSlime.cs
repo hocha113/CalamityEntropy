@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
         public const float GrowthPerSlot = 0.3f;        //每多1栏增伤30%
         public const int NovaSlots = 5;                 //超新星形态栏位
         public const int SingularitySlots = 9;          //奇点形态栏位
-        public const float SeekRange = 150 * 16f;       //索敌半径(px,150格)
+        public const float SeekRange = 100 * 16f;       //索敌半径(px,100格)
         public const int HitboxWidth = 28;              //px
         public const int HitboxHeight = 20;             //px
         public const int KeepAliveFrames = 2;           //帧
@@ -36,7 +36,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
         public const int EnergyInterval = 30;           //帧
         public const int EnergyCount = 3;
         public const float EnergyMult = 1f;
-        public const float EnergyLaunchSpeed = 14f;     //px/更新
+        public const float EnergyLaunchSpeed = 5.6f;    //px/更新(弹速-60%)
         public const float EnergySpread = 0.6f;         //rad
         public const float EnergyAimBias = 0.35f;
         public const int RayInterval = 150;             //帧(2.5秒)
@@ -44,7 +44,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
         public const int StarInterval = 60;             //帧
         public const int StarCount = 3;
         public const float StarMult = 0.33f;
-        public const float StarLaunchSpeed = 12f;       //px/更新
+        public const float StarLaunchSpeed = 4.8f;      //px/更新(弹速-60%)
         //贴图与视效
         public const int Frames = 4;
         public const int FrameWidth = 32;               //px

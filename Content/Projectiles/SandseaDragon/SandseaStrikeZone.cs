@@ -23,6 +23,8 @@ namespace CalamityEntropy.Content.Projectiles.SandseaDragon
         public const float ModeBig = 1f;
 
         public override string Texture => CEUtils.WhiteTexPath;
+        public override int DebuffType => BuffID.Electrified;
+        public override int DebuffTime => SandseaDirector.LightningElectrifiedFrames;
 
         /// <summary>预警开始时边线比实际区宽出 60%,随预警收拢到实宽</summary>
         private const float WarnSpread = 0.6f;

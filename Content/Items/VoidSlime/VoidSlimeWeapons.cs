@@ -1,6 +1,7 @@
 using CalamityEntropy.Content.Projectiles.VoidSlime;
 using CalamityEntropy.Content.Rarities;
 using Terraria;
+using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -8,18 +9,23 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.VoidSlime
 {
     /// <summary>
-    /// 凝星刃,近战回旋镖:扔出高速宇宙镰刀,飞满 64 格疾速折返,同时只有一把
-    /// 本次投掷第一次命中时在目标处劈一道黑色斩切(150%),每次命中向 8 个方向迸出幻影刀刃(60%)
+    /// 寰宇折跃(类名沿用凝星刃),近战:扔出带金色轮廓与尾迹的旋转利刃,飞满45格或命中后急停分裂为绕轨旋转的哈勃蓝移与哈勃红移黑洞
+    /// 分裂中心爆发10道金边绯红空间斩切,两黑洞沿24格轨道旋转180°并依次向内释放3颗彩虹辉星弹后聚合消失;受近战攻速加成减半
     /// </summary>
     public class GelstarBlade : ModItem
     {
+        public override void SetStaticDefaults() {
+            //受近战攻速加成减半
+            ItemID.Sets.BonusAttackSpeedMultiplier[Type] = 0.5f;
+        }
+
         public override void SetDefaults() {
             Item.width = 48;
             Item.height = 52;
-            Item.damage = 480;
+            Item.damage = 500;
             Item.DamageType = DamageClass.Melee;
-            Item.useTime = 14;
-            Item.useAnimation = 14;
+            Item.useTime = 40;
+            Item.useAnimation = 40;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.noUseGraphic = true;
             Item.noMelee = true;
@@ -31,8 +37,6 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.value = Item.buyPrice(platinum: 1, gold: 80);
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
-
-        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[Item.shoot] < 1;
     }
 
     /// <summary>辉光动能炮(类名沿用环轨弓),远程:任意火箭都换成辉光集束火箭,命中后分裂成 6 发沿花瓣弧线扎回目标的子火箭</summary>
@@ -48,7 +52,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.knockBack = 4f;
-            Item.UseSound = SoundID.Item11;
+            Item.UseSound = new SoundStyle("CalamityEntropy/Assets/Sounds/shootMissileLarge") with { Volume = 0.85f, PitchVariance = 0.12f, MaxInstances = 4 };
             Item.autoReuse = true;
             Item.shoot = ModContent.ProjectileType<OrbitCannonRocket>();
             Item.shootSpeed = OrbitCannonRocket.FullSpeed;
@@ -75,7 +79,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         public override void SetDefaults() {
             Item.width = 52;
             Item.height = 74;
-            Item.damage = 200;
+            Item.damage = 330;
             Item.DamageType = DamageClass.Magic;
             Item.mana = 24;
             Item.crit = 20;
@@ -115,13 +119,13 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         }
     }
 
-    /// <summary>主序星(类名沿用奇点杖),召唤:使用时把时间快进到清晨,召出从背景太阳开火的哨兵,同时只有一个</summary>
+    /// <summary>主序星(类名沿用奇点杖),召唤:不改变时间,白天将太阳化作哨兵,夜晚将月亮化作太阳哨兵,同时只有一个</summary>
     public class SingularityRod : ModItem
     {
         public override void SetDefaults() {
             Item.width = 36;
             Item.height = 40;
-            Item.damage = 360;
+            Item.damage = 400;
             Item.DamageType = DamageClass.Summon;
             Item.sentry = true;
             Item.mana = 20;
@@ -144,7 +148,8 @@ namespace CalamityEntropy.Content.Items.VoidSlime
                     p.Kill();
                 }
             }
-            Projectile.NewProjectile(source, MainSeqSentry.SunWorldPosition(player), Vector2.Zero, type, damage, knockback, player.whoAmI);
+            bool moonMode = !Main.dayTime;
+            Projectile.NewProjectile(source, MainSeqSentry.CelestialWorldPosition(player, moonMode), Vector2.Zero, type, damage, knockback, player.whoAmI, moonMode ? 1f : 0f);
             player.UpdateMaxTurrets();
             return false;
         }

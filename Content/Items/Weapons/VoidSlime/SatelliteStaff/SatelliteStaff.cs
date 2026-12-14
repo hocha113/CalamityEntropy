@@ -10,7 +10,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff
     public class SatelliteStaff : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 400;
+        public const int BaseDamage = 230;
         public const int UseFrames = 36;            //帧
         public const int ManaCost = 10;
         public const float Knockback = 2f;

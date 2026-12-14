@@ -8,7 +8,7 @@ using Terraria.ModLoader.IO;
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
 {
     /// <summary>
-    /// 月上梢头。右键按新月、弦月、满月轮换模式: 新月只发追踪火球,弦月喷白焰并夹着火球,满月喷射程最远的蓝焰
+    /// 月上梢头。右键按新月、弦月、满月轮换模式: 新月喷射黏附追踪淡蓝火焰,弦月喷白焰并夹着火球,满月喷射程最远的蓝焰
     /// 以凝胶为弹药,每次该扣凝胶时有 66% 不扣;出弹节奏与扣弹在持握弹幕里,冷却记在 MoonrisePlayer
     /// </summary>
     public class Moonrise : ModItem
@@ -19,7 +19,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private const int ModeCount = 3;
         private const int SpriteWidth = 88;             //物品图尺寸,像素
         private const int SpriteHeight = 36;
-        private const int BaseDamage = 290;
+        private const int BaseDamage = 300;
         private const float BaseKnockback = 1f;
         private const int UseFrames = 6;                //使用时间,帧,等于喷火间隔;只影响面板攻速与持握弹幕的生成,出弹节奏在持握弹幕里
         private const int SellGold = 30;                //售价,金币

@@ -177,24 +177,34 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.MassPoint
             Texture2D glow = GodDraw.Glow;
             Texture2D line = GodDraw.SoftLine;
             float time = Main.GlobalTimeWrappedHourly;
-            //外层雾与多色环(在旋流前绘,内沿由黑盘裁齐)
+            float tilt = -0.34f + 0.08f * MathF.Sin(time * 0.9f + Projectile.whoAmI);
+
+            //后层:深紫暗晕 + 多层引力透镜环 + 后半倾斜吸积盘
             GodDraw.BeginAdditive();
             GodDraw.Centered(glow, c, GodDraw.Add(HaloColor, HazeOpacity * size), 0f, radius * HazeScale / (glow.Width * 0.4f));
-            GodDraw.RingStrip(line, c, radius * RedRingRadius, radius * RedRingHalf, GodDraw.Add(RedColor, 0.55f * size), 0f, MathHelper.TwoPi, 64);
-            GodDraw.RingStrip(line, c, radius * OrangeRingRadius, radius * OrangeRingHalf, GodDraw.Add(OrangeColor, 0.8f * size), 0f, MathHelper.TwoPi, 64);
-            GodDraw.RingStrip(line, c, radius * YellowRingRadius, radius * YellowRingHalf, GodDraw.Add(YellowColor, 0.95f * size), 0f, MathHelper.TwoPi, 64);
+            GodDraw.RingStrip(line, c, radius * RedRingRadius, radius * RedRingHalf, GodDraw.Add(RedColor, 0.5f * size), 0f, MathHelper.TwoPi, 64);
+            GodDraw.RingStrip(line, c, radius * OrangeRingRadius, radius * OrangeRingHalf, GodDraw.Add(OrangeColor, 0.75f * size), 0f, MathHelper.TwoPi, 64);
+            GodDraw.RingStrip(line, c, radius * YellowRingRadius, radius * YellowRingHalf, GodDraw.Add(YellowColor, 0.85f * size), 0f, MathHelper.TwoPi, 64);
+            Content.NPCs.VoidSlime.VoidSlime.DrawTiltedDiskHalf(c, radius * 2.2f, radius * 0.4f, tilt, radius * 0.24f, RedColor * (0.7f * size), false);
+            Content.NPCs.VoidSlime.VoidSlime.DrawTiltedDiskHalf(c, radius * 1.9f, radius * 0.32f, tilt, radius * 0.13f, OrangeColor * (0.85f * size), false);
+            Content.NPCs.VoidSlime.VoidSlime.DrawTiltedDiskHalf(c, radius * 1.65f, radius * 0.25f, tilt, radius * 0.055f, PhotonColor * (0.75f * size), false);
             GodDraw.End();
-            //旋流着色器自带抗锯齿黑盘
+
+            //中层:升级版VDSingularity(纯黑视界 + ISCO暗缝 + 炽白光子环 + 高对比等离子旋流)
             DrawSwirl(c, radius / CoreFraction, CoreFraction, DiskColor, HotColor, Spin, size);
-            //外圈细流与白金光子环
+
+            //前层:横越黑洞正面的赤道吸积带 + 外圈星流细弧 + 白金光子锐缘
             GodDraw.BeginAdditive();
+            Content.NPCs.VoidSlime.VoidSlime.DrawTiltedDiskHalf(c, radius * 2.2f, radius * 0.4f, tilt, radius * 0.22f, RedColor * (0.72f * size), true);
+            Content.NPCs.VoidSlime.VoidSlime.DrawTiltedDiskHalf(c, radius * 1.9f, radius * 0.32f, tilt, radius * 0.12f, OrangeColor * (0.95f * size), true);
+            Content.NPCs.VoidSlime.VoidSlime.DrawTiltedDiskHalf(c, radius * 1.68f, radius * 0.26f, tilt, radius * 0.052f, PhotonColor * (0.95f * size), true);
             for (int i = 0; i < Streaks; i++) {
                 float k = i / (float)(Streaks - 1);
                 float r = MathHelper.Lerp(StreakRadiusMin, StreakRadiusMax, k) * radius;
                 float start = time * StreakSpin * (1.3f - 0.6f * k) + i * 2.4f;
-                GodDraw.RingStrip(line, c, r, Math.Max(1.5f, radius * StreakHalf), GodDraw.Add(OrangeColor, (0.7f - 0.4f * k) * size), start, StreakArc, 24);
+                GodDraw.RingStrip(line, c, r, Math.Max(1.5f, radius * StreakHalf), GodDraw.Add(OrangeColor, (0.68f - 0.35f * k) * size), start, StreakArc, 24);
             }
-            GodDraw.RingStrip(line, c, radius * HorizonRadius, Math.Max(2f, radius * PhotonRingHalf), GodDraw.Add(PhotonColor, size), 0f, MathHelper.TwoPi, 72);
+            GodDraw.RingStrip(line, c, radius * HorizonRadius, Math.Max(2f, radius * PhotonRingHalf), GodDraw.Add(PhotonColor, 0.92f * size), 0f, MathHelper.TwoPi, 72);
             GodDraw.End();
             return false;
         }

@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.SandseaDragon.Sharkbite
     public class AncientSharkbiteStaff : ModItem
     {
         #region 数值
-        public const int BaseDamage = 84;               //面板
+        public const int BaseDamage = 78; //面板
         public const int UseTime = 30;                  //帧,每秒 2 发
         public const int ManaCost = 12;                 //每发魔力
         public const float ShootSpeed = 16f;            //像素/帧,导弹巡航速度

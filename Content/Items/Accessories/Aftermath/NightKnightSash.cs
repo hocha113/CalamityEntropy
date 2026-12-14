@@ -1,4 +1,5 @@
 ﻿using CalamityEntropy.Content.Items.Accessories.Hungry;
+using CalamityEntropy.Content.Items.Armor.Sunblaze;
 using CalamityEntropy.Content.Items.VoidSlime;
 using CalamityEntropy.Content.Tiles;
 using Terraria;
@@ -10,9 +11,9 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
     /// <summary>暗夜骑士饰带,仅生效自身属性,不继承合成材料效果</summary>
     public class NightKnightSash : ModItem
     {
-        public const int MinionSlots = 3;
+        public const int MinionSlots = 2;
         public const int LegionWillFrames = 5 * 60;
-        public const int DaybreakFrames = 3 * 60;
+        public const int SunblazeBurnFrames = 3 * 60;
 
         public override void SetDefaults() {
             Item.width = 38;
@@ -55,7 +56,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
                 Player.AddBuff(ModContent.BuffType<LegionWill>(), NightKnightSash.LegionWillFrames);
             }
             else if (hit.DamageType.CountsAsClass(DamageClass.Summon)) {
-                target.AddBuff(BuffID.Daybreak, NightKnightSash.DaybreakFrames);
+                target.AddBuff(ModContent.BuffType<SunblazeBurn>(), NightKnightSash.SunblazeBurnFrames);
             }
         }
 

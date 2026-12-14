@@ -35,8 +35,8 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
         }
 
         public override void SetExtraDefaults() {
-            Projectile.width = 26;
-            Projectile.height = 26;
+            Projectile.width = 36;
+            Projectile.height = 36;
             Projectile.hide = true;
         }
 
@@ -67,7 +67,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
 
         public override bool? CanDamage() => Depth > 0f && Age >= SunDirector.JudgmentOrbEmerge * 0.5f ? null : false;
 
-        public override bool CanHitPlayer(Player target) => Depth > 0f;
+        public override bool CanHitPlayer(Player target) => base.CanHitPlayer(target) && Depth > 0f;
 
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) {
             if (Depth > 0f) {
@@ -86,7 +86,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             }
             float z = Depth;
             float near = (z + 1f) * 0.5f;
-            float scale = MathHelper.Lerp(0.5f, 1.3f, near);
+            float scale = MathHelper.Lerp(0.68f, 1.75f, near);
             float bright = MathHelper.Lerp(0.3f, 1f, near) * fade;
             if (z > 0f) {
                 //转到正面才拖金芒

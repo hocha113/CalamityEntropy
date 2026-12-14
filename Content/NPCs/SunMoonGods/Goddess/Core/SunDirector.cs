@@ -13,7 +13,9 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
         public const float DRPhase12 = 0.10f;
         public const float DRPhase3 = 0.25f;
         public const float Phase2LifeRatio = 0.55f; //55%转二阶段
-        public const float Phase3LifeRatio = 0.20f; //20%转三阶段
+        public const float Phase3LifeRatio = 0.25f; //25%转三阶段
+        public const int SunblazeBurnFrames = 90; //1.5秒烈阳灼烧(全难度固定)
+        public const int SpawnGraceFrames = 24; //0.4秒弹幕生成无伤期
         public const float MaxFindDistance = 6400f; //px
         public const int NoTargetDespawnFrames = 150; //帧
         public const double NoonTime = 27000.0; //正午12:00刻数
@@ -170,6 +172,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
         public const int DanceOrbAimed = 3; //收尾瞄准火球数
         public const float DanceOrbAimedSpread = 0.14f; //rad
         public const float DanceOrbRingSpeed = 6f;
+        public const float DanceOrbScale = 1.45f; //太阳舞收尾火球体积倍率
         public const float DanceOrbAimedSpeed = 10f;
         public const int DanceShockFrames = 24; //帧,冲击波时长
         public const float DanceShockRadius = 900f; //px
@@ -204,8 +207,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
         public const float FlareRiseMax = 14f;
         public const float FlareSideSpread = 2.5f;
         public const float FlareInherit = 0.15f; //速度继承比
-        public const float FlareGravity = 0.3f;
-        public const float FlareMaxFall = 15f;
+        public const float FlareGravity = 0.22f;  //对齐日耀柱耀斑火球抛物重力
+        public const float FlareMaxFall = 12.5f;  //下落终速
         public const int FlareLife = 240; //帧
 
         //长枪猛冲(二阶段)

@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
         public const int ExtraUpdates = 2;
         public const int LifeUpdates = 180;
         public const int TrailLength = 14;
-        public const float BlastMult = 2f;
+        public const float BlastMult = 1f; //龙息爆炸倍率减半与龙息弹一致
         private static readonly Color Flame = new(255, 120, 30);
         private static readonly Color FlameDeep = new(200, 40, 20);
         private static readonly Color Hot = new(255, 230, 160);

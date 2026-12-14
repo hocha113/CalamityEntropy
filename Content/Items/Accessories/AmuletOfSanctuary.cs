@@ -20,7 +20,7 @@ namespace CalamityEntropy.Content.Items.Accessories
             player.GetDamage(DamageClass.Summon) += 0.05f;
         }
         public static int GetDefence(int slots) {
-            return int.Min(2 * slots, 6);
+            return int.Min(slots, 3);
         }
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
             tooltips.Replace("[A]", GetDefence(Main.LocalPlayer.maxMinions));

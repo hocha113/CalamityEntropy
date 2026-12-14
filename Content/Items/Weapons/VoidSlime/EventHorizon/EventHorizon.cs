@@ -10,8 +10,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
     /// <summary>破碎星河,挥剑降下6颗三色火流星(橙灼烧/蓝冰蚀/粉追踪)</summary>
     public class EventHorizon : ModItem
     {
-        public const int BaseDamage = 150;
-        public const int UseFrames = 20;                //帧
+        public const int BaseDamage = 240;
+        public const int UseFrames = 18; //帧
         public const float Knockback = 6f;
         public const int SellGold = 32;
         public const int MeteorCount = 6;

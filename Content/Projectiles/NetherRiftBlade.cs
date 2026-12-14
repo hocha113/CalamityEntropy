@@ -37,7 +37,7 @@ namespace CalamityEntropy.Content.Projectiles
             Projectile.timeLeft = 3;
             Projectile.MaxUpdates = 6;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 13;
+            Projectile.localNPCHitCooldown = 6;
             Projectile.ArmorPenetration = 1000;
         }
         public int counter1 = 0;

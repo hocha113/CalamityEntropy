@@ -105,7 +105,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
             NPC.DeathSound = null;
             NPC.value = Item.buyPrice(gold: 15);
             if (!Main.dedServ) {
-                Music = MusicID.DukeFishron;
+                Music = MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/SandseaDragonBoss");
             }
         }
 
@@ -273,6 +273,10 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon
                 netMotion.EndFrame(NPC);
             }
             else {
+                //全阶段压制沙尘暴,仅死亡后放行
+                if (!Context.Dying && Main.GameUpdateCount % SandseaDirector.WeatherCheckFrames == 0) {
+                    SandseaWeather.Stop();
+                }
                 CEBossHost.Heartbeat(NPC);
             }
         }

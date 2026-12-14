@@ -52,7 +52,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return Timer >= End ? EndAttack(ctx) : null;
         }
 
-        /// <summary>朝玩家侧齐射3~4个彗星凝胶</summary>
+        /// <summary>每25帧齐射5发大号紫色星辉弹,在玩家列上覆满上下各18格扩散幅度</summary>
         private static void Volley(VSlimeStateContext ctx, int wave) {
             NPC npc = ctx.Npc;
             ctx.Owner.KickSpring(0.18f);
@@ -66,13 +66,20 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
             UnifiedRandom rng = Rng(ctx, 10 + wave);
             float facing = ctx.Target.Center.X >= npc.Center.X ? 1f : -1f;
-            int count = rng.Next(VSlimeDirector.GelPerWaveMin, VSlimeDirector.GelPerWaveMax + 1);
+            int count = VSlimeDirector.RiftStarCount;
+            float spreadY = VSlimeDirector.RiftStarSpreadY;
             for (int i = 0; i < count; i++) {
-                float lift = (i - (count - 1) * 0.5f) * MuzzleSpread + rng.NextFloat(-12f, 12f);
-                float angle = (facing > 0f ? 0f : MathHelper.Pi) + rng.NextFloat(-VSlimeDirector.GelSpread, VSlimeDirector.GelSpread);
-                float speed = rng.NextFloat(VSlimeDirector.GelSpeedMin, VSlimeDirector.GelSpeedMax);
-                Vector2 pos = npc.Center + new Vector2(facing * MuzzleOffset, lift);
-                Shoot<VSlimeRiftGel>(ctx, pos, angle.ToRotationVector2() * speed, VSlimeDirector.DmgRiftGel, facing);
+                float u = count > 1 ? i / (float)(count - 1) : 0.5f;
+                float targetY = ctx.Target.Center.Y + MathHelper.Lerp(-spreadY, spreadY, u) + rng.NextFloat(-24f, 24f);
+                Vector2 spawnPos = npc.Center + new Vector2(facing * MuzzleOffset, (u - 0.5f) * 90f);
+                //确保水平前进方向朝玩家一侧,目标列过近时按标准侧距外推
+                float targetX = Math.Abs(ctx.Target.Center.X - spawnPos.X) >= 160f
+                    ? ctx.Target.Center.X
+                    : spawnPos.X + facing * VSlimeDirector.RiftSide;
+                Vector2 dir = (new Vector2(targetX, targetY) - spawnPos).SafeNormalize(new Vector2(facing, 0f));
+                float speed = rng.NextFloat(VSlimeDirector.RiftStarSpeedMin, VSlimeDirector.RiftStarSpeedMax);
+                Shoot<VSlimeStar>(ctx, spawnPos, dir * speed, VSlimeDirector.DmgRiftGel, VSlimeStar.ModeRiftPurple,
+                    VSlimeDirector.RiftStarAccel, VSlimeDirector.RiftStarMaxSpeed);
             }
         }
 

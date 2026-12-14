@@ -88,7 +88,6 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
             CEUtils.PlaySound("bell", BellPitch, c, SoundMaxInstances, BellVolume);
             CEUtils.PlaySound("holyshield_shatter", 1f, c, SoundMaxInstances, ShatterVolume);
             CEUtils.SetShake(c, ShakeStrength);
-            PRTLoader.NewParticle<PRT_ShineParticle>(c, Vector2.Zero, RequiemVfx.GoldWhite, FlashScale).Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, 0f, FlashLife);
             PRTLoader.NewParticle<PRT_PulseRing>(c, Vector2.Zero, RequiemVfx.Gold, RingStart).Configure(RingEnd, RingLife);
             for (int arm = 0; arm < Arms; arm++) {
                 Vector2 dir = (MathHelper.TwoPi * arm / Arms).ToRotationVector2();
@@ -96,7 +95,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
                 for (int i = 0; i < ArmSparks; i++) {
                     Vector2 v = dir.RotatedByRandom(ArmSpread) * Main.rand.NextFloat(ArmSpeedMin, ArmSpeedMax) * boost;
                     Color col = Color.Lerp(RequiemVfx.Gold, RequiemVfx.GoldWhite, Main.rand.NextFloat());
-                    PRTLoader.NewParticle<PRT_GlowSparkCal>(c, v, col, Main.rand.NextFloat(RequiemVfx.SparkScaleMin, RequiemVfx.SparkScaleMax)).Configure(false, ArmSparkLife, RequiemVfx.SparkSquash, true);
+                    PRTLoader.NewParticle<PRT_SparkCal>(c, v, col, Main.rand.NextFloat(0.55f, 0.9f)).Configure(false, ArmSparkLife);
                 }
             }
             PRTLoader.NewParticle<PRT_PulseRing>(c, Vector2.Zero, BreakViolet, RingStart).Configure(BreakRingEnd, BreakRingLife);

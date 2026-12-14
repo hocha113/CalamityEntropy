@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
     public class SunAloftSlash : AftermathVanillaSlash
     {
         protected override int VanillaType => ProjectileID.NightsEdge;
-        protected override float SizeMult => 1.35f;
+        protected override float SizeMult => 1.8f;
         protected override float ScaleGrowth => 0.2f;
         protected override Color BodyColor => new(96, 54, 18);
         protected override Color MistColor => new(255, 160, 50);

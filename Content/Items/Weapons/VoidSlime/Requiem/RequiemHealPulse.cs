@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
     /// </summary>
     public class RequiemHealPulse : ModProjectile
     {
-        public const int HealAmount = 2;
+        public const int HealAmount = 1; //每30帧回复1点生命值
         public const float Speed = 14f;
         public const float Turn = 0.12f;
         public const float ReachDistance = 24f;
@@ -53,7 +53,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
             Projectile.velocity = Vector2.Lerp(Projectile.velocity, want, Turn);
             Lighting.AddLight(Projectile.Center, Green.ToVector3() * 0.5f);
             if (dist < ReachDistance) {
-                if (Projectile.owner == Main.myPlayer) {
+                if (Projectile.owner == Main.myPlayer && !owner.moonLeech) {
                     owner.Heal(HealAmount);
                 }
                 if (!Main.dedServ) {

@@ -15,12 +15,12 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
     {
         #region 调参旋钮
         public const int Size = 20;                     //px
-        public const int Lifetime = 300;                //更新(2次/帧)
+        public const int Lifetime = 480;                //更新(2次/帧)
         public const int DriftUpdates = 20;             //减速散开(更新)
         public const float DriftDrag = 0.95f;
-        public const float HomingSpeed = 24f;           //px/更新
+        public const float HomingSpeed = 9.6f;          //px/更新(弹速-60%)
         public const float HomingLerp = 0.15f;
-        public const float RetargetRange = 2400f;       //重索敌半径(px)
+        public const float RetargetRange = 1600f;       //重索敌半径(100格)
         public const float IdleAccel = 1.04f;           //无目标加速比
         public const float SpinSpeed = 0.1f;            //rad/更新
         public const float LightStrength = 0.4f;
@@ -102,8 +102,12 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff
             if (Projectile.owner != Main.myPlayer) {
                 return;
             }
-            Projectile.NewProjectile(Projectile.GetSource_FromThis(), target.Center, Vector2.Zero, ModContent.ProjectileType<CelestialSlimeStaffGelHole>(),
-                (int)(Projectile.ai[1] * HoleMult), 0f, Projectile.owner, target.whoAmI);
+            //黑洞黏附在命中位置的目标模型边缘,而非直接落在正中心
+            Vector2 hitEdge = Vector2.Clamp(Projectile.Center, target.Hitbox.TopLeft(), target.Hitbox.BottomRight());
+            Vector2 attachPos = Vector2.Lerp(hitEdge, target.Center, 0.1f);
+            Vector2 rel = attachPos - target.Center;
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), attachPos, Vector2.Zero, ModContent.ProjectileType<CelestialSlimeStaffGelHole>(),
+                (int)(Projectile.ai[1] * HoleMult), 0f, Projectile.owner, target.whoAmI, rel.X, rel.Y);
         }
 
         public override void OnKill(int timeLeft) {

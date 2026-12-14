@@ -11,9 +11,9 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
     public class AetherRay : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 440;
-        public const int UseTime = 36;              //帧,与射线判伤寿命一致
-        public const int ManaCost = 10;
+        public const int BaseDamage = 600;
+        public const int UseTime = 36; //帧,与射线判伤寿命一致
+        public const int ManaCost = 30;
         public const float Knockback = 2f;
         public const float ShootSpeed = 1f;         //射线不位移,仅取方向
         public const int SellGold = 32;
@@ -66,7 +66,6 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.AetherRay
         public override void AddRecipes() {
             CreateRecipe()
                 .AddIngredient(ItemID.ChargedBlasterCannon)
-                .AddIngredient(ItemID.LaserMachinegun)
                 .AddIngredient<SupernovaGel>(GelCost)
                 .AddIngredient(ItemID.FragmentNebula, NebulaCost)
                 .AddTile(ModContent.TileType<GalaxySolidifierTile>())

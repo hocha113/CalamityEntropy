@@ -1,4 +1,5 @@
 ﻿using CalamityEntropy.Assets.Register;
+using CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon;
 using CalamityEntropy.Content.Particles;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
@@ -147,6 +148,10 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             int index = (int)Projectile.ai[0];
             target = index >= 0 && index < Main.maxNPCs ? Main.npc[index] : null;
             return target != null && target.CanBeChasedBy(Projectile);
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
+            target.AddBuff(ModContent.BuffType<DeepSpaceFrostbite>(), MoonriseStickyFlame.DebuffFrames);
         }
 
         //击杀同步各端,碎裂特效放此处(timeLeft<=0为到期)

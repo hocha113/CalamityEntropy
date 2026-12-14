@@ -7,14 +7,14 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.ManmadeCalamity
 {
     public class ManmadeCalamity : ModItem
     {
-        public const float HeadDamageMult = 3f;        //锤头300%面板
-        public const float SpinDamageMult = 1f;        //右键甩动100%面板,掷出后300%
+        public const float HeadDamageMult = 1f; //锤头100%面板
+        public const float SpinDamageMult = 1f; //右键甩动100%面板
         public const float CellDamageMult = 1f;        //小细胞100%面板
         public const float CellKnockbackMult = 0.25f;  //小细胞击退倍率
         public const int VirusFrames = 600;            //虚空病变(帧,10秒)
         public const int HealAmount = 2;
         public const int HealCooldownFrames = 30;      //回血冷却(帧,0.5秒)
-        private const int BaseDamage = 285;
+        private const int BaseDamage = 260;
         private const float BaseKnockback = 7f;
         private const int UseFrames = 20;              //帧,飞行中由锤头续上
         private const float ThrowSpeed = 20f;          //出手速度(px/帧)

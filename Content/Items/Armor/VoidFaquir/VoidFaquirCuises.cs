@@ -17,14 +17,14 @@ namespace CalamityEntropy.Content.Items.Armor.VoidFaquir
             Item.width = 18;
             Item.height = 18;
             Item.value = Item.buyPrice(platinum: 2, gold: 40);
-            Item.defense = 44;
+            Item.defense = 36;
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
 
         public override void UpdateEquip(Player player) {
             player.Entropy().VFLeg = true;
-            player.GetDamage(DamageClass.Generic) += 0.14f;
-            player.GetCritChance(DamageClass.Generic) += 12;
+            player.GetDamage(DamageClass.Generic) += 0.10f;
+            player.GetCritChance(DamageClass.Generic) += 10;
             player.Entropy().moveSpeed += 0.20f;
         }
 

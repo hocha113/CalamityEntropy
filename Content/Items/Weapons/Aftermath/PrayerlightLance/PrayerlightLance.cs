@@ -12,7 +12,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.PrayerlightLance
 {
     public class PrayerlightLance : ModItem
     {
-        public const int BaseDamage = 195;
+        public const int BaseDamage = 280;
         public const int UseTime = 16;                  //帧
         public const float Knockback = 5f;
         public const int StabHitCooldown = 8;           //本体局部无敌帧

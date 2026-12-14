@@ -12,9 +12,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float Tile = 16f;
 
         //基础数值
-        public const int LifeNormal = 450000; //普通45万/专家90万/大师135万(多人另乘)
-        public const int LifeExpert = 900000;
-        public const int LifeMaster = 1350000;
+        public const int LifeNormal = 430000; //普通43万/专家86万/大师129万(多人另乘)
+        public const int LifeExpert = 860000;
+        public const int LifeMaster = 1290000;
         public const int ContactNormal = 260; //接触伤害260/390/520
         public const int ContactExpert = 390;
         public const int ContactMaster = 520;
@@ -91,12 +91,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int JumpRise = 26; //腾起(帧)
         public const int JumpHang = 12; //弧顶停顿重锁(帧)
         public const int JumpDive = 14; //下砸(帧)
-        public const int JumpRecover = 54; //后摇(帧)
+        public const int JumpRecover = 54; //一阶段后摇(帧)
+        public const int JumpRecoverSingularity = 34; //二阶段后摇(帧,合蓄力共50帧)
         public const float JumpLead = 7f; //重锁外推(帧)
-        public const int JumpCycle = JumpCrouch + JumpRise + JumpHang + JumpDive + JumpRecover;
+        public const float JumpSingularityOffset = 20f * Tile; //二阶段落点相对玩家左右偏移(px)
+        public static int JumpCycle(int form) => JumpCrouch + JumpRise + JumpHang + JumpDive + (form >= VSlimeForm.Singularity ? JumpRecoverSingularity : JumpRecover);
         public const float JumpApexHeight = 26f * Tile; //弧顶高出起落点较高者(px)
         public const float JumpApexLean = 0.35f; //弧顶水平比例
-        public static int JumpRingCount(int form) => form >= VSlimeForm.Singularity ? 20 : 18; //双圈每圈18/20发
+        public static int JumpRingCount(int form) => 20; //双圈每圈20发
         public const float JumpRingFast = 12f; //外圈速度(px/帧)
         public const float JumpRingSlow = 7.5f; //内圈速度(px/帧)
         public const float HomingSpeed = 11f; //辉星追踪速度(px/帧)
@@ -123,7 +125,14 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float RiftSide = 38f * Tile; //侧边悬停距(px)
         public const float RiftHoverSpeed = 18f; //px/帧
         public const float RiftHoverAccel = 0.06f;
-        public static int GelInterval(int form) => form >= VSlimeForm.Singularity ? 27 : 30; //帧
+        public static int GelInterval(int form) => 25; //帧(每25帧一波紫色大辉星)
+        public const int RiftStarCount = 5; //每波5发
+        public const float RiftStarSpreadY = 18f * Tile; //玩家上下各18格扩散幅度(px)
+        public const float RiftStarScale = 1.42f; //大号紫色辉星缩放倍率
+        public const float RiftStarSpeedMin = 9f; //px/帧
+        public const float RiftStarSpeedMax = 11.5f; //px/帧
+        public const float RiftStarAccel = 1.02f;
+        public const float RiftStarMaxSpeed = 17.5f; //px/帧
         public const int GelPerWaveMin = 3;
         public const int GelPerWaveMax = 4;
         public const float GelSpeedMin = 7f; //px/帧
@@ -133,7 +142,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float GelAccel = 1.03f;
         public const float GelMaxSpeed = 17f; //px/帧
         public const int GelLife = 200; //帧
-        public const int DmgRiftGel = 66; //凝胶132/264/396
+        public const int DmgRiftGel = 66; //凝胶与大紫辉星同档伤害132/264/396
         public const float RiftTilt = MathHelper.Pi * 20f / 180f; //偏离竖直20度
         public const int RiftWarn = 40; //预警(帧)
         public const int RiftOpen = 50; //裂开持续(帧)
@@ -147,10 +156,10 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         //星辰利箭
         public const float ArrowTeleportDistance = 22f * Tile; //传送悬停距(px)
         public const int ArrowLines = 5; //等角预警线数
-        public const float ArrowSpin = MathHelper.Pi / 180f; //顺时针1度/帧
+        public const float ArrowSpin = MathHelper.Pi * 75f / 180f / 60f; //顺时针75度/秒
         public const int ArrowWarn = 75; //预警(帧)
         public const int ArrowFire = 300; //连射持续(帧)
-        public const int ArrowInterval = 8; //每线间隔(帧)
+        public const int ArrowInterval = 4; //每线间隔(帧)
         public const float ArrowLineLength = 1800f; //px
         public const float ArrowSpeed = 22f; //px/帧
         public const float ArrowMaxSpeed = 34f; //px/帧
@@ -201,15 +210,15 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int SingularityReveal = 80; //变身奇点(帧)
 
         //凝胶冲刺
-        public const float DashBoxHalf = 18f * Tile; //36x36格安全框半边(px)
+        public const float DashBoxHalf = 20f * Tile; //40x40格安全框半边(px)
         public const int DashNetPerSide = 3; //每侧井字裂隙数
         public const float DashNetSpacing = 3f * Tile; //裂隙间距(px)
         public const int DashNetWarn = 40; //预警(帧)
         public const float DashOrbit = 36f * Tile; //小黑洞绕转半径(px)
-        public const int DashOrbitFrames = 45; //绕转(帧)
+        public const int DashOrbitFrames = 60; //绕转(帧)
         public const int DashLockBefore = 20; //转完前20帧锁路线亮预警
         public const int DashFrames = 24; //冲刺(帧)
-        public const int DashRest = 50; //间隔(帧)
+        public const int DashRest = 60; //间隔(帧)
         public const int DashRounds = 3;
         public const int DashCycle = DashOrbitFrames + DashFrames + DashRest;
         public const float DashSweepMin = MathHelper.Pi * 2f / 3f; //单次转角120-240度
@@ -224,6 +233,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         //辉星爆发
         public const int BurstDuration = 600; //静止持续10秒(帧)
         public const int BurstHalf = 300; //前后5秒分界(帧)
+        public const int BurstMorph = 30; //奇点阶段化黑洞与收回过渡(帧)
+        public const float BurstHoleRadius = 84f; //奇点黑洞视界半径(px,判定乘0.85)
         public const int BurstCount = 20; //每圈发数(相邻错半格)
         public const int BurstIntervalEarly = 30; //前5秒间隔(帧)
         public static int BurstIntervalLate(int form) => form >= VSlimeForm.DeathStar ? 15 : 20; //后5秒二/三阶段间隔(帧)
@@ -248,12 +259,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int HoleDuration = 300; //持续5秒(帧)
         public const float HoleCreep = 0.5f; //下沿每帧下压(px)
         public const float HoleRiseSpeed = 18f; //成形抬升限速(px/帧)
-        public const float HoleFollowSpeed = 30f * Tile / 60f; //悬停跟随限速(30格/秒)
+        public const float HoleChaseSpeed = 20f * Tile / 60f; //成形后缓慢追击速度(20格/秒)
         public const int HoleShakeInterval = 10; //震屏间隔(帧)
         public const float HoleShake = 2f;
         public const int HoleClose = 36; //收回视界(帧)
         public const float HoleHitShrink = 0.92f; //判定半径相对视界比例
-        public const float HolePull = 4.2f; //最大吸力(px/帧,按距衰减至40%)
+        public const float HolePull = 8.4f; //最大吸力翻倍(px/帧,按距衰减至40%)
         public const float HolePullRange = 120f * Tile; //吸力半径(px)
         public const float HoleLens = 0.12f; //屏幕透镜强度
         public const float HoleLensRadius = HoleRadius * 2.2f;
@@ -261,11 +272,11 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int HoleFeedInterval = 6; //吸星间隔(帧)
         public const int HoleFeedCount = 2; //每波彩虹星弹数
         public const float HoleFeedSpread = MathHelper.Pi * 55f / 180f; //玩家侧左右55度
-        public const float HoleFeedRadial = 3f; //初速径向(px/帧)
-        public const float HoleFeedTangent = 5f; //初速切向(px/帧)
-        public const float HoleFeedPull = 0.225f; //基础引力
-        public const float HoleFeedPullNear = 450f; //近场引力系数
-        public const float HoleFeedMaxSpeed = 17f; //px/帧
+        public const float HoleFeedRadial = 1.8f; //初速径向(降40%,px/帧)
+        public const float HoleFeedTangent = 3f; //初速切向(降40%,px/帧)
+        public const float HoleFeedPull = 0.135f; //基础引力(降40%)
+        public const float HoleFeedPullNear = 270f; //近场引力系数(降40%)
+        public const float HoleFeedMaxSpeed = 10.2f; //吸入上限速(降40%,px/帧)
         public const int HoleFeedStop = 120; //收尾前停刷窗口(帧)
 
         //黑洞对撞
@@ -299,18 +310,20 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
 
         //末日恐惧
         public const float DreadHeight = 30f * Tile; //悬顶高度(px)
-        public const int DreadDuration = 540; //持续(帧)
+        public const int DreadDuration = 480; //持续8秒(帧)
         public const float DreadDamageReduction = 0.5f; //期间减伤
-        public const int DreadOrbInterval = 6; //暗离子球间隔(帧)
+        public const float DreadOrbInterval = 7.5f; //暗离子球间隔(数目降20%,帧)
         public const float DreadOrbHeight = 820f; //屏外生成高度(px)
         public const float DreadOrbSpread = 70f * Tile; //左右散布(px)
         public const float DreadOrbSpeed = 4f; //初速向下(px/帧)
-        public const float DreadBeamScatter = 15f * Tile; //黑日激光偏移(px)
-        public const int DreadBeamWarn = 30; //预警(帧)
+        public const float DreadBeamScatter = 25f * Tile; //黑日激光左右各25格随机区(px)
+        public const int DreadBeamWarn = 45; //预警45帧
         public const int DreadBeamFire = 24; //持续(帧)
-        public const int DreadBeamIntervalStart = 30; //初始间隔(帧)
-        public const int DreadBeamIntervalEnd = 15; //最密间隔(帧)
-        public const int DreadBeamRamp = 240; //加密过渡(帧)
+        public const int DreadBeamIntervalStart = 40; //初始间隔40帧
+        public const int DreadBeamIntervalEnd = 24; //4秒后最密24帧
+        public const int DreadBeamRamp = 240; //4秒加密过渡(帧)
+        public const float DreadBeamTiltMinDeg = 10f; //相对竖直最小倾角(度)
+        public const float DreadBeamTiltMaxDeg = 20f; //相对竖直最大倾角(度)
         public const float BlackSunLength = 2400f; //单侧延伸(px)
         public const float BlackSunHalfWidth = 9f; //绘制半宽(px)
         public const float BlackSunHitHalfWidth = 8f; //判定半宽(px)
@@ -320,11 +333,11 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int FlashApproachFrames = 50; //帧
         public const int FlashRays = 6; //等角黑洞射线数
         public const int FlashWarn = 90; //预警(帧)
-        public const int FlashFire = 420; //持续(帧)
+        public const int FlashFire = 480; //持续(帧)
         public const int FlashFadeOut = 30; //熄灭(帧)
         public const float FlashWarnSpin = MathHelper.Pi * 15f / 180f / 60f; //预警15度/秒
-        public const float FlashSpinStart = MathHelper.Pi * 45f / 180f / 60f; //初速45度/秒
-        public const float FlashSpinEnd = MathHelper.Pi * 75f / 180f / 60f; //终速75度/秒
+        public const float FlashSpinStart = MathHelper.Pi * 50f / 180f / 60f; //初速50度/秒
+        public const float FlashSpinEnd = MathHelper.Pi * 80f / 180f / 60f; //终速80度/秒
         public const int FlashSpinRamp = 180; //加速过渡(帧)
         public const float FlashLength = 3200f; //单侧长(px)
         public const float FlashHalfWidth = 26f; //绘制半宽(px)
@@ -334,25 +347,25 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
 
         //尾杀
         public const int FinaleStill = 60; //黑幕压满(帧)
-        public const int FinaleSuck = 540; //吸星系段(帧)
-        public const int FinaleGalaxyInterval = 8; //星系间隔(帧)
-        public const int FinaleGalaxyCount = 52; //星系总数
-        public const int FinaleGalaxyFlight = 120; //飞入时长(帧)
+        public const int FinaleSuck = 840; //吸星系段(帧)
+        public const int FinaleGalaxyInterval = 10; //星系间隔(帧)
+        public const int FinaleGalaxyCount = 62; //星系总数
+        public const int FinaleGalaxyFlight = 240; //飞入时长(帧)
         public const float FinaleGalaxyFromMin = 70f * Tile; //生成距离下限(px)
         public const float FinaleGalaxyFromMax = 82f * Tile; //生成距离上限(px)
         public const float FinaleGalaxySwirl = MathHelper.Pi * 0.7f; //盘旋转角(弧度)
-        public const float GalaxySizeMin = 120f; //星系直径下限(px)
-        public const float GalaxySizeMax = 300f; //星系直径上限(px)
+        public const float GalaxySizeMin = 144f; //星系直径下限(px)
+        public const float GalaxySizeMax = 360f; //星系直径上限(px)
         public const int FinaleClearTimeout = 240; //星系清场等待上限(帧)
         public const int FinaleBurst = 25; //收尾爆星数
         public const float FinaleBurstSpeed = 5f; //px/帧
         public const float FinaleBurstAccel = 1.025f;
         public const float FinaleBurstMaxSpeed = 15f; //px/帧
-        public const int FinaleBurstHold = 60; //爆星后起白光延时(帧)
+        public const int FinaleBurstHold = 45; //爆星后起白光延时(帧)
         public const int FinaleRayRise = 50; //放射芒展开(帧)
-        public const int FinaleWhiteRise = 30; //白光吞满(帧)
-        public const int FinaleWhiteHold = 30; //白光停满清场(帧)
-        public const int FinaleFadeWait = 150; //白光褪去后结算(帧)
+        public const int FinaleWhiteRise = 50; //白光吞满全屏(帧,对齐月总节奏)
+        public const int FinaleWhiteHold = 25; //白光停满清场与切回原世界(帧)
+        public const int FinaleFadeWait = 0; //松开白光即结算爆出宝藏袋(帧)
 
         /// <summary>区间内进度,钳制到0..1</summary>
         public static float Progress(int timer, int from, int length)

@@ -13,30 +13,31 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
     /// </summary>
     public class Requiem : ModItem
     {
-        //0a684846 面板 225、每 6 帧一发,单体约每秒 2250
-        //现在每 20 帧一次:近距约 3 发龙息弹命中(各 100% + 爆炸 200%)加脉冲弹 100%,每次约 10 倍面板、每秒 30 倍;散射在远处会漏,取面板 90
-        public const int BaseDamage = 90;
-        public const int UseTime = 20;
+        public const int BaseDamage = 164;
+        public const int UseTime = 14;
+        public const float HeldScale = 0.72f; //手持缩放对齐狱烬聚能枪或略小
         public const float AmmoSaveChance = 0.5f;
         public const int DragonRounds = 4;
-        /// <summary>四发龙息弹的间隔角与随机抖动(度)</summary>
-        public const float SpreadStepDegrees = 6f;
-        public const float SpreadJitterDegrees = 1.5f;
-        public const float DragonSpeed = 13f;
-        public const float DragonSpeedJitter = 0.1f;
-        public const float PulseSpeed = 16f;
+        /// <summary>四发龙息弹的极窄间隔角与微小抖动(度)</summary>
+        public const float SpreadStepDegrees = 1.2f;
+        public const float SpreadJitterDegrees = 0.35f;
+        public const float DragonSpeed = 19.5f; //弹速+50%
+        public const float DragonSpeedJitter = 0.08f;
+        public const float PulseSpeed = 24f; //弹速+50%
+        public const float PulseDamageMult = 0.8f; //脉冲弹80%面板伤害
         public const float Knockback = 2f;
         public const float LifeCostRatio = 0.3f;    //右键代价,占最大生命
         public const int FractureTime = 36000;      //帧,10 分钟
-        public const float RecoilPixels = 7f;       //像素,按本次使用进度的平方衰减
-        public static readonly Vector2 Holdout = new(-14f, -6f);         //像素,旋转点在贴图 (14, 31)
-        public static readonly Vector2 MuzzleFromPivot = new(62f, -18f); //像素,枪口在贴图 (76, 13)
+        public const float RecoilPixels = 5.5f;     //像素,按本次使用进度的平方衰减
+        public static readonly Vector2 Holdout = new(-10f, -4f);         //缩放后握把对齐手位
+        public static readonly Vector2 MuzzleFromPivot = new(44f, -12f); //缩放后枪口偏移
         public const int GelCost = 16;
         public const int SellGold = 36;
 
         public override void SetDefaults() {
-            Item.width = 66;
+            Item.width = 56;
             Item.height = 36;
+            Item.scale = HeldScale;
             Item.damage = BaseDamage;
             Item.DamageType = DamageClass.Ranged;
             Item.useTime = UseTime;
@@ -96,19 +97,17 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
             Vector2 aim = velocity.SafeNormalize(Vector2.UnitX * player.direction);
-            Vector2 up = aim.RotatedBy(-MathHelper.PiOver2 * player.direction) * player.gravDir;
-            Vector2 muzzle = position + aim * MuzzleFromPivot.X - up * MuzzleFromPivot.Y;
-            if (!Collision.CanHit(position, 0, 0, muzzle, 0, 0)) {
-                muzzle = position;
-            }
+            //所有子弹起点改为玩家本身,消除贴脸漏打并极大幅收窄龙息夹角
+            Vector2 origin = player.MountedCenter;
             int dragon = ModContent.ProjectileType<RequiemDragonRound>();
             for (int i = 0; i < DragonRounds; i++) {
                 float offset = (i - (DragonRounds - 1) * 0.5f) * SpreadStepDegrees + Main.rand.NextFloat(-SpreadJitterDegrees, SpreadJitterDegrees);
                 Vector2 dir = aim.RotatedBy(MathHelper.ToRadians(offset));
                 float speed = DragonSpeed * (1f + Main.rand.NextFloat(-DragonSpeedJitter, DragonSpeedJitter));
-                Projectile.NewProjectile(source, muzzle, dir * speed, dragon, damage, knockback, player.whoAmI);
+                Projectile.NewProjectile(source, origin, dir * speed, dragon, damage, knockback, player.whoAmI);
             }
-            Projectile.NewProjectile(source, muzzle, aim * PulseSpeed, ModContent.ProjectileType<RequiemPulseBolt>(), damage, knockback, player.whoAmI);
+            int pulseDamage = (int)(damage * PulseDamageMult);
+            Projectile.NewProjectile(source, origin, aim * PulseSpeed, ModContent.ProjectileType<RequiemPulseBolt>(), pulseDamage, knockback, player.whoAmI);
             return false;
         }
 
@@ -124,7 +123,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
 
         public override void AddRecipes() {
             CreateRecipe()
-                .AddIngredient(ItemID.Handgun)
+                .AddIngredient<CinderConvergencer>()
                 .AddIngredient<SupernovaGel>(GelCost)
                 .AddTile(ModContent.TileType<GalaxySolidifierTile>())
                 .Register();

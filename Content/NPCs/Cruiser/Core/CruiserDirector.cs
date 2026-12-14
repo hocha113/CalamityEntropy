@@ -10,7 +10,9 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.Core
 
         public const int StateTimeoutFrames = 1800;  //状态兜底超时(帧)
         public const int VoidTouchHitFrames = 180;  //命中虚空之触(帧)
-        public const float ZenithSegmentDamageMult = 0.8f;  //天顶剑对体节/尾节伤害倍率
+        public const float ZenithDamageMult = 0.6f;  //天顶剑对全段伤害倍率
+        public const float CelestialSlimeDamageMult = 0.5f;  //星辰史莱姆黑洞/激光伤害倍率
+        public const float SatelliteExplosionDamageMult = 0.9f;  //卫星杖耀斑爆炸伤害倍率
         public const int IntroFrames = 280;  //登场窗(帧),与 VoidBottleThrow 寿命对齐
         public const int DespawnNoTargetFrames = 190;  //无目标累计脱战(帧,不清零)
         public const float NoTargetRise = -1f;  //无目标上浮加速度
@@ -37,7 +39,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.Core
         public const int Defense = 80;
         public const int DefensePhase2 = 50;
 
-        public const int LifeMax = 1120000;
+        public const int LifeMax = 1200000;
         public const int LifeMaxGetGoodBonus = 750000;
         public const float Value = 100000f;
 

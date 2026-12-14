@@ -9,7 +9,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         //基础数值
 
         public const int BaseLife = 46000;  //46000/92000/138000
-        public const int BaseDamage = 78;  //接触伤害 78/156/234
+        public const int BaseDamage = 75;  //接触伤害 75/150/225
         public const int DefenseHead = 40;
         public const int DefenseBody = 35;
         public const int DefenseTail = 20;
@@ -17,7 +17,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float CurseSpinDamageReduction = 0.3f;  //幽魂诅咒盘旋减伤
         public const float Phase2LifeRatio = 0.6f;
         public const float Phase3LifeRatio = 0.25f;  //二阶段血量锁在此线以上
-        public const int LeaveArenaFrames = 300;  //全部玩家离开竞技场 5 秒脱战
+        public const int LeaveArenaFrames = 60;  //全部玩家离开竞技场 1 秒脱战
         public const int DespawnFrames = 150;
         public const int DespawnReturnWindow = 90;  //下潜回归窗口(帧)
 
@@ -41,6 +41,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const int SharkIchorFrames = 480;
         public const int SharkSlowFrames = 240;
         public const int OrbElectrifiedFrames = 120;
+        public const int LightningElectrifiedFrames = 90;  //1.5 秒
 
         //身体与关节(贴图像素坐标,头朝左)
 
@@ -219,15 +220,15 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float WallJoinTolerance = 70f;
         public const float WallCenterLerp = 0.15f;
         public const float WallCenterMaxStep = 14f;
-        public const int WallWaves = 3;  //三波,每波两排
+        public const int WallWaves = 2;  //两波,每波两排
         public const int WallFirstDelay = 40;
-        public const int WallWaveInterval = 135;  //波间隔(帧)
-        public const int WallRowDelay = 24;  //排间隔(帧)
+        public const int WallWaveInterval = 120;  //波间隔(2 秒)
+        public const int WallRowDelay = 48;  //排间隔(0.8 秒)
         public const float WallSpeed = 8f;
         public const float WallSpawnDist = 1150f;
         public const float WallTravel = 2300f;
         public const float WallLength = 1760f;  //110 格
-        public const float WallSpacing = 92f;  //相邻间距(px)
+        public const float WallSpacing = 138f;  //相邻间距(px,+50%)
         public static int WallCount => (int)(WallLength / WallSpacing) + 1;
         public const float WallGapHalf = 62f;  //缺口半宽(px)
         public const float WallSafeReachX = 260f;
@@ -255,7 +256,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const int StormWaveInterval = 60;
         public const int StormSpreadWaves = 3;
         public const int StormDenseWaves = 2;
-        public const int DenseCount = 5;  //密集排列区数
+        public const int DenseCount = 3;  //密集排列区数
         public const float DenseLength = 480f;  //30 格
         public const float DenseNearMargin = 56f;
         public const float DenseStillSpeed = 1.5f;
@@ -291,19 +292,19 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const int DashRiseMax = 56;
         public const int DashRoarHold = 28;
         public const int DashCount = 3;
-        public const int DashWindup = 22;  //前摇(帧),第 DashLockAt 帧锁向
-        public const int DashLockAt = 12;
+        public const int DashWindup = 33;  //前摇(帧),第 DashLockAt 帧锁向
+        public const int DashLockAt = 18;
         public const float DashWindupSpeed = 4f;
         public const float DashSpeed = 32f;  //px/帧(冲 31 帧约 60 格)
         public const int DashFly = 31;
         public const int DashRamp = 3;
-        public const int DashBrake = 10;
+        public const int DashBrake = 15;
         public const float DashBrakeSpeed = 16f;
-        public const int DashTurnMin = 8;
-        public const int DashTurnMax = 44;
+        public const int DashTurnMin = 12;
+        public const int DashTurnMax = 66;
         public const float DashTurnAlign = 0.5f;  //弧度
         public const int DashExitFrames = 24;
-        public const int NeedleCount = 12;  //末冲沿途毒牙数
+        public const int NeedleCount = 8;  //末冲沿途毒牙数
         public const float NeedleStartSpeed = 1.6f;
         public const float NeedleAccel = 1.05f;
         public const float NeedleMaxSpeed = 15f;
@@ -320,7 +321,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float CurseJoinTolerance = 50f;
         public const int CoreGrow = 40;  //能量球凝聚(帧)
         public const int CoreFireFrames = 240;
-        public const int CoreFireInterval = 10;
+        public const int CoreFireInterval = 13;
         public const int CoreSwell = 36;  //胀爆前摇(帧)
         public static int CoreExplodeAge => CoreGrow + CoreFireFrames + CoreSwell;
         public const int CoreBlastFrames = 10;
@@ -331,7 +332,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const float CurseSpeed = 15f;
         public const float CurseLeadFrames = 20f;
         public const float CurseNearRadius = 150f;
-        public const float CurseBlastRadius = 112f;  //7 格
+        public const float CurseBlastRadius = 96f;  //6 格
         public const int CurseBlastHitStart = 4;
         public const int CurseBlastHitEnd = 12;
         public const int CurseBlastLife = 40;
@@ -356,7 +357,7 @@ namespace CalamityEntropy.Content.NPCs.SandseaDragon.Core
         public const int OrbChase = 540;  //追逐 9 秒
         public const int OrbShrink = 30;
         public const float OrbSpeedStart = 2f;
-        public const float OrbSpeed = 30 * 16f / 60f;  //30 格/秒
+        public const float OrbSpeed = 20 * 16f / 60f;  //20 格/秒
         public const int OrbAccelFrames = 40;
         public const float OrbTurnRate = 0.03f;  //弧度/帧
         public const int OrbSyncInterval = 40;  //服务端追逐同步间隔(帧)

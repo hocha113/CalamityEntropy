@@ -123,7 +123,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
     [AutoloadEquip(EquipType.Head)]
     public class InterstellarWarriorHelm : InterstellarHelm
     {
-        public const int Defense = 50;
+        public const int Defense = 48;
         public const float MeleeDamage = 0.19f;
         public const float MeleeCrit = 10f;
         public const float MeleeSpeed = 0.2f;
@@ -153,7 +153,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
     [AutoloadEquip(EquipType.Head)]
     public class InterstellarAnnihilatorHelmet : InterstellarHelm
     {
-        public const int Defense = 34;
+        public const int Defense = 38;
         public const float RangedDamage = 0.26f;
         public const float RangedCrit = 20f;
         public const int Aggro = -900;
@@ -213,7 +213,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
     [AutoloadEquip(EquipType.Head)]
     public class InterstellarSeerMask : InterstellarHelm
     {
-        public const int Defense = 22;
+        public const int Defense = 26;
         public const float SummonDamage = 0.3f;
         public const int MinionSlots = 2;
         public const float WhipRange = 0.2f;

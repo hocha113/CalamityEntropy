@@ -88,16 +88,16 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
             Embers(power);
         }
 
-        /// <summary>沿射线随机一点往两侧甩火星,近处多远处少</summary>
+        /// <summary>沿射线边缘飘散细腻火星,去除覆盖光束的白色速度线特效</summary>
         private void Embers(float power) {
             Vector2 normal = Dir.RotatedBy(MathHelper.PiOver2);
             for (int i = 0; i < 3; i++) {
                 float along = Reach * Main.rand.NextFloat() * Main.rand.NextFloat();
                 float side = Main.rand.NextBool() ? 1f : -1f;
-                Vector2 pos = Projectile.Center + Dir * along + normal * side * HalfWidth * Main.rand.NextFloat(0.6f, 1.1f);
-                Vector2 vel = normal * side * Main.rand.NextFloat(2f, 6f) + Dir * Main.rand.NextFloat(1f, 4f);
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(pos, vel, Color.Lerp(Body, Outer, Main.rand.NextFloat()), Main.rand.NextFloat(0.03f, 0.05f) * power)
-                    .Configure(false, Main.rand.Next(14, 24), new Vector2(0.4f, 1.4f), true);
+                Vector2 pos = Projectile.Center + Dir * along + normal * side * HalfWidth * Main.rand.NextFloat(0.7f, 1.15f);
+                Vector2 vel = normal * side * Main.rand.NextFloat(1.8f, 4.5f) + Dir * Main.rand.NextFloat(1f, 3.2f);
+                Dust d = Dust.NewDustPerfect(pos, i == 0 ? DustID.SolarFlare : DustID.GoldFlame, vel, 0, default, Main.rand.NextFloat(0.95f, 1.5f) * power);
+                d.noGravity = true;
             }
         }
 

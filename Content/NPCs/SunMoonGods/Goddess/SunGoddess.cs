@@ -100,7 +100,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
             NPC.DeathSound = null;
             NPC.value = Item.buyPrice(gold: 20);
             if (!Main.dedServ) {
-                Music = MusicID.EmpressOfLight;
+                Music = MusicLoader.GetMusicSlot(Mod, "Assets/Sounds/Music/SunGoddessBoss");
             }
         }
 
@@ -133,6 +133,10 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) {
             cooldownSlot = ImmunityCooldownID.Bosses;
             return ContactDamageActive();
+        }
+
+        public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo) {
+            target.AddDebuffFixed(ModContent.BuffType<SunblazeBurn>(), SunDirector.SunblazeBurnFrames);
         }
 
         /// <summary>过场、闪现及落地宽限期间关闭接触伤害</summary>

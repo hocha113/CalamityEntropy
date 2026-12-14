@@ -9,7 +9,7 @@ namespace CalamityEntropy.Content.Items.Weapons
     public class VoidMonument : ModItem
     {
         public override void SetDefaults() {
-            Item.damage = 48;
+            Item.damage = 50;
             Item.DamageType = DamageClass.Melee;
             Item.width = 100;
             Item.noUseGraphic = true;

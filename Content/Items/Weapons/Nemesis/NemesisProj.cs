@@ -34,9 +34,12 @@ namespace CalamityEntropy.Content.Items.Weapons.Nemesis
             Projectile.rotation = Projectile.velocity.ToRotation() - MathHelper.PiOver2;
             if (Projectile.ai[0] == 1 && Projectile.IsOwnedByLocalPlayer() && !canHeal
                 && Projectile.Center.Distance(player.Center) < Projectile.width) {
-                int num = Main.rand.Next(10, 15);
-                player.Entropy().TryHealMeWithCd(num, 5);
-                SoundEngine.PlaySound(SoundID.DD2_DarkMageHealImpact);
+                //受月噬等禁疗效果禁用
+                if (!player.moonLeech) {
+                    int num = Main.rand.Next(2, 5);
+                    player.Entropy().TryHealMeWithCd(num, 5);
+                    SoundEngine.PlaySound(SoundID.DD2_DarkMageHealImpact);
+                }
                 canHeal = true;
             }
         }

@@ -2,6 +2,7 @@
 using CalamityEntropy.Content.Items.VoidSlime;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
 using CalamityEntropy.Content.NPCs.VoidDestroyer;
+using CalamityEntropy.Content.Particles;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
@@ -47,7 +48,11 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
 
         public const int ChargeFrames = 45;
         public const float StarSpeed = 28f;
-        public const float TipDistance = 54f; //法杖前端距玩家中心(px)
+        public const float TipDistance = 68f; //杖头水晶中心距玩家中心(px)
+        private const int FlashLeadFrames = 6; //满蓄前预闪帧数
+
+        private bool flashSpawned;
+        private bool fired;
 
         private bool Blue => Projectile.ai[0] >= 1f;
         private float Charge => Projectile.localAI[0] / ChargeFrames;
@@ -93,24 +98,63 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
 
             Projectile.localAI[0]++;
             ThousandStarPalette pal = ThousandStarPalette.For(Blue);
-            Lighting.AddLight(Projectile.Center, pal.Body.ToVector3() * (0.4f + 0.8f * Charge));
-            if (!Main.dedServ && Main.rand.NextBool(2)) {
-                Vector2 from = Projectile.Center + Main.rand.NextVector2CircularEdge(1f, 1f) * Main.rand.NextFloat(40f, 90f);
-                Dust d = Dust.NewDustPerfect(from, Blue ? DustID.BlueTorch : DustID.Torch, (Projectile.Center - from) * 0.08f, 0, default, Main.rand.NextFloat(1.1f, 1.6f));
-                d.noGravity = true;
+            float charge = MathHelper.Clamp(Charge, 0f, 1f);
+            Lighting.AddLight(Projectile.Center, Color.Lerp(ThousandStarPalette.Orange.Body, pal.Body, Blue ? charge * 0.45f : 0f).ToVector3() * (0.45f + 0.95f * charge));
+            if (!Main.dedServ) {
+                int sparks = 1 + (int)(charge * 3f);
+                for (int i = 0; i < sparks; i++) {
+                    Vector2 from = Projectile.Center + Main.rand.NextVector2CircularEdge(1f, 1f) * Main.rand.NextFloat(46f, 108f);
+                    Color sparkCol = Blue && Main.rand.NextBool(3) ? pal.Hot : Color.Lerp(Color.OrangeRed, ThousandStarPalette.Orange.Hot, Main.rand.NextFloat());
+                    PRT_GlowSparkDirecting gather = PRTLoader.NewParticle<PRT_GlowSparkDirecting>(from, Vector2.Zero, sparkCol, Main.rand.NextFloat(0.6f, 1.3f) * 0.06f)
+                        .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, Main.rand.Next(10, 15));
+                    gather.TargetPos = Projectile.Center;
+                    gather.followOwner = owner;
+                    gather.scaleX = Main.rand.NextFloat(1f, 1.8f);
+                }
+                if (Main.rand.NextBool(2)) {
+                    Vector2 from = Projectile.Center + Main.rand.NextVector2CircularEdge(1f, 1f) * Main.rand.NextFloat(36f, 80f);
+                    Dust d = Dust.NewDustPerfect(from, DustID.Torch, (Projectile.Center - from) * 0.09f, 0, default, Main.rand.NextFloat(1.1f, 1.6f));
+                    d.noGravity = true;
+                }
+                if (!flashSpawned && Projectile.localAI[0] >= ChargeFrames - FlashLeadFrames) {
+                    flashSpawned = true;
+                    SpawnCrystalFlash(owner, 0.78f);
+                }
             }
-            if (Projectile.localAI[0] >= ChargeFrames && Projectile.owner == Main.myPlayer) {
+            if (Projectile.localAI[0] >= ChargeFrames && !fired) {
+                fired = true;
                 Fire(owner, dir);
             }
         }
 
+        private void SpawnCrystalFlash(Player owner, float scale) {
+            PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, Color.OrangeRed * 0.42f, 2f * scale).Configure(Color.OrangeRed * 0.42f, 14, 0f, 3f);
+            PRT_ShineParticle outer = PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, new Color(255, 165, 110), 1.25f * scale)
+                .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 12);
+            outer.FollowOwner = owner;
+            PRT_ShineParticle inner = PRTLoader.NewParticle<PRT_ShineParticle>(Projectile.Center, Vector2.Zero, new Color(255, 224, 180), 0.82f * scale)
+                .Configure(1, true, PRTDrawModeEnum.AdditiveBlend, 0, 12);
+            inner.FollowOwner = owner;
+        }
+
         private void Fire(Player owner, Vector2 dir) {
-            owner.GetModPlayer<ThousandStarPlayer>().Advance(Blue);
-            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, dir * StarSpeed, ModContent.ProjectileType<ThousandStarCore>(),
-                Projectile.damage, Projectile.knockBack, Projectile.owner, Blue ? 1f : 0f);
-            SoundEngine.PlaySound(SoundID.Item20 with { Pitch = Blue ? 0.3f : -0.2f }, Projectile.Center);
-            SoundEngine.PlaySound(SoundID.Item117 with { Volume = 0.7f, Pitch = Blue ? 0.4f : 0f }, Projectile.Center);
-            Projectile.Kill();
+            if (!Main.dedServ) {
+                SpawnCrystalFlash(owner, 1.15f);
+                ThousandStarPalette pal = ThousandStarPalette.For(Blue);
+                PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, pal.Body, 0.1f).Configure(0.88f, 12);
+                for (int i = 0; i < 10; i++) {
+                    Vector2 vel = dir.RotatedByRandom(0.9f) * Main.rand.NextFloat(4.5f, 11f);
+                    PRTLoader.NewParticle<PRT_GlowSparkCal>(Projectile.Center, vel, Color.Lerp(Color.OrangeRed, pal.Hot, Main.rand.NextFloat()), Main.rand.NextFloat(0.04f, 0.07f))
+                        .Configure(false, Main.rand.Next(12, 20), new Vector2(0.45f, 1.6f));
+                }
+                CEUtils.PlaySound("ProminenceShoot", 1f, Projectile.Center);
+            }
+            if (Projectile.owner == Main.myPlayer) {
+                owner.GetModPlayer<ThousandStarPlayer>().Advance(Blue);
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, dir * StarSpeed, ModContent.ProjectileType<ThousandStarCore>(),
+                    Projectile.damage, Projectile.knockBack, Projectile.owner, Blue ? 1f : 0f);
+                Projectile.Kill();
+            }
         }
 
         public override bool PreDraw(ref Color lightColor) {
@@ -118,11 +162,13 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             float c = MathHelper.Clamp(Charge, 0f, 1f);
             float time = Main.GlobalTimeWrappedHourly;
             float pulse = 0.85f + 0.15f * MathF.Sin(time * 18f);
+            float convergeRadius = MathHelper.Lerp(54f, 14f, c * c);
             GodDraw.BeginAdditive();
-            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(pal.Body, 0.6f * c), 0f, 0.6f * c * pulse);
-            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(pal.Hot, 0.8f * c), 0f, 0.3f * c);
-            GodDraw.Centered(GodDraw.Corona, Projectile.Center, GodDraw.Add(pal.Body, 0.5f * c), time * 2f, 0.16f * c);
-            GodDraw.Centered(GodDraw.StarSolid, Projectile.Center, GodDraw.Add(pal.Core, c), time, 0.3f * c * pulse);
+            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(ThousandStarPalette.Orange.Body, 0.65f * c), 0f, 0.72f * c * pulse);
+            GodDraw.Centered(GodDraw.BloomRing, Projectile.Center, GodDraw.Add(ThousandStarPalette.Orange.Hot, 0.7f * c), -time * 3f, GodDraw.RingScale(convergeRadius));
+            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(pal.Hot, 0.82f * c), 0f, 0.34f * c);
+            GodDraw.Centered(GodDraw.Corona, Projectile.Center, GodDraw.Add(pal.Body, 0.52f * c), time * 2.2f, 0.18f * c);
+            GodDraw.Centered(GodDraw.StarSolid, Projectile.Center, GodDraw.Add(pal.Core, c), time, 0.34f * c * pulse);
             GodDraw.End();
             return false;
         }
@@ -251,8 +297,9 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public override void AI() {
             ThousandStarPalette pal = ThousandStarPalette.For(Blue);
             if (Age == 0f && !Main.dedServ) {
-                SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/LunarPlankExplode") with { Volume = Blue ? 0.65f : 0.55f, Pitch = Blue ? 0.15f : -0.15f, PitchVariance = 0.08f, MaxInstances = 3 }, Projectile.Center);
-                SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/VoidBomb") with { Volume = 0.72f, Pitch = Blue ? 0.2f : -0.1f, PitchVariance = 0.08f, MaxInstances = 3 }, Projectile.Center);
+                //复用太阳风暴星核的起爆与终爆音效
+                SoundEngine.PlaySound(SoundID.Item73 with { MaxInstances = 3 }, Projectile.Center);
+                SoundEngine.PlaySound(SoundID.NPCDeath56 with { MaxInstances = 3 }, Projectile.Center);
                 CEUtils.SetShake(Projectile.Center, Blue ? 7f : 5f, 2400f);
                 PRTLoader.NewParticle<PRT_PulseRing>(Projectile.Center, Vector2.Zero, pal.Body, 0.2f).Configure(3.2f, 20);
                 for (int i = 0; i < 10; i++) {

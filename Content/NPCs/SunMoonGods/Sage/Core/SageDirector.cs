@@ -7,8 +7,8 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
     {
         //基础数值
 
-        public const int BaseLife = 324000; //324000/648000/972000
-        public const int BaseDamage = 152; //152/304/456(仅冲刺开启)
+        public const int BaseLife = 312000; //312000/624000/936000
+        public const int BaseDamage = 148; //148/296/444(仅冲刺开启)
         public const int BaseDefense = 72;
         public const float DamageReduction = 0.18f;
         public const float DamageReductionSpike = 0.30f; //虚空触手期间减伤
@@ -24,7 +24,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
         public const int DmgProj = 57; //接触75%(57×2=114)
         public const int DmgLaser = 76; //接触100%(76×2=152)
         public const int DmgSuperRay = 114; //接触150%(114×2=228)
-        public const int ShadowContactDamage = 122; //本体接触80%
+        public const int ShadowContactDamage = 118; //本体接触80%
         public const int SoulDisorderFrames = 6 * 60; //帧,灵魂紊乱时长(不随难度变)
 
         //节奏

@@ -23,7 +23,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
 
         private const int TrailLength = 14;
         private const int HitboxSize = 22;
-        private const int LifeUpdates = 70;
+        private const int LifeUpdates = 140;
         private const float HomingRange = 25f * 16f;
         private const float HomingTurn = 0.04f;
         private const int DebuffFrames = 180;

@@ -59,6 +59,8 @@ namespace CalamityEntropy.Core.Weapons
             if (Empowered || creditBlocked || sourceItem == null)
                 return;
             CEChargeWeapon.CreditHit(Main.player[projectile.owner], sourceItem);
+            if (sourceItem.ModItem is ICEChargeWeapon chargeWeapon && chargeWeapon.CreditOncePerProjectile)
+                creditBlocked = true;
         }
 
         public override void SendExtraAI(Projectile projectile, BitWriter bitWriter, BinaryWriter binaryWriter) {

@@ -8,14 +8,15 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
         //基础数值
 
         public const int BaseLife = 360000; //360000/720000/1080000
-        public const int BaseDamage = 232; //232/464/696(FTW不可闪避)
-        public const int BaseDefense = 80;
+        public const int BaseDamage = 192; //192/384/576(FTW不可闪避)
+        public const int BaseDefense = 70;
         public const float DRPhase12 = 0.10f;
         public const float DRPhase3 = 0.25f;
         public const float Phase2LifeRatio = 0.55f; //55%转二阶段
         public const float Phase3LifeRatio = 0.25f; //25%转三阶段
         public const int SunblazeBurnFrames = 90; //1.5秒烈阳灼烧(全难度固定)
         public const int SpawnGraceFrames = 24; //0.4秒弹幕生成无伤期
+        public const int DanceHarmlessFrames = 30; //太阳舞生成前30帧无伤
         public const float MaxFindDistance = 6400f; //px
         public const int NoTargetDespawnFrames = 150; //帧
         public const double NoonTime = 27000.0; //正午12:00刻数
@@ -23,14 +24,14 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core
         //伤害(普通档基值,命中×2×难度1/2/3)
 
         public const int DmgFtw = 9999; //FTW全伤害基值
-        public const int DmgLance = 62;
-        public const int DmgPhoenix = 62;
+        public const int DmgLance = 60; //120/240/360
+        public const int DmgPhoenix = 60; //120/240/360
         public const int DmgFlareBall = 62;
         public const int DmgPrism = 62;
-        public const int DmgSolarOrb = 64; //太阳火球与公转火球
+        public const int DmgSolarOrb = 60; //太阳火球与公转火球(120/240/360)
         public const int DmgSunDance = 70;
-        public const int DmgDawnSword = 70;
-        public const int DmgRainbow = 80;
+        public const int DmgDawnSword = 66; //132/264/396
+        public const int DmgRainbow = 70; //140/280/420
         public const int DmgDawnAfterimage = 50;
         public const int DmgJudgment = 125;
 

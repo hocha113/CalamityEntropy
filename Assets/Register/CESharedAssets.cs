@@ -201,5 +201,8 @@ namespace CalamityEntropy.Assets.Register
         //等离子球(s1 SwirlNoise,s2 GradientNoise,见 PlasmaBall)
         [VaultLoaden("CalamityEntropy/Assets/Effects/VDPlasmaOrb", AssetMode.Effects, "OrbPass")]
         public static Asset<Effect> VDPlasmaOrb;
+        //寰宇折跃分裂中心波动黑洞(s1 TurbulentNoise,见 CosmicWarpCenterHole)
+        [VaultLoaden("CalamityEntropy/Assets/Effects/CosmicWarpHorizon", AssetMode.Effects, "HorizonPass")]
+        public static Asset<Effect> CosmicWarpHorizon;
     }
 }

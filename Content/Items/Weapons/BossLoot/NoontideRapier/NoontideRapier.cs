@@ -8,7 +8,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
     //按住持续刺击;本体不伤人,伤害在 NoontideRapierStab 与它发出的 NoontideRapierBolt 上
     public class NoontideRapier : ModItem
     {
-        public const int BaseDamage = 200;         //对齐 T8 太阳女神近战档
+        public const int BaseDamage = 215;         //对齐 T8 太阳女神近战档
         public const int BonusCrit = 6;            //显示 10%,游戏自带 4%
         public const float BaseKnockback = 4f;     //原版星光
         public const int UseFrames = 6;            //原版星光
@@ -16,7 +16,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.NoontideRapier
         public const float AimSpeed = 15f;         //原版星光,px/帧,刺击弹幕每帧照此前移
         public const int SellGold = 30;
         public const int SpriteSize = 56;          //贴图边长,px
-        public static readonly Vector3 HoldLight = new(0.55f, 0.4f, 0.15f);
+        public static readonly Vector3 HoldLight = new(0.75f, 0.56f, 0.22f);
 
         public override void SetDefaults() {
             Item.width = SpriteSize;

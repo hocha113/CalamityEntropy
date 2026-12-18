@@ -20,7 +20,6 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
         private const int End = BeamEnd + 30;
         private const float SkyHeight = 60f * VSlimeDirector.Tile; //天降辉星高度(px)
         private const float SkySpread = 60f * VSlimeDirector.Tile; //左右散布(px)
-        private const float SkySpeed = 4f; //初速向下(px/帧)
 
         public override VSlimeStateIndex StateIndex => VSlimeStateIndex.FinalFlash;
 
@@ -86,7 +85,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             int drop = Every(Fire, VSlimeDirector.FlashStarInterval, (VSlimeDirector.FlashFire - VSlimeDirector.FlashFadeOut) / VSlimeDirector.FlashStarInterval);
             if (drop >= 0 && IsServer) {
                 Vector2 pos = ctx.Target.Center + new Vector2(Main.rand.NextFloat(-SkySpread, SkySpread), -SkyHeight);
-                Shoot<VSlimeStar>(ctx, pos, new Vector2(Main.rand.NextFloat(-1f, 1f), SkySpeed), VSlimeDirector.DmgStar, VSlimeStar.ModeSky);
+                Shoot<VSlimeStar>(ctx, pos, new Vector2(Main.rand.NextFloat(-1f, 1f), VSlimeDirector.FlashStarSpeed), VSlimeDirector.DmgStar, VSlimeStar.ModeSky);
             }
             return Timer >= End ? EndAttack(ctx) : null;
         }

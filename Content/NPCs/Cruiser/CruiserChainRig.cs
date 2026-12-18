@@ -296,18 +296,19 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                 ref Bone2D tailBone = ref rig.Bones[segBones[^1]];
                 Vector2 origin = tailBone.Pos - tailBone.Dir.ToRotationVector2() * CruiserDirector.NovaTailOffset * NPC.scale;
                 int starType = ModContent.ProjectileType<VoidStar>();
+                int projBase = CruiserDirector.ScaledProjBase(NPC.damage);
                 float angle = 0;
                 for (int i = 0; i < counts; i++) {
                     for (int j = 0; j < num; j++) {
                         Projectile.NewProjectile(NPC.GetSource_FromAI(), origin, angle.ToRotationVector2() * speed,
-                            starType, (int)(NPC.damage / CruiserDirector.NovaStarDamageDivisor), CruiserDirector.NovaStarKnockback);
+                            starType, (int)(projBase / CruiserDirector.NovaStarDamageDivisor), CruiserDirector.NovaStarKnockback);
                         angle += (float)Math.PI * 2 / num;
                     }
                     angle += (float)Math.PI * 2 / num / counts;
                     speed *= CruiserDirector.NovaRingSpeedDecay;
                 }
                 Projectile.NewProjectile(NPC.GetSource_FromAI(), origin, Vector2.Zero,
-                    ModContent.ProjectileType<VoidExplode>(), (int)(NPC.damage / CruiserDirector.NovaExplodeDamageDivisor), CruiserDirector.NovaExplodeKnockback);
+                    ModContent.ProjectileType<VoidExplode>(), (int)(projBase / CruiserDirector.NovaExplodeDamageDivisor), CruiserDirector.NovaExplodeKnockback);
 
                 if (Main.zenithWorld) {
                     for (int i = 1; i < segBones.Length; i++) {
@@ -316,7 +317,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
                         for (int _ = 0; _ < Main.rand.Next(CruiserDirector.NovaZenithCountMin, CruiserDirector.NovaZenithCountMax); _++) {
                             Projectile.NewProjectile(NPC.GetSource_FromAI(), segOrigin,
                                 CEUtils.randomRot().ToRotationVector2() * speed * CruiserDirector.NovaZenithSpeedFactor,
-                                starType, (int)(NPC.damage / CruiserDirector.NovaStarDamageDivisor), CruiserDirector.NovaStarKnockback);
+                                starType, (int)(projBase / CruiserDirector.NovaStarDamageDivisor), CruiserDirector.NovaStarKnockback);
                         }
                     }
                 }

@@ -30,8 +30,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Sage
                 byte plr = Player.FindClosest(Projectile.Center, (int)SearchRange, (int)SearchRange);
                 if (plr >= 0) {
                     Player player = Main.player[plr];
-                    float lead = Math.Min(Projectile.Distance(player.Center) / SageDirector.OrbRuneCruise, SageDirector.OrbRuneLeadMax);
-                    Projectile.rotation = (player.Center + player.velocity * lead - Projectile.Center).ToRotation();
+                    Projectile.rotation = (player.Center - Projectile.Center).ToRotation();
                 }
             }
             if (counter > OrbitFrames) {

@@ -1767,7 +1767,7 @@ Items: {
 		DisplayName: 星界克莱因瓶
 		Tooltip:
 			'''
-			使用时恢复300生命值和400魔力值
+			使用时恢复320生命值和400魔力值
 			“传说它通向高维空间”
 			'''
 	}
@@ -6862,7 +6862,11 @@ Items: {
 
 	StellarFury: {
 		DisplayName: 星之怒
-		Tooltip: 释放天体的滔天怒火
+		Tooltip:
+			'''
+			释放天体的滔天怒火
+			使用时翅膀飞行时间消耗减半
+			'''
 	}
 }
 
@@ -8005,8 +8009,10 @@ Projectiles: {
 	HubbleRedshift.DisplayName: 哈勃红移
 	CosmicWarpSpaceSlash.DisplayName: 空间斩切
 	CosmicWarpRainbowStar.DisplayName: 彩虹辉星
+	CosmicWarpCenterHole.DisplayName: 折跃奇点
 	OrbitCannonRocket.DisplayName: 辉光集束火箭
 	OrbitCannonPetal.DisplayName: 辉光火箭
+	OrbitCannonBlastVfx.DisplayName: 辉光爆炸
 	ThousandStarHeld.DisplayName: 千星杖
 	ThousandStarCore.DisplayName: 压缩恒星
 	ThousandStarBlast.DisplayName: 恒星爆炸

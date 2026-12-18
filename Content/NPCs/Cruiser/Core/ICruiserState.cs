@@ -46,7 +46,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.Core
             }
             NPC npc = ctx.Npc;
             Projectile.NewProjectile(npc.GetSource_FromAI(), pos, velocity, type,
-                (int)(npc.damage / CruiserDirector.ProjDamageDivisor * damageMult),
+                (int)(CruiserDirector.ScaledProjBase(npc.damage) / CruiserDirector.ProjDamageDivisor * damageMult),
                 CruiserDirector.ProjKnockback, -1, ai0, ai1, ai2);
         }
     }

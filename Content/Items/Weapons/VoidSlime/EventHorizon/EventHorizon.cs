@@ -10,7 +10,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
     /// <summary>破碎星河,挥剑降下6颗三色火流星(橙灼烧/蓝冰蚀/粉追踪)</summary>
     public class EventHorizon : ModItem
     {
-        public const int BaseDamage = 240;
+        public const int BaseDamage = 270;
         public const int UseFrames = 18; //帧
         public const float Knockback = 6f;
         public const int SellGold = 32;
@@ -22,10 +22,14 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
         public const float MeteorSpeed = 22f;           //px/帧
         public const int GelCost = 10;
         public const int EssenceCost = 8;
+        //144x130贴图握柄中点与剑刃静止倾角(超出原版92px宽帽会导致itemLocation水平跳变)
+        private const float GripX = 18f;
+        private const float GripY = 110f;
+        private const float BladeRestAngle = 0.7216f;
 
         public override void SetDefaults() {
-            Item.width = 64;
-            Item.height = 64;
+            Item.width = 144;
+            Item.height = 130;
             Item.damage = BaseDamage;
             Item.DamageType = DamageClass.Melee;
             Item.useTime = UseFrames;
@@ -38,10 +42,28 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
             Item.value = Item.sellPrice(gold: SellGold);
             Item.shoot = ModContent.ProjectileType<EventHorizonSlash>();
             Item.shootSpeed = 1f;
+            Item.shootsEveryUse = true;
+        }
+
+        /// <summary>按握柄锚点贴合前手,避免大尺寸贴图在原版挥砍中脱手跳变</summary>
+        public override void UseStyle(Player player, Rectangle heldItemFrame) {
+            float rot = player.itemRotation;
+            int dir = player.direction;
+            float grav = player.gravDir;
+            float bladeAngle = rot + (dir == 1 ? -BladeRestAngle : MathHelper.Pi + BladeRestAngle) * grav;
+            Vector2 bladeDir = bladeAngle.ToRotationVector2();
+            float armRot = new Vector2(bladeDir.X, bladeDir.Y * grav).ToRotation() - MathHelper.PiOver2;
+            player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, armRot);
+            Vector2 hand = player.GetFrontHandPosition(Player.CompositeArmStretchAmount.Full, armRot);
+            if (grav < 0f) {
+                hand.Y = player.position.Y + player.height - (hand.Y - player.position.Y);
+            }
+            Vector2 gripFromOrigin = new Vector2(GripX * dir, (GripY - heldItemFrame.Height) * grav) * player.GetAdjustedItemScale(Item);
+            player.itemLocation = hand - gripFromOrigin.RotatedBy(rot);
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback) {
-            //断钢剑刀光:ai0挥向,ai1总帧数,ai2缩放
+            //永夜刃刀光:ai0挥向,ai1总帧数,ai2缩放
             Projectile.NewProjectile(source, player.MountedCenter, new Vector2(player.direction, 0f), type, damage, knockback, player.whoAmI,
                 player.direction * player.gravDir, player.itemAnimationMax, player.GetAdjustedItemScale(Item));
             Vector2 mouse = Main.MouseWorld;
@@ -56,6 +78,13 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
             //同步朝向
             NetMessage.SendData(MessageID.PlayerControls, -1, -1, null, player.whoAmI);
             return false;
+        }
+
+        public override void OnHitNPC(Player player, NPC target, NPC.HitInfo hit, int damageDone) {
+            if (!Main.dedServ) {
+                Vector2 forward = (target.Center - player.Center).SafeNormalize(new Vector2(player.direction, 0f));
+                EventHorizonSlash.SpawnPurpleTerraHit(target, forward);
+            }
         }
 
         public override void AddRecipes() {

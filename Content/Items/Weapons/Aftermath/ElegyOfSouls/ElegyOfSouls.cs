@@ -14,7 +14,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
     /// <summary>魂之挽歌,回旋镖模式:直飞50格或60格内索敌追斩4次(4帧局部无敌),返回时于目标头顶裂隙降下4个80%追踪灵魂</summary>
     public class ElegyOfSouls : ModItem
     {
-        public const int BaseDamage = 200;
+        public const int BaseDamage = 175;
         public const int UseFrames = 40;
         public const float SoulMult = 0.8f;
         public const int SwingSouls = 3;
@@ -218,11 +218,16 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         private const float SpinReturn = 0.86f;
         private const int SyncInterval = 10;
         private const int TrailLength = 14;
+        private const int BaseHitbox = 68;
+        private const float StartScale = 0.5f;
+        private const float FullScale = 1f;
+        private const float GrowDistance = 360f; //飞出至目标期间平滑涨满(px)
         private static readonly Color SmearDark = new(70, 105, 190);
         private static readonly Color SmearLight = new(225, 240, 255);
 
         private int State => (int)Projectile.ai[0];
         private int spinSign;
+        private float travelDist;
         private Vector2 lastHitCenter;
         private bool hasHitTarget;
         private bool soulsReleased;
@@ -233,8 +238,9 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
         }
 
         public override void SetDefaults() {
-            Projectile.width = 68;
-            Projectile.height = 68;
+            Projectile.width = BaseHitbox;
+            Projectile.height = BaseHitbox;
+            Projectile.scale = StartScale;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Melee;
             Projectile.penetrate = -1;
@@ -323,9 +329,14 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
             if (mine && Projectile.timeLeft % SyncInterval == 0) {
                 Projectile.netUpdate = true;
             }
+            travelDist += Projectile.velocity.Length();
+            float wantScale = State == 2 || hasHitTarget
+                ? FullScale
+                : MathHelper.Lerp(StartScale, FullScale, GodDraw.EaseOut(MathHelper.Clamp(travelDist / GrowDistance, 0f, 1f)));
+            Projectile.scale = MathF.Max(Projectile.scale, wantScale);
             Lighting.AddLight(Projectile.Center, 0.55f, 0.7f, 1f);
             if (!Main.dedServ && Main.rand.NextBool(2)) {
-                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(34f, 34f), DustID.DungeonSpirit, -Projectile.velocity * 0.1f, 0, default, 1.15f);
+                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(34f * Projectile.scale, 34f * Projectile.scale), DustID.DungeonSpirit, -Projectile.velocity * 0.1f, 0, default, 1.15f);
                 d.noGravity = true;
             }
         }
@@ -403,6 +414,10 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
             }
         }
 
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
+            return Utils.CenteredRectangle(Projectile.Center, new Vector2(BaseHitbox * Projectile.scale)).Intersects(targetHitbox);
+        }
+
         public override bool PreDraw(ref Color lightColor) {
             Texture2D tex = Projectile.GetTexture();
             Vector2 origin = tex.Size() / 2f;
@@ -427,7 +442,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
             Main.spriteBatch.Draw(bs, centerScreen, null, Color.Lerp(SmearDark, SmearLight, 0.55f) * 0.85f, smearRot, bs.Size() / 2f, smearScale, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(bs, centerScreen, null, SmearLight * 0.65f, smearRot + MathHelper.Pi, bs.Size() / 2f, smearScale * 0.9f, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(ss, centerScreen, null, Color.White * 0.88f, smearRot, ss.Size() / 2f, smearScale * 0.96f, dir > 0 ? SpriteEffects.None : SpriteEffects.FlipVertically, 0f);
-            Main.spriteBatch.Draw(GodDraw.Glow, centerScreen, null, new Color(165, 205, 255) * 0.42f, 0f, GodDraw.Glow.Size() / 2f, 0.68f, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(GodDraw.Glow, centerScreen, null, new Color(165, 205, 255) * 0.42f, 0f, GodDraw.Glow.Size() / 2f, 0.68f * Projectile.scale, SpriteEffects.None, 0f);
             Main.spriteBatch.ExitShaderRegion();
 
             Main.spriteBatch.Draw(tex, centerScreen, null, Color.Lerp(lightColor, Color.White, 0.55f), Projectile.rotation, origin, Projectile.scale,
@@ -513,10 +528,10 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
     {
         public override string Texture => "Terraria/Images/NPC_" + NPCID.DungeonSpirit;
 
-        public const int CruiseFrames = 10;
-        public const float SeekRange = 900f;
-        public const float Speed = 15f;
-        public const float Turn = 0.12f;
+        public const int CruiseFrames = 6;
+        public const float SeekRange = 1120f;
+        public const float Speed = 22f;
+        public const float Turn = 0.22f;
         private const int Frames = 3;
         private const int FrameTicks = 6;
         private const int TrailLength = 8;

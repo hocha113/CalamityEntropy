@@ -1,5 +1,8 @@
-using CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon;
+﻿using CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon;
 using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
+using CalamityEntropy.Content.Particles;
+using CalamityEntropy.Content.Particles.CalamityPorts;
+using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
@@ -12,39 +15,50 @@ using Terraria.ModLoader;
 namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
 {
     /// <summary>
-    /// 月上梢头新月模式黏附追踪火焰:大团淡蓝色动态火焰带白色拖尾,追踪半径36格内目标
-    /// 接触目标后黏附于模型边缘,造成75%面板伤害、10局部无敌帧与3秒深空冰蚀,黏附1秒后停止判伤并缩小消失
-    /// 发射与命中黏附均使用双足翼龙怒气发射音效
-    /// ai[0]=目标NPC序号(-1无),ai[1]=阶段(0飞行/1黏附),ai[2]=黏附帧数(主人端同步),latchOffset经SendExtraAI同步
+    /// 月上梢头新月模式黏附蓝星:穿墙追踪36格内目标,视觉为放大版暗夜繁星青蓝彗星
+    /// 接触目标后黏附于模型边缘并造成75%面板伤害、10局部无敌帧与3秒深空冰蚀,1秒后缩小消散
+    /// ai[0]=目标NPC序号(-1无),ai[1]=阶段(0飞行/1黏附),ai[2]=黏附帧数,latchOffset经SendExtraAI同步
     /// </summary>
     public class MoonriseStickyFlame : ModProjectile
     {
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Flames;
+        public override string Texture => "CalamityEntropy/Content/Items/Weapons/BossLoot/StarryNight/StarryNightCometLarge";
 
         public const float DamageMult = 0.75f;
         public const float LaunchSpeed = 16f;
         public const float HomingSpeed = 19f;
         public const float HomingLerp = 0.11f;
-        public const float HomingRange = 36f * 16f;     //36格(576px)
+        public const float HomingRange = 36f * 16f; //36格(576px)
         public const int HomingDelay = 6;
-        public const int HitCooldown = 10;              //10点局部无敌帧
+        public const int HitCooldown = 10; //局部无敌帧
         public const int IgnoredDefense = 35;
-        public const int DebuffFrames = 3 * 60;         //3秒深空冰蚀
+        public const int DebuffFrames = 3 * 60; //3秒深空冰蚀
         public const int FlightLife = 150;
-        public const int LatchDamageFrames = 60;        //黏附1秒内造成伤害
-        public const int ShrinkFrames = 16;             //停止判伤后缩小消失
-        public const int Size = 38;
-        private const int SheetFrames = 7;
-        private const int TrailLength = 18;
+        public const int LatchDamageFrames = 60; //黏附判伤帧数
+        public const int ShrinkFrames = 16; //停止判伤后缩小消失
+        public const int Size = 42;
+        private const float SpriteScale = 1.85f; //大于暗夜繁星青蓝大彗星(1.25f)
+        private const float GlowRadius = 46f;
+        private const float TrailScale = 3.35f;
+        private const float CoreTrailWidth = 0.4f;
+        private const int TrailPoints = 26;
+        private const int TrailFadeFrames = 12;
+        private const int SparkleInterval = 2; //帧
+        private const int StarSpeckInterval = 4; //帧
+        private static readonly Vector2 Pivot = new(50f, 9f); //60x18星核中心
+        private static readonly Vector2 TwinkleScale = new(0.68f, 0.42f);
 
-        private static readonly Color DeepIce = new(38, 86, 178);
-        private static readonly Color PaleBlue = new(136, 214, 255);
-        private static readonly Color BrightIce = new(202, 240, 255);
-        private static readonly Color WhiteCore = new(246, 252, 255);
-        private static readonly Vector2[] trailPts = new Vector2[TrailLength + 1];
+        private static readonly Color GlowColor = new(120, 196, 255);
+        private static readonly Color TrailColor = new(100, 200, 255);
+        private static readonly Color CoreTrailColor = new(255, 250, 240);
+        private static readonly Color StarGold = new(255, 226, 110);
+        private static readonly Color NebulaSoftWhite = new(235, 242, 255);
+        private static readonly Color NebulaWhite = new(220, 236, 255);
 
         private Vector2 latchOffset;
         private bool latchSfxPlayed;
+        private Vector2 lastDir = Vector2.UnitX;
+        private PRT_TrailParticle trail;
+        private PRT_TrailParticle coreTrail;
 
         private int TargetIndex {
             get => (int)Projectile.ai[0];
@@ -54,9 +68,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
         private ref float LatchAge => ref Projectile.ai[2];
 
         public override void SetStaticDefaults() {
-            Main.projFrames[Type] = SheetFrames;
-            ProjectileID.Sets.TrailCacheLength[Type] = TrailLength;
-            ProjectileID.Sets.TrailingMode[Type] = 0;
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 520;
         }
 
         public override void SetDefaults() {
@@ -65,7 +77,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Ranged;
             Projectile.penetrate = -1;
-            Projectile.tileCollide = true;
+            Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = FlightLife;
             Projectile.usesLocalNPCImmunity = true;
@@ -75,25 +87,26 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
 
         public override void AI() {
             Projectile.localAI[0]++;
-            float age = Projectile.localAI[0];
-            if (age == 1f && !Main.dedServ) {
+            int age = (int)Projectile.localAI[0];
+            if (age == 1 && !Main.dedServ) {
                 SoundEngine.PlaySound(SoundID.DD2_BetsysWrathShot with { Volume = 0.58f, Pitch = 0.14f, PitchVariance = 0.12f, MaxInstances = 4 }, Projectile.Center);
+                PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, Color.White, 0.85f).Configure(GlowColor, 12, 0f, 1.6f);
             }
             if (Latched) {
                 if (!latchSfxPlayed) {
                     latchSfxPlayed = true;
                     if (!Main.dedServ) {
                         SoundEngine.PlaySound(SoundID.DD2_BetsysWrathShot with { Volume = 0.48f, Pitch = 0.34f, PitchVariance = 0.12f, MaxInstances = 5 }, Projectile.Center);
+                        PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center, Vector2.Zero, Color.White, 1.05f).Configure(GlowColor, 14, 0.12f, 1.8f);
                     }
                 }
-                Projectile.tileCollide = false;
                 Projectile.velocity = Vector2.Zero;
+                Projectile.rotation += 0.16f;
                 NPC host = ValidTarget(TargetIndex);
                 if (host != null) {
                     Projectile.Center = host.Center + latchOffset;
                 }
                 else if (LatchAge < LatchDamageFrames) {
-                    //目标死亡后立刻进入缩小消散
                     LatchAge = LatchDamageFrames;
                 }
                 LatchAge++;
@@ -105,7 +118,7 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             }
             else {
                 if (age >= HomingDelay) {
-                    if (Projectile.owner == Main.myPlayer && (ValidTarget(TargetIndex) == null || (int)age % 8 == 0)) {
+                    if (Projectile.owner == Main.myPlayer && (ValidTarget(TargetIndex) == null || age % 8 == 0)) {
                         Retarget();
                     }
                     NPC target = ValidTarget(TargetIndex);
@@ -114,16 +127,62 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
                         Projectile.velocity = Vector2.Lerp(Projectile.velocity, desired, HomingLerp);
                     }
                 }
-                Projectile.rotation = Projectile.velocity.ToRotation();
+                if (Projectile.velocity.LengthSquared() > 0.01f) {
+                    lastDir = Projectile.velocity.SafeNormalize(lastDir);
+                    Projectile.rotation = lastDir.ToRotation();
+                }
             }
 
             float shrink = CurrentShrink();
-            Lighting.AddLight(Projectile.Center, PaleBlue.ToVector3() * (0.85f * shrink));
-            if (!Main.dedServ && Main.rand.NextBool(2)) {
-                Vector2 vel = Latched ? Main.rand.NextVector2Circular(1.6f, 1.6f) - Vector2.UnitY * 0.8f : -Projectile.velocity * 0.12f + Main.rand.NextVector2Circular(1f, 1f);
-                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(18f, 18f) * shrink, Main.rand.NextBool(3) ? DustID.WhiteTorch : DustID.IceTorch, vel, 0, default, Main.rand.NextFloat(1.05f, 1.6f) * shrink);
-                d.noGravity = true;
+            Lighting.AddLight(Projectile.Center, GlowColor.ToVector3() * (1.05f * shrink));
+            if (!Main.dedServ) {
+                UpdateVisuals(age, shrink);
             }
+        }
+
+        private void UpdateVisuals(int age, float shrink) {
+            if (!Latched) {
+                if (trail == null || !trail.active) {
+                    trail = NewTrail(TrailColor, TrailScale);
+                }
+                if (coreTrail == null || !coreTrail.active) {
+                    coreTrail = NewTrail(CoreTrailColor, TrailScale * CoreTrailWidth);
+                }
+                FeedTrail(trail, TrailColor, shrink);
+                FeedTrail(coreTrail, CoreTrailColor, shrink);
+            }
+            if (age % SparkleInterval == 0) {
+                Vector2 offset = CEUtils.randomPointInCircle(Latched ? 18f * shrink : 9f);
+                Vector2 vel = Latched ? Main.rand.NextVector2Circular(1.8f, 1.8f) : Projectile.velocity * 0.06f;
+                PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center + offset, vel, Color.White,
+                    Main.rand.NextFloat(0.28f, 0.44f) * shrink).Configure(GlowColor, 16, 0.08f, 1.35f);
+            }
+            if (!Latched && age % StarSpeckInterval == 0) {
+                Vector2 side = lastDir.RotatedBy(MathHelper.PiOver2) * Main.rand.NextFloat(-1f, 1f) * (Size * 0.9f);
+                PRTLoader.NewParticle<PRT_SparkleCal>(Projectile.Center + side, -Projectile.velocity * 0.06f, StarGold,
+                    Main.rand.NextFloat(0.22f, 0.34f) * shrink).Configure(StarGold, 24, 0.08f, 1.3f);
+            }
+        }
+
+        private PRT_TrailParticle NewTrail(Color color, float scale) {
+            PRT_TrailParticle t = PRTLoader.NewParticle<PRT_TrailParticle>(Projectile.Center, Vector2.Zero, color, scale);
+            if (t == null) {
+                return null;
+            }
+            t.maxLength = TrailPoints;
+            t.ShouldKillWhenOffScreen = false;
+            t.Configure(1f, true, PRTDrawModeEnum.AdditiveBlend);
+            return t;
+        }
+
+        private void FeedTrail(PRT_TrailParticle t, Color color, float opacity) {
+            if (t == null || !t.active) {
+                return;
+            }
+            t.Lifetime = t.Time + TrailFadeFrames;
+            t.Position = Projectile.Center;
+            t.Color = color * opacity;
+            t.AddPoint(Projectile.Center + Projectile.velocity);
         }
 
         private float CurrentShrink() {
@@ -160,18 +219,6 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
             return null;
         }
 
-        public override bool OnTileCollide(Vector2 oldVelocity) {
-            //撞墙直接进入缩小消散
-            if (!Latched) {
-                Projectile.velocity = Vector2.Zero;
-                Projectile.ai[1] = 1f;
-                LatchAge = LatchDamageFrames;
-                TargetIndex = -1;
-                Projectile.netUpdate = true;
-            }
-            return false;
-        }
-
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
             target.AddBuff(ModContent.BuffType<DeepSpaceFrostbite>(), DebuffFrames);
             if (!Latched && Projectile.owner == Main.myPlayer) {
@@ -183,6 +230,27 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
                 Projectile.ai[1] = 1f;
                 LatchAge = 0f;
                 Projectile.netUpdate = true;
+            }
+        }
+
+        public override void OnKill(int timeLeft) {
+            if (Main.dedServ || (!Latched && timeLeft <= 0)) {
+                return;
+            }
+            //暗夜繁星同款星云星尘消散
+            for (int i = 0; i < 12; i++) {
+                Vector2 at = Projectile.Center + Main.rand.NextVector2Circular(18f, 18f);
+                Color c = Main.rand.NextBool(3) ? Color.White : GlowColor;
+                Dust d = Dust.NewDustPerfect(at, DustID.RainbowMk2, Main.rand.NextVector2Circular(4f, 4f), 0, c, Main.rand.NextFloat(1.1f, 1.6f));
+                d.noGravity = true;
+                Dust s = Dust.NewDustPerfect(at, DustID.RainbowMk2, Main.rand.NextVector2Circular(2.5f, 2.5f), 0, NebulaSoftWhite, Main.rand.NextFloat(0.75f, 1f));
+                s.noGravity = true;
+                s.fadeIn = 1f;
+            }
+            for (int i = 0; i < 6; i++) {
+                Dust d = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(12f, 12f), DustID.RainbowMk2,
+                    Main.rand.NextVector2Circular(5f, 5f), 0, NebulaWhite, Main.rand.NextFloat(1.2f, 1.6f));
+                d.noGravity = true;
             }
         }
 
@@ -217,63 +285,25 @@ namespace CalamityEntropy.Content.Items.Weapons.BossLoot.Moonrise
                 return false;
             }
             float time = Main.GlobalTimeWrappedHourly;
-            Vector2 half = Projectile.Size * 0.5f;
-            float trailFade = Latched ? MathHelper.Clamp(1f - LatchAge / 10f, 0f, 1f) : shrink;
+            float pulse = 1f + 0.16f * MathF.Sin(time * 9.5f + Projectile.identity);
+            float scale = SpriteScale * shrink;
 
-            //纯白核心配淡蓝柔边拖尾
-            if (trailFade > 0.02f) {
-                int n = 0;
-                trailPts[n++] = Projectile.Center;
-                for (int i = 0; i < Projectile.oldPos.Length && n < trailPts.Length; i++) {
-                    if (Projectile.oldPos[i] == Vector2.Zero || (i > 0 && Projectile.oldPos[i] == Projectile.oldPos[i - 1])) {
-                        break;
-                    }
-                    trailPts[n++] = Projectile.oldPos[i] + half;
-                }
-                if (n >= 3) {
-                    ArraySegment<Vector2> seg = new(trailPts, 0, n);
-                    GodDraw.BeginAdditive();
-                    GodDraw.Strip(GodDraw.SoftLine, seg, t => 20f * trailFade * (1f - t),
-                        t => GodDraw.Add(Color.Lerp(PaleBlue, DeepIce, t), 0.38f * trailFade * (1f - t)));
-                    GodDraw.Strip(GodDraw.SoftLine, seg, t => 10f * trailFade * (1f - t),
-                        t => GodDraw.Add(Color.White, 0.86f * trailFade * (1f - t)));
-                    GodDraw.End();
-                }
-            }
-
-            //大团淡蓝色动态火焰本体:先在AlphaBlend下用深冰压底+多层跳动淡蓝火舌保留层次,再克制叠加冰白芯光防漂白
-            Texture2D flameTex = TextureAssets.Projectile[Type].Value;
-            int frameIdx = 1 + (int)(time * 13f + Projectile.whoAmI * 2) % 4;
-            Rectangle frameA = flameTex.Frame(1, SheetFrames, 0, frameIdx);
-            Rectangle frameB = flameTex.Frame(1, SheetFrames, 0, 1 + (frameIdx + 1) % 4);
-            Rectangle frameC = flameTex.Frame(1, SheetFrames, 0, 1 + (frameIdx + 2) % 4);
-            Vector2 flameOrigin = frameA.Size() * 0.5f;
-            float pulse = (0.92f + 0.12f * MathF.Sin(time * 15f + Projectile.whoAmI)) * shrink;
-            float wobble = MathF.Sin(time * 10f + Projectile.whoAmI * 1.3f) * 3.2f * shrink;
-            Vector2 center = Projectile.Center;
-            Vector2 screenCenter = center - Main.screenPosition;
-
-            //深蓝暗底托出清晰轮廓
-            Main.spriteBatch.Draw(GodDraw.Glow, screenCenter, null, DeepIce * (0.5f * shrink), 0f, GodDraw.Glow.Size() * 0.5f, 0.36f * pulse, SpriteEffects.None, 0f);
-
-            //AlphaBlend动态淡蓝火舌簇(不触发加色过曝,淡蓝纹理与跳动火舌清晰可见)
-            Color deepTongue = new Color(72, 160, 238, 190) * shrink;
-            Color paleTongue = new Color(138, 218, 255, 185) * shrink;
-            Color brightTongue = new Color(200, 240, 255, 155) * shrink;
-            for (int i = 0; i < 3; i++) {
-                float a = time * 4.2f + MathHelper.TwoPi * i / 3f + Projectile.whoAmI;
-                Vector2 off = a.ToRotationVector2() * (6.5f * shrink) + new Vector2(0f, -wobble * 0.35f);
-                Main.spriteBatch.Draw(flameTex, screenCenter + off, frameA, deepTongue, a * 0.55f, flameOrigin, 0.84f * pulse, SpriteEffects.None, 0f);
-            }
-            Main.spriteBatch.Draw(flameTex, screenCenter + new Vector2(0f, -1.5f * shrink), frameB, paleTongue, -time * 4.8f + Projectile.whoAmI, flameOrigin, 0.72f * pulse, SpriteEffects.None, 0f);
-            Main.spriteBatch.Draw(flameTex, screenCenter + new Vector2(wobble * 0.3f, -2.5f * shrink), frameC, brightTongue, time * 5.6f, flameOrigin, 0.52f * pulse, SpriteEffects.None, 0f);
-
-            //克制加色层(总叠加峰值<=1.0,仅提亮外缘氛围光与火芯冰白高光)
+            //光晕与脉动星芒在下,放大版青蓝像素星体在上
             GodDraw.BeginAdditive();
-            GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(PaleBlue, 0.28f * shrink), 0f, 0.44f * pulse);
-            Main.spriteBatch.Draw(flameTex, screenCenter, frameB, GodDraw.Add(BrightIce, 0.3f * shrink), time * 6.2f + Projectile.whoAmI, flameOrigin, 0.4f * pulse, SpriteEffects.None, 0f);
-            GodDraw.Centered(GodDraw.Glow, center, GodDraw.Add(WhiteCore, 0.42f * shrink), 0f, 0.14f * pulse);
+            Texture2D glow = GodDraw.Glow;
+            GodDraw.Centered(glow, Projectile.Center, GodDraw.Add(GlowColor, 0.56f * shrink), 0f, GlowRadius * 2f * shrink / glow.Width);
+            GodDraw.Centered(GodDraw.ThinStar, Projectile.Center, GodDraw.Add(Color.White, 0.92f * shrink), Projectile.rotation, TwinkleScale * (pulse * scale));
+            if (Latched) {
+                GodDraw.Centered(GodDraw.ThinStar, Projectile.Center, GodDraw.Add(GlowColor, 0.72f * shrink), -Projectile.rotation * 0.75f + MathHelper.PiOver4,
+                    new Vector2(0.54f, 0.54f) * (pulse * scale));
+                GodDraw.Centered(GodDraw.StarSolid, Projectile.Center, GodDraw.Add(CoreTrailColor, 0.95f * shrink), Projectile.rotation * 0.5f, 0.36f * pulse * shrink);
+                GodDraw.End();
+                return false;
+            }
             GodDraw.End();
+
+            Texture2D tex = TextureAssets.Projectile[Type].Value;
+            Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, null, Color.White * shrink, Projectile.rotation, Pivot, scale, SpriteEffects.None);
             return false;
         }
     }

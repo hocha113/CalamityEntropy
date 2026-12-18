@@ -37,6 +37,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.SunAloft
         public static readonly Color NightGlow = new(150, 200, 255);
 
         public CEChargeProfile ChargeProfile => CEChargeProfile.HitCount(ChargeHits);
+        public bool CreditOncePerProjectile => true;
 
         public override void SetDefaults() {
             Item.width = 92;

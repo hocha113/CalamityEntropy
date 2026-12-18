@@ -96,15 +96,6 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.value = Item.sellPrice(gold: 24);
             Item.rare = ItemRarityID.Red;
         }
-
-        public override void AddRecipes() {
-            CreateRecipe()
-                .AddIngredient(ItemID.LunarCraftingStation)
-                .AddRecipeGroup(CERecipeGroups.AnyMythrilAnvil)
-                .AddIngredient(ItemID.Solidifier)
-                .AddIngredient<SupernovaGel>(10)
-                .Register();
-        }
     }
 
     public class VoidSlimeTrophy : ModItem

@@ -3,6 +3,7 @@ using CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.Core;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -104,7 +105,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             int sweepFrames = SunDirector.DawnSweepFrames;
             Projectile.velocity = new Vector2(0f, Projectile.ai[2] * SunDirector.DawnWallLength / sweepFrames);
             if (sweep % 6 == 0) {
-                SunVfx.Sound(SoundID.Item162 with { Volume = 0.7f, Pitch = 0.4f, MaxInstances = 3 }, Projectile.Center);
+                SunVfx.Sound(new SoundStyle("CalamityEntropy/Assets/Sounds/light_bolt") with { Volume = 0.55f, Pitch = 0.25f, PitchVariance = 0.12f, MaxInstances = 3 }, Projectile.Center);
             }
             if (!IsServer) {
                 return;
@@ -147,7 +148,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             Projectile.velocity = dir * DashSpeed;
             int dashFrame = frame - SunDirector.DawnAimFrames;
             if (dashFrame == 0) {
-                SunVfx.Sound(SoundID.Item160 with { Pitch = 0.35f, MaxInstances = 2 }, Projectile.Center);
+                SunVfx.Sound(new SoundStyle("CalamityEntropy/Assets/Sounds/ExobladeBeamSlash") with { Volume = 0.72f, Pitch = 0.2f, PitchVariance = 0.1f, MaxInstances = 2 }, Projectile.Center);
                 SunVfx.Burst(Projectile.Center, 1.2f);
                 dashTraveled = 0f;
                 nextAfterimage = SunDirector.DawnAfterimageSpacing * 0.5f;

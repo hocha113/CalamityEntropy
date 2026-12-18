@@ -1,5 +1,6 @@
 ﻿using CalamityEntropy.Content.Items.VoidSlime;
 using CalamityEntropy.Content.Tiles;
+using System;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -60,6 +61,27 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StellarFury
                 .AddIngredient<BlazingSunlight>(SunlightCost)
                 .AddTile(ModContent.TileType<GalaxySolidifierTile>())
                 .Register();
+        }
+    }
+
+    /// <summary>引导星之怒期间返还一半翅膀飞行时间消耗</summary>
+    public class StellarFuryPlayer : ModPlayer
+    {
+        private float prevWingTime;
+
+        public override void PreUpdateMovement() {
+            prevWingTime = Player.wingTime;
+        }
+
+        public override void PostUpdate() {
+            if (Player.ownedProjectileCounts[ModContent.ProjectileType<StellarFuryHeld>()] <= 0) {
+                return;
+            }
+            float spent = prevWingTime - Player.wingTime;
+            //忽略外部清零等大跳变,并在归零帧停止返还避免无限余尾
+            if (Player.wingTime > 0f && spent > 0f && spent <= 4f) {
+                Player.wingTime = Math.Min(Player.wingTimeMax, Player.wingTime + spent * 0.5f);
+            }
         }
     }
 }

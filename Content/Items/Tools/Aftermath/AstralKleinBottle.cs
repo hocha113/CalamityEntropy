@@ -9,7 +9,7 @@ namespace CalamityEntropy.Content.Items.Tools.Aftermath
     /// <summary>星界克莱因瓶:不消耗治疗药水;魔力在 UseItem 手动回复,避免 healMana 附加魔力病</summary>
     public class AstralKleinBottle : ModItem
     {
-        public const int HealLife = 300;
+        public const int HealLife = 320;
         public const int HealMana = 400;
 
         public override void SetStaticDefaults() {
@@ -43,7 +43,7 @@ namespace CalamityEntropy.Content.Items.Tools.Aftermath
             return null;
         }
 
-        //原版的「恢复 300 生命值」与本地化首行重复
+        //原版的「恢复 320 生命值」与本地化首行重复
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
             tooltips.RemoveAll(line => line.Mod == "Terraria" && line.Name == "HealLife");
         }

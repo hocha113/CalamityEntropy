@@ -17,7 +17,7 @@ namespace CalamityEntropy.Content.Items.Accessories
             Item.expert = true;
             Item.rare = ItemRarityID.Expert;
             Item.accessory = true;
-
+            Item.defense = 4;
         }
 
         public override void UpdateAccessory(Player player, bool hideVisual) {

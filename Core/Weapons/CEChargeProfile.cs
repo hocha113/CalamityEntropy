@@ -49,5 +49,8 @@
     public interface ICEChargeWeapon
     {
         CEChargeProfile ChargeProfile { get; }
+
+        /// <summary>为真时同一发弹幕命中多个目标仅记一次充能</summary>
+        bool CreditOncePerProjectile => false;
     }
 }

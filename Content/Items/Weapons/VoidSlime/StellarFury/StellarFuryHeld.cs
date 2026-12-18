@@ -1,4 +1,5 @@
-﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
+﻿using CalamityEntropy.Content.Items.Weapons.SandseaDragon.Conqueror;
+using CalamityEntropy.Content.NPCs.SunMoonGods.Common;
 using CalamityEntropy.Content.Particles.CalamityPorts;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
@@ -191,10 +192,11 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StellarFury
             if (Main.dedServ) {
                 return;
             }
-            PRTLoader.NewParticle<PRT_SparkleCal>(target.Center, Vector2.Zero, SunWhite, 1.3f).Configure(SunOrange, 14, 0f, 2f);
-            for (int i = 0; i < 4; i++) {
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(target.Center, Main.rand.NextVector2Circular(7f, 7f), SunGold, 0.04f).Configure(false, 16, new Vector2(0.5f, 1.4f), true);
-            }
+            Vector2 sunPos = Main.player[Projectile.owner].MountedCenter + Projectile.velocity.SafeNormalize(Vector2.UnitX) * SunReach;
+            Vector2 beamDir = (target.Center - sunPos).SafeNormalize(Vector2.UnitX);
+            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.45f, Pitch = 0.25f, PitchVariance = 0.12f, MaxInstances = 5 }, target.Center);
+            SandseaConquerorVfx.OrbHitStar(target.Center, beamDir);
+            PRTLoader.NewParticle<PRT_SparkleCal>(target.Center, Vector2.Zero, SunGold, 0.7f).Configure(SunGold, 12, 0f, 1.5f);
         }
 
         /// <summary>法阵边缘往上飘的金色火星</summary>

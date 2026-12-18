@@ -56,7 +56,7 @@ namespace CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess
             }
         }
 
-        public override bool? CanDamage() => Projectile.scale > 0.35f ? null : false;
+        public override bool? CanDamage() => Age > SunDirector.DanceHarmlessFrames && Projectile.scale > 0.35f ? null : false;
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) {
             Vector2 dir = Projectile.rotation.ToRotationVector2();

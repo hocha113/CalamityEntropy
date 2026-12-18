@@ -84,7 +84,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             Projectile.localNPCHitCooldown = 80;
         }
         public override bool? CanHitNPC(NPC target) {
-            if (ai != AIStyle.Dashing)
+            if (ai != AIStyle.Dashing || target.whoAmI != dashTarget)
                 return false;
             return null;
         }
@@ -98,12 +98,15 @@ namespace CalamityEntropy.Content.Items.Weapons
             Dashing
         }
         private AIStyle _ai = AIStyle.AroundOwner;
+        private int dashTarget = -1; //冲刺锁定的唯一目标whoAmI
         public AIStyle ai { get { return _ai; } set { SetAI(value); } }
         public override void SendExtraAI(BinaryWriter writer) {
-            writer.Write((byte)ai);
+            writer.Write((byte)_ai);
+            writer.Write((short)dashTarget);
         }
         public override void ReceiveExtraAI(BinaryReader reader) {
-            ai = (AIStyle)reader.ReadByte();
+            _ai = (AIStyle)reader.ReadByte();
+            dashTarget = reader.ReadInt16();
         }
         public Vector2 vec = Vector2.Zero;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) {
@@ -130,6 +133,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             if (player.whoAmI == Main.myPlayer && CEKeybinds.CommandMinions.Current && Projectile.owner == Main.myPlayer) {
                 f = true;
                 if (ai != AIStyle.AroundOwner) {
+                    dashTarget = -1;
                     ai = AIStyle.AroundOwner;
                     CEUtils.SyncProj(Projectile.whoAmI);
                 }
@@ -141,6 +145,7 @@ namespace CalamityEntropy.Content.Items.Weapons
                 }
             }
             else {
+                dashTarget = -1;
                 ai = AIStyle.AroundOwner;
             }
             Projectile.ai[1] = (ai == AIStyle.AroundOwner) ? 1 : 0;
@@ -184,6 +189,7 @@ namespace CalamityEntropy.Content.Items.Weapons
                     Projectile.velocity += (player.MountedCenter + new Vector2(-256 * player.direction, -160) - Projectile.Center) * 0.004f;
                 }
                 if (Projectile.localAI[1] > 0) {
+                    dashTarget = target.whoAmI;
                     ai = AIStyle.Dashing;
                     CEUtils.PlaySound("SwordHit0", 1.4f, Projectile.Center, 4, 0.8f);
                     Projectile.velocity = (target.Center + (target.Center - Projectile.Center).normalize() * 460 - Projectile.Center) / 16f;
@@ -196,6 +202,7 @@ namespace CalamityEntropy.Content.Items.Weapons
             if (ai == AIStyle.Dashing) {
                 if (Projectile.localAI[1]++ > 16) {
                     Projectile.localAI[1] = -180;
+                    dashTarget = -1;
                     ai = AIStyle.Shooting;
                     Projectile.velocity *= 0.45f;
                 }

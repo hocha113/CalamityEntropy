@@ -45,15 +45,12 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
     {
         public override string Texture => "CalamityEntropy/Content/Items/VoidSlime/GelstarBlade";
 
-        [VaultLoaden("CalamityEntropy/Content/Items/Weapons/VoidSlime/CelestialSlimeStaff/CelestialSlimeStaffTotem")]
-        internal static Asset<Texture2D> SolarTotemTex;
-
-        public const float OutSpeed = 30f;
-        public const float SplitRange = 45f * 16f;      //45格
+        public const float OutSpeed = 24f;
+        public const float SplitRange = 45f * 16f; //45格
         public const int DecelFrames = 8;
         public const float DecelDrag = 0.72f;
         public const float SpinSpeed = 0.48f;
-        private const int TrailLength = 16;
+        private const int TrailLength = 24;
 
         private static readonly Vector2[] trailPts = new Vector2[TrailLength + 1];
 
@@ -128,7 +125,9 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                 float perpAngle = Projectile.localAI[1];
                 int dmg = Projectile.damage;
                 float kb = Projectile.knockBack;
-                //垂直飞行方向两侧生成哈勃蓝移与哈勃红移
+                //垂直飞行方向两侧生成哈勃蓝移与哈勃红移,中心生成NPC下层视觉黑洞
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(), center, Vector2.Zero, ModContent.ProjectileType<CosmicWarpCenterHole>(),
+                    0, 0f, Projectile.owner);
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), center, Vector2.Zero, ModContent.ProjectileType<HubbleBlueshift>(),
                     dmg, kb, Projectile.owner, center.X, center.Y, perpAngle);
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), center, Vector2.Zero, ModContent.ProjectileType<HubbleRedshift>(),
@@ -163,21 +162,24 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             GodDraw.BeginAdditive();
             if (n >= 3) {
                 ArraySegment<Vector2> seg = new(trailPts, 0, n);
-                GodDraw.Strip(GodDraw.SoftLine, seg, t => 20f * (1f - t), t => GodDraw.Add(Color.Lerp(CosmicWarpColors.Gold, CosmicWarpColors.DeepGold, t), 0.78f * (1f - t)));
-                GodDraw.Strip(GodDraw.SoftLine, seg, t => 7f * (1f - t), t => GodDraw.Add(Color.Lerp(CosmicWarpColors.PaleGold, CosmicWarpColors.Gold, t), 0.9f * (1f - t)));
+                GodDraw.Strip(GodDraw.SoftLine, seg, t => 26f * (1f - t), t => GodDraw.Add(Color.Lerp(CosmicWarpColors.RedMain, CosmicWarpColors.BlueMain, t), 0.36f * (1f - t)));
+                GodDraw.Strip(GodDraw.SoftLine, seg, t => 22f * (1f - t), t => GodDraw.Add(Color.Lerp(CosmicWarpColors.Gold, CosmicWarpColors.DeepGold, t), 0.82f * (1f - t)));
+                GodDraw.Strip(GodDraw.SoftLine, seg, t => 9f * (1f - t), t => GodDraw.Add(Color.Lerp(CosmicWarpColors.PaleGold, CosmicWarpColors.Gold, t), 0.92f * (1f - t)));
             }
-            for (int i = Math.Min(10, Projectile.oldPos.Length) - 1; i >= 1; i--) {
+            int ghostCount = Math.Min(14, Projectile.oldPos.Length);
+            for (int i = ghostCount - 1; i >= 1; i--) {
                 if (Projectile.oldPos[i] == Vector2.Zero) {
                     continue;
                 }
-                float t = 1f - i / 10f;
-                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, null, GodDraw.Add(CosmicWarpColors.Gold, 0.52f * t), Projectile.oldRot[i], origin,
-                    Projectile.scale * (0.78f + 0.22f * t), SpriteEffects.None, 0f);
+                float t = 1f - i / (float)ghostCount;
+                Color ghostCol = Color.Lerp(CosmicWarpColors.BlueMain, CosmicWarpColors.RedMain, i % 2 == 0 ? 0.2f : 0.85f);
+                Main.spriteBatch.Draw(tex, Projectile.oldPos[i] + half - Main.screenPosition, null, GodDraw.Add(ghostCol, 0.42f * t), Projectile.oldRot[i], origin,
+                    Projectile.scale * (0.76f + 0.14f * t), SpriteEffects.None, 0f);
             }
-            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(CosmicWarpColors.Gold, 0.55f), 0f, 0.45f);
+            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(CosmicWarpColors.Gold, 0.5f), 0f, 0.58f);
             GodDraw.End();
 
-            //8向纯金剪影轮廓描边(优先用VDRimHalo把紫刃与金柄统一镀成锐利金边)
+            //8向轻量化轮廓描边,保留新贴图红蓝刃面细节
             Effect rimShader = CEEffectAssets.VDRimHalo?.Value;
             if (rimShader != null) {
                 GraphicsDevice gd = Main.instance.GraphicsDevice;
@@ -185,11 +187,11 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                 gd.Textures[1] = CEExtraAssets.TurbulentNoise ?? CEUtils.getExtraTex("TurbulentNoise");
                 gd.SamplerStates[1] = SamplerState.LinearWrap;
                 rimShader.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly);
-                rimShader.Parameters["uOpacity"]?.SetValue(0.85f);
+                rimShader.Parameters["uOpacity"]?.SetValue(0.62f);
                 rimShader.Parameters["uColor"]?.SetValue(CosmicWarpColors.Gold.ToVector3());
                 rimShader.Parameters["uHotColor"]?.SetValue(CosmicWarpColors.PaleGold.ToVector3());
-                rimShader.Parameters["uHeat"]?.SetValue(0.25f);
-                rimShader.Parameters["uFlash"]?.SetValue(0.1f);
+                rimShader.Parameters["uHeat"]?.SetValue(0.22f);
+                rimShader.Parameters["uFlash"]?.SetValue(0.08f);
                 rimShader.Parameters["uErode"]?.SetValue(0f);
                 rimShader.Parameters["uNoiseScroll"]?.SetValue(Vector2.Zero);
                 rimShader.Parameters["uRadialScroll"]?.SetValue(0f);
@@ -198,8 +200,8 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                 rimShader.Parameters["uImageSize"]?.SetValue(tex.Size());
                 rimShader.CurrentTechnique.Passes[0].Apply();
                 for (int i = 0; i < 8; i++) {
-                    Vector2 off = (MathHelper.TwoPi * i / 8f).ToRotationVector2() * 2.6f;
-                    Main.spriteBatch.Draw(tex, centerScreen + off, null, Color.White, Projectile.rotation, origin, Projectile.scale * 1.03f, SpriteEffects.None, 0f);
+                    Vector2 off = (MathHelper.TwoPi * i / 8f).ToRotationVector2() * 2.1f;
+                    Main.spriteBatch.Draw(tex, centerScreen + off, null, Color.White, Projectile.rotation, origin, Projectile.scale * 1.02f, SpriteEffects.None, 0f);
                 }
                 Main.spriteBatch.ExitShaderRegion();
                 gd.Textures[1] = null;
@@ -207,13 +209,93 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             else {
                 GodDraw.BeginAdditive();
                 for (int i = 0; i < 8; i++) {
-                    Vector2 off = (MathHelper.TwoPi * i / 8f).ToRotationVector2() * 2.5f;
-                    Main.spriteBatch.Draw(tex, centerScreen + off, null, GodDraw.Add(CosmicWarpColors.PaleGold, 0.85f), Projectile.rotation, origin, Projectile.scale * 1.04f, SpriteEffects.None, 0f);
+                    Vector2 off = (MathHelper.TwoPi * i / 8f).ToRotationVector2() * 2f;
+                    Main.spriteBatch.Draw(tex, centerScreen + off, null, GodDraw.Add(CosmicWarpColors.PaleGold, 0.62f), Projectile.rotation, origin, Projectile.scale * 1.03f, SpriteEffects.None, 0f);
                 }
                 GodDraw.End();
             }
 
             Main.spriteBatch.Draw(tex, centerScreen, null, Color.White, Projectile.rotation, origin, Projectile.scale, SpriteEffects.None, 0f);
+            return false;
+        }
+    }
+
+    /// <summary>分裂中心纯视觉边界波动黑洞,位于NPC图层之下,不造成伤害</summary>
+    public class CosmicWarpCenterHole : ModProjectile
+    {
+        public override string Texture => CEUtils.WhiteTexPath;
+
+        private const int Life = HubbleBlackHole.TotalUpdates / 2 + 6; //与双黑洞分裂聚合周期同步
+        private const int OpenFrames = 10;
+        private const int CloseFrames = 12;
+        private const float MaxRadius = 118f; //px
+        private const float QuadScale = 2.15f; //预留外扩涟漪淡出区
+
+        private ref float Age => ref Projectile.localAI[0];
+
+        public override void SetStaticDefaults() {
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 600;
+        }
+
+        public override void SetDefaults() {
+            Projectile.width = 16;
+            Projectile.height = 16;
+            Projectile.friendly = false;
+            Projectile.hostile = false;
+            Projectile.penetrate = -1;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+            Projectile.hide = true;
+            Projectile.timeLeft = Life;
+        }
+
+        public override bool ShouldUpdatePosition() => false;
+        public override bool? CanDamage() => false;
+        public override bool? CanCutTiles() => false;
+
+        public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) {
+            behindNPCs.Add(index);
+        }
+
+        public override void AI() {
+            Age++;
+        }
+
+        public override bool PreDraw(ref Color lightColor) {
+            float openIn = GodDraw.EaseOut(MathHelper.Clamp(Age / OpenFrames, 0f, 1f));
+            float closeOut = MathHelper.Clamp((Life - Age) / CloseFrames, 0f, 1f);
+            float open = openIn * closeOut;
+            if (open <= 0.01f) {
+                return false;
+            }
+            float opacity = MathHelper.Clamp(openIn * 1.15f, 0f, 1f) * closeOut;
+            float time = Main.GlobalTimeWrappedHourly + Projectile.whoAmI * 0.37f;
+            Effect shader = CEEffectAssets.CosmicWarpHorizon?.Value;
+            if (shader != null) {
+                Texture2D quad = CEExtraAssets.white ?? CEUtils.getExtraTex("white");
+                Texture2D noise = CEExtraAssets.TurbulentNoise ?? CEUtils.getExtraTex("TurbulentNoise");
+                GraphicsDevice gd = Main.instance.GraphicsDevice;
+                Main.spriteBatch.EnterShaderRegion(BlendState.AlphaBlend, shader);
+                gd.Textures[1] = noise;
+                gd.SamplerStates[1] = SamplerState.LinearWrap;
+                shader.Parameters["uLook"]?.SetValue(new Vector4(time, open, 0.075f, opacity));
+                shader.Parameters["uRed"]?.SetValue(CosmicWarpColors.RedMain.ToVector3());
+                shader.Parameters["uBlue"]?.SetValue(new Color(28, 86, 240).ToVector3());
+                shader.Parameters["uCoreTint"]?.SetValue(new Vector3(0.08f, 0.02f, 0.14f));
+                shader.CurrentTechnique.Passes[0].Apply();
+                float size = MaxRadius * 2f * QuadScale;
+                Main.spriteBatch.Draw(quad, Projectile.Center - Main.screenPosition, null, Color.White, 0f, quad.Size() / 2f, size / quad.Width, SpriteEffects.None, 0f);
+                Main.spriteBatch.ExitShaderRegion();
+                gd.Textures[1] = null;
+                return false;
+            }
+            //着色器不可用时退回暗核与淡红蓝环
+            Texture2D disc = GodDraw.Disc;
+            float r = MaxRadius * open;
+            Main.spriteBatch.Draw(disc, Projectile.Center - Main.screenPosition, null, Color.Black * (0.9f * opacity), 0f, disc.Size() / 2f, r * 2f / disc.Width, SpriteEffects.None, 0f);
+            GodDraw.BeginAdditive();
+            GodDraw.RingStrip(GodDraw.SoftLine, Projectile.Center, r, 4f, GodDraw.Add(CosmicWarpColors.BlueMain, 0.7f * opacity), 0f, MathHelper.TwoPi, 48);
+            GodDraw.End();
             return false;
         }
     }
@@ -238,7 +320,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         public const float SlashDamageMult = 0.75f;
         public const float RainbowStarDamageMult = 0.6f;
         public const int SpaceSlashCount = 10;
-        private const int TrailLength = 44;
+        private const int TrailLength = 60;
 
         private static readonly Vector2[] trailPts = new Vector2[TrailLength + 1];
         private static readonly int[] StarReleaseTicks = { 12, 36, 60 };
@@ -317,14 +399,15 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                 return;
             }
 
-            //分裂期间由蓝移均匀衍生10道金边火红空间斩切(每8次更新=每4帧一道)
+            //分裂期间由蓝移均匀衍生10道随机红/深蓝边框空间斩切(每8次更新=每4帧一道)
             if (DrivesCenterSlashes && Projectile.owner == Main.myPlayer) {
                 int slashIdx = (tick - 12) / 8;
                 if (tick >= 12 && (tick - 12) % 8 == 0 && slashIdx >= 0 && slashIdx < SpaceSlashCount) {
                     float slashRot = Main.rand.NextFloat(MathHelper.TwoPi);
                     float chordOff = Main.rand.NextFloat(-CosmicWarpSpaceSlash.HitRadius * 0.35f, CosmicWarpSpaceSlash.HitRadius * 0.35f);
+                    float borderBlue = Main.rand.NextBool() ? 1f : 0f;
                     Projectile.NewProjectile(Projectile.GetSource_FromThis(), SplitCenter, Vector2.Zero, ModContent.ProjectileType<CosmicWarpSpaceSlash>(),
-                        (int)(Projectile.damage * SlashDamageMult), Projectile.knockBack * 0.5f, Projectile.owner, slashRot, chordOff);
+                        (int)(Projectile.damage * SlashDamageMult), Projectile.knockBack * 0.5f, Projectile.owner, slashRot, chordOff, borderBlue);
                 }
             }
 
@@ -333,7 +416,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Projectile.Center = nextPos;
             Projectile.rotation += 0.07f;
             if (Projectile.FinalExtraUpdate()) {
-                Lighting.AddLight(Projectile.Center, MainColor.ToVector3() * 1.15f);
+                Lighting.AddLight(Projectile.Center, MainColor.ToVector3() * 1.25f);
             }
         }
 
@@ -353,62 +436,32 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             }
 
             float time = Main.GlobalTimeWrappedHourly;
-            //对应颜色丝滑弧轨尾迹与外光晕
+            //扩大后的三层弧轨尾迹与外光晕
             GodDraw.BeginAdditive();
             if (n >= 3) {
                 ArraySegment<Vector2> seg = new(trailPts, 0, n);
-                float scroll = time * 5f;
-                GodDraw.Strip(GodDraw.SoftLine, seg, t => 22f * appear * (1f - t), t => GodDraw.Add(Color.Lerp(MainColor, DeepColor, t), 0.72f * appear * (1f - t)));
-                GodDraw.Strip(GodDraw.FireStreak, seg, t => 14f * appear * (1f - t), t => GodDraw.Add(Color.Lerp(HotColor, MainColor, t), 0.68f * appear * (1f - t)), -scroll, 2.6f - scroll);
-                GodDraw.Strip(GodDraw.SoftLine, seg, t => 5.5f * appear * (1f - t), t => GodDraw.Add(HotColor, 0.85f * appear * (1f - t)));
+                float scroll = time * 5.2f;
+                GodDraw.Strip(GodDraw.SoftLine, seg, t => 22f * appear * (1f - t), t => GodDraw.Add(Color.Lerp(MainColor, DeepColor, t), 0.78f * appear * (1f - t)));
+                GodDraw.Strip(GodDraw.FireStreak, seg, t => 22f * appear * (1f - t), t => GodDraw.Add(Color.Lerp(HotColor, MainColor, t), 0.72f * appear * (1f - t)), -scroll, 2.8f - scroll);
+                GodDraw.Strip(GodDraw.SoftLine, seg, t => 8f * appear * (1f - t), t => GodDraw.Add(HotColor, 0.9f * appear * (1f - t)));
             }
-            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(MainColor, 0.7f * appear), 0f, 108f * appear / GodDraw.Glow.Width);
-            GodDraw.Centered(GodDraw.Corona, Projectile.Center, GodDraw.Add(HotColor, 0.42f * appear), -Projectile.rotation * 0.8f, 68f * appear / GodDraw.Corona.Width);
+            GodDraw.Centered(GodDraw.Glow, Projectile.Center, GodDraw.Add(MainColor, 0.78f * appear), 0f, 152f * appear / GodDraw.Glow.Width);
+            GodDraw.Centered(GodDraw.Corona, Projectile.Center, GodDraw.Add(HotColor, 0.5f * appear), -Projectile.rotation * 0.9f, 102f * appear / GodDraw.Corona.Width);
             GodDraw.End();
 
-            //箱子尺寸(34px视界)黑洞本体与同色吸积旋流
-            VoidSlimeNPC.DrawSwirl(Projectile.Center, 36f * appear, 0.48f, MainColor, HotColor, DrivesCenterSlashes ? 2.2f : -2.2f, appear);
+            //高对比奇点吸积旋流,取代旧太阳图腾贴纸
+            VoidSlimeNPC.DrawSwirl(Projectile.Center, 54f * appear, 0.36f, MainColor, HotColor, DrivesCenterSlashes ? 2.6f : -2.6f, appear);
 
-            //同色太阳图腾外框(76px包覆黑洞外周令8道日芒清晰透出,再用纯黑盘压回视界内芯不遮黑洞本体)
-            Texture2D totem = GelstarBoomerang.SolarTotemTex?.Value;
-            if (totem != null) {
-                float totemScale = 76f / totem.Width * appear;
-                Effect rimShader = CEEffectAssets.VDRimHalo?.Value;
-                if (rimShader != null) {
-                    GraphicsDevice gd = Main.instance.GraphicsDevice;
-                    Texture2D noise = CEExtraAssets.TurbulentNoise ?? CEUtils.getExtraTex("TurbulentNoise");
-                    Main.spriteBatch.EnterShaderRegion(BlendState.Additive, rimShader);
-                    gd.Textures[1] = noise;
-                    gd.SamplerStates[1] = SamplerState.LinearWrap;
-                    rimShader.Parameters["uTime"]?.SetValue(time);
-                    rimShader.Parameters["uOpacity"]?.SetValue(1.15f * appear);
-                    rimShader.Parameters["uColor"]?.SetValue(MainColor.ToVector3());
-                    rimShader.Parameters["uHotColor"]?.SetValue(HotColor.ToVector3());
-                    rimShader.Parameters["uHeat"]?.SetValue(0.35f);
-                    rimShader.Parameters["uFlash"]?.SetValue(0.15f);
-                    rimShader.Parameters["uErode"]?.SetValue(0.05f);
-                    rimShader.Parameters["uNoiseScroll"]?.SetValue(new Vector2(time * 0.25f, -time * 0.18f));
-                    rimShader.Parameters["uRadialScroll"]?.SetValue(time * 0.4f);
-                    rimShader.Parameters["uRadialMix"]?.SetValue(0.6f);
-                    rimShader.Parameters["uFrameCenter"]?.SetValue(new Vector2(0.5f, 0.5f));
-                    rimShader.Parameters["uImageSize"]?.SetValue(totem.Size());
-                    rimShader.CurrentTechnique.Passes[0].Apply();
-                    Main.spriteBatch.Draw(totem, Projectile.Center - Main.screenPosition, null, Color.White, Projectile.rotation * 0.65f, totem.Size() / 2f, totemScale, SpriteEffects.None, 0f);
-                    Main.spriteBatch.ExitShaderRegion();
-                    gd.Textures[1] = null;
-                }
-                else {
-                    GodDraw.BeginAdditive();
-                    GodDraw.Centered(GodDraw.BloomRing, Projectile.Center, GodDraw.Add(HotColor, 0.9f * appear), 0f, GodDraw.RingScale(28f * appear));
-                    GodDraw.End();
-                }
-                //压回纯黑事件视界内核,让太阳图腾只作为清晰的外围光框而非糊住黑芯
-                Texture2D disc = GodDraw.Disc;
-                Main.spriteBatch.Draw(disc, Projectile.Center - Main.screenPosition, null, Color.Black * appear, 0f, disc.Size() / 2f, 29f * appear / disc.Width, SpriteEffects.None, 0f);
-                GodDraw.BeginAdditive();
-                GodDraw.RingStrip(GodDraw.SoftLine, Projectile.Center, 16f * appear, 2.2f * appear, GodDraw.Add(HotColor, 0.85f * appear), 0f, MathHelper.TwoPi, 32);
-                GodDraw.End();
-            }
+            //纯黑事件视界核与锐利光子环/透镜环
+            Texture2D disc = GodDraw.Disc;
+            float coreDiam = 36f * appear;
+            Main.spriteBatch.Draw(disc, Projectile.Center - Main.screenPosition, null, Color.Black * appear, 0f, disc.Size() / 2f, coreDiam / disc.Width, SpriteEffects.None, 0f);
+            GodDraw.BeginAdditive();
+            GodDraw.Centered(GodDraw.BloomRing, Projectile.Center, GodDraw.Add(MainColor, 0.85f * appear), Projectile.rotation, GodDraw.RingScale(31f * appear));
+            GodDraw.RingStrip(GodDraw.SoftLine, Projectile.Center, 20f * appear, 3.6f * appear, GodDraw.Add(HotColor, 0.95f * appear), 0f, MathHelper.TwoPi, 36);
+            GodDraw.RingStrip(GodDraw.SoftLine, Projectile.Center, 18.2f * appear, 1.5f * appear, GodDraw.Add(Color.White, 0.85f * appear), 0f, MathHelper.TwoPi, 36);
+            GodDraw.Centered(GodDraw.ThinStar, Projectile.Center, GodDraw.Add(HotColor, 0.65f * appear), Projectile.rotation * 0.5f, new Vector2(0.85f, 0.22f) * appear);
+            GodDraw.End();
             return false;
         }
     }
@@ -433,14 +486,14 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
 
     /// <summary>
     /// 寰宇折跃空间斩切:复用赐死神旨(PRT_DOracleSlash)同款斩击结构,外层金色边框+火红斩体+黑芯
-    /// 75%面板伤害、-1局部无敌帧,伤害距分裂中心12格(192px)圆形范围内所有目标,无命中特效
+    /// 75%面板伤害、-1局部无敌帧,伤害距分裂中心15格(240px)圆形范围内所有目标,无命中特效
     /// ai[0]=斩切倾角,ai[1]=垂向弦偏移
     /// </summary>
     public class CosmicWarpSpaceSlash : ModProjectile
     {
         public override string Texture => CEUtils.WhiteTexPath;
 
-        public const float HitRadius = 12f * 16f;       //12格圆形伤害半径(192px)
+        public const float HitRadius = 15f * 16f;       //15格圆形伤害半径(240px)
         public const int Life = 10;
         public const int DamageFrames = 4;
 
@@ -452,7 +505,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
         private ref float Age => ref Projectile.localAI[0];
 
         public override void SetStaticDefaults() {
-            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 520;
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 640;
         }
 
         public override void SetDefaults() {
@@ -472,14 +525,15 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
 
         public override void AI() {
             if (Age == 0f) {
-                slashScale = Main.rand.NextFloat(165f, 205f);
+                slashScale = Main.rand.NextFloat(206f, 256f);
             }
             Age++;
             //沿用 PRT_DOracleSlash 展开曲线
             slashA += slashVel;
             slashVel *= 0.88f;
             slashB = MathHelper.Lerp(slashB, slashA, 0.02f);
-            Lighting.AddLight(Projectile.Center, CosmicWarpColors.RedMain.ToVector3() * (0.85f * (1f - Age / Life)));
+            Color lightCol = Projectile.ai[2] >= 0.5f ? CosmicWarpColors.BlueMain : CosmicWarpColors.RedMain;
+            Lighting.AddLight(Projectile.Center, lightCol.ToVector3() * (0.85f * (1f - Age / Life)));
         }
 
         public override bool? CanDamage() => Age <= DamageFrames ? null : false;
@@ -499,20 +553,25 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             Vector2 perp = new(-dir.Y, dir.X);
             float remaining = Life - Age;
             float widthFade = MathF.Min(1f, remaining / 6f);
-            float s = slashScale <= 0f ? 185f : slashScale;
+            float s = slashScale <= 0f ? 231f : slashScale;
             Vector2 baseSize = new(widthFade * s / 720f * 0.34f, (slashA - slashB) * s / 720f);
             Vector2 origin = tex.Size() / 2f;
             Vector2 drawPos = Projectile.Center + perp * chordOffset + dir * (s * ((slashA + slashB) * 0.5f)) - Main.screenPosition;
 
-            //外层金色光晕边框
+            bool isBlue = Projectile.ai[2] >= 0.5f;
+            Color borderColor = isBlue ? new Color(24, 68, 220) : CosmicWarpColors.RedMain;
+            Color glowColor = isBlue ? CosmicWarpColors.BlueHot : CosmicWarpColors.RedHot;
+            Color bodyColor = isBlue ? CosmicWarpColors.BlueDeep : CosmicWarpColors.RedDeep;
+
+            //外层随机红/深蓝光晕边框
             GodDraw.BeginAdditive();
-            Main.spriteBatch.Draw(tex, drawPos, null, GodDraw.Add(CosmicWarpColors.Gold, 0.78f * widthFade), rot + MathHelper.PiOver2, origin, baseSize * new Vector2(1.48f, 1.05f), SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(tex, drawPos, null, GodDraw.Add(glowColor, 0.78f * widthFade), rot + MathHelper.PiOver2, origin, baseSize * new Vector2(1.52f, 1.06f), SpriteEffects.None, 0f);
             GodDraw.End();
 
-            //赐死神旨结构:实体金边 + 火红斩体 + 深暗内芯
+            //实体边框(红或深蓝) + 深色斩体 + 暗芯
             Main.spriteBatch.UseBlendState(BlendState.NonPremultiplied, SamplerState.LinearClamp);
-            Main.spriteBatch.Draw(tex, drawPos, null, CosmicWarpColors.Gold * widthFade, rot + MathHelper.PiOver2, origin, baseSize * new Vector2(1.28f, 1.03f), SpriteEffects.None, 0f);
-            Main.spriteBatch.Draw(tex, drawPos, null, CosmicWarpColors.RedMain * widthFade, rot + MathHelper.PiOver2, origin, baseSize, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(tex, drawPos, null, borderColor * widthFade, rot + MathHelper.PiOver2, origin, baseSize * new Vector2(1.32f, 1.04f), SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(tex, drawPos, null, bodyColor * widthFade, rot + MathHelper.PiOver2, origin, baseSize, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(tex, drawPos, null, CosmicWarpColors.SlashCore * widthFade, rot + MathHelper.PiOver2, origin, baseSize * 0.55f, SpriteEffects.None, 0f);
             Main.spriteBatch.ExitShaderRegion();
             return false;

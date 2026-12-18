@@ -52,7 +52,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             return Timer >= End ? EndAttack(ctx) : null;
         }
 
-        /// <summary>每25帧齐射5发大号紫色星辉弹,在玩家列上覆满上下各18格扩散幅度</summary>
+        /// <summary>每36帧齐射3至4发大号紫色星辉弹,在玩家列上覆满上下各18格扩散幅度</summary>
         private static void Volley(VSlimeStateContext ctx, int wave) {
             NPC npc = ctx.Npc;
             ctx.Owner.KickSpring(0.18f);
@@ -66,7 +66,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             }
             UnifiedRandom rng = Rng(ctx, 10 + wave);
             float facing = ctx.Target.Center.X >= npc.Center.X ? 1f : -1f;
-            int count = VSlimeDirector.RiftStarCount;
+            int count = rng.Next(VSlimeDirector.RiftStarCountMin, VSlimeDirector.RiftStarCountMax + 1);
             float spreadY = VSlimeDirector.RiftStarSpreadY;
             for (int i = 0; i < count; i++) {
                 float u = count > 1 ? i / (float)(count - 1) : 0.5f;

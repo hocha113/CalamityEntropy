@@ -22,7 +22,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             if (!Context.ArenaActive) {
                 return;
             }
-            Context.ArenaRadius = MoveToward(Context.ArenaRadius, Context.ArenaRadiusTarget, VSlimeDirector.ArenaRadiusStep);
+            float step = stateMachine?.CurrentState is States.VSlimeEntranceState ? VSlimeDirector.ArenaEntranceStep : VSlimeDirector.ArenaRadiusStep;
+            Context.ArenaRadius = MoveToward(Context.ArenaRadius, Context.ArenaRadiusTarget, step);
             if (Context.ArenaFollow) {
                 Vector2 diff = NPC.Center - Context.ArenaCenter;
                 float dist = diff.Length();
@@ -60,8 +61,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             float over = dist - Context.ArenaRadius;
             if (over > 0f && dist > 1f) {
                 Vector2 inward = toCenter / dist;
-                //尾杀期间及限制圈未完全扩散完成前只吸不附衰变
-                if (!Context.Dying && Context.ArenaRadius >= Context.ArenaRadiusTarget - 1f) {
+                //仅开场首次扩散期间只吸不附衰变,转阶段与尾杀越界照常施加衰变
+                if (!Context.DeathFinished && (Phase >= VSlimeForm.Maelstrom || Context.ArenaRadius >= Context.ArenaRadiusTarget - 1f)) {
                     player.AddBuff(ModContent.BuffType<CosmicDecay>(), VSlimeDirector.DecayRefreshFrames);
                 }
                 float pull = VSlimeDirector.ArenaPullSpeed * MathHelper.Clamp(over / VSlimeDirector.ArenaPullFullDepth, 0.2f, 1f);

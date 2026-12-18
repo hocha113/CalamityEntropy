@@ -7,6 +7,7 @@ using CalamityEntropy.Core.AI;
 using InnoVault;
 using InnoVault.StateMachines;
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using Terraria;
 using Terraria.DataStructures;
@@ -109,7 +110,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
                 return;
             }
             int life = Main.masterMode ? VSlimeDirector.LifeMaster : Main.expertMode ? VSlimeDirector.LifeExpert : VSlimeDirector.LifeNormal;
-            NPC.lifeMax = (int)Math.Round(life * balance * bossAdjustment);
+            //LifeMaster已按大师1:2:3给出精确值,不再乘原版0.85的bossAdjustment
+            NPC.lifeMax = (int)Math.Round(life * balance);
             NPC.damage = ScaledContact();
         }
 
@@ -193,9 +195,44 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
             modifiers.FinalDamage *= 1f - reduction;
         }
 
-        /// <summary>死兆星弹幕受击按半径6格圆判定(近战按外接框)</summary>
+        private static readonly ConcurrentDictionary<Type, bool> customCollidingCache = new();
+        private static readonly Type[] collidingSig = { typeof(Rectangle), typeof(Rectangle) };
+
+        /// <summary>自定义Colliding弹幕(刺剑/鞭/刀光/射线等)的Hitbox不代表真实判定形状</summary>
+        private static bool HasCustomColliding(Projectile projectile) {
+            if (projectile.ModProjectile is ModProjectile mp) {
+                return customCollidingCache.GetOrAdd(mp.GetType(), static t =>
+                    t.GetMethod(nameof(ModProjectile.Colliding), collidingSig)?.DeclaringType != typeof(ModProjectile));
+            }
+            if (ProjectileID.Sets.IsAWhip[projectile.type]) {
+                return true;
+            }
+            return projectile.type is ProjectileID.PiercingStarlight
+                or ProjectileID.LastPrismLaser
+                or ProjectileID.SolarWhipSword
+                or ProjectileID.FinalFractal
+                or ProjectileID.Arkhalis
+                or ProjectileID.Terragrim
+                or ProjectileID.JoustingLance
+                or ProjectileID.HallowJoustingLance
+                or ProjectileID.ShadowJoustingLance
+                or ProjectileID.Excalibur
+                or ProjectileID.TrueExcalibur
+                or ProjectileID.NightsEdge
+                or ProjectileID.TrueNightsEdge
+                or ProjectileID.LightsBane
+                or ProjectileID.Muramasa
+                or ProjectileID.TheHorsemansBlade
+                or ProjectileID.TerraBlade2
+                or ProjectileID.TerraBlade2Shot;
+        }
+
+        /// <summary>死兆星标准AABB弹幕受击按半径6格圆裁角,自定义碰撞弹幕交由自身Colliding判定</summary>
         public override bool? CanBeHitByProjectile(Projectile projectile) {
-            if (Phase >= VSlimeForm.DeathStar && !CircleHits(NPC.Center, VSlimeDirector.DeathStarHitRadius * SizeScale, projectile.Hitbox)) {
+            if (Phase >= VSlimeForm.DeathStar
+                && !HasCustomColliding(projectile)
+                && projectile.Hitbox.Intersects(NPC.Hitbox)
+                && !CircleHits(NPC.Center, VSlimeDirector.DeathStarHitRadius * SizeScale, projectile.Hitbox)) {
                 return false;
             }
             return null;

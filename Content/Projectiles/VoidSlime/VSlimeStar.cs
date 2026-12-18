@@ -54,6 +54,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                     ModeFeed => 360,
                     ModeHoming => 260,
                     ModeRiftPurple => 220,
+                    ModeSky => 300,
                     _ => 240,
                 };
             }
@@ -79,7 +80,7 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
                     }
                     break;
                 case ModeSky:
-                    v.Y = Math.Min(v.Y + 0.25f, 17f);
+                    v.Y = Math.Min(v.Y + VSlimeDirector.FlashStarAccel, VSlimeDirector.FlashStarMaxSpeed);
                     break;
                 case ModeHoming:
                     if (Age < VSlimeDirector.HomingFrames) {

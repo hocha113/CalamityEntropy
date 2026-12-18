@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
     /// </summary>
     public class RequiemHealPulse : ModProjectile
     {
-        public const int HealAmount = 1; //每30帧回复1点生命值
+        public const int HealAmount = 2; //每颗回复2点生命值
         public const float Speed = 14f;
         public const float Turn = 0.12f;
         public const float ReachDistance = 24f;

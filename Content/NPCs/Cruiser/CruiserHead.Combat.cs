@@ -3,6 +3,7 @@ using CalamityEntropy.Content.Items.Weapons.VoidSlime.CelestialSlimeStaff;
 using CalamityEntropy.Content.Items.Weapons.VoidSlime.SatelliteStaff;
 using CalamityEntropy.Content.NPCs.Cruiser.Core;
 using CalamityEntropy.Content.Particles;
+using CalamityEntropy.Content.Projectiles.VoidSlime;
 using InnoVault.PRT;
 using System.Collections.Generic;
 using Terraria;
@@ -64,6 +65,9 @@ namespace CalamityEntropy.Content.NPCs.Cruiser
             }
             if (projectile.type == ModContent.ProjectileType<SatelliteStaffExplosion>()) {
                 modifiers.FinalDamage *= CruiserDirector.SatelliteExplosionDamageMult;
+            }
+            if (projectile.ModProjectile is GelstarBoomerang or HubbleBlackHole or CosmicWarpSpaceSlash or CosmicWarpRainbowStar) {
+                modifiers.FinalDamage *= CruiserDirector.GelstarDamageMult;
             }
             HitRecord hr = null;
             foreach (var hrc in hitRecords) {

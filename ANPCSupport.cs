@@ -24,8 +24,13 @@ namespace CalamityEntropy
                     var shop = (NPCShop)calBagsShop;
                     shop.AddModItemToShop(CalamityEntropy.Instance, "ApsychosBag", 800000, () => EDownedBosses.downedApsychos);
                     shop.AddModItemToShop(CalamityEntropy.Instance, "LuminarisBag", 4000000, () => EDownedBosses.downedLuminaris);
+                    shop.AddModItemToShop(CalamityEntropy.Instance, "SandseaDragonBag", 5000000, () => EDownedBosses.downedSandseaDragon);
                     shop.AddModItemToShop(CalamityEntropy.Instance, "ProphetBag", 6000000, () => EDownedBosses.downedProphet);
+                    shop.AddModItemToShop(CalamityEntropy.Instance, "VoidDestroyerBag", 12000000, () => EDownedBosses.downedVoidDestroyer);
+                    shop.AddModItemToShop(CalamityEntropy.Instance, "SunGoddessBag", 16000000, () => EDownedBosses.downedSunGoddess);
+                    shop.AddModItemToShop(CalamityEntropy.Instance, "StarmoonSageBag", 16000000, () => EDownedBosses.downedStarmoonSage);
                     shop.AddModItemToShop(CalamityEntropy.Instance, "NihilityTwinBag", 22000000, () => EDownedBosses.downedNihilityTwin);
+                    shop.AddModItemToShop(CalamityEntropy.Instance, "VoidSlimeBag", 30000000, () => EDownedBosses.downedVoidSlime);
                     shop.AddModItemToShop(CalamityEntropy.Instance, "CruiserBag", 50000000, () => EDownedBosses.downedCruiser);
                 }
                 else {

@@ -1668,7 +1668,7 @@ Items: {
 		DisplayName: Astral Klein Bottle
 		Tooltip:
 			'''
-			Restores 300 life and 400 mana when used
+			Restores 320 life and 400 mana when used
 			'Legend says it leads to a higher dimension'
 			'''
 	}
@@ -6795,7 +6795,11 @@ Items: {
 
 	StellarFury: {
 		DisplayName: Stellar Fury
-		Tooltip: Unleashes the overwhelming wrath of the heavens
+		Tooltip:
+			'''
+			Unleashes the overwhelming wrath of the heavens
+			Halves wing flight time consumption while in use
+			'''
 	}
 }
 
@@ -7947,8 +7951,10 @@ Projectiles: {
 	HubbleRedshift.DisplayName: Hubble Redshift
 	CosmicWarpSpaceSlash.DisplayName: Space Slash
 	CosmicWarpRainbowStar.DisplayName: Rainbow Star
+	CosmicWarpCenterHole.DisplayName: Warp Singularity
 	OrbitCannonRocket.DisplayName: Radiant Cluster Rocket
 	OrbitCannonPetal.DisplayName: Radiant Rocket
+	OrbitCannonBlastVfx.DisplayName: Radiant Blast
 	ThousandStarHeld.DisplayName: Thousand Star Staff
 	ThousandStarCore.DisplayName: Compressed Star
 	ThousandStarBlast.DisplayName: Stellar Explosion

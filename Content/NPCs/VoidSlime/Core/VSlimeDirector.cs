@@ -12,9 +12,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float Tile = 16f;
 
         //基础数值
-        public const int LifeNormal = 430000; //普通43万/专家86万/大师129万(多人另乘)
-        public const int LifeExpert = 860000;
-        public const int LifeMaster = 1290000;
+        public const int LifeNormal = 440000; //普通44万/专家88万/大师132万(多人另乘)
+        public const int LifeExpert = 880000;
+        public const int LifeMaster = 1320000;
         public const int ContactNormal = 260; //接触伤害260/390/520
         public const int ContactExpert = 390;
         public const int ContactMaster = 520;
@@ -31,7 +31,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float HitboxStep = 14f; //判定框每帧最大变化(px)
 
         //弹幕基础伤害
-        public const int DmgStar = 64; //彩色辉星128/256/384(含蓝追踪与彗星爆星)
+        public const int DmgStar = 66; //彩色辉星132/264/396(含蓝追踪与彗星爆星)
         public const int DmgRainbowLaser = 82; //彩虹激光164/328/492
         public const int DmgNebulaArrow = 72; //星云箭矢144/288/432
         public const int DmgComet = 75; //彗星史莱姆150/300/450
@@ -47,8 +47,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         //限制圈
         public const float ArenaRadius = 120f * Tile; //一阶段半径(px)
         public const float ArenaMaelstromRadius = 90f * Tile; //归墟起半径(px)
-        public const float ArenaFinaleRadius = 75f * Tile; //尾杀半径(px)
+        public const float ArenaFinaleRadius = 85f * Tile; //尾杀半径(px)
         public const float ArenaRadiusStep = 8f; //半径每帧变化上限(px)
+        public const float ArenaEntranceStep = 27f; //开场60帧内扩满步长(px/帧)
         public const float ArenaFollowSpeed = 40f * Tile / 60f; //圈心追本体(40格/秒)
         public const float ArenaRevealDistance = 16f * Tile; //近边显现距离(px)
         public const float ArenaPullSpeed = 9f; //圈外满吸力(px/帧)
@@ -92,7 +93,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int JumpHang = 12; //弧顶停顿重锁(帧)
         public const int JumpDive = 14; //下砸(帧)
         public const int JumpRecover = 54; //一阶段后摇(帧)
-        public const int JumpRecoverSingularity = 34; //二阶段后摇(帧,合蓄力共50帧)
+        public const int JumpRecoverSingularity = 24; //二阶段后摇(帧,合蓄力共40帧)
         public const float JumpLead = 7f; //重锁外推(帧)
         public const float JumpSingularityOffset = 20f * Tile; //二阶段落点相对玩家左右偏移(px)
         public static int JumpCycle(int form) => JumpCrouch + JumpRise + JumpHang + JumpDive + (form >= VSlimeForm.Singularity ? JumpRecoverSingularity : JumpRecover);
@@ -125,14 +126,15 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float RiftSide = 38f * Tile; //侧边悬停距(px)
         public const float RiftHoverSpeed = 18f; //px/帧
         public const float RiftHoverAccel = 0.06f;
-        public static int GelInterval(int form) => 25; //帧(每25帧一波紫色大辉星)
-        public const int RiftStarCount = 5; //每波5发
+        public static int GelInterval(int form) => 36; //帧(每36帧一波紫色大辉星)
+        public const int RiftStarCountMin = 3; //每波最少发数
+        public const int RiftStarCountMax = 4; //每波最多发数
         public const float RiftStarSpreadY = 18f * Tile; //玩家上下各18格扩散幅度(px)
         public const float RiftStarScale = 1.42f; //大号紫色辉星缩放倍率
-        public const float RiftStarSpeedMin = 9f; //px/帧
-        public const float RiftStarSpeedMax = 11.5f; //px/帧
+        public const float RiftStarSpeedMin = 6.5f; //px/帧
+        public const float RiftStarSpeedMax = 14.5f; //px/帧
         public const float RiftStarAccel = 1.02f;
-        public const float RiftStarMaxSpeed = 17.5f; //px/帧
+        public const float RiftStarMaxSpeed = 19f; //px/帧
         public const int GelPerWaveMin = 3;
         public const int GelPerWaveMax = 4;
         public const float GelSpeedMin = 7f; //px/帧
@@ -146,7 +148,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float RiftTilt = MathHelper.Pi * 20f / 180f; //偏离竖直20度
         public const int RiftWarn = 40; //预警(帧)
         public const int RiftOpen = 50; //裂开持续(帧)
-        public const int RiftGap = 120; //间隔(帧)
+        public const int RiftGap = 90; //间隔1.5秒(帧)
         public const int RiftCount = 3;
         public const int RiftCycle = RiftWarn + RiftOpen + RiftGap;
         public const float RiftHalfLength = 2400f; //单侧半长(px)
@@ -184,9 +186,9 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float CircleRadius = 75f * Tile; //法阵半径(px)
         public const int Constellations = 12; //边沿星座数
         public const float CircleSpin = 0.0012f; //公转角速(弧度/帧)
-        public const int ConstellationLifeNormal = 11500; //1.15万/2.3万/3.45万
-        public const int ConstellationLifeExpert = 23000;
-        public const int ConstellationLifeMaster = 34500;
+        public const int ConstellationLifeNormal = 12500; //1.25万/2.5万/3.75万
+        public const int ConstellationLifeExpert = 25000;
+        public const int ConstellationLifeMaster = 37500;
         public const float MaelstromRadius = 150f; //漩涡可见半径(px)
         public const float MaelstromHitRadius = 110f; //漩涡判定半径(px)
         public const float SuckSpawnRadius = 88f * Tile; //吸史莱姆出生半径(px)
@@ -264,7 +266,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float HoleShake = 2f;
         public const int HoleClose = 36; //收回视界(帧)
         public const float HoleHitShrink = 0.92f; //判定半径相对视界比例
-        public const float HolePull = 8.4f; //最大吸力翻倍(px/帧,按距衰减至40%)
+        public const float HolePull = 6.72f; //最大吸力(降20%,px/帧,按距衰减至40%)
         public const float HolePullRange = 120f * Tile; //吸力半径(px)
         public const float HoleLens = 0.12f; //屏幕透镜强度
         public const float HoleLensRadius = HoleRadius * 2.2f;
@@ -298,7 +300,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int Laser2Lines = 18; //每轮射线数
         public const int Laser2Warn = 45; //预警(帧)
         public const int Laser2Fire = 45; //持续(帧)
-        public const int Laser2Rounds = 4;
+        public const int Laser2Rounds = 3;
         public const int Laser2Cycle = Laser2Move + Laser2Warn + Laser2Fire;
         public const float Laser2Length = 2700f; //单侧延伸(px)
         public const float Laser2DrawHalfWidth = 41f; //绘制半宽(px)
@@ -344,8 +346,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const float FlashHitHalfWidth = 20f; //判定半宽(px)
         public const float FlashDamageReduction = 0.5f; //期间减伤
         public const int FlashStarInterval = 18; //天降辉星间隔(帧)
+        public const float FlashStarSpeed = 2.5f; //天降辉星初速(px/帧)
+        public const float FlashStarAccel = 0.14f; //天降辉星加速度(px/帧^2)
+        public const float FlashStarMaxSpeed = 10.5f; //天降辉星上限速(px/帧)
 
         //尾杀
+        public const float FinaleDespawnDistance = 100f * Tile; //尾杀超距立即脱战(px)
         public const int FinaleStill = 60; //黑幕压满(帧)
         public const int FinaleSuck = 840; //吸星系段(帧)
         public const int FinaleGalaxyInterval = 10; //星系间隔(帧)

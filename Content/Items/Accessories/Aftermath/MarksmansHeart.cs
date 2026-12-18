@@ -17,8 +17,8 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
         public const int Aggro = -400;
 
         public override void SetDefaults() {
-            Item.width = 60;
-            Item.height = 60;
+            Item.width = 84;
+            Item.height = 78;
             Item.accessory = true;
             Item.rare = ItemRarityID.Red;
             Item.value = Item.sellPrice(gold: 36);

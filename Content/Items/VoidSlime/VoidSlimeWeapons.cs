@@ -20,9 +20,9 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         }
 
         public override void SetDefaults() {
-            Item.width = 48;
+            Item.width = 52;
             Item.height = 52;
-            Item.damage = 500;
+            Item.damage = 375;
             Item.DamageType = DamageClass.Melee;
             Item.useTime = 40;
             Item.useAnimation = 40;
@@ -30,11 +30,11 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.noUseGraphic = true;
             Item.noMelee = true;
             Item.knockBack = 5f;
-            Item.UseSound = SoundID.Item71;
+            Item.UseSound = SoundID.DD2_BetsysWrathImpact with { Volume = 0.72f, Pitch = 0.08f, PitchVariance = 0.08f, MaxInstances = 4 };
             Item.autoReuse = true;
             Item.shoot = ModContent.ProjectileType<GelstarBoomerang>();
             Item.shootSpeed = GelstarBoomerang.OutSpeed;
-            Item.value = Item.buyPrice(platinum: 1, gold: 80);
+            Item.value = Item.sellPrice(gold: 40);
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
     }
@@ -42,10 +42,14 @@ namespace CalamityEntropy.Content.Items.VoidSlime
     /// <summary>辉光动能炮(类名沿用环轨弓),远程:任意火箭都换成辉光集束火箭,命中后分裂成 6 发沿花瓣弧线扎回目标的子火箭</summary>
     public class OrbitBow : ModItem
     {
+        private static readonly Vector2 Holdout = new(-24f, 0f);
+        private const float MuzzleForward = 52f; //px
+        private const float MuzzleOffsetY = -3f; //px
+
         public override void SetDefaults() {
-            Item.width = 26;
-            Item.height = 80;
-            Item.damage = 360;
+            Item.width = 94;
+            Item.height = 34;
+            Item.damage = 440;
             Item.DamageType = DamageClass.Ranged;
             Item.useTime = 28;
             Item.useAnimation = 28;
@@ -61,8 +65,13 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.rare = ModContent.RarityType<VoidPurple>();
         }
 
+        public override Vector2? HoldoutOffset() => Holdout;
+
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback) {
             type = ModContent.ProjectileType<OrbitCannonRocket>();
+            Vector2 dir = velocity.SafeNormalize(Vector2.UnitX);
+            float sign = dir.X >= 0f ? 1f : -1f;
+            position += dir * MuzzleForward + new Vector2(-dir.Y, dir.X) * (MuzzleOffsetY * sign);
         }
     }
 
@@ -81,7 +90,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.height = 74;
             Item.damage = 330;
             Item.DamageType = DamageClass.Magic;
-            Item.mana = 24;
+            Item.mana = 40;
             Item.crit = 20;
             Item.useTime = 20;
             Item.useAnimation = 20;

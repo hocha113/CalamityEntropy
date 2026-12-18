@@ -2348,3 +2348,9 @@
 [Mods.CalamityEntropy.Items.Moonrise.Tooltip] - changed // 新月模式重做为黏附追踪火焰并全攻击附深空冰蚀
 [Mods.CalamityEntropy.Projectiles.MoonriseStickyFlame.DisplayName] - added // 月华黏焰
 [Mods.CalamityEntropy.Projectiles.ElegyOfSoulsRift.DisplayName] - added // 时空裂隙
+
+[Mods.CalamityEntropy.Items.StellarFury.Tooltip] - changed // 补充使用时翅膀飞行时间消耗减半
+[Mods.CalamityEntropy.Projectiles.CosmicWarpCenterHole.DisplayName] - added // 折跃奇点
+[Mods.CalamityEntropy.Projectiles.OrbitCannonBlastVfx.DisplayName] - added // 辉光爆炸
+
+[Mods.CalamityEntropy.Items.AstralKleinBottle.Tooltip] - changed // 回复生命值由300提升至320

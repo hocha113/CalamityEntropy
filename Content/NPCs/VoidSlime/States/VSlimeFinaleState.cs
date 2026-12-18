@@ -12,7 +12,7 @@ using Terraria.ID;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 死兆星尾杀:黑幕压满缩圈75格,吸入星系后爆25发辉星,随后按月亮领主式全屏白光清场退场
+    /// 死兆星尾杀:黑幕压满缩圈85格,吸入星系后爆25发辉星,随后按月亮领主式全屏白光清场退场
     /// 白光铺满屏时隐去本体并撤除虚空天幕与黑幕,白光松开褪去的一刻立刻结算爆出宝藏袋
     /// 收尾起点写入Combo同步(吸收结束240帧未清完则强制收尾)
     /// </summary>
@@ -52,6 +52,15 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             bool ending = ctx.Combo > 0;
             int e = ending ? Timer - ctx.Combo : -1;
             bool hidden = ending && e >= WhiteFull;
+            if (IsServer && !hidden && !AnyPlayerWithin(npc.Center, VSlimeDirector.FinaleDespawnDistance)) {
+                VSlimeHostileProjectile.ClearAll();
+                if (!Main.dedServ) {
+                    VSlimeSkyDrive.ClearImmediate();
+                }
+                npc.active = false;
+                npc.netUpdate = true;
+                return null;
+            }
             float dark = hidden ? 0f : VSlimeDirector.Progress(Timer, 0, Still);
             ctx.SkyDarkness = dark;
             ctx.Blackout = dark;
@@ -110,6 +119,16 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             float r = Main.rand.NextFloat(VSlimeDirector.FinaleGalaxyFromMin, VSlimeDirector.FinaleGalaxyFromMax);
             Shoot<VSlimeGalaxy>(ctx, npc.Center + dir * r, npc.Center, VSlimeDirector.DmgGalaxy,
                 Main.rand.Next(VSlimeGalaxy.Kinds), Main.rand.NextFloat(), Main.rand.NextFloat());
+        }
+
+        private static bool AnyPlayerWithin(Vector2 center, float radius) {
+            float limitSq = radius * radius;
+            foreach (Player p in Main.ActivePlayers) {
+                if (!p.dead && !p.ghost && Vector2.DistanceSquared(p.Center, center) <= limitSq) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static bool AnyGalaxy() {

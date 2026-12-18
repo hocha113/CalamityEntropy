@@ -1,4 +1,3 @@
-using CalamityEntropy.Common;
 using CalamityEntropy.Content.Items.Potions;
 using CalamityEntropy.Content.Items.VoidSlime;
 using Terraria.GameContent.ItemDropRules;
@@ -21,20 +20,13 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
 
             npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ModContent.ItemType<VoidSlimeRelic>()));
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<VoidSlimeTrophy>(), 10));
-            npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<VoidSlimeLore>(), 1, 1, 1, new LoreFirstKill()));
+            //传颂之物暂不掉落
         }
 
         private class HiddenDropCondition : IItemDropRuleCondition, IProvideItemConditionDescription
         {
             public bool CanDrop(DropAttemptInfo info) => true;
             public bool CanShowItemDropInUI() => false;
-            public string GetConditionDescription() => null;
-        }
-
-        private class LoreFirstKill : IItemDropRuleCondition, IProvideItemConditionDescription
-        {
-            public bool CanDrop(DropAttemptInfo info) => !EDownedBosses.downedVoidSlime;
-            public bool CanShowItemDropInUI() => true;
             public string GetConditionDescription() => null;
         }
     }

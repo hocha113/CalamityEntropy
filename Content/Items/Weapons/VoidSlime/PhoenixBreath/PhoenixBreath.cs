@@ -29,8 +29,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
         public const int ReviveLife = 100;
         public const int ReviveImmuneFrames = 90;   //帧
         public const int NirvanaFrames = 36000;     //涅槃冷却(帧,10分钟)
-        private const int SpriteWidth = 96;         //px
-        private const int SpriteHeight = 48;        //px
+        private const int SpriteWidth = 122;        //px
+        private const int SpriteHeight = 52;        //px
         private const float BaseKnockback = 2f;
         private const int SellGold = 32;
         private const int SupernovaGelCount = 8;

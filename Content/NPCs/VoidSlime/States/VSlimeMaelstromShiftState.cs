@@ -35,6 +35,13 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             ctx.Combo = 0;
             if (IsServer) {
                 ctx.Phase = VSlimeForm.Maelstrom;
+                if (!ctx.ArenaActive) {
+                    ctx.ArenaActive = true;
+                    ctx.ArenaCenter = npc.Center;
+                }
+                if (ctx.ArenaRadius < VSlimeDirector.ArenaMaelstromRadius) {
+                    ctx.ArenaRadius = VSlimeDirector.ArenaMaelstromRadius;
+                }
                 npc.life = npc.lifeMax;
                 ctx.RollSeed = Main.rand.Next(1, 1 << 24);
                 MarkNetUpdate(ctx);

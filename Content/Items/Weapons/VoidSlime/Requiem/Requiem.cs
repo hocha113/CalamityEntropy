@@ -13,7 +13,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.Requiem
     /// </summary>
     public class Requiem : ModItem
     {
-        public const int BaseDamage = 164;
+        public const int BaseDamage = 220;
         public const int UseTime = 14;
         public const float HeldScale = 0.72f; //手持缩放对齐狱烬聚能枪或略小
         public const float AmmoSaveChance = 0.5f;

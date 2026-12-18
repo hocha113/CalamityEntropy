@@ -13,6 +13,7 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.Core
         public const float ZenithDamageMult = 0.6f;  //天顶剑对全段伤害倍率
         public const float CelestialSlimeDamageMult = 0.5f;  //星辰史莱姆黑洞/激光伤害倍率
         public const float SatelliteExplosionDamageMult = 0.9f;  //卫星杖耀斑爆炸伤害倍率
+        public const float GelstarDamageMult = 0.9f;  //寰宇折跃对全段伤害倍率
         public const int IntroFrames = 280;  //登场窗(帧),与 VoidBottleThrow 寿命对齐
         public const int DespawnNoTargetFrames = 190;  //无目标累计脱战(帧,不清零)
         public const float NoTargetRise = -1f;  //无目标上浮加速度
@@ -29,12 +30,36 @@ namespace CalamityEntropy.Content.NPCs.Cruiser.Core
         public const int SegmentKeepMaxIndex = 8;
         public const int SegmentShrinkMinIndex = 4;
 
-        public const int BaseDamage = 200;
+        public const int BaseDamage = 225;  //225/450/675
         //难度伤害加成(加法叠加)
-        public const int DamageExpert = 4;
-        public const int DamageMaster = 4;
+        public const int DamageExpert = 0;
+        public const int DamageMaster = 0;
         public const int DamageDeath = 4;
         public const int DamageRevenge = 2;
+        private const int ProjSourceBase = 200;
+        private const int ProjSourceExpert = 4;
+        private const int ProjSourceMaster = 4;
+
+        /// <summary>弹幕伤害换算基值,与接触伤害脱钩</summary>
+        public static int ScaledProjBase(int currentDamage) {
+            if (currentDamage <= 0) {
+                return 0;
+            }
+            int raw = ProjSourceBase;
+            if (Main.expertMode) {
+                raw += ProjSourceExpert;
+            }
+            if (Main.masterMode) {
+                raw += ProjSourceMaster;
+            }
+            if (CECal.IsDeathMode) {
+                raw += DamageDeath;
+            }
+            else if (CECal.IsRevengeance) {
+                raw += DamageRevenge;
+            }
+            return (int)(raw * Main.GameModeInfo.EnemyDamageMultiplier);
+        }
 
         public const int Defense = 80;
         public const int DefensePhase2 = 50;

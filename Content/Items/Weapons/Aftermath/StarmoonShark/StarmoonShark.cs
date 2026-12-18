@@ -1,8 +1,4 @@
-﻿using CalamityEntropy.Content.NPCs.SunMoonGods.Sage;
-using CalamityEntropy.Content.Particles;
-using CalamityEntropy.Content.Particles.CalamityPorts;
-using InnoVault.PRT;
-using Terraria;
+﻿using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -21,7 +17,6 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.StarmoonShark
         public const float MuzzleOffset = 60f;      //像素,子弹出生点沿枪管前移
         public const float RecoilPixels = 3f;       //像素,按本次使用进度的平方衰减
         public static readonly Vector2 Holdout = new(-14f, -2f);          //像素,旋转点在贴图 (14, 18)
-        public static readonly Vector2 MuzzleFromPivot = new(72f, 1f);    //像素,枪口在贴图 (86, 19)
         public const int EssenceCost = 10;          //配方聚星之灵
         public const int SellGold = 25;
 
@@ -66,30 +61,11 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.StarmoonShark
             return false;
         }
 
-        /// <summary>后坐与枪口火光跟着物品贴图走,各端都会执行</summary>
+        /// <summary>后坐跟着物品贴图走,各端都会执行</summary>
         public override void UseStyle(Player player, Rectangle heldItemFrame) {
             Vector2 aim = player.itemRotation.ToRotationVector2() * player.direction;
             float k = player.itemAnimationMax > 0 ? player.itemAnimation / (float)player.itemAnimationMax : 0f;
             player.itemLocation -= aim * (RecoilPixels * k * k);
-            if (Main.dedServ || player.itemAnimation != player.itemAnimationMax) {
-                return;
-            }
-            //原版枪械的旋转点在 itemLocation 下方半个贴图高再加 Holdout.Y
-            Vector2 pivot = player.itemLocation + new Vector2(0f, heldItemFrame.Height * 0.5f + Holdout.Y * player.gravDir);
-            Vector2 muzzle = pivot + new Vector2(MuzzleFromPivot.X * player.direction, MuzzleFromPivot.Y * player.gravDir).RotatedBy(player.itemRotation);
-            MuzzleFlash(player, muzzle, aim);
-        }
-
-        private static void MuzzleFlash(Player player, Vector2 muzzle, Vector2 aim) {
-            PRT_ShineParticle flash = PRTLoader.NewParticle<PRT_ShineParticle>(muzzle, player.velocity, SageVfx.StarWhite, 0.14f);
-            flash.Configure(1f, true, PRTDrawModeEnum.AdditiveBlend, aim.ToRotation(), 6);
-            flash.drawScale = new Vector2(2.4f, 0.8f);
-            for (int i = 0; i < 2; i++) {
-                Color c = Color.Lerp(SageVfx.StarBlue, SageVfx.StarWhite, Main.rand.NextFloat());
-                Vector2 v = aim.RotatedByRandom(0.3f) * Main.rand.NextFloat(6f, 12f) + player.velocity;
-                PRTLoader.NewParticle<PRT_GlowSparkCal>(muzzle, v, c, Main.rand.NextFloat(0.03f, 0.045f)).Configure(false, 8, new Vector2(2.4f, 0.7f), true);
-            }
-            Lighting.AddLight(muzzle, SageVfx.StarBlue.ToVector3() * 0.7f);
         }
 
         public override void AddRecipes() {

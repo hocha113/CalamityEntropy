@@ -14,7 +14,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StarDance
     public class StarDance : ModItem
     {
         #region 调参旋钮
-        public const int BaseDamage = 350;
+        public const int BaseDamage = 400;
         /// <summary>魔力结算间隔(帧)与每次扣的魔力</summary>
         public const int ManaTick = 12;
         public const int ManaCost = 10;

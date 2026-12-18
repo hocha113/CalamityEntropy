@@ -26,15 +26,15 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.PhoenixBreath
         private const float RecoilDecay = 0.85f;
         private const float HoldForward = 8f;
         private const float HoldDropY = 2f;
-        //PhoenixBreath.png(104x34,+X)相对握把像素坐标
-        private const float GripX = 44f;
-        private const float GripY = 24f;
-        private const float MuzzleX = 58f;
-        private const float MuzzleY = -8f;
+        //PhoenixBreath.png(122x52,+X)相对握把像素坐标
+        private const float GripX = 48f;
+        private const float GripY = 42f;
+        private const float MuzzleX = 72f;
+        private const float MuzzleY = -14f;
         private const float WindowX = 12f;
-        private const float WindowY = -8f;
-        private const float ForegripX = 24f;
-        private const float ForegripY = -2f;
+        private const float WindowY = -11f;
+        private const float ForegripX = 34f;
+        private const float ForegripY = -3f;
         private const float BackShoulderX = 6f;
         private const float FrontShoulderX = -4f;
         private const float ShoulderY = -2f;

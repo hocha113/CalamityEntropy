@@ -12,11 +12,11 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
             VSlimeStateIndex.StarRain, VSlimeStateIndex.SpacetimeRift, VSlimeStateIndex.RainbowLaser2,
         };
 
-        //二阶段:辉星爆发,大跳ex,辉星坠落ex,彩虹激光2.0,空间裂隙ex,大跳ex,凝胶冲刺,辉星坠落ex
+        //二阶段:辉星爆发,大跳ex,辉星坠落ex,彩虹激光2.0,空间裂隙ex,凝胶冲刺,辉星坠落ex
         private static readonly VSlimeStateIndex[] Phase2 =
         {
             VSlimeStateIndex.StarBurst, VSlimeStateIndex.GravityJump, VSlimeStateIndex.StarRain, VSlimeStateIndex.RainbowLaser2,
-            VSlimeStateIndex.SpacetimeRift, VSlimeStateIndex.GravityJump, VSlimeStateIndex.GelDash, VSlimeStateIndex.StarRain,
+            VSlimeStateIndex.SpacetimeRift, VSlimeStateIndex.GelDash, VSlimeStateIndex.StarRain,
         };
 
         //三阶段:终极黑洞,辉星爆发ex,黑洞对撞,末日恐惧,最终闪光

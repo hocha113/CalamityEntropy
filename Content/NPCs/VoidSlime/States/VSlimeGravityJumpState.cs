@@ -108,21 +108,12 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
             ctx.MarkerStrength = k;
         }
 
-        /// <summary>起跳记录起落点并同步(二阶段瞄准玩家左右20格)</summary>
+        /// <summary>起跳记录起落点并同步(一二阶段均直瞄玩家位置)</summary>
         private static void TakeOff(VSlimeStateContext ctx) {
             NPC npc = ctx.Npc;
             if (IsServer) {
                 ctx.LeapFrom = npc.Center;
-                Vector2 aim = ctx.Target.Center;
-                if (ctx.Phase >= VSlimeForm.Singularity) {
-                    ctx.SideDir = Main.rand.NextBool() ? 1 : -1;
-                    Vector2 candidate = VSlimeDirector.ClampToArena(ctx, aim + new Vector2(ctx.SideDir * VSlimeDirector.JumpSingularityOffset, 0f), 200f);
-                    if (Math.Abs(candidate.X - aim.X) < VSlimeDirector.JumpSingularityOffset * 0.6f) {
-                        ctx.SideDir = -ctx.SideDir;
-                    }
-                    aim += new Vector2(ctx.SideDir * VSlimeDirector.JumpSingularityOffset, 0f);
-                }
-                ctx.LockedPoint = VSlimeDirector.ClampToArena(ctx, aim, 200f);
+                ctx.LockedPoint = VSlimeDirector.ClampToArena(ctx, ctx.Target.Center, 200f);
                 ctx.LockedPoint2 = ctx.LockedPoint;
                 MarkNetUpdate(ctx);
             }
@@ -136,9 +127,6 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.States
                 return;
             }
             Vector2 aim = PredictTarget(ctx, VSlimeDirector.JumpLead);
-            if (ctx.Phase >= VSlimeForm.Singularity) {
-                aim += new Vector2(ctx.SideDir * VSlimeDirector.JumpSingularityOffset, 0f);
-            }
             ctx.LockedPoint2 = VSlimeDirector.ClampToArena(ctx, aim, 200f);
             MarkNetUpdate(ctx);
         }

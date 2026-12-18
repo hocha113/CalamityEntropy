@@ -3,6 +3,7 @@ using CalamityEntropy.Content.Projectiles.SunMoonGods.Goddess;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 
 namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
@@ -29,7 +30,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Goddess.States
 
             if (At(0)) {
                 Shoot<SunGoddessDawnSword>(ctx, npc.Center + SunDirector.DawnSummonOffset, Vector2.Zero, SunDirector.DmgDawnSword, npc.whoAmI);
-                SunVfx.Sound(SoundID.Item161 with { Pitch = 0.3f }, npc.Center);
+                SunVfx.Sound(new SoundStyle("CalamityEntropy/Assets/Sounds/soulshine") with { Volume = 0.8f, Pitch = 0.15f, MaxInstances = 2 }, npc.Center);
                 SunVfx.SkyFlash(0.4f);
             }
             if (Timer < summon) {

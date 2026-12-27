@@ -897,7 +897,7 @@ Items: {
 		Tooltip:
 			'''
 			40% increased summon damage
-			Increases your max amount of minions by 2
+			Increases your max amount of minions by 3
 			Increases maximum life by 80
 			'''
 	}
@@ -1634,7 +1634,7 @@ Items: {
 		DisplayName: Harmony Pact
 		Tooltip:
 			'''
-			Reduces magic damage by 25%
+			Reduces magic damage by 22%
 			Magic critical strikes heal the team member with the lowest life
 			Halves the drawbacks of Mana Sickness, and dealing magic damage restores a little mana
 			'A testament to the balance of yin and yang'
@@ -1724,6 +1724,7 @@ Items: {
 		Tooltip:
 			'''
 			Increases your max number of minions by 2
+			15% increased summon damage
 			Minion attacks inflict [cebuff:CalamityEntropy/SunblazeBurn]
 			Striking enemies with a whip grants a temporary boost
 			'''
@@ -4419,7 +4420,7 @@ Items: {
 			'''
 			+40 maximum life
 			+2/s life regeneration
-			Grants the Honey buff to you and nearby teammates
+			Douses you in honey when damaged
 			Increases the debuff damage you deal by 33%
 			Attacks inflict Frostburn, Venom and Cursed Inferno, each with a 10% chance, for 1 to 5 seconds
 			'''
@@ -10099,7 +10100,7 @@ LeylaCal:
 	+[2]/s life regeneration
 	+[3]% damage reduction
 	+[5] maximum life
-	Grants the Honey buff to you and nearby teammates
+	Douses you in honey when damaged
 	Increases the debuff damage you deal by [4]%
 	Attacks inflict a set of debuffs unlocked by progression, each with a 10% chance, for 1 to 5 seconds
 	Level [L]/[ML]

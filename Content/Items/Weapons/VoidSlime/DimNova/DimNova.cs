@@ -9,7 +9,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
     /// <summary>黯淡新星,左键掷手榴弹,右键在UseItem令闲置残骸追敌(不经Shoot)</summary>
     public class DimNova : ModItem
     {
-        public const int BaseDamage = 325;
+        public const int BaseDamage = 350;
+        public const int BonusCrit = 11;                //显示15%,游戏自带4%
         private const float BaseKnockback = 6f;
         private const int UseFrames = 30;               //帧
         private const float CommandSpeedMult = 2f;      //右键指令动作倍率
@@ -22,6 +23,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.DimNova
             Item.width = 24;
             Item.height = 32;
             Item.damage = BaseDamage;
+            Item.crit = BonusCrit;
             Item.knockBack = BaseKnockback;
             Item.DamageType = DamageClass.Ranged;
             Item.useStyle = ItemUseStyleID.Shoot;

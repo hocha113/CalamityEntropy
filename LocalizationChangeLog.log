@@ -2354,3 +2354,9 @@
 [Mods.CalamityEntropy.Projectiles.OrbitCannonBlastVfx.DisplayName] - added // 辉光爆炸
 
 [Mods.CalamityEntropy.Items.AstralKleinBottle.Tooltip] - changed // 回复生命值由300提升至320
+
+[Mods.CalamityEntropy.Items.Leyla.Tooltip] - changed // 蜂蜜改为受击时触发并同步文本
+[Mods.CalamityEntropy.LeylaCal] - changed // 同步受击蜂蜜描述
+[Mods.CalamityEntropy.Items.NightKnightSash.Tooltip] - changed // 插入召唤伤害增加15%
+[Mods.CalamityEntropy.Items.HarmonyPact.Tooltip] - changed // 降伤25%改22%
+[Mods.CalamityEntropy.Items.VoidFaquirEvokerHelm.Tooltip] - changed // 召唤栏+2改+3

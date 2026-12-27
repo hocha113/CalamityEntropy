@@ -24,8 +24,8 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.height = 52;
             Item.damage = 375;
             Item.DamageType = DamageClass.Melee;
-            Item.useTime = 40;
-            Item.useAnimation = 40;
+            Item.useTime = 36;
+            Item.useAnimation = 36;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.noUseGraphic = true;
             Item.noMelee = true;
@@ -56,7 +56,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.knockBack = 4f;
-            Item.UseSound = new SoundStyle("CalamityEntropy/Assets/Sounds/shootMissileLarge") with { Volume = 0.85f, PitchVariance = 0.12f, MaxInstances = 4 };
+            Item.UseSound = new SoundStyle("CalamityEntropy/Assets/Sounds/shootMissileLarge") with { Volume = 0.48f, PitchVariance = 0.12f, MaxInstances = 3 };
             Item.autoReuse = true;
             Item.shoot = ModContent.ProjectileType<OrbitCannonRocket>();
             Item.shootSpeed = OrbitCannonRocket.FullSpeed;
@@ -88,7 +88,7 @@ namespace CalamityEntropy.Content.Items.VoidSlime
         public override void SetDefaults() {
             Item.width = 52;
             Item.height = 74;
-            Item.damage = 330;
+            Item.damage = 350;
             Item.DamageType = DamageClass.Magic;
             Item.mana = 40;
             Item.crit = 20;

@@ -55,7 +55,7 @@ namespace CalamityEntropy.Content.Items.Armor.Interstellar
     [AutoloadEquip(EquipType.Legs)]
     public class InterstellarVoyagerLeggings : ModItem
     {
-        public const int Defense = 40;
+        public const int Defense = 36;
         public const float MoveSpeed = 0.2f;
         public const float AllDamage = 0.08f;
         public const float AllCrit = 8f;

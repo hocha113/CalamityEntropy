@@ -11,6 +11,7 @@ namespace CalamityEntropy.Content.Items.Donator
 {
     public class Leyla : ModItem, IDonatorItem
     {
+        public const int HoneyOnHurtFrames = 5 * 60; //帧
         public string DonatorName => "Fortun3Rod1on";
         //装灾厄按进度成长,无灾厄固定+33% DoT
         public static float DoTBonus => CERef.Has ? DoTDmgMult(Level()) : 0.33f;
@@ -26,7 +27,7 @@ namespace CalamityEntropy.Content.Items.Donator
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
             player.Entropy().addEquip("Leyla", !hideVisual);
-            player.Entropy().leylaAura = true;
+            player.GetModPlayer<LeylaPlayer>().Equipped = true;
             if (!CERef.Has) {
                 player.statLifeMax2 += 40;
                 player.lifeRegen += 4;
@@ -51,7 +52,7 @@ namespace CalamityEntropy.Content.Items.Donator
             }
             CreateRecipe()
                 .AddIngredient(ModContent.ItemType<Accessories.SilvasCrown>())
-                .AddIngredient(ItemID.BottledHoney, 10)
+                .AddIngredient(ItemID.HoneyComb)
                 .AddIngredient(ItemID.Sunflower)
                 .AddIngredient(ItemID.Ruby, 2)
                 .AddTile(TileID.LunarCraftingStation)
@@ -253,6 +254,21 @@ namespace CalamityEntropy.Content.Items.Donator
             }
             levelCache = 0;
             return levelCache;
+        }
+    }
+
+    public class LeylaPlayer : ModPlayer
+    {
+        public bool Equipped;
+
+        public override void ResetEffects() {
+            Equipped = false;
+        }
+
+        public override void PostHurt(Player.HurtInfo info) {
+            if (Equipped) {
+                Player.AddBuff(BuffID.Honey, Leyla.HoneyOnHurtFrames);
+            }
         }
     }
 }

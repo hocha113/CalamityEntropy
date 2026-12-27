@@ -18,8 +18,8 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int ContactNormal = 260; //接触伤害260/390/520
         public const int ContactExpert = 390;
         public const int ContactMaster = 520;
-        public const int Defense = 80;
-        public const float DamageReduction = 0.2f;
+        public const int Defense = 90;
+        public const float DamageReduction = 0.225f;
         public const int VoidFireFrames = 150; //接触虚空之火2.5秒(帧)
         public const float MaelstromLifeRatio = 0.5f; //一阶段50%血进归墟
         public const float CollapseLifeRatio = 0.4f; //二阶段40%血坍缩
@@ -212,7 +212,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public const int SingularityReveal = 80; //变身奇点(帧)
 
         //凝胶冲刺
-        public const float DashBoxHalf = 20f * Tile; //40x40格安全框半边(px)
+        public const float DashBoxHalf = 22.5f * Tile; //45x45格安全框半边(px)
         public const int DashNetPerSide = 3; //每侧井字裂隙数
         public const float DashNetSpacing = 3f * Tile; //裂隙间距(px)
         public const int DashNetWarn = 40; //预警(帧)

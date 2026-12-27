@@ -42,7 +42,7 @@ namespace CalamityEntropy.Content.Items.Armor.VoidFaquir
         public override void UpdateEquip(Player player) {
             player.Entropy().summonerVF = true;
             player.GetDamage(DamageClass.Summon) += 0.40f;
-            player.maxMinions += 2;
+            player.maxMinions += 3;
             player.statLifeMax2 += 80;
         }
 

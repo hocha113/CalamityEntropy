@@ -9,7 +9,7 @@ using Terraria.Utilities;
 namespace CalamityEntropy.Content.NPCs.VoidSlime.States
 {
     /// <summary>
-    /// 凝胶冲刺:36x36格安全框外布井字裂隙网,化作小黑洞绕转并3次穿心冲撞
+    /// 凝胶冲刺:45x45格安全框外布井字裂隙网,化作小黑洞绕转并3次穿心冲撞
     /// 转完前20帧锁死路线并亮预警(AnchorPos/LockedPoint/LockedPoint2/LockedAngle同步)
     /// </summary>
     [VaultState((int)VSlimeStateIndex.GelDash, typeof(VSlimeStateContext))]

@@ -31,10 +31,11 @@ namespace CalamityEntropy.Content.Projectiles.VoidSlime
             bool mainBlast = size >= 1f;
             float radius = BaseRadius * size;
             SoundEngine.PlaySound(new SoundStyle("CalamityEntropy/Assets/Sounds/explosionbig") with {
-                Volume = mainBlast ? 0.62f : 0.30f,
+                Volume = mainBlast ? 0.32f : 0.14f,
                 Pitch = mainBlast ? -0.2f : 0.05f,
                 PitchVariance = 0.14f,
-                MaxInstances = mainBlast ? 4 : 3
+                MaxInstances = 2,
+                SoundLimitBehavior = mainBlast ? SoundLimitBehavior.ReplaceOldest : SoundLimitBehavior.IgnoreNew
             }, pos);
             PRTLoader.NewParticle<PRT_PulseRing>(pos, Vector2.Zero, Orange, 0.1f).Configure(radius * 1.15f / RingTexRadius, mainBlast ? 18 : 14);
             int clouds = mainBlast ? 6 : 4;

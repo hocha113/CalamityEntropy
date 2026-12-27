@@ -7,7 +7,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
     {
         //基础数值
 
-        public const int BaseLife = 312000; //312000/624000/936000
+        public const int BaseLife = 332000; //332000/664000/996000
         public const int BaseDamage = 148; //148/296/444(仅冲刺开启)
         public const int BaseDefense = 72;
         public const float DamageReduction = 0.18f;
@@ -21,7 +21,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
 
         //伤害(普通档基值,命中×2×难度1/2/3)
 
-        public const int DmgProj = 57; //接触75%(57×2=114)
+        public const int DmgProj = 59; //接触80%(59×2=118)
         public const int DmgLaser = 76; //接触100%(76×2=152)
         public const int DmgSuperRay = 114; //接触150%(114×2=228)
         public const int ShadowContactDamage = 118; //本体接触80%

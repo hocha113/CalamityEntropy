@@ -7,7 +7,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
     public class HarmonyPact : ModItem
     {
-        public const float MagicDamageMult = 0.75f;
+        public const float MagicDamageMult = 0.78f;
 
         public override void SetDefaults() {
             Item.width = 34;

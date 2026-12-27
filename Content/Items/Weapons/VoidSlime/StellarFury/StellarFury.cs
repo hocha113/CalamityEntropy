@@ -15,8 +15,7 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.StellarFury
     public class StellarFury : ModItem
     {
         #region 调参旋钮
-        //0a684846 面板 520 时单体约每秒 4840(导弹 150% 每 20 帧,黑洞 80% 共享 10 帧冷却);射线单体每 9 帧 200%,反推面板约 360
-        public const int BaseDamage = 360;
+        public const int BaseDamage = 420;
         public const int UseTime = 20;                  //帧,同时是魔力结算间隔
         public const int ManaCost = 12;
         public const float Knockback = 2f;

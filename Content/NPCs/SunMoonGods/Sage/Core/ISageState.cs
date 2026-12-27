@@ -140,7 +140,7 @@ namespace CalamityEntropy.Content.NPCs.SunMoonGods.Sage.Core
 
         protected abstract void Attack(SageStateContext ctx);
 
-        /// <summary>按接触伤害 75% 发射弹幕</summary>
+        /// <summary>按接触伤害 80% 发射弹幕</summary>
         protected static int Fire<T>(SageStateContext ctx, Vector2 pos, Vector2 vel, float ai0 = 0f, float ai1 = 0f, float ai2 = 0f) where T : ModProjectile
             => Shoot<T>(ctx, pos, vel, SageDirector.DmgProj, ai0, ai1, ai2);
 

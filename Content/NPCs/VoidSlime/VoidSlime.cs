@@ -189,7 +189,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime
         #endregion
 
         #region 承伤与判定
-        /// <summary>常态20%减伤(末日恐惧/最终闪光期间50%)</summary>
+        /// <summary>常态22.5%减伤(末日恐惧/最终闪光期间50%)</summary>
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers) {
             float reduction = Context?.DamageReduction ?? VSlimeDirector.DamageReduction;
             modifiers.FinalDamage *= 1f - reduction;

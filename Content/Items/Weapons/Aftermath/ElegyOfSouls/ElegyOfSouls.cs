@@ -14,7 +14,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.ElegyOfSouls
     /// <summary>魂之挽歌,回旋镖模式:直飞50格或60格内索敌追斩4次(4帧局部无敌),返回时于目标头顶裂隙降下4个80%追踪灵魂</summary>
     public class ElegyOfSouls : ModItem
     {
-        public const int BaseDamage = 175;
+        public const int BaseDamage = 155;
         public const int UseFrames = 40;
         public const float SoulMult = 0.8f;
         public const int SwingSouls = 3;

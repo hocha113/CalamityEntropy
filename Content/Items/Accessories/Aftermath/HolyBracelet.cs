@@ -4,7 +4,7 @@ using Terraria.ModLoader;
 
 namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 {
-    /// <summary>圣洁手环:虚空驱逐舰被击败后,神圣之地的妖灵 1% 掉落(掉落表在 VDAftermathGlobalNPC)</summary>
+    /// <summary>圣洁手环:虚空驱逐舰被击败后,神圣之地的妖灵 2.5% 掉落(掉落表在 VDAftermathGlobalNPC)</summary>
     public class HolyBracelet : ModItem
     {
         public const int MinionSlots = 2;

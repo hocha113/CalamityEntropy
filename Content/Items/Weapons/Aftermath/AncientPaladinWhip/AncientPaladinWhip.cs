@@ -9,7 +9,7 @@ namespace CalamityEntropy.Content.Items.Weapons.Aftermath.AncientPaladinWhip
     public class AncientPaladinWhip : BaseWhipItem
     {
         //鞭伤与用时(帧)
-        private const int BaseDamage = 240;
+        private const int BaseDamage = 155;
         private const int UseFrames = 30;
         private const float Knockback = 3f;
         //出鞭速度(px/帧),配合弹幕长度倍率决定鞭长

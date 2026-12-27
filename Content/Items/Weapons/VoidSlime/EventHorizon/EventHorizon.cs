@@ -10,8 +10,8 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
     /// <summary>破碎星河,挥剑降下6颗三色火流星(橙灼烧/蓝冰蚀/粉追踪)</summary>
     public class EventHorizon : ModItem
     {
-        public const int BaseDamage = 270;
-        public const int UseFrames = 18; //帧
+        public const int BaseDamage = 250;
+        public const int UseFrames = 16; //帧
         public const float Knockback = 6f;
         public const int SellGold = 32;
         public const int MeteorCount = 6;
@@ -20,8 +20,9 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
         public const float MeteorSpreadX = 520f;        //横向铺开(px)
         public const float MeteorAimSpread = 90f;       //落点散布(px)
         public const float MeteorSpeed = 22f;           //px/帧
-        public const int GelCost = 10;
+        public const int GelCost = 8;
         public const int EssenceCost = 8;
+        public const int SunlightCost = 8;
         //144x130贴图握柄中点与剑刃静止倾角(超出原版92px宽帽会导致itemLocation水平跳变)
         private const float GripX = 18f;
         private const float GripY = 110f;
@@ -89,8 +90,9 @@ namespace CalamityEntropy.Content.Items.Weapons.VoidSlime.EventHorizon
 
         public override void AddRecipes() {
             CreateRecipe()
-                .AddIngredient<SupernovaGel>(GelCost)
+                .AddIngredient<BlazingSunlight>(SunlightCost)
                 .AddIngredient<WraithSoulEssence>(EssenceCost)
+                .AddIngredient<SupernovaGel>(GelCost)
                 .AddTile<GalaxySolidifierTile>()
                 .Register();
         }

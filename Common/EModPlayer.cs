@@ -131,8 +131,6 @@ namespace CalamityEntropy.Common
         public bool odinWardFinal;
         /// <summary>装灾厄时的上神之佑形态,由本类结算受击无敌帧与冰霜屏障</summary>
         public bool odinRefugeCalEra;
-        /// <summary>莱拉蜂蜜光环持有标记</summary>
-        public bool leylaAura;
         /// <summary>蚀之窃贼怀表持有标记(死亡复活)</summary>
         public bool thiefWatch;
         //书签玩家侧被动倒计时(由各书签 BookUpdate 每帧续期)
@@ -1053,7 +1051,6 @@ namespace CalamityEntropy.Common
             odinAura = false;
             odinWardFinal = false;
             odinRefugeCalEra = false;
-            leylaAura = false;
             thiefWatch = false;
             SCrown = false;
             GreedCard = false;
@@ -3030,12 +3027,6 @@ namespace CalamityEntropy.Common
             }
             if (OracleDeckHealCd > 0) {
                 OracleDeckHealCd--;
-            }
-            //莱拉:给本地玩家与同队队友挂蜂蜜增益
-            if (Player.Entropy().leylaAura && !Main.dedServ && !Main.LocalPlayer.dead
-                && (Player.whoAmI == Main.myPlayer || Main.LocalPlayer.team == Player.team)
-                && CEUtils.getDistance(Main.LocalPlayer.Center, Player.Center) < 2000) {
-                Main.LocalPlayer.AddBuff(BuffID.Honey, 2);
             }
             if (Player.whoAmI == Main.myPlayer) {
                 if (!Player.HeldItem.IsAir && Player.HeldItem.type == ModContent.ItemType<VoidEcho>()) {

@@ -74,7 +74,7 @@ namespace CalamityEntropy.Content.NPCs.VoidSlime.Core
         public Vector2 HitboxTarget { get; set; } //目标受击框(零用形态默认)
         public float PullStrength { get; set; } //对本地玩家吸力(px/帧)
         public float PullRange { get; set; } //吸力半径(px)
-        public float DamageReduction { get; set; } = VSlimeDirector.DamageReduction; //常态20%,各端同算
+        public float DamageReduction { get; set; } = VSlimeDirector.DamageReduction; //常态22.5%,各端同算
         #endregion
 
         #region 本地表现

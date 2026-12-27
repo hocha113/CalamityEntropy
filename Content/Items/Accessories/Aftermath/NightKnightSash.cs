@@ -12,6 +12,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
     public class NightKnightSash : ModItem
     {
         public const int MinionSlots = 2;
+        public const float SummonDamage = 0.15f;
         public const int LegionWillFrames = 5 * 60;
         public const int SunblazeBurnFrames = 3 * 60;
 
@@ -25,6 +26,7 @@ namespace CalamityEntropy.Content.Items.Accessories.Aftermath
 
         public override void UpdateAccessory(Player player, bool hideVisual) {
             player.maxMinions += MinionSlots;
+            player.GetDamage(DamageClass.Summon) += SummonDamage;
             player.GetModPlayer<NightKnightSashPlayer>().Equipped = true;
         }
 
